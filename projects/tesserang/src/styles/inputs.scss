@@ -1,0 +1,65 @@
+// Styles for the directive based controls (tngInputText, tngTextarea).
+// Components that are elements carry their own styles; directives cannot.
+
+.tng-inputtext {
+  box-sizing: border-box;
+  height: var(--tng-control-height);
+  padding: 0 0.75rem;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font: inherit;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  transition:
+    border-color var(--tng-transition),
+    box-shadow var(--tng-transition);
+
+  &::placeholder {
+    color: var(--tng-text-muted);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--tng-primary) 55%, var(--tng-border));
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--tng-primary);
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &.tng-invalid {
+    border-color: var(--tng-danger);
+  }
+
+  &--sm {
+    height: 2rem;
+    padding: 0 0.6rem;
+    font-size: 0.8125rem;
+  }
+
+  &--lg {
+    height: 3rem;
+    padding: 0 1rem;
+    font-size: 1rem;
+  }
+
+  &.tng-fluid {
+    width: 100%;
+  }
+}
+
+.tng-textarea {
+  height: auto;
+  min-height: 5rem;
+  padding: 0.6rem 0.75rem;
+  line-height: 1.5;
+  resize: vertical;
+}

@@ -1,0 +1,98 @@
+.tng-splitter {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &--horizontal {
+    flex-direction: row;
+  }
+  &--vertical {
+    flex-direction: column;
+  }
+}
+
+.tng-splitter-panel {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 0;
+
+  &__body {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    padding: 0.75rem;
+  }
+  &__gutter {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    background: transparent;
+
+    &:focus-visible {
+      outline: 0;
+    }
+  }
+  &__handle {
+    display: block;
+    background: var(--tng-border-strong);
+    border-radius: 2px;
+    transition: background-color var(--tng-transition);
+  }
+  &__gutter:hover &__handle,
+  &__gutter--active &__handle {
+    background: var(--tng-primary);
+  }
+  &__gutter:focus-visible &__handle {
+    background: var(--tng-primary);
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+}
+
+.tng-splitter--horizontal .tng-splitter-panel {
+  &__gutter {
+    top: 0;
+    right: -6px;
+    bottom: 0;
+    width: 12px;
+    cursor: col-resize;
+  }
+  &__handle {
+    width: 2px;
+    height: 100%;
+  }
+  &__gutter:hover &__handle,
+  &__gutter--active &__handle,
+  &__gutter:focus-visible &__handle {
+    width: 4px;
+  }
+}
+
+.tng-splitter--vertical .tng-splitter-panel {
+  &__gutter {
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 12px;
+    cursor: row-resize;
+  }
+  &__handle {
+    width: 100%;
+    height: 2px;
+  }
+  &__gutter:hover &__handle,
+  &__gutter--active &__handle,
+  &__gutter:focus-visible &__handle {
+    height: 4px;
+  }
+}

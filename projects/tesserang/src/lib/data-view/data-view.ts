@@ -1,0 +1,115 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, contentChild, input, model, numberAttribute, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { TngPaginator } from '../paginator/paginator';
+
+/**
+ * Shows a collection as a list or as a grid of cards, with a layout toggle, sorting by a field and a
+ * paginator. Draw the items with `<ng-template #listItem let-item>` and `<ng-template #gridItem let-item>`
+ * (a missing one falls back to the other). Project `[header]` and `[footer]` content if needed.
+ */
+@Component({
+  selector: 'tng-data-view',
+  imports: [NgTemplateOutlet, TngPaginator],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: { class: 'tng-dataview' },
+  template: `
+    <div class="tng-dataview__head">
+      <div class="tng-dataview__header"><ng-content select="[header]" /></div>
+      @if (showLayoutToggle()) {
+        <div class="tng-dataview__toggle" role="group" [attr.aria-label]="layoutLabel()">
+          <button type="button" class="tng-dataview__lbtn" [class.is-active]="layout() === 'list'" [attr.aria-pressed]="layout() === 'list'" [attr.aria-label]="listLabel()" [title]="listLabel()" (click)="layout.set('list')">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+          </button>
+          <button type="button" class="tng-dataview__lbtn" [class.is-active]="layout() === 'grid'" [attr.aria-pressed]="layout() === 'grid'" [attr.aria-label]="gridLabel()" [title]="gridLabel()" (click)="layout.set('grid')">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="tng-dataview__body" [class.is-grid]="layout() === 'grid'" [style.--tng-dv-min]="gridMinWidth()" [attr.role]="'list'" [attr.aria-label]="ariaLabel() || null">
+      @for (it of page(); track trackBy() ? it[trackBy()] : $index; let i = $index) {
+        <div class="tng-dataview__item" role="listitem">
+          @if (layout() === 'grid' ? (gridTpl() ?? listTpl()) : (listTpl() ?? gridTpl()); as t) {
+            <ng-container *ngTemplateOutlet="t; context: { $implicit: it, index: first() + i }" />
+          }
+        </div>
+      } @empty {
+        <div class="tng-dataview__empty">{{ emptyMessage() }}</div>
+      }
+    </div>
+
+    @if (paginator() && rows() > 0) {
+      <tng-paginator class="tng-dataview__pager" [totalRecords]="sorted().length" [(rows)]="rows" [(first)]="first" [rowsPerPageOptions]="rowsPerPageOptions()" [alwaysShow]="false" />
+    }
+    <div class="tng-dataview__footer"><ng-content select="[footer]" /></div>
+  `,
+  styles: `
+    .tng-dataview { display: block; color: var(--tng-text); font-family: var(--tng-font); border: 1px solid var(--tng-border); border-radius: calc(var(--tng-radius) * 1.5); background: var(--tng-surface); overflow: hidden; }
+    .tng-dataview__head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--tng-border); background: var(--tng-surface-raised); }
+    .tng-dataview__header { flex: 1; min-width: 0; }
+    .tng-dataview__toggle { display: inline-flex; flex: none; border: 1px solid var(--tng-border); border-radius: var(--tng-radius-sm); overflow: hidden; }
+    .tng-dataview__lbtn { display: inline-flex; align-items: center; justify-content: center; width: 2.3rem; height: 2.1rem; padding: 0; border: 0; background: var(--tng-surface); color: var(--tng-text-muted); cursor: pointer; }
+    .tng-dataview__lbtn + .tng-dataview__lbtn { border-left: 1px solid var(--tng-border); }
+    .tng-dataview__lbtn.is-active { background: var(--tng-primary); color: var(--tng-on-primary); }
+    .tng-dataview__lbtn:focus-visible { outline: 2px solid var(--tng-primary); outline-offset: -3px; }
+    .tng-dataview__body { display: flex; flex-direction: column; }
+    .tng-dataview__body:not(.is-grid) > .tng-dataview__item { padding: 0.9rem 1rem; border-bottom: 1px solid var(--tng-border); }
+    .tng-dataview__body:not(.is-grid) > .tng-dataview__item:last-child { border-bottom: 0; }
+    .tng-dataview__body.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tng-dv-min, 14rem)), 1fr)); gap: 1rem; padding: 1rem; }
+    .tng-dataview__body.is-grid > .tng-dataview__item { min-width: 0; }
+    .tng-dataview__empty { padding: 2rem 1rem; text-align: center; color: var(--tng-text-muted); grid-column: 1 / -1; }
+    .tng-dataview__pager { border-top: 1px solid var(--tng-border); }
+    .tng-dataview__footer:empty { display: none; }
+    .tng-dataview__footer { padding: 0.6rem 0.85rem; border-top: 1px solid var(--tng-border); background: var(--tng-surface-raised); }
+    .tng-dataview__header:empty { display: none; }
+  `,
+})
+export class TngDataView {
+  readonly value = input<any[]>([]);
+  /** `list` or `grid`. Two way bindable. */
+  readonly layout = model<'list' | 'grid'>('list');
+  readonly rows = model(6);
+  readonly first = model(0);
+  readonly paginator = input(true);
+  readonly rowsPerPageOptions = input<number[]>([]);
+  /** Dotted path of the field to sort by. */
+  readonly sortField = input('');
+  /** 1 ascending, -1 descending. */
+  readonly sortOrder = input(1, { transform: numberAttribute });
+  /** Field that identifies an item, for stable rendering. */
+  readonly trackBy = input('');
+  readonly showLayoutToggle = input(true);
+  /** The minimum card width in grid layout. */
+  readonly gridMinWidth = input('14rem');
+  readonly emptyMessage = input('No items to show');
+  readonly ariaLabel = input('');
+  readonly layoutLabel = input('Layout');
+  readonly listLabel = input('List view');
+  readonly gridLabel = input('Grid view');
+
+  readonly listTpl = contentChild<TemplateRef<unknown>>('listItem');
+  readonly gridTpl = contentChild<TemplateRef<unknown>>('gridItem');
+
+  protected readonly sorted = computed(() => {
+    const field = this.sortField();
+    const list = this.value();
+    if (!field) return list;
+    const dir = this.sortOrder() < 0 ? -1 : 1;
+    const get = (o: unknown) => field.split('.').reduce<any>((v, k) => (v == null ? v : v[k]), o);
+    return [...list].sort((a, b) => {
+      const x = get(a);
+      const y = get(b);
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir;
+    });
+  });
+
+  protected readonly page = computed(() => {
+    const list = this.sorted();
+    return this.paginator() && this.rows() > 0 ? list.slice(this.first(), this.first() + this.rows()) : list;
+  });
+}

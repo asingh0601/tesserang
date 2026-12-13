@@ -1,0 +1,140 @@
+.tng-dialog-host {
+  display: contents;
+}
+
+.tng-dialog__mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  pointer-events: none;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &--modal {
+    pointer-events: auto;
+    background: color-mix(in srgb, #020617 55%, transparent);
+    animation: tng-dialog-fade 160ms ease-out;
+  }
+  &--top {
+    align-items: flex-start;
+  }
+  &--bottom {
+    align-items: flex-end;
+  }
+}
+
+.tng-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem);
+  min-width: 0;
+  border: 1px solid var(--tng-border);
+  border-radius: calc(var(--tng-radius) + 4px);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  box-shadow:
+    0 24px 60px rgba(2, 6, 23, 0.32),
+    0 0 0 1px color-mix(in srgb, var(--tng-text) 6%, transparent);
+  pointer-events: auto;
+  outline: none;
+  animation: tng-dialog-pop 180ms ease-out;
+
+  &--dragging {
+    user-select: none;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--tng-border);
+
+    &--draggable {
+      cursor: move;
+      touch-action: none;
+    }
+  }
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--tng-transition),
+      color var(--tng-transition);
+
+    &:hover {
+      background: var(--tng-surface-raised);
+      color: var(--tng-text);
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+  &__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 1.25rem;
+    overflow: auto;
+  }
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid var(--tng-border);
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+@keyframes tng-dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tng-dialog-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-dialog__mask--modal,
+  .tng-dialog {
+    animation: none;
+  }
+}
+
+// The projected footer wrapper holds the buttons, so it needs the spacing.
+.tng-dialog__footer > [tngFooter] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  width: 100%;
+}

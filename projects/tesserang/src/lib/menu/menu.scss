@@ -1,0 +1,126 @@
+.tng-menu-host {
+  display: block;
+
+  &--popup {
+    display: none;
+  }
+}
+
+.tng-menu {
+  box-sizing: border-box;
+  min-width: 12rem;
+  max-width: calc(100vw - 1rem);
+  padding: 0.3rem;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &--popup,
+  &--sub {
+    box-shadow:
+      0 14px 36px rgba(2, 6, 23, 0.24),
+      0 0 0 1px color-mix(in srgb, var(--tng-text) 5%, transparent);
+  }
+  &--popup {
+    animation: tng-menu-in 120ms ease-out;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__li {
+    position: relative;
+  }
+  &__sep {
+    height: 1px;
+    margin: 0.3rem 0.2rem;
+    background: var(--tng-border);
+  }
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.65rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--tng-transition);
+
+    &:hover:not(:disabled),
+    &--open {
+      background: color-mix(in srgb, var(--tng-primary) 12%, transparent);
+    }
+    &:focus-visible {
+      outline: 0;
+      background: color-mix(in srgb, var(--tng-primary) 16%, transparent);
+      box-shadow: inset 0 0 0 2px var(--tng-focus-ring);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    &--danger {
+      color: var(--tng-danger);
+    }
+  }
+  &__icon {
+    display: inline-flex;
+    width: 1.15rem;
+    flex: none;
+    justify-content: center;
+    color: var(--tng-text-muted);
+  }
+  &__item--danger &__icon {
+    color: inherit;
+  }
+  &__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__chevron {
+    flex: none;
+    color: var(--tng-text-muted);
+  }
+  &__sub {
+    position: absolute;
+    top: -0.35rem;
+    left: 100%;
+    z-index: 1;
+    padding-left: 0.2rem;
+
+    &--flip {
+      left: auto;
+      right: 100%;
+      padding-left: 0;
+      padding-right: 0.2rem;
+    }
+  }
+}
+
+@keyframes tng-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-menu--popup {
+    animation: none;
+  }
+}

@@ -1,0 +1,70 @@
+.tng-radio {
+  position: relative;
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  vertical-align: middle;
+
+  &__input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &__box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--tng-border-strong, var(--tng-border));
+    border-radius: 50%;
+    background: var(--tng-surface);
+    transition:
+      background-color var(--tng-transition),
+      border-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+  }
+
+  &__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--tng-on-primary);
+    transform: scale(0);
+    transition: transform var(--tng-transition);
+  }
+
+  &:hover &__input:not(:disabled) + &__box {
+    border-color: var(--tng-primary);
+  }
+
+  &__input:focus-visible + &__box {
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    border-color: var(--tng-primary);
+  }
+
+  &--checked &__box {
+    background: var(--tng-primary);
+    border-color: var(--tng-primary);
+  }
+
+  &--checked &__dot {
+    transform: scale(1);
+  }
+
+  &.tng-invalid &__box {
+    border-color: var(--tng-danger);
+  }
+
+  &.tng-disabled {
+    opacity: 0.5;
+    .tng-radio__input {
+      cursor: not-allowed;
+    }
+  }
+}

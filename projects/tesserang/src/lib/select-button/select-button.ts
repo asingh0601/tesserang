@@ -1,0 +1,176 @@
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  computed,
+  contentChild,
+  ElementRef,
+  forwardRef,
+  inject,
+  input,
+  output,
+  signal,
+  TemplateRef,
+  ViewEncapsulation,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { optionDisabledOf, optionLabelOf, optionValueOf, valuesEqual } from '../common/list-utils';
+
+export interface TngSelectButtonChange {
+  originalEvent: Event;
+  value: unknown;
+}
+export interface TngSelectButtonOptionClick {
+  originalEvent: Event;
+  option: unknown;
+  index: number;
+}
+
+/**
+ * A row of toggle buttons bound to one value (or an array with `multiple`).
+ * Provide `<ng-template #item let-option let-index="index">` to draw each button's content.
+ */
+@Component({
+  selector: 'tng-select-button',
+  imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styleUrl: './select-button.scss',
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngSelectButton), multi: true }],
+  host: {
+    class: 'tng-select-button',
+    role: 'group',
+    '[attr.aria-labelledby]': 'ariaLabelledBy() || null',
+    '[class.tng-invalid]': 'invalid()',
+    '[class.tng-disabled]': 'isDisabled()',
+  },
+  template: `
+    @for (o of rows(); track $index; let i = $index) {
+      <button
+        type="button"
+        class="tng-select-button__item"
+        [class.tng-select-button__item--on]="isChecked(o.value)"
+        [attr.aria-pressed]="isChecked(o.value)"
+        [attr.aria-label]="o.label || null"
+        [disabled]="isDisabled() || o.disabled"
+        [attr.tabindex]="tabbable(i) ? 0 : -1"
+        (click)="onClick($event, o, i)"
+        (keydown)="onKeydown($event, i)"
+        (blur)="touch()"
+      >
+        @if (itemTpl(); as tpl) {
+          <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: o.option, index: i }" />
+        } @else {
+          <span>{{ o.label }}</span>
+        }
+      </button>
+    }
+  `,
+})
+export class TngSelectButton implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  readonly options = input<readonly unknown[]>();
+  readonly optionLabel = input<string>();
+  readonly optionValue = input<string>();
+  readonly optionDisabled = input<string>();
+  /** When false the last selected option cannot be switched off. */
+  readonly allowEmpty = input(true, { transform: booleanAttribute });
+  readonly multiple = input(false, { transform: booleanAttribute });
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly invalid = input(false, { transform: booleanAttribute });
+  readonly dataKey = input<string>();
+  readonly ariaLabelledBy = input<string>();
+
+  readonly changed = output<TngSelectButtonChange>();
+  readonly optionClicked = output<TngSelectButtonOptionClick>();
+
+  protected readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
+
+  protected readonly model = signal<unknown>(null);
+  private readonly cvaDisabled = signal(false);
+  protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
+  private onModelChange: (v: unknown) => void = () => undefined;
+  private onModelTouched: () => void = () => undefined;
+
+  protected readonly rows = computed(() =>
+    (this.options() ?? []).map((o) => ({
+      option: o,
+      label: optionLabelOf(o, this.optionLabel()),
+      value: optionValueOf(o, this.optionValue()),
+      disabled: optionDisabledOf(o, this.optionDisabled()),
+    })),
+  );
+
+  writeValue(v: unknown): void {
+    this.model.set(v ?? null);
+    this.cdr.markForCheck();
+  }
+  registerOnChange(fn: (v: unknown) => void): void {
+    this.onModelChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onModelTouched = fn;
+  }
+  setDisabledState(d: boolean): void {
+    this.cvaDisabled.set(d);
+    this.cdr.markForCheck();
+  }
+  protected touch(): void {
+    this.onModelTouched();
+  }
+
+  protected isChecked(value: unknown): boolean {
+    const m = this.model();
+    if (this.multiple()) return Array.isArray(m) && m.some((x) => valuesEqual(x, value, this.dataKey()));
+    return m !== null && m !== undefined && valuesEqual(m, value, this.dataKey());
+  }
+
+  /** One button is the tab stop: the checked one, else the first. */
+  protected tabbable(i: number): boolean {
+    const checked = this.rows().findIndex((r) => this.isChecked(r.value));
+    return (checked >= 0 ? checked : 0) === i || this.multiple();
+  }
+
+  protected onClick(e: Event, o: { option: unknown; value: unknown; disabled: boolean }, index: number): void {
+    if (this.isDisabled() || o.disabled) return;
+    const was = this.isChecked(o.value);
+    let next: unknown;
+    if (this.multiple()) {
+      const cur = Array.isArray(this.model()) ? (this.model() as unknown[]) : [];
+      if (was) {
+        if (!this.allowEmpty() && cur.length <= 1) {
+          this.optionClicked.emit({ originalEvent: e, option: o.option, index });
+          return;
+        }
+        next = cur.filter((x) => !valuesEqual(x, o.value, this.dataKey()));
+      } else next = [...cur, o.value];
+    } else {
+      if (was && !this.allowEmpty()) {
+        this.optionClicked.emit({ originalEvent: e, option: o.option, index });
+        return;
+      }
+      next = was ? null : o.value;
+    }
+    this.model.set(next);
+    this.onModelChange(next);
+    this.optionClicked.emit({ originalEvent: e, option: o.option, index });
+    this.changed.emit({ originalEvent: e, value: next });
+  }
+
+  protected onKeydown(e: KeyboardEvent, index: number): void {
+    const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const buttons = Array.from(this.host.nativeElement.querySelectorAll<HTMLButtonElement>('button.tng-select-button__item'));
+    for (let i = index + dir; i >= 0 && i < buttons.length; i += dir) {
+      if (!buttons[i].disabled) {
+        buttons[i].focus();
+        return;
+      }
+    }
+  }
+}

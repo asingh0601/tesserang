@@ -1,0 +1,112 @@
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  PLATFORM_ID,
+  ViewEncapsulation,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+
+export type TngMessageSeverity = 'info' | 'success' | 'warn' | 'error' | 'secondary';
+
+const ICONS: Record<TngMessageSeverity, string> = {
+  info: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5h.01',
+  success: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8 12.5l3 3 5-6',
+  warn: 'M12 3l10 18H2zM12 10v5M12 18h.01',
+  error: 'M12 3a9 9 0 100 18 9 9 0 000-18zM9 9l6 6M15 9l-6 6',
+  secondary: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v4M12 16h.01',
+};
+
+/**
+ * An inline notice in a severity colour. Close it with the button, or let `life` (ms) dismiss it.
+ * Errors and warnings are announced as alerts, the rest as status updates.
+ *
+ *     <tng-message severity="warn" [closable]="true">Your trial ends soon.</tng-message>
+ */
+@Component({
+  selector: 'tng-message',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styleUrl: './message.scss',
+  host: {
+    '[class]': '"tng-message tng-message--" + severity()',
+    '[attr.role]': 'role()',
+    '[hidden]': '!visible()',
+  },
+  template: `
+    @if (showIcon()) {
+      <svg class="tng-message__icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="path()" /></svg>
+    }
+    <div class="tng-message__text">{{ text() }}<ng-content /></div>
+    @if (closable()) {
+      <button type="button" class="tng-message__close" [attr.aria-label]="closeLabel()" (click)="close()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    }
+  `,
+})
+export class TngMessage {
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  readonly severity = input<TngMessageSeverity>('info');
+  /** Plain text; content can be projected instead or as well. */
+  readonly text = input('');
+  readonly closable = input(false, { transform: booleanAttribute });
+  readonly showIcon = input(true, { transform: booleanAttribute });
+  /** Milliseconds until it dismisses itself; 0 keeps it. */
+  readonly life = input(0);
+  readonly closeLabel = input('Close');
+  readonly visible = model(true);
+  readonly closed = output<void>();
+
+  protected readonly path = computed(() => ICONS[this.severity()]);
+  protected readonly role = computed(() => (this.severity() === 'error' || this.severity() === 'warn' ? 'alert' : 'status'));
+
+  constructor() {
+    effect((onCleanup) => {
+      const ms = this.life();
+      if (!this.browser || !ms || !this.visible()) return;
+      const t = setTimeout(() => this.close(), ms);
+      onCleanup(() => clearTimeout(t));
+    });
+  }
+
+  close(): void {
+    if (!this.visible()) return;
+    this.visible.set(false);
+    this.closed.emit();
+  }
+}
+
+/**
+ * A compact, one line variant of {@link TngMessage} for form fields: a small icon and text, no box.
+ *
+ *     <tng-inline-message severity="error">Enter a valid e-mail.</tng-inline-message>
+ */
+@Component({
+  selector: 'tng-inline-message',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styleUrl: './message.scss',
+  host: {
+    '[class]': '"tng-inline-message tng-message--" + severity()',
+    '[attr.role]': 'role()',
+  },
+  template: `
+    <svg class="tng-inline-message__icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="path()" /></svg>
+    <span>{{ text() }}<ng-content /></span>
+  `,
+})
+export class TngInlineMessage {
+  readonly severity = input<TngMessageSeverity>('error');
+  readonly text = input('');
+
+  protected readonly path = computed(() => ICONS[this.severity()]);
+  protected readonly role = computed(() => (this.severity() === 'error' || this.severity() === 'warn' ? 'alert' : 'status'));
+}

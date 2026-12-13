@@ -1,0 +1,36 @@
+.tng-popover-host {
+  display: none;
+}
+
+.tng-popover {
+  position: relative;
+  box-sizing: border-box;
+  max-width: calc(100vw - 1rem);
+  max-height: min(70dvh, 32rem);
+  overflow: auto;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  box-shadow:
+    0 14px 36px rgba(2, 6, 23, 0.24),
+    0 0 0 1px color-mix(in srgb, var(--tng-text) 5%, transparent);
+  outline: none;
+  animation: tng-popover-in 140ms ease-out;
+}
+
+@keyframes tng-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-popover {
+    animation: none;
+  }
+}

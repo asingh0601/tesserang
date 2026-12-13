@@ -1,0 +1,128 @@
+.tng-input-number {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+
+  &.tng-fluid {
+    display: flex;
+    width: 100%;
+  }
+
+  &__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--tng-border);
+    background: var(--tng-surface-raised);
+    color: var(--tng-text-muted);
+    cursor: pointer;
+    font: inherit;
+    transition:
+      background-color var(--tng-transition),
+      color var(--tng-transition),
+      border-color var(--tng-transition);
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tng-primary) 12%, var(--tng-surface-raised));
+      color: var(--tng-primary);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &--stacked &__input {
+    padding-right: 2.5rem;
+  }
+
+  &__group {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    display: flex;
+    flex-direction: column;
+    width: 2rem;
+    border-radius: 0 calc(var(--tng-radius) - 1px) calc(var(--tng-radius) - 1px) 0;
+    overflow: hidden;
+
+    .tng-input-number__btn {
+      flex: 1 1 50%;
+      border-width: 0 0 0 1px;
+      border-radius: 0;
+
+      & + .tng-input-number__btn {
+        border-top-width: 1px;
+      }
+    }
+  }
+
+  &--horizontal {
+    .tng-input-number__input {
+      text-align: center;
+      border-radius: 0;
+    }
+    .tng-input-number__btn {
+      width: var(--tng-control-height);
+    }
+    .tng-input-number__btn--dec {
+      border-radius: var(--tng-radius) 0 0 var(--tng-radius);
+      border-right-width: 0;
+    }
+    .tng-input-number__btn--inc {
+      border-radius: 0 var(--tng-radius) var(--tng-radius) 0;
+      border-left-width: 0;
+    }
+  }
+
+  &--vertical {
+    flex-direction: column;
+    align-items: stretch;
+    width: 6rem;
+
+    .tng-input-number__input {
+      text-align: center;
+      border-radius: 0;
+    }
+    .tng-input-number__btn {
+      height: 2.25rem;
+    }
+    .tng-input-number__btn--inc {
+      border-radius: var(--tng-radius) var(--tng-radius) 0 0;
+      border-bottom-width: 0;
+    }
+    .tng-input-number__btn--dec {
+      border-radius: 0 0 var(--tng-radius) var(--tng-radius);
+      border-top-width: 0;
+    }
+  }
+
+  &.tng-disabled {
+    opacity: 0.55;
+  }
+}

@@ -1,0 +1,142 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-right: 0.5rem;
+  color: var(--tng-text);
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+
+  &__name b {
+    color: var(--tng-primary);
+    font-weight: 800;
+  }
+}
+
+.topnav {
+  display: flex;
+  gap: 0.15rem;
+
+  a {
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    color: var(--tng-text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--tng-surface-raised);
+      color: var(--tng-text);
+    }
+
+    &.is-active {
+      color: var(--tng-primary);
+    }
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.badge-preview {
+  margin-right: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--tng-primary) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tng-primary) 10%, transparent);
+  color: var(--tng-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: 3rem;
+  max-width: 80rem;
+  padding: 2rem 2rem 4rem;
+  margin: 0 auto;
+
+  &--home {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+}
+
+.doc {
+  min-width: 0;
+}
+
+.aside {
+  min-width: 0;
+}
+
+.show-sm {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .topnav,
+  .hide-md {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .brand__name {
+    display: none;
+  }
+
+  .page {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .page--home {
+    padding: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .hide-sm,
+  .badge-preview {
+    display: none;
+  }
+
+  .show-sm {
+    display: inline-flex;
+  }
+}
+
+.tng-footer nav[links] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+
+  a {
+    color: var(--tng-text-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--tng-primary);
+    }
+  }
+}

@@ -1,0 +1,104 @@
+.tng-panel {
+  display: block;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius) var(--tng-radius) 0 0;
+    background: var(--tng-surface-raised);
+  }
+  &--collapsed &__header {
+    border-bottom-color: transparent;
+    border-radius: var(--tng-radius);
+  }
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+  }
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    &:empty {
+      display: none;
+    }
+  }
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+    transition: background-color var(--tng-transition);
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-primary) 12%, transparent);
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform var(--tng-transition);
+    }
+  }
+  &--collapsed &__toggle svg {
+    transform: rotate(-90deg);
+  }
+  &__region {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 200ms ease;
+  }
+  &--collapsed &__region {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 200ms ease,
+      visibility 0s linear 200ms;
+  }
+  &__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+  &__body {
+    padding: 1rem;
+  }
+  &__footer {
+    padding: 0.7rem 1rem;
+    border-top: 1px solid var(--tng-border);
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-panel__region,
+  .tng-panel__toggle svg {
+    transition: none !important;
+  }
+}

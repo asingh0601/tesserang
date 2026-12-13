@@ -1,0 +1,44 @@
+.tng-confirm-popup-host {
+  display: none;
+}
+
+.tng-confirm-popup {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  box-shadow:
+    0 14px 36px rgba(2, 6, 23, 0.24),
+    0 0 0 1px color-mix(in srgb, var(--tng-text) 5%, transparent);
+  animation: tng-confirm-popup-in 120ms ease-out;
+
+  &__message {
+    margin: 0 0 0.8rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}
+
+@keyframes tng-confirm-popup-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-confirm-popup {
+    animation: none;
+  }
+}

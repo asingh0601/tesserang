@@ -1,0 +1,55 @@
+.tng-input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+
+  > .tng-inputtext,
+  > .tng-input-number,
+  > .tng-password,
+  > .tng-input-mask {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+
+  > :not(:first-child):not(:last-child) {
+    border-radius: 0;
+  }
+  > :first-child:not(:last-child),
+  > :first-child:not(:last-child) .tng-inputtext {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  > :last-child:not(:first-child),
+  > :last-child:not(:first-child) .tng-inputtext {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  > * + * {
+    margin-left: -1px;
+  }
+  > .tng-inputtext:focus {
+    position: relative;
+    z-index: 1;
+  }
+  > .tng-input-number .tng-inputtext,
+  > .tng-password .tng-inputtext,
+  > .tng-input-mask .tng-inputtext {
+    border-radius: inherit;
+  }
+}
+
+.tng-input-group-addon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  min-width: var(--tng-control-height);
+  padding: 0 0.75rem;
+  border: 1px solid var(--tng-border);
+  background: var(--tng-surface-raised);
+  color: var(--tng-text-muted);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+}

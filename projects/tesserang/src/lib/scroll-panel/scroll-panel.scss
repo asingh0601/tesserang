@@ -1,0 +1,90 @@
+.tng-scroll-panel {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__viewport {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: inset 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+  &__content {
+    min-width: min-content;
+  }
+  &__track {
+    position: absolute;
+    z-index: 2;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text) 6%, transparent);
+    transition: opacity 160ms ease;
+
+    &--y {
+      top: 2px;
+      right: 2px;
+      bottom: 2px;
+      width: 8px;
+    }
+    &--x {
+      left: 2px;
+      right: 2px;
+      bottom: 2px;
+      height: 8px;
+    }
+  }
+  // With both bars, keep the vertical one clear of the horizontal.
+  &__track--y:has(~ .tng-scroll-panel__track--x) {
+    bottom: 12px;
+  }
+  &__track--x {
+    right: 12px;
+  }
+  &__thumb {
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--tng-text) 32%, transparent);
+    cursor: grab;
+    touch-action: none;
+    transition: background-color var(--tng-transition);
+
+    &:hover,
+    &--drag {
+      background: var(--tng-primary);
+    }
+    &--drag {
+      cursor: grabbing;
+    }
+  }
+  &__track--y &__thumb {
+    width: 100%;
+  }
+  &__track--x &__thumb {
+    height: 100%;
+  }
+
+  &--auto-hide &__track {
+    opacity: 0;
+  }
+  &--auto-hide:hover &__track,
+  &--auto-hide:focus-within &__track {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-scroll-panel__track,
+  .tng-scroll-panel__thumb {
+    transition: none;
+  }
+}

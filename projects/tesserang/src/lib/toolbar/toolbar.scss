@@ -1,0 +1,37 @@
+.tng-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface-raised);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__start,
+  &__center,
+  &__end {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+    &:empty {
+      display: none;
+    }
+  }
+  &__start {
+    flex: 1 1 auto;
+  }
+  &__center {
+    justify-content: center;
+  }
+  &__end {
+    margin-left: auto;
+    justify-content: flex-end;
+  }
+}

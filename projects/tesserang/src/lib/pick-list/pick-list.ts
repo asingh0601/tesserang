@@ -1,0 +1,164 @@
+import { ChangeDetectionStrategy, Component, contentChild, input, model, output, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { TngListBox, TngListDrop } from '../order-list/list-box';
+import { tngUid } from '../overlay/overlay';
+
+/**
+ * Two lists with items moved between them: select items and use the buttons (move selected, move all),
+ * double-click or press Enter on an item, or drag it across. Two way bind `source` and `target`.
+ * Supply `<ng-template #item let-item>` to draw an item.
+ */
+@Component({
+  selector: 'tng-pick-list',
+  imports: [TngListBox],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: { class: 'tng-pick' },
+  template: `
+    <div class="tng-pick__panel">
+      @if (sourceHeader()) {
+        <div class="tng-pick__header">{{ sourceHeader() }} <span class="tng-pick__count">{{ source().length }}</span></div>
+      }
+      <tng-list-box
+        class="tng-pick__list"
+        [style.height]="height()"
+        [items]="source()"
+        [(selection)]="sourceSelection"
+        [field]="field()"
+        [ariaLabel]="sourceHeader() || 'Source'"
+        [emptyMessage]="emptyMessage()"
+        [itemTpl]="itemTpl()"
+        [draggable]="dragdrop()"
+        [group]="uid + '-s'"
+        [acceptFrom]="[uid + '-t']"
+        (dropped)="onDrop('source', $event)"
+        (activated)="moveOne($event, 'target')"
+      />
+    </div>
+    <div class="tng-pick__controls" role="group" [attr.aria-label]="controlsLabel()">
+      <button type="button" class="tng-pick__btn" [disabled]="!sourceSelection().length" [attr.aria-label]="labels().toTarget" [title]="labels().toTarget" (click)="moveSelected('target')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+      <button type="button" class="tng-pick__btn" [disabled]="!source().length" [attr.aria-label]="labels().allToTarget" [title]="labels().allToTarget" (click)="moveAll('target')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6" /></svg>
+      </button>
+      <button type="button" class="tng-pick__btn" [disabled]="!targetSelection().length" [attr.aria-label]="labels().toSource" [title]="labels().toSource" (click)="moveSelected('source')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <button type="button" class="tng-pick__btn" [disabled]="!target().length" [attr.aria-label]="labels().allToSource" [title]="labels().allToSource" (click)="moveAll('source')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6" /></svg>
+      </button>
+    </div>
+    <div class="tng-pick__panel">
+      @if (targetHeader()) {
+        <div class="tng-pick__header">{{ targetHeader() }} <span class="tng-pick__count">{{ target().length }}</span></div>
+      }
+      <tng-list-box
+        class="tng-pick__list"
+        [style.height]="height()"
+        [items]="target()"
+        [(selection)]="targetSelection"
+        [field]="field()"
+        [ariaLabel]="targetHeader() || 'Target'"
+        [emptyMessage]="emptyMessage()"
+        [itemTpl]="itemTpl()"
+        [draggable]="dragdrop()"
+        [group]="uid + '-t'"
+        [acceptFrom]="[uid + '-s']"
+        (dropped)="onDrop('target', $event)"
+        (activated)="moveOne($event, 'source')"
+      />
+    </div>
+  `,
+  styles: `
+    .tng-pick { display: flex; gap: 0.75rem; align-items: stretch; color: var(--tng-text); font-family: var(--tng-font); }
+    .tng-pick__panel { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--tng-border); border-radius: var(--tng-radius); background: var(--tng-surface); }
+    .tng-pick__header { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--tng-border); background: var(--tng-surface-raised); font-weight: 700; font-size: 0.875rem; }
+    .tng-pick__count { padding: 0 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--tng-primary) 15%, transparent); color: var(--tng-primary); font-size: 0.75rem; font-weight: 700; }
+    .tng-pick__list { overflow: auto; }
+    .tng-pick__controls { display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; }
+    .tng-pick__btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 2.3rem; height: 2.3rem; padding: 0; border: 1px solid var(--tng-border);
+      border-radius: var(--tng-radius-sm); background: var(--tng-surface); color: var(--tng-text); cursor: pointer; transition: background var(--tng-transition), border-color var(--tng-transition);
+    }
+    .tng-pick__btn:hover:not(:disabled) { background: var(--tng-surface-raised); border-color: var(--tng-border-strong); }
+    .tng-pick__btn:focus-visible { outline: 2px solid var(--tng-primary); outline-offset: 2px; box-shadow: 0 0 0 4px var(--tng-focus-ring); }
+    .tng-pick__btn:disabled { opacity: 0.4; cursor: default; }
+    @media (max-width: 640px) {
+      .tng-pick { flex-direction: column; }
+      .tng-pick__controls { flex-direction: row; justify-content: center; }
+      .tng-pick__btn svg { transform: rotate(90deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .tng-pick__btn { transition: none; } }
+  `,
+})
+export class TngPickList {
+  protected readonly uid = tngUid('tng-pick');
+
+  readonly source = model<unknown[]>([]);
+  readonly target = model<unknown[]>([]);
+  readonly field = input('');
+  readonly sourceHeader = input('');
+  readonly targetHeader = input('');
+  readonly emptyMessage = input('No items');
+  readonly height = input('16rem');
+  readonly dragdrop = input(true);
+  readonly controlsLabel = input('Move items');
+  readonly labels = input({ toTarget: 'Move selected to target', allToTarget: 'Move all to target', toSource: 'Move selected to source', allToSource: 'Move all to source' });
+
+  /** Items that were moved, and where to. */
+  readonly moved = output<{ items: unknown[]; to: 'source' | 'target' }>();
+
+  readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
+
+  protected readonly sourceSelection = model<unknown[]>([]);
+  protected readonly targetSelection = model<unknown[]>([]);
+
+  moveSelected(to: 'source' | 'target'): void {
+    const from = to === 'target' ? this.sourceSelection() : this.targetSelection();
+    this.transfer(from, to);
+  }
+
+  moveAll(to: 'source' | 'target'): void {
+    this.transfer([...(to === 'target' ? this.source() : this.target())], to);
+  }
+
+  protected moveOne(item: unknown, to: 'source' | 'target'): void {
+    this.transfer([item], to);
+  }
+
+  private transfer(items: unknown[], to: 'source' | 'target', at?: number): void {
+    if (!items.length) return;
+    const set = new Set(items);
+    const from = to === 'target' ? this.source() : this.target();
+    const dest = to === 'target' ? this.target() : this.source();
+    const next = [...dest];
+    next.splice(at ?? next.length, 0, ...from.filter((x) => set.has(x)));
+    const remaining = from.filter((x) => !set.has(x));
+    if (to === 'target') {
+      this.source.set(remaining);
+      this.target.set(next);
+    } else {
+      this.target.set(remaining);
+      this.source.set(next);
+    }
+    this.sourceSelection.update((s) => s.filter((x) => !set.has(x)));
+    this.targetSelection.update((s) => s.filter((x) => !set.has(x)));
+    this.moved.emit({ items, to });
+  }
+
+  protected onDrop(side: 'source' | 'target', d: TngListDrop): void {
+    const fromSide = d.fromGroup.endsWith('-s') ? 'source' : 'target';
+    const own = side === 'source' ? this.source() : this.target();
+    if (fromSide === side) {
+      // Reorder inside the same list.
+      const moved = d.fromIndices.map((i) => own[i]);
+      const before = d.fromIndices.filter((i) => i < d.toIndex).length;
+      const rest = own.filter((_, i) => !d.fromIndices.includes(i));
+      rest.splice(d.toIndex - before, 0, ...moved);
+      (side === 'source' ? this.source : this.target).set(rest);
+      return;
+    }
+    const other = fromSide === 'source' ? this.source() : this.target();
+    this.transfer(d.fromIndices.map((i) => other[i]), side, d.toIndex);
+  }
+}

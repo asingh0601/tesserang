@@ -1,0 +1,41 @@
+.tng-icon-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+
+  > .tng-inputtext {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &:has(.tng-input-icon--start) .tng-inputtext {
+    padding-left: 2.4rem;
+  }
+  &:has(.tng-input-icon--end) .tng-inputtext {
+    padding-right: 2.4rem;
+  }
+}
+
+.tng-input-icon {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  transform: translateY(-50%);
+  color: var(--tng-text-muted);
+  pointer-events: none;
+
+  &--start {
+    left: 0.8rem;
+  }
+  &--end {
+    right: 0.8rem;
+  }
+
+  .tng-icon svg,
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}

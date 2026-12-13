@@ -1,0 +1,66 @@
+.tng-block-ui {
+  position: relative;
+  display: block;
+
+  &__cover {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--tng-bg) 62%, transparent);
+    color: var(--tng-text);
+    font-family: var(--tng-font);
+    font-size: var(--tng-font-size);
+    cursor: progress;
+    animation: tng-block-ui-in 140ms ease-out;
+
+    &--full {
+      position: fixed;
+      z-index: 1500;
+    }
+  }
+  &__spinner {
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid color-mix(in srgb, var(--tng-primary) 25%, transparent);
+    border-top-color: var(--tng-primary);
+    border-radius: 50%;
+    animation: tng-block-ui-spin 700ms linear infinite;
+  }
+  &__message {
+    font-weight: 600;
+  }
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@keyframes tng-block-ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tng-block-ui-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-block-ui__spinner {
+    animation-duration: 2.4s;
+  }
+  .tng-block-ui__cover {
+    animation: none;
+  }
+}

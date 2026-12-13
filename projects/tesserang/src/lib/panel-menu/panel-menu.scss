@@ -1,0 +1,109 @@
+.tng-panel-menu {
+  display: block;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__list,
+  &__group {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__group {
+    animation: tng-panel-menu-in 140ms ease-out;
+  }
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  &__node--top {
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    overflow: hidden;
+  }
+  &__sep {
+    height: 1px;
+    margin: 0.3rem 0.2rem;
+    background: var(--tng-border);
+  }
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    width: 100%;
+    padding-block: 0.6rem;
+    padding-inline-end: 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--tng-transition);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tng-primary) 10%, transparent);
+    }
+    &:focus-visible {
+      outline: 0;
+      background: color-mix(in srgb, var(--tng-primary) 14%, transparent);
+      box-shadow: inset 0 0 0 2px var(--tng-focus-ring);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    &--danger {
+      color: var(--tng-danger);
+    }
+  }
+  &__node--top > &__row {
+    font-weight: 600;
+  }
+  &__icon {
+    display: inline-flex;
+    width: 1.15rem;
+    flex: none;
+    justify-content: center;
+    color: var(--tng-text-muted);
+    &:empty {
+      display: none;
+    }
+  }
+  &__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__chev {
+    flex: none;
+    color: var(--tng-text-muted);
+    transition: transform var(--tng-transition);
+  }
+  &__row--open &__chev {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes tng-panel-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-panel-menu__group {
+    animation: none;
+  }
+  .tng-panel-menu__chev {
+    transition: none;
+  }
+}

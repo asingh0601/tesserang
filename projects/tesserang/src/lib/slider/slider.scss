@@ -1,0 +1,106 @@
+.tng-slider {
+  --tng-slider-thickness: 0.375rem;
+  --tng-slider-handle: 1.125rem;
+  display: block;
+  box-sizing: border-box;
+  min-width: 10rem;
+  padding: calc(var(--tng-slider-handle) / 2) calc(var(--tng-slider-handle) / 2);
+  touch-action: none;
+
+  &.tng-fluid {
+    width: 100%;
+  }
+
+  &__track {
+    position: relative;
+    height: var(--tng-slider-thickness);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text) 16%, var(--tng-surface));
+    cursor: pointer;
+    // Larger hit area for touch.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -0.6rem 0;
+    }
+  }
+
+  &__fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: inherit;
+    background: var(--tng-primary);
+  }
+
+  &__handle {
+    position: absolute;
+    top: 50%;
+    width: var(--tng-slider-handle);
+    height: var(--tng-slider-handle);
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid var(--tng-primary);
+    background: var(--tng-surface);
+    cursor: grab;
+    outline: none;
+    transition: box-shadow var(--tng-transition), transform var(--tng-transition);
+
+    &:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+    &:focus-visible,
+    &--active {
+      box-shadow: 0 0 0 4px var(--tng-focus-ring);
+    }
+  }
+
+  &--vertical {
+    min-width: 0;
+    height: 10rem;
+    display: inline-block;
+    .tng-slider__track {
+      width: var(--tng-slider-thickness);
+      height: 100%;
+      &::before {
+        inset: 0 -0.6rem;
+      }
+    }
+    .tng-slider__fill {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: auto;
+    }
+    .tng-slider__handle {
+      top: auto;
+      left: 50%;
+      transform: translate(-50%, 50%);
+      &:hover {
+        transform: translate(-50%, 50%) scale(1.1);
+      }
+    }
+  }
+
+  &.tng-invalid &__fill {
+    background: var(--tng-danger);
+  }
+  &.tng-invalid &__handle {
+    border-color: var(--tng-danger);
+  }
+
+  &.tng-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    .tng-slider__track {
+      cursor: not-allowed;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-slider__handle {
+    transition: none;
+  }
+}

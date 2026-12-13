@@ -1,0 +1,140 @@
+.tng-dock {
+  --tng-dock-size: 48px;
+  display: inline-block;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__list {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+    border: 1px solid var(--tng-border);
+    border-radius: calc(var(--tng-radius) * 2);
+    background: color-mix(in srgb, var(--tng-surface) 82%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.16);
+  }
+  &--left &__list,
+  &--right &__list {
+    flex-direction: column;
+  }
+  &__li {
+    --tng-dock-scale: 1;
+    --tng-dock-shift: 0px;
+    position: relative;
+    width: var(--tng-dock-size);
+    height: var(--tng-dock-size);
+    flex: none;
+    transform: translateX(var(--tng-dock-shift)) scale(var(--tng-dock-scale));
+    transform-origin: 50% 100%;
+    transition: transform 70ms linear;
+  }
+  &--top &__li {
+    transform-origin: 50% 0;
+  }
+  &--left &__li {
+    transform: translateY(var(--tng-dock-shift)) scale(var(--tng-dock-scale));
+    transform-origin: 0 50%;
+  }
+  &--right &__li {
+    transform: translateY(var(--tng-dock-shift)) scale(var(--tng-dock-scale));
+    transform-origin: 100% 50%;
+  }
+  &__sep {
+    display: block;
+    width: 1px;
+    height: 100%;
+    margin: 0 auto;
+    background: var(--tng-border-strong);
+  }
+  &--left &__sep,
+  &--right &__sep {
+    width: 100%;
+    height: 1px;
+    margin: auto 0;
+  }
+  &__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface-raised);
+    color: var(--tng-text);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    // Label bubble, on the side away from the screen edge.
+    &::after {
+      content: attr(data-label);
+      position: absolute;
+      bottom: calc(100% + 0.5rem);
+      left: 50%;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--tng-radius-sm);
+      background: var(--tng-text);
+      color: var(--tng-bg);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-50%);
+      transition: opacity var(--tng-transition);
+      z-index: 2;
+    }
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+    }
+  }
+  &--top &__item::after {
+    bottom: auto;
+    top: calc(100% + 0.5rem);
+  }
+  &--left &__item::after {
+    bottom: auto;
+    top: 50%;
+    left: calc(100% + 0.5rem);
+    transform: translateY(-50%);
+  }
+  &--right &__item::after {
+    bottom: auto;
+    top: 50%;
+    left: auto;
+    right: calc(100% + 0.5rem);
+    transform: translateY(-50%);
+  }
+  &__icon.tng-icon {
+    width: 52%;
+    height: 52%;
+  }
+  &__img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-dock__li,
+  .tng-dock__item::after {
+    transition: none;
+  }
+}

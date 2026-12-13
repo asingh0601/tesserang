@@ -1,0 +1,25 @@
+.tng-skeleton {
+  display: block;
+  background: color-mix(in srgb, var(--tng-text) 10%, transparent);
+  border-radius: var(--tng-radius-sm);
+  animation: tng-skeleton-pulse 1.4s ease-in-out infinite;
+
+  &--circle {
+    border-radius: 50%;
+  }
+  &--none {
+    animation: none;
+  }
+}
+
+@keyframes tng-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-skeleton {
+    animation: none;
+  }
+}

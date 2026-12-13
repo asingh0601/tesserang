@@ -1,0 +1,51 @@
+<tng-app-shell [class.is-home]="home()">
+  <tng-header>
+    <a start class="brand" routerLink="/">
+      <web-logo-mark />
+      <span class="brand__name">Tessera<b>NG</b></span>
+    </a>
+    <nav start class="topnav" aria-label="Primary">
+      <a routerLink="/components" routerLinkActive="is-active">Components</a>
+      <a routerLink="/shell" routerLinkActive="is-active">App shell</a>
+      <a routerLink="/theming" routerLinkActive="is-active">Theming</a>
+    </nav>
+
+    <tng-search [items]="searchItems" placeholder="Search docs  ( / )" />
+
+    <div end class="tools">
+      <tng-text-zoom class="hide-md" />
+      <tng-language-switcher [languages]="languages" [(value)]="language" />
+      <tng-theme-changer />
+      <tng-color-mode-switch class="hide-sm" />
+      <tng-color-mode-switch variant="button" class="show-sm" />
+      <tng-notification-bell [items]="notifications()" (itemClicked)="read($event)" (markAllRead)="markAllRead()" />
+    </div>
+  </tng-header>
+
+  @if (!home()) {
+    <tng-sidebar [items]="nav" [filterable]="true" variant="rail" />
+  }
+
+  <tng-body fluid>
+    <div class="page" [class.page--home]="home()">
+      <article class="doc" [class.doc--home]="home()">
+        @if (!home()) {
+          <web-crumbs />
+        }
+        <router-outlet />
+      </article>
+      @if (!home()) {
+        <aside class="aside"><web-toc /></aside>
+      }
+    </div>
+  </tng-body>
+
+  <tng-footer>
+    <span>© {{ year }} TesseraNG. An Angular UI suite built from tiles.</span>
+    <nav links>
+      <a routerLink="/components">Components</a>
+      <a routerLink="/theming">Theming</a>
+      <a routerLink="/shell">App shell</a>
+    </nav>
+  </tng-footer>
+</tng-app-shell>

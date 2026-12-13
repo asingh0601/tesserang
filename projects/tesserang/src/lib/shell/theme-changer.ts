@@ -1,0 +1,106 @@
+import { ChangeDetectionStrategy, Component, inject, input, ViewEncapsulation } from '@angular/core';
+import { TngTheme } from '../theme/theme.service';
+import { TngIcon } from './icon';
+import { TngPopup } from './popup';
+
+export interface TngThemeChoice {
+  name: string;
+  color: string;
+}
+
+/** Accent colours, each dark enough to carry white button text. */
+export const TNG_DEFAULT_THEMES: TngThemeChoice[] = [
+  { name: 'Navy', color: '#1e3a8a' },
+  { name: 'Indigo', color: '#4338ca' },
+  { name: 'Ocean', color: '#0369a1' },
+  { name: 'Teal', color: '#0d9488' },
+  { name: 'Forest', color: '#15803d' },
+  { name: 'Claret', color: '#9f1239' },
+  { name: 'Violet', color: '#7c3aed' },
+  { name: 'Umber', color: '#92400e' },
+];
+
+/** A palette button that re-brands the whole app and remembers the choice. */
+@Component({
+  selector: 'tng-theme-changer',
+  imports: [TngIcon, TngPopup],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: { class: 'tng-themechanger' },
+  template: `
+    <tng-popup #p>
+      <button trigger type="button" class="tng-iconbtn" aria-haspopup="true" [attr.aria-expanded]="p.open()" [attr.aria-label]="label()" [title]="label()">
+        <tng-icon name="palette" />
+      </button>
+      <div class="tng-themechanger__panel">
+        <p class="tng-themechanger__title">{{ label() }}</p>
+        <div class="tng-themechanger__grid" role="radiogroup" [attr.aria-label]="label()">
+          @for (t of themes(); track t.name) {
+            <button
+              type="button"
+              class="tng-themechanger__swatch"
+              role="radio"
+              [attr.aria-checked]="isCurrent(t)"
+              [attr.aria-label]="t.name"
+              [title]="t.name"
+              [style.background]="t.color"
+              (click)="pick(t)"
+            >
+              @if (isCurrent(t)) {
+                <tng-icon name="check" />
+              }
+            </button>
+          }
+        </div>
+      </div>
+    </tng-popup>
+  `,
+  styles: `
+    .tng-themechanger__panel {
+      padding: 0.75rem;
+      width: 13rem;
+    }
+    .tng-themechanger__title {
+      margin: 0 0 0.6rem;
+      color: var(--tng-text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tng-themechanger__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+    .tng-themechanger__swatch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1;
+      border: 2px solid var(--tng-border);
+      border-radius: 50%;
+      color: #fff;
+      cursor: pointer;
+    }
+    .tng-themechanger__swatch[aria-checked='true'] {
+      border-color: var(--tng-text);
+    }
+    .tng-themechanger__swatch:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  `,
+})
+export class TngThemeChanger {
+  protected readonly theme = inject(TngTheme);
+
+  readonly themes = input<TngThemeChoice[]>(TNG_DEFAULT_THEMES);
+  readonly label = input('Theme colour');
+
+  protected isCurrent(t: TngThemeChoice): boolean {
+    return (this.theme.brand() ?? this.themes()[0]?.color)?.toLowerCase() === t.color.toLowerCase();
+  }
+
+  protected pick(t: TngThemeChoice): void {
+    this.theme.setBrand(t.color);
+  }
+}

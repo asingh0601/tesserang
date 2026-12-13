@@ -1,0 +1,81 @@
+.tng-float-label {
+  position: relative;
+  display: block;
+
+  > .tng-inputtext,
+  > .tng-input-number,
+  > .tng-input-mask,
+  > .tng-password,
+  > .tng-icon-field {
+    width: 100%;
+  }
+
+  > label {
+    position: absolute;
+    top: calc(var(--tng-control-height) / 2);
+    left: 0.75rem;
+    z-index: 1;
+    max-width: calc(100% - 1.5rem);
+    margin: 0;
+    transform: translateY(-50%);
+    overflow: hidden;
+    color: var(--tng-text-muted);
+    font-family: var(--tng-font);
+    font-size: var(--tng-font-size);
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+      top var(--tng-transition),
+      font-size var(--tng-transition),
+      color var(--tng-transition),
+      transform var(--tng-transition);
+  }
+
+  // a textarea starts its label at the first line
+  &:has(> textarea) > label {
+    top: 1.25rem;
+  }
+
+  // ----- over (default): label floats above the box, inside the control's top padding
+  &--over:has(:focus-within, .tng-filled) > label {
+    top: -0.55rem;
+    left: 0.6rem;
+    padding: 0 0.3rem;
+    background: var(--tng-surface);
+    color: var(--tng-primary);
+    font-size: 0.75rem;
+  }
+  &--over:has(.tng-filled:not(:focus-within)) > label {
+    color: var(--tng-text-muted);
+  }
+
+  // ----- in: label moves to the top inside the box and the text drops down
+  &--in > .tng-inputtext,
+  &--in > .tng-password > .tng-inputtext,
+  &--in > .tng-input-number .tng-inputtext {
+    padding-top: 1rem;
+  }
+  &--in:has(:focus-within, .tng-filled) > label {
+    top: 0.65rem;
+    font-size: 0.7rem;
+    color: var(--tng-primary);
+  }
+  &--in:has(.tng-filled:not(:focus-within)) > label {
+    color: var(--tng-text-muted);
+  }
+
+  // ----- on: label sits on the top border with the surface colour behind it
+  &--on:has(:focus-within, .tng-filled) > label {
+    top: 0;
+    left: 0.6rem;
+    padding: 0 0.3rem;
+    background: var(--tng-surface);
+    font-size: 0.75rem;
+    color: var(--tng-primary);
+  }
+  &--on:has(.tng-filled:not(:focus-within)) > label {
+    color: var(--tng-text-muted);
+  }
+}

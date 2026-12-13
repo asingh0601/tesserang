@@ -1,0 +1,59 @@
+.tng-switch {
+  position: relative;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 1.4rem;
+  flex: none;
+  vertical-align: middle;
+
+  &__input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &__track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text-muted) 45%, var(--tng-surface));
+    transition:
+      background-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+  }
+
+  &__handle {
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: transform var(--tng-transition);
+  }
+
+  &__input:focus-visible + &__track {
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+
+  &--checked &__track {
+    background: var(--tng-primary);
+  }
+
+  &--checked &__handle {
+    transform: translateX(1.1rem);
+  }
+
+  &.tng-disabled {
+    opacity: 0.5;
+    .tng-switch__input {
+      cursor: not-allowed;
+    }
+  }
+}

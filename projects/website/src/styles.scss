@@ -1,0 +1,133 @@
+@use '../../tesserang/src/styles';
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tng-bg);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--tng-primary) 30%, transparent);
+}
+
+// ---- docs typography ----
+.doc:not(.doc--home) {
+  h1 {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  h2 {
+    margin: 2.75rem 0 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--tng-border);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    max-width: 44rem;
+    margin: 0 0 1.5rem;
+    color: var(--tng-text-muted);
+    font-size: 1.075rem;
+    line-height: 1.7;
+  }
+
+  .muted {
+    color: var(--tng-text-muted);
+  }
+
+  code {
+    padding: 0.1rem 0.4rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--tng-primary) 11%, var(--tng-surface-raised));
+    color: var(--tng-primary);
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 0.85em;
+  }
+
+  table:not(.tng-grid__table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--tng-border);
+    border-radius: 12px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--tng-surface);
+    font-size: 0.875rem;
+
+    th,
+    td {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--tng-border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--tng-surface-raised);
+      color: var(--tng-text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:first-child {
+      color: var(--tng-primary);
+      font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+  }
+}
+
+// the docs pages bring their own page padding
+tng-app-shell .tng-body.tng-body {
+  padding: 0;
+  max-width: none;
+}
+
+// docs tables: rounded, striped header, hover rows
+.doc:not(.doc--home) table:not(.tng-grid__table) {
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+  th {
+    padding: 0.7rem 1.1rem;
+    letter-spacing: 0.06em;
+  }
+
+  td {
+    padding: 0.75rem 1.1rem;
+    color: var(--tng-text);
+  }
+
+  td:nth-child(2) {
+    color: var(--tng-text-muted);
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 0.8125rem;
+  }
+
+  tbody tr:hover td {
+    background: color-mix(in srgb, var(--tng-primary) 5%, var(--tng-surface));
+  }
+}

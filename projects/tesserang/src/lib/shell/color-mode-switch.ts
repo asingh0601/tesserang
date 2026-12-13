@@ -1,0 +1,99 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { TngMode, TngTheme } from '../theme/theme.service';
+import { TngIcon } from './icon';
+
+/**
+ * Light, dark or system. `variant="segmented"` shows all three; `variant="button"` is one
+ * button that cycles through them.
+ */
+@Component({
+  selector: 'tng-color-mode-switch',
+  imports: [TngIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: { class: 'tng-modeswitch' },
+  template: `
+    @if (variant() === 'button') {
+      <button type="button" class="tng-iconbtn" [attr.aria-label]="label() + ': ' + theme.mode()" (click)="cycle()">
+        <tng-icon [name]="icon(theme.mode())" />
+      </button>
+    } @else {
+      <div class="tng-modeswitch__group" role="radiogroup" [attr.aria-label]="label()">
+        @for (m of modes; track m) {
+          <button
+            type="button"
+            class="tng-modeswitch__opt"
+            role="radio"
+            [attr.aria-checked]="theme.mode() === m"
+            [attr.aria-label]="texts()[m]"
+            [title]="texts()[m]"
+            (click)="theme.set(m)"
+          >
+            <tng-icon [name]="icon(m)" />
+          </button>
+        }
+      </div>
+    }
+  `,
+  styles: `
+    .tng-modeswitch__group {
+      display: inline-flex;
+      padding: 2px;
+      border: 1px solid var(--tng-border);
+      border-radius: 999px;
+      background: var(--tng-surface);
+    }
+    .tng-modeswitch__opt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.9rem;
+      height: 1.9rem;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--tng-text-muted);
+      cursor: pointer;
+    }
+    .tng-modeswitch__opt:hover {
+      color: var(--tng-text);
+    }
+    .tng-modeswitch__opt[aria-checked='true'] {
+      background: var(--tng-primary);
+      color: var(--tng-on-primary);
+    }
+    .tng-modeswitch__opt:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    .tng-modeswitch__opt .tng-icon {
+      width: 1rem;
+      height: 1rem;
+    }
+  `,
+})
+export class TngColorModeSwitch {
+  protected readonly theme = inject(TngTheme);
+  protected readonly modes: TngMode[] = ['light', 'system', 'dark'];
+
+  readonly variant = input<'segmented' | 'button'>('segmented');
+  readonly label = input('Appearance');
+  readonly lightLabel = input('Light');
+  readonly systemLabel = input('System');
+  readonly darkLabel = input('Dark');
+
+  protected readonly texts = computed<Record<TngMode, string>>(() => ({
+    light: this.lightLabel(),
+    system: this.systemLabel(),
+    dark: this.darkLabel(),
+  }));
+
+  protected icon(m: TngMode): string {
+    return m === 'light' ? 'sun' : m === 'dark' ? 'moon' : 'monitor';
+  }
+
+  protected cycle(): void {
+    const next: Record<TngMode, TngMode> = { light: 'dark', dark: 'system', system: 'light' };
+    this.theme.set(next[this.theme.mode()]);
+  }
+}

@@ -1,0 +1,93 @@
+.tng-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--tng-control-height);
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--tng-radius);
+  font: inherit;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--tng-transition),
+    border-color var(--tng-transition),
+    box-shadow var(--tng-transition);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+
+  &:disabled,
+  &[aria-busy='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--sm {
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  &--lg {
+    min-height: 3rem;
+    padding: 0 1.4rem;
+    font-size: 1rem;
+  }
+
+  &--solid {
+    background: var(--tng-primary);
+    color: var(--tng-on-primary);
+    &:hover:not(:disabled) {
+      background: var(--tng-primary-hover);
+    }
+  }
+
+  &--outline {
+    background: transparent;
+    border-color: var(--tng-border);
+    color: var(--tng-text);
+    &:hover:not(:disabled) {
+      background: var(--tng-surface-raised);
+      border-color: var(--tng-primary);
+    }
+  }
+
+  &--text {
+    background: transparent;
+    color: var(--tng-primary);
+    &:hover:not(:disabled) {
+      background: var(--tng-surface-raised);
+    }
+  }
+
+  &--danger {
+    background: var(--tng-danger);
+    color: #fff;
+    &:hover:not(:disabled) {
+      filter: brightness(0.92);
+    }
+  }
+
+  &__spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: tng-spin 0.7s linear infinite;
+  }
+}
+
+@keyframes tng-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
