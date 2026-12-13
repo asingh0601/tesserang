@@ -57,8 +57,8 @@
     "save": "dependencies"
   },
   "bin": {
-    "tesserang": "./mcp/server.mjs",
-    "tesserang-mcp": "./mcp/server.mjs"
+    "tesserang": "mcp/server.mjs",
+    "tesserang-mcp": "mcp/server.mjs"
   },
   "files": [
     "fesm2022",
@@ -92,7 +92,7 @@
     "manifest": "./ai/manifest.json",
     "llms": "./ai/llms.txt",
     "agents": "./AGENTS.md",
-    "mcp": "./mcp/server.mjs"
+    "mcp": "mcp/server.mjs"
   },
   "keywords": [
     "accessibility",
