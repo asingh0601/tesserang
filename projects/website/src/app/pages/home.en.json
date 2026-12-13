@@ -1,0 +1,149 @@
+{
+  "hero": {
+    "featured": "Featured",
+    "featuredText": "Data grid with virtual scroll, selection and resizable columns",
+    "title": "Build Angular apps from <span class=\"grad\">one design system</span>.",
+    "lead": "Components, an app shell and a data grid that share a single set of design tokens. Change one colour and the whole interface follows, in light or dark.",
+    "getStarted": "Get started",
+    "themeDesigner": "Theme designer",
+    "copy": "Copy {{cmd}}",
+    "copied": "Copied",
+    "installHintBefore": "Use",
+    "installHintAfter": "in an Angular app: it installs the package, adds the theme and sets up the providers.",
+    "installHintLink": "All install steps",
+    "aiLead": "Compatible with AI.",
+    "aiPage": "Every component has a Markdown page,",
+    "aiRest": "and an MCP server, so coding agents can use it correctly."
+  },
+  "gallery": {
+    "eyebrow": "The components",
+    "heading": "More than a form kit",
+    "lead": "A virtual-scrolling data grid, Gantt, scheduler, charts, KPI tiles and a flow editor, all from the same design tokens.",
+    "shots": {
+      "grid": {
+        "title": "Data grid",
+        "text": "Virtual scrolling, sorting, filters and selection.",
+        "alt": "Data grid with sortable columns and row selection"
+      },
+      "gantt": {
+        "title": "Gantt chart",
+        "text": "Drag to plan, with dependencies and today marker.",
+        "alt": "Gantt chart with tasks, dependencies and a today line"
+      },
+      "chart": {
+        "title": "Charts",
+        "text": "Bar, line, area, pie and more, themed by the same tokens.",
+        "alt": "Chart styled with the TesseraNG design tokens"
+      },
+      "scheduler": {
+        "title": "Scheduler",
+        "text": "Day, week and month views for events.",
+        "alt": "Calendar scheduler showing a week of events"
+      },
+      "kpiGrid": {
+        "title": "KPI tiles",
+        "text": "Metrics with trends and sparklines.",
+        "alt": "Grid of KPI tiles with trend badges and sparklines"
+      },
+      "flowEditor": {
+        "title": "Flow editor",
+        "text": "Nodes and connections for workflows and diagrams.",
+        "alt": "Flow editor with connected nodes"
+      }
+    }
+  },
+  "features": {
+    "eyebrow": "Why TesseraNG",
+    "heading": "Everything in one coherent system",
+    "lead": "One set of tokens drives every component, so screens stay consistent as the product grows.",
+    "items": {
+      "ai": {
+        "title": "Compatible with AI",
+        "text": "Markdown pages, llms.txt, AGENTS.md and an MCP server let coding agents use every component correctly."
+      },
+      "setup": {
+        "title": "One command setup",
+        "text": "Run ng add tesserang: it installs the package, the theme and the providers for you."
+      },
+      "theming": {
+        "title": "Token driven theming",
+        "text": "Colours, radius, type and spacing are CSS variables, so a re-brand is one call."
+      },
+      "darkMode": {
+        "title": "Light and dark",
+        "text": "Follows the system or the visitor’s choice. Every component ships both looks."
+      },
+      "shell": {
+        "title": "App shell included",
+        "text": "Header, sidebar, search, notifications, language and zoom tools."
+      },
+      "grid": {
+        "title": "A real data grid",
+        "text": "Sort, filter, page, select, resize, export and scroll ten thousand rows."
+      },
+      "accessible": {
+        "title": "Accessible",
+        "text": "Native elements first, with keyboard support, labels and focus rings."
+      },
+      "modern": {
+        "title": "Modern Angular",
+        "text": "Standalone, signal based and OnPush. Import what you use and nothing else."
+      }
+    }
+  },
+  "modern": {
+    "eyebrow": "Built for modern Angular",
+    "heading": "Signals all the way down",
+    "lead": "No decorators, no manual change detection, no module boilerplate. Just the current Angular APIs, end to end.",
+    "items": {
+      "signals": {
+        "title": "Signal inputs, outputs and model()",
+        "text": "Every component uses input(), output() and model(). There is not a single @Input or @Output in the library."
+      },
+      "onPush": {
+        "title": "OnPush with computed state",
+        "text": "All components are OnPush and derive their view from signals, so only what changed re-renders."
+      },
+      "forms": {
+        "title": "Works with every forms API",
+        "text": "ngModel, reactive forms and Signal Forms ([formField]) bind to the same controls."
+      },
+      "standalone": {
+        "title": "Standalone and tree-shakeable",
+        "text": "Import the one component you need. No NgModules, and unused components never reach your bundle."
+      },
+      "typed": {
+        "title": "Typed and accessible",
+        "text": "Strict types for every input and event, native elements first, keyboard support and visible focus."
+      }
+    },
+    "compatLabel": "Supported Angular versions",
+    "supported": "Supported Angular",
+    "version": "Angular {{n}}",
+    "current": "current",
+    "note": "Angular 20 or newer. Peer dependencies only: no CDK, no extra runtime."
+  },
+  "theming": {
+    "eyebrow": "Theming",
+    "heading": "Change it once, see it everywhere",
+    "lead": "Pick a brand colour and a corner radius. Every component updates, and so does this whole page.",
+    "brandColour": "Brand colour",
+    "cornerRadius": "Corner radius",
+    "whatChanges": "What changes",
+    "colours": {
+      "ocean": "Ocean",
+      "navy": "Navy",
+      "slate": "Slate",
+      "teal": "Teal",
+      "forest": "Forest",
+      "claret": "Claret",
+      "custom": "Custom"
+    }
+  },
+  "closing": {
+    "heading": "Start building with TesseraNG",
+    "lead": "Browse the components, then shape the theme to your product.",
+    "browse": "Browse components",
+    "shell": "See the app shell"
+  }
+}

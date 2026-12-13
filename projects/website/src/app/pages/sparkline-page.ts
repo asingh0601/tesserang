@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngGauge, TngGaugeThreshold, TngSparkline, TngSparkPoint } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './sparkline-page.en.json';
+
+registerEn('sparkline', en);
 
 interface Row {
   name: string;
@@ -10,17 +14,14 @@ interface Row {
 }
 
 @Component({
-  imports: [TngSparkline, TngGauge, DemoBlock],
+  imports: [TngSparkline, TngGauge, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Sparkline and gauge</h1>
-    <p class="lead">
-      Tiny trend charts and dial gauges drawn as plain SVG. Both read as one image or one meter to assistive technology,
-      with an automatic text description, and neither needs a chart library.
-    </p>
+    <h1>{{ 'sparkline.title' | t }}</h1>
+    <p class="lead">{{ 'sparkline.lead' | t }}</p>
 
-    <h2>Sparkline</h2>
+    <h2>{{ 'sparkline.sparkline.heading' | t }}</h2>
 
-    <web-demo title="Line, area, bar and win/loss" [code]="typesCode" [ts]="typesTs">
+    <web-demo [title]="'sparkline.sparkline.types' | t" [code]="typesCode" [ts]="typesTs">
       <div class="grid">
         <div><small>line</small><tng-sparkline [data]="visits" /></div>
         <div><small>area</small><tng-sparkline [data]="visits" type="area" /></div>
@@ -29,20 +30,20 @@ interface Row {
       </div>
     </web-demo>
 
-    <web-demo title="Tone, smooth curve and markers" [code]="toneCode" [ts]="typesTs">
+    <web-demo [title]="'sparkline.sparkline.tone' | t" [code]="toneCode" [ts]="typesTs">
       <div class="grid">
-        <div><small>tone="auto", rising</small><tng-sparkline [data]="visits" type="area" tone="auto" [smooth]="true" [showLast]="true" /></div>
-        <div><small>tone="auto", falling</small><tng-sparkline [data]="falling" type="area" tone="auto" [smooth]="true" [showLast]="true" /></div>
+        <div><small>{{ 'sparkline.captions.toneRising' | t }}</small><tng-sparkline [data]="visits" type="area" tone="auto" [smooth]="true" [showLast]="true" /></div>
+        <div><small>{{ 'sparkline.captions.toneFalling' | t }}</small><tng-sparkline [data]="falling" type="area" tone="auto" [smooth]="true" [showLast]="true" /></div>
         <div><small>showMinMax</small><tng-sparkline [data]="visits" [showMinMax]="true" [showLast]="true" [height]="44" /></div>
-        <div><small>custom stroke, bar with showLast</small><tng-sparkline [data]="visits" type="bar" stroke="#8b5cf6" [showLast]="true" /></div>
+        <div><small>{{ 'sparkline.captions.customStroke' | t }}</small><tng-sparkline [data]="visits" type="bar" stroke="#8b5cf6" [showLast]="true" /></div>
       </div>
     </web-demo>
 
-    <web-demo title="In a table cell" [code]="tableCode" [ts]="tableTs">
+    <web-demo [title]="'sparkline.sparkline.table' | t" [code]="tableCode" [ts]="tableTs">
       <div class="scroll">
         <table>
           <thead>
-            <tr><th>Metric</th><th class="num">Now</th><th class="spark">Last 12 weeks</th></tr>
+            <tr><th>{{ 'sparkline.cols.metric' | t }}</th><th class="num">{{ 'sparkline.cols.now' | t }}</th><th class="spark">{{ 'sparkline.cols.last12' | t }}</th></tr>
           </thead>
           <tbody>
             @for (r of rows; track r.name) {
@@ -57,37 +58,37 @@ interface Row {
       </div>
     </web-demo>
 
-    <web-demo title="Tooltip and keyboard" [code]="tipCode" [ts]="tipTs">
-      <p class="muted">Hover the chart, or tab to it and use the arrow keys, Home, End and Escape.</p>
+    <web-demo [title]="'sparkline.sparkline.tooltip' | t" [code]="tipCode" [ts]="tipTs">
+      <p class="muted">{{ 'sparkline.tooltipDemo.hint' | t }}</p>
       <div class="wide">
         <tng-sparkline [data]="monthly" type="area" [height]="64" [interactive]="true" [showLast]="true" [format]="money" label="Monthly revenue, 2026" (activeChange)="active.set($event)" />
       </div>
-      <p class="muted">Active index: <code>{{ active() ?? 'none' }}</code></p>
+      <p class="muted">{{ 'sparkline.tooltipDemo.activeIndex' | t }} <code>{{ active() ?? ('sparkline.none' | t) }}</code></p>
     </web-demo>
 
-    <web-demo title="Empty, single, gaps and constant data" [code]="edgeCode" [ts]="typesTs">
+    <web-demo [title]="'sparkline.sparkline.edge' | t" [code]="edgeCode" [ts]="typesTs">
       <div class="grid">
-        <div><small>empty</small><tng-sparkline [data]="[]" /></div>
-        <div><small>single value</small><tng-sparkline [data]="[7]" [showLast]="true" /></div>
-        <div><small>gaps (NaN, null)</small><tng-sparkline [data]="gaps" [showLast]="true" /></div>
-        <div><small>constant</small><tng-sparkline [data]="[5, 5, 5, 5, 5]" /></div>
-        <div><small>fixed width 80</small><tng-sparkline [data]="visits" [width]="80" /></div>
-        <div><small>min 0, max 100</small><tng-sparkline [data]="[20, 30, 25]" [min]="0" [max]="100" /></div>
+        <div><small>{{ 'sparkline.captions.empty' | t }}</small><tng-sparkline [data]="[]" /></div>
+        <div><small>{{ 'sparkline.captions.single' | t }}</small><tng-sparkline [data]="[7]" [showLast]="true" /></div>
+        <div><small>{{ 'sparkline.captions.gaps' | t }}</small><tng-sparkline [data]="gaps" [showLast]="true" /></div>
+        <div><small>{{ 'sparkline.captions.constant' | t }}</small><tng-sparkline [data]="[5, 5, 5, 5, 5]" /></div>
+        <div><small>{{ 'sparkline.captions.fixedWidth' | t }}</small><tng-sparkline [data]="visits" [width]="80" /></div>
+        <div><small>{{ 'sparkline.captions.minMax' | t }}</small><tng-sparkline [data]="[20, 30, 25]" [min]="0" [max]="100" /></div>
       </div>
     </web-demo>
 
-    <h2>Gauge</h2>
+    <h2>{{ 'sparkline.gauge.heading' | t }}</h2>
 
-    <web-demo title="Arc, circle and meter" [code]="gaugeCode" [ts]="gaugeTs">
+    <web-demo [title]="'sparkline.gauge.arc' | t" [code]="gaugeCode" [ts]="gaugeTs">
       <div class="gauges">
         <tng-gauge [value]="load()" label="CPU load" unit="%" [thresholds]="bands" />
         <tng-gauge type="circle" [value]="load()" label="CPU load" unit="%" [thresholds]="bands" [size]="170" />
         <tng-gauge type="meter" [value]="load()" label="CPU load" unit="%" [thresholds]="bands" [size]="220" [thickness]="10" />
       </div>
-      <label class="slide">Value <input type="range" min="0" max="100" [value]="load()" (input)="load.set(+$any($event.target).value)" aria-label="Gauge value" /> {{ load() }}</label>
+      <label class="slide">{{ 'sparkline.gauge.value' | t }} <input type="range" min="0" max="100" [value]="load()" (input)="load.set(+$any($event.target).value)" [attr.aria-label]="'sparkline.gauge.valueLabel' | t" /> {{ load() }}</label>
     </web-demo>
 
-    <web-demo title="Ticks, custom range and format" [code]="ticksCode" [ts]="gaugeTs">
+    <web-demo [title]="'sparkline.gauge.ticks' | t" [code]="ticksCode" [ts]="gaugeTs">
       <div class="gauges">
         <tng-gauge [value]="62" [min]="0" [max]="120" unit="km/h" label="Speed" [showTicks]="true" [tickCount]="5" [size]="200" />
         <tng-gauge type="circle" [value]="3.7" [min]="0" [max]="5" label="Rating" [format]="oneDecimal" [showTicks]="true" [tickCount]="6" [size]="190" />
@@ -95,12 +96,12 @@ interface Row {
       </div>
     </web-demo>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'sparkline.a11y.heading' | t }}</h2>
     <ul>
-      <li>A sparkline is <code>role="img"</code> with an automatic summary such as "Trend of 12 values, from 4 to 19, up 375%". Set <code>label</code> to replace it or <code>describe</code> to translate it.</li>
-      <li>With <code>interactive</code> the chart becomes a focusable group: arrow keys move between points, Home and End jump, Escape clears, and each value is announced through a polite live region.</li>
-      <li>Colour is never the only signal: the tooltip and the summary give the numbers, and a gauge always prints its value.</li>
-      <li>A gauge is <code>role="meter"</code> with <code>aria-valuenow</code>, <code>aria-valuemin</code>, <code>aria-valuemax</code> and <code>aria-valuetext</code>. The fill animation is skipped when the user prefers reduced motion.</li>
+      <li [tHtml]="'sparkline.a11y.sparkline'"></li>
+      <li [tHtml]="'sparkline.a11y.interactive'"></li>
+      <li>{{ 'sparkline.a11y.colour' | t }}</li>
+      <li [tHtml]="'sparkline.a11y.gauge'"></li>
     </ul>
   `,
   styles: `

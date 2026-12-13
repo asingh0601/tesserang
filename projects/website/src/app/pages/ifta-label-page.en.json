@@ -1,0 +1,14 @@
+{
+  "title": "Ifta label",
+  "lead": "\"In field top alignment\": the label always sits small inside the top of the field box and the value sits below it. Unlike the float label there is no animation, so an empty field and a filled one look the same.",
+  "text": "Text input",
+  "other": "Other controls",
+  "projected": "Projected label",
+  "a11y": {
+    "heading": "Accessibility",
+    "label": "The label is a real <code>&lt;label&gt;</code>. For native controls it gets <code>for</code> and the control gets an id when it has none, so clicking the label focuses the field.",
+    "custom": "For custom controls (<code>tng-select</code>, <code>tng-datepicker</code>) the control also gets <code>aria-labelledby</code> pointing at the label.",
+    "several": "With several controls inside, set <code>for</code> to the id of the one to label.",
+    "colors": "The label turns to the primary colour while the control has focus, and to the danger colour when it is invalid."
+  }
+}

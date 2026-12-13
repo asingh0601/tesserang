@@ -1,0 +1,1 @@
+{"inputs":{"value":"要按顺序显示的事件。","layout":"时间线的方向：vertical（默认）或 horizontal。","align":"内容所在的一侧。`left`/`top` 与 `right`/`bottom` 会根据布局互换。","ariaLabel":"时间线的无障碍名称。"},"templates":{"#content":"条目内容的模板。上下文：`$implicit` 为条目，`index` 为其位置。","#opposite":"条目对侧内容的模板。上下文：`$implicit` 为条目，`index` 为其位置。","#marker":"条目标记的模板。上下文：`$implicit` 为条目，`index` 为其位置。"}}

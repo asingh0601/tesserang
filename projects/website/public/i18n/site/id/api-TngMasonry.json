@@ -1,0 +1,1 @@
+{"inputs":{"columns":"Jumlah kolom, atau pemetaan lebar kontainer minimum dalam px ke jumlah kolom, misalnya `{ 0: 1, 640: 2, 1024: 3 }`.","gap":"Jarak antar item dan kolom dalam px."}}

@@ -4,18 +4,18 @@ import { TngLightbox, TngLightboxItem, TngLightboxTrigger } from 'tesserang/medi
 import { DemoBlock } from '../shared/demo-block';
 import { makeDemoPhotos } from '../shared/demo-gallery';
 import { makeVideo } from '../shared/demo-media';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './lightbox-page.en.json';
+
+registerEn('lightbox', en);
 
 @Component({
-  imports: [TngLightbox, TngLightboxTrigger, TngButton, DemoBlock],
+  imports: [TngLightbox, TngLightboxTrigger, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Lightbox</h1>
-    <p class="lead">
-      A full-screen viewer for a list of pictures, and optionally videos. Open it at any index, step with buttons, keys or a swipe, zoom with
-      Ctrl and the wheel, a double tap or a pinch, drag to pan, and jump with the thumbnail strip. Add the <code>tngLightboxTrigger</code>
-      directive to any thumbnail or link to open it at that picture.
-    </p>
+    <h1>{{ 'lightbox.title' | t }}</h1>
+    <p class="lead" [tHtml]="'lightbox.lead'"></p>
 
-    <web-demo title="A thumbnail grid that opens the lightbox" [code]="gridCode" [ts]="gridTs">
+    <web-demo [title]="'lightbox.demos.grid.title' | t" [code]="gridCode" [ts]="gridTs">
       <tng-lightbox #lb [items]="photos()" />
       <div class="lb-grid">
         @for (p of photos(); track p.src; let i = $index) {
@@ -24,47 +24,47 @@ import { makeVideo } from '../shared/demo-media';
       </div>
     </web-demo>
 
-    <web-demo title="Open from code with two-way open and index, looping, download and open original" [code]="modelCode" [ts]="modelTs">
+    <web-demo [title]="'lightbox.demos.model.title' | t" [code]="modelCode" [ts]="modelTs">
       <p class="row">
-        <button tng-button (click)="open2.set(true)">Open the viewer</button>
-        <button tng-button variant="outline" (click)="start(3)">Open at picture 4</button>
-        <span class="muted">open: {{ open2() }}, index: {{ index2() }}</span>
+        <button tng-button (click)="open2.set(true)">{{ 'lightbox.demos.model.openViewer' | t }}</button>
+        <button tng-button variant="outline" (click)="start(3)">{{ 'lightbox.demos.model.openAt' | t }}</button>
+        <span class="muted">{{ 'lightbox.demos.model.open' | t }} {{ open2() }}, {{ 'lightbox.demos.model.index' | t }} {{ index2() }}</span>
       </p>
       <tng-lightbox [items]="photos()" [(open)]="open2" [(index)]="index2" [loop]="true" [showDownload]="true" [showOpenOriginal]="true" [maxZoom]="6" />
     </web-demo>
 
-    <web-demo title="Pictures and a video in the same list" [code]="videoCode" [ts]="videoTs">
+    <web-demo [title]="'lightbox.demos.video.title' | t" [code]="videoCode" [ts]="videoTs">
       <p class="row">
-        <button tng-button [disabled]="recording()" (click)="record()">{{ recording() ? 'Recording a 4 second clip...' : clip() ? 'Open the mixed list' : 'Record a demo clip and open' }}</button>
-        <span class="muted">The clip is drawn on a canvas in your browser, nothing is downloaded.</span>
+        <button tng-button [disabled]="recording()" (click)="record()">{{ recording() ? ('lightbox.demos.video.recording' | t) : clip() ? ('lightbox.demos.video.openMixed' | t) : ('lightbox.demos.video.record' | t) }}</button>
+        <span class="muted">{{ 'lightbox.demos.video.note' | t }}</span>
       </p>
       <tng-lightbox [items]="mixed()" [(open)]="open3" />
     </web-demo>
 
-    <web-demo title="A broken picture, a single picture and an empty list" [code]="edgeCode" [ts]="edgeTs">
+    <web-demo [title]="'lightbox.demos.edge.title' | t" [code]="edgeCode" [ts]="edgeTs">
       <p class="row">
-        <button tng-button variant="outline" (click)="open4.set(true)">Broken picture in a list</button>
-        <button tng-button variant="outline" (click)="open5.set(true)">One picture only</button>
-        <button tng-button variant="outline" (click)="open6.set(true)">Empty list (nothing opens)</button>
+        <button tng-button variant="outline" (click)="open4.set(true)">{{ 'lightbox.demos.edge.broken' | t }}</button>
+        <button tng-button variant="outline" (click)="open5.set(true)">{{ 'lightbox.demos.edge.single' | t }}</button>
+        <button tng-button variant="outline" (click)="open6.set(true)">{{ 'lightbox.demos.edge.empty' | t }}</button>
       </p>
       <tng-lightbox [items]="broken()" [(open)]="open4" />
       <tng-lightbox [items]="single()" [(open)]="open5" />
       <tng-lightbox [items]="[]" [(open)]="open6" />
     </web-demo>
 
-    <web-demo title="Translated texts, no thumbnails, no zoom" [code]="labelsCode" [ts]="labelsTs">
+    <web-demo [title]="'lightbox.demos.labels.title' | t" [code]="labelsCode" [ts]="labelsTs">
       <button tng-button variant="outline" (click)="open7.set(true)">Abrir visor</button>
       <tng-lightbox [items]="photos().slice(0, 3)" [(open)]="open7" [showThumbnails]="false" [zoomable]="false" [labels]="es" />
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'lightbox.a11y.heading' | t }}</h2>
     <ul>
-      <li>The viewer is a modal <code>role="dialog"</code> named "Image viewer". Focus moves into it, Tab and Shift+Tab stay inside, and on close focus returns to the element that opened it. Page scroll is locked while it is open.</li>
-      <li>Left and Right arrows step, Home and End jump to the first and last picture, Escape closes, <kbd>+</kbd> and <kbd>-</kbd> zoom, <kbd>0</kbd> resets. With a video playing, the arrow keys stay with the player.</li>
-      <li>A polite live region announces "Image 3 of 8" and the caption on every change. The thumbnail strip is one tab stop; the current thumbnail has <code>aria-current</code>.</li>
-      <li>Mouse: Ctrl and the wheel zoom around the pointer, a double click zooms to 2x and back, drag pans a zoomed picture. Touch: swipe left or right to step, double tap to zoom, pinch to zoom and pan with one finger. Tapping the empty area around the picture closes the viewer (switch off with <code>closeOnBackdrop</code>).</li>
-      <li>The next and previous pictures are loaded in advance (<code>preload</code>). Each picture has its own loading spinner and error message. With <code>prefers-reduced-motion</code> the fade, zoom easing and smooth thumbnail scrolling are switched off.</li>
-      <li>The overlay is dark in both modes; in dark mode it follows the <code>--tng-text</code> tokens. Every text is replaceable through <code>labels</code>.</li>
+      <li [tHtml]="'lightbox.a11y.dialog'"></li>
+      <li [tHtml]="'lightbox.a11y.keys'"></li>
+      <li [tHtml]="'lightbox.a11y.live'"></li>
+      <li [tHtml]="'lightbox.a11y.pointer'"></li>
+      <li [tHtml]="'lightbox.a11y.preload'"></li>
+      <li [tHtml]="'lightbox.a11y.theme'"></li>
     </ul>
   `,
   styles: `

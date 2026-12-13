@@ -1,23 +1,23 @@
 import { Component, signal } from '@angular/core';
 import { TngKpiGrid, TngKpiItem, TngKpiReorder } from 'tesserang/viz';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './kpi-grid-page.en.json';
+
+registerEn('kpi-grid', en);
 
 @Component({
-  imports: [TngKpiGrid, DemoBlock],
+  imports: [TngKpiGrid, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>KPI grid</h1>
-    <p class="lead">
-      A responsive grid of KPI cards: title, value, change with good or bad colouring, trend chart, link, loading and error
-      states. Users reorder the cards by dragging them or with the keyboard, and the order is a two-way
-      <code>[(order)]</code> model you can save.
-    </p>
+    <h1>{{ 'kpi-grid.title' | t }}</h1>
+    <p class="lead" [tHtml]="'kpi-grid.lead'"></p>
 
-    <web-demo title="Cards from an items array, reorder by drag or keyboard" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'kpi-grid.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-kpi-grid [items]="kpis" [(order)]="order" (reordered)="log($event)" />
-      <p class="muted">Order: {{ order().length ? order().join(', ') : 'default' }}. Last move: {{ last() }}</p>
+      <p class="muted">{{ 'kpi-grid.order' | t }} {{ order().length ? order().join(', ') : ('kpi-grid.default' | t) }}. {{ 'kpi-grid.lastMove' | t }} {{ last() ? ('kpi-grid.moved' | t: last()!) : ('kpi-grid.noneYet' | t) }}</p>
     </web-demo>
 
-    <web-demo title="Compact numbers, a fixed locale and a card template" [code]="compactCode" [ts]="compactTs">
+    <web-demo [title]="'kpi-grid.demos.compact.title' | t" [code]="compactCode" [ts]="compactTs">
       <tng-kpi-grid [items]="big" [compact]="true" locale="de-DE" [minCardWidth]="200" [reorderable]="false">
         <ng-template #card let-item>
           <strong class="big__t">{{ item.title }}</strong>
@@ -26,27 +26,27 @@ import { DemoBlock } from '../shared/demo-block';
       </tng-kpi-grid>
     </web-demo>
 
-    <web-demo title="Loading, error and empty states" [code]="stateCode" [ts]="stateTs">
+    <web-demo [title]="'kpi-grid.demos.states.title' | t" [code]="stateCode" [ts]="stateTs">
       <tng-kpi-grid [items]="states" (retry)="retry($event)" [columns]="3" />
-      <p class="muted">{{ retried() }}</p>
-      <h3>Skeleton cards while nothing has arrived</h3>
+      <p class="muted">@if (retried(); as r) { {{ 'kpi-grid.retryRequested' | t: { title: r } }} }</p>
+      <h3>{{ 'kpi-grid.demos.states.skeleton' | t }}</h3>
       <tng-kpi-grid [items]="[]" [loading]="true" [skeletonCount]="3" [columns]="3" />
-      <h3>Empty</h3>
+      <h3>{{ 'kpi-grid.demos.states.empty' | t }}</h3>
       <tng-kpi-grid [items]="[]" />
     </web-demo>
 
-    <web-demo title="200 cards" [code]="manyCode" [ts]="manyTs">
+    <web-demo [title]="'kpi-grid.demos.many.title' | t" [code]="manyCode" [ts]="manyTs">
       <tng-kpi-grid [items]="many" [minCardWidth]="150" />
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'kpi-grid.accessibility.heading' | t }}</h2>
     <ul>
-      <li>One card is a tab stop at a time (roving tabindex). With nothing picked up the arrow keys move focus between cards; Home and End jump to the first and last.</li>
-      <li>Space picks the focused card up. The arrow keys then move it (Left and Right by one, Up and Down by a whole row), Space or Enter drops it, Escape or Tab cancels. The order changes only on drop.</li>
-      <li>A live region announces every step, for example <em>Revenue, position 3 of 8</em>. All sentences are overridable through <code>messages</code>, and every other text through <code>texts</code>.</li>
-      <li>Each change is written as text as well as colour and an arrow: <em>up 12.4 vs last month, good</em>. Whether a rise is good is set per card with <code>goodWhen</code>.</li>
-      <li>With a mouse or pen a card is dragged from anywhere except links and buttons; with touch drag the grip in the corner, so a swipe still scrolls the page. A dragged card leaves a dashed placeholder and the grid shows the new order as you move.</li>
-      <li>The column count follows the width and <code>minCardWidth</code> (two columns on a phone); <code>columns</code> fixes it. Dark mode follows the theme tokens, and animations stop with reduced motion.</li>
+      <li>{{ 'kpi-grid.accessibility.roving' | t }}</li>
+      <li>{{ 'kpi-grid.accessibility.pickUp' | t }}</li>
+      <li [tHtml]="'kpi-grid.accessibility.live'"></li>
+      <li [tHtml]="'kpi-grid.accessibility.change'"></li>
+      <li>{{ 'kpi-grid.accessibility.drag' | t }}</li>
+      <li [tHtml]="'kpi-grid.accessibility.columns'"></li>
     </ul>
   `,
   styles: `
@@ -61,7 +61,7 @@ import { DemoBlock } from '../shared/demo-block';
 })
 export class KpiGridPage {
   protected readonly order = signal<string[]>([]);
-  protected readonly last = signal('none yet');
+  protected readonly last = signal<{ title: string; from: number; to: number } | null>(null);
   protected readonly retried = signal('');
 
   protected readonly kpis: TngKpiItem[] = [
@@ -97,11 +97,11 @@ export class KpiGridPage {
   }));
 
   protected log(e: TngKpiReorder): void {
-    this.last.set(`${e.item.title} from ${e.from + 1} to ${e.to + 1}`);
+    this.last.set({ title: e.item.title, from: e.from + 1, to: e.to + 1 });
   }
 
   protected retry(item: TngKpiItem): void {
-    this.retried.set(`Retry requested for ${item.title}`);
+    this.retried.set(item.title);
   }
 
   protected readonly basicCode = `<tng-kpi-grid [items]="kpis" [(order)]="order" (reordered)="log($event)" />`;

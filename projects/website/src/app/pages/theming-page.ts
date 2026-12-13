@@ -1,84 +1,86 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { TNG_TOKEN_FILES, tngExportTokens, TngButton, TngTheme, TngTokenFormat, TngTokenMode } from 'tesserang';
 import { TngCodeEditor } from 'tesserang/editors';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './theming-page.en.json';
+
+registerEn('theming', en);
 
 const PRESETS = [
-  { name: 'Ocean', color: '#0369a1' },
-  { name: 'Navy', color: '#1e3a8a' },
-  { name: 'Slate', color: '#334155' },
-  { name: 'Teal', color: '#0f766e' },
-  { name: 'Forest', color: '#166534' },
-  { name: 'Claret', color: '#881337' },
+  { name: 'Ocean', key: 'theming.presets.ocean', color: '#0369a1' },
+  { name: 'Navy', key: 'theming.presets.navy', color: '#1e3a8a' },
+  { name: 'Slate', key: 'theming.presets.slate', color: '#334155' },
+  { name: 'Teal', key: 'theming.presets.teal', color: '#0f766e' },
+  { name: 'Forest', key: 'theming.presets.forest', color: '#166534' },
+  { name: 'Claret', key: 'theming.presets.claret', color: '#881337' },
 ];
 
 @Component({
-  imports: [TngButton, TngCodeEditor],
+  imports: [TngButton, TngCodeEditor, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Theme designer</h1>
-    <p class="lead">Change the tokens and watch the whole site follow. Copy the result into your own styles.</p>
+    <h1>{{ 'theming.title' | t }}</h1>
+    <p class="lead">{{ 'theming.lead' | t }}</p>
 
     <div class="layout">
       <div class="panel">
-        <h2>Brand</h2>
+        <h2>{{ 'theming.brand.heading' | t }}</h2>
         <div class="swatches">
           @for (p of presets; track p.name) {
-            <button type="button" class="swatch" [style.background]="p.color" [attr.aria-label]="p.name" (click)="setBrand(p.color)"></button>
+            <button type="button" class="swatch" [style.background]="p.color" [attr.aria-label]="p.key | t" (click)="setBrand(p.color)"></button>
           }
-          <input type="color" [value]="brand()" (input)="setBrand($any($event.target).value)" aria-label="Custom colour" />
+          <input type="color" [value]="brand()" (input)="setBrand($any($event.target).value)" [attr.aria-label]="'theming.brand.custom' | t" />
         </div>
 
-        <h2>Shape</h2>
-        <label>Radius: {{ radius() }}px
+        <h2>{{ 'theming.shape.heading' | t }}</h2>
+        <label>{{ 'theming.shape.radius' | t: { value: radius() } }}
           <input type="range" min="0" max="20" [value]="radius()" (input)="setRadius(+$any($event.target).value)" />
         </label>
 
-        <h2>Mode</h2>
+        <h2>{{ 'theming.mode.heading' | t }}</h2>
         <div class="row">
-          <button tng-button size="sm" variant="outline" (click)="theme.set('light')">Light</button>
-          <button tng-button size="sm" variant="outline" (click)="theme.set('dark')">Dark</button>
-          <button tng-button size="sm" variant="outline" (click)="theme.set('system')">System</button>
+          <button tng-button size="sm" variant="outline" (click)="theme.set('light')">{{ 'theming.mode.light' | t }}</button>
+          <button tng-button size="sm" variant="outline" (click)="theme.set('dark')">{{ 'theming.mode.dark' | t }}</button>
+          <button tng-button size="sm" variant="outline" (click)="theme.set('system')">{{ 'theming.mode.system' | t }}</button>
         </div>
 
-        <button tng-button variant="text" (click)="reset()">Reset</button>
+        <button tng-button variant="text" (click)="reset()">{{ 'theming.mode.reset' | t }}</button>
       </div>
 
       <div class="panel">
-        <h2>Preview</h2>
+        <h2>{{ 'theming.preview.heading' | t }}</h2>
         <div class="row">
           <button tng-button>Solid</button>
           <button tng-button variant="outline">Outline</button>
           <button tng-button variant="text">Text</button>
         </div>
-        <h2>CSS</h2>
-        <tng-code-editor [value]="css()" language="css" [readOnly]="true" [highlightLine]="false" [lineNumbers]="false" height="14rem" ariaLabel="The theme as CSS" />
+        <h2>{{ 'theming.preview.css' | t }}</h2>
+        <tng-code-editor [value]="css()" language="css" [readOnly]="true" [highlightLine]="false" [lineNumbers]="false" height="14rem" [ariaLabel]="'theming.preview.cssLabel' | t" />
       </div>
     </div>
 
     <section class="panel export" aria-labelledby="export-title">
-      <h2 id="export-title">Export tokens</h2>
-      <p class="hint">Hand the theme to designers or another toolchain. The export follows the brand colour and radius above.</p>
+      <h2 id="export-title">{{ 'theming.export.heading' | t }}</h2>
+      <p class="hint">{{ 'theming.export.hint' | t }}</p>
       <div class="export__controls">
-        <div class="export__group" role="group" aria-label="Format">
+        <div class="export__group" role="group" [attr.aria-label]="'theming.export.format' | t">
           @for (f of formats; track f.id) {
             <button type="button" class="chip" [class.is-on]="format() === f.id" [attr.aria-pressed]="format() === f.id" (click)="format.set(f.id)">{{ f.label }}</button>
           }
         </div>
-        <div class="export__group" role="group" aria-label="Colour modes">
+        <div class="export__group" role="group" [attr.aria-label]="'theming.export.colourModes' | t">
           @for (m of modes; track m.id) {
-            <button type="button" class="chip" [class.is-on]="mode() === m.id" [attr.aria-pressed]="mode() === m.id" (click)="mode.set(m.id)">{{ m.label }}</button>
+            <button type="button" class="chip" [class.is-on]="mode() === m.id" [attr.aria-pressed]="mode() === m.id" (click)="mode.set(m.id)">{{ m.key | t }}</button>
           }
         </div>
       </div>
-      <p class="export__file"><code>{{ fileName() }}</code> <span class="export__size">{{ exported().length }} characters</span></p>
-      <tng-code-editor class="export__preview" [value]="exported()" [language]="lang()" [readOnly]="true" [highlightLine]="false" height="22rem" ariaLabel="Export preview" />
+      <p class="export__file"><code>{{ fileName() }}</code> <span class="export__size">{{ 'theming.export.characters' | t: { count: exported().length } }}</span></p>
+      <tng-code-editor class="export__preview" [value]="exported()" [language]="lang()" [readOnly]="true" [highlightLine]="false" height="22rem" [ariaLabel]="'theming.export.previewLabel' | t" />
       <div class="row">
-        <button tng-button size="sm" (click)="copy()">{{ copied() ? 'Copied' : 'Copy' }}</button>
-        <button tng-button size="sm" variant="outline" (click)="download()">Download</button>
-        <span class="sr-only" role="status">{{ copied() ? 'Copied to the clipboard' : '' }}</span>
+        <button tng-button size="sm" (click)="copy()">{{ (copied() ? 'theming.export.copied' : 'theming.export.copy') | t }}</button>
+        <button tng-button size="sm" variant="outline" (click)="download()">{{ 'theming.export.download' | t }}</button>
+        <span class="sr-only" role="status">{{ copied() ? ('theming.export.clipboard' | t) : '' }}</span>
       </div>
-      <p class="hint">
-        Or write every format to <code>dist/tesserang/tokens</code> with <code>node tools/export-tokens.mjs --brand #7c3aed</code>.
-      </p>
+      <p class="hint" [tHtml]="'theming.export.cli'"></p>
     </section>
   `,
   styles: `
@@ -114,10 +116,10 @@ export class ThemingPage {
   protected readonly radius = signal(8);
 
   protected readonly formats = (Object.keys(TNG_TOKEN_FILES) as TngTokenFormat[]).map((id) => ({ id, label: TNG_TOKEN_FILES[id].label }));
-  protected readonly modes: { id: TngTokenMode; label: string }[] = [
-    { id: 'both', label: 'Light and dark' },
-    { id: 'light', label: 'Light' },
-    { id: 'dark', label: 'Dark' },
+  protected readonly modes: { id: TngTokenMode; key: string }[] = [
+    { id: 'both', key: 'theming.export.both' },
+    { id: 'light', key: 'theming.mode.light' },
+    { id: 'dark', key: 'theming.mode.dark' },
   ];
   protected readonly format = signal<TngTokenFormat>('w3c');
   protected readonly mode = signal<TngTokenMode>('both');

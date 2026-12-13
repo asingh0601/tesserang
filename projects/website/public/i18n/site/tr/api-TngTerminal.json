@@ -1,0 +1,1 @@
+{"inputs":{"prompt":"Girdi satırından önce gösterilen metin.","welcomeMessage":"Terminal ilk çizildiğinde yazdırılan ileti.","ariaLabel":"Terminal bölgesinin erişilebilir adı.","historyLimit":"Ok tuşu geçmişi için tutulan en son komutlar."},"outputs":{"command":"Kullanıcı boş olmayan bir satırda Enter'a bastığında kırpılmış komut metniyle tetiklenir."}}

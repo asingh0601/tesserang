@@ -2,6 +2,10 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TngButton } from 'tesserang';
 import { TngImportField, TngImportResult, TngImportWizard, tngImportEmail, tngImportIsoDate, tngImportNumber, tngImportOneOf, tngParseCsv } from 'tesserang/data';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './import-wizard-page.en.json';
+
+registerEn('import-wizard', en);
 
 const SAMPLE = [
   'Full name,E-mail address,Plan,Seats,Signed up',
@@ -14,50 +18,47 @@ const SAMPLE = [
 ].join('\n');
 
 @Component({
-  imports: [TngImportWizard, TngButton, DemoBlock],
+  imports: [TngImportWizard, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Import wizard</h1>
-    <p class="lead">
-      Import a CSV or TSV file in four steps: upload (pick, drop or paste), map columns, preview and fix errors, confirm. The file is parsed in
-      chunks in the browser, so 100,000 rows do not freeze the page, and every cell stays plain text: spreadsheet formulas are never run.
-    </p>
+    <h1>{{ 'import-wizard.title' | t }}</h1>
+    <p class="lead">{{ 'import-wizard.lead' | t }}</p>
 
-    <web-demo title="Customers import with validation" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'import-wizard.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="bar">
-        <button tng-button variant="outline" size="sm" (click)="downloadSample()">Download a sample CSV</button>
-        <button tng-button variant="text" size="sm" (click)="loadSample()">Load the sample without a file</button>
+        <button tng-button variant="outline" size="sm" (click)="downloadSample()">{{ 'import-wizard.demos.basic.download' | t }}</button>
+        <button tng-button variant="text" size="sm" (click)="loadSample()">{{ 'import-wizard.demos.basic.loadSample' | t }}</button>
       </div>
-      <tng-import-wizard #wiz [fields]="fields" (complete)="done($event)" (cancel)="status.set('Cancelled')" />
-      <p class="muted" role="status">{{ status() }}</p>
+      <tng-import-wizard #wiz [fields]="fields" (complete)="done($event)" (cancel)="status.set({ key: 'import-wizard.status.cancelled' })" />
+      <p class="muted" role="status">{{ status().key | t: status().params }}</p>
       @if (result(); as r) {
         <pre class="out">{{ summary(r) }}</pre>
       }
     </web-demo>
 
-    <web-demo title="Parsing without the component" [code]="parseCode" [ts]="parseTs">
-      <textarea class="ta" rows="4" aria-label="CSV text" [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
+    <web-demo [title]="'import-wizard.demos.parse.title' | t" [code]="parseCode" [ts]="parseTs">
+      <textarea class="ta" rows="4" [attr.aria-label]="'import-wizard.demos.parse.ariaLabel' | t" [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
       <pre class="out">{{ parsed() }}</pre>
     </web-demo>
 
-    <h2>Fields, validators and mapping</h2>
+    <h2>{{ 'import-wizard.fields.heading' | t }}</h2>
     <ul>
-      <li>Each target field has a <code>key</code>, a <code>label</code>, <code>required</code>, <code>synonyms</code> for the automatic match (case, accents and punctuation are ignored), <code>validators</code> and an optional <code>transform</code> (for example text to number).</li>
-      <li>A validator is a function <code>(value, row) =&gt; message | null</code>. Ready-made ones: <code>tngImportRequired</code>, <code>tngImportEmail</code>, <code>tngImportNumber</code>, <code>tngImportIsoDate</code>, <code>tngImportPattern</code>, <code>tngImportOneOf</code>, <code>tngImportMaxLength</code>, <code>tngImportNoFormula</code>. The <code>validators</code> input adds more per field key.</li>
-      <li>Blank rows are skipped on their own. Rows with errors block the last step until the cell is fixed in the preview or the row is skipped. <code>complete</code> reports the rows, the skipped rows with a reason and the cell errors of the skipped rows.</li>
+      <li [tHtml]="'import-wizard.fields.definition'"></li>
+      <li [tHtml]="'import-wizard.fields.validators'"></li>
+      <li [tHtml]="'import-wizard.fields.rows'"></li>
     </ul>
 
-    <h2>Limits and encodings</h2>
+    <h2>{{ 'import-wizard.limits.heading' | t }}</h2>
     <ul>
-      <li><code>maxFileSize</code> (default 10 MB) and <code>maxRows</code> (default 100,000) stop oversized files with a clear message; rows past the limit are ignored with a note.</li>
-      <li>The separator is detected (comma, semicolon, tab or pipe) and can be changed after loading. A UTF-8 or UTF-16 byte order mark is honoured; bytes that are not valid UTF-8 are read as Windows-1252 and the wizard says so.</li>
-      <li>Quoted fields may hold separators, line breaks and doubled quotes; CRLF, LF and CR all work; ragged rows are padded; a missing closing quote is reported instead of failing.</li>
+      <li [tHtml]="'import-wizard.limits.size'"></li>
+      <li>{{ 'import-wizard.limits.separator' | t }}</li>
+      <li>{{ 'import-wizard.limits.quotes' | t }}</li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'import-wizard.a11y.heading' | t }}</h2>
     <ul>
-      <li>The step list marks the current step with <code>aria-current="step"</code>, focus moves to the new step heading, and a polite live region reads out results and counts.</li>
-      <li>The drop zone has a real <code>Choose file</code> button, so the whole flow works without a mouse. Each preview cell is a labelled text field with <code>aria-invalid</code> and its message linked by <code>aria-describedby</code>.</li>
-      <li>Next stays disabled with the reason written next to it. On narrow containers the mapping table stacks and the buttons fill the width. Every text can be replaced through <code>labels</code>.</li>
+      <li [tHtml]="'import-wizard.a11y.steps'"></li>
+      <li [tHtml]="'import-wizard.a11y.dropZone'"></li>
+      <li [tHtml]="'import-wizard.a11y.layout'"></li>
     </ul>
   `,
   styles: `
@@ -72,7 +73,7 @@ const SAMPLE = [
 })
 export class ImportWizardPage {
   protected readonly wiz = viewChild.required<TngImportWizard>('wiz');
-  protected readonly status = signal('Waiting for a file');
+  protected readonly status = signal<{ key: string; params?: Record<string, string | number> }>({ key: 'import-wizard.status.waiting' });
   protected readonly result = signal<TngImportResult | null>(null);
   protected readonly text = signal('id;note\n1;"line one\nline two"\n2;say ""hi""');
 
@@ -104,7 +105,7 @@ export class ImportWizardPage {
 
   protected done(r: TngImportResult): void {
     this.result.set(r);
-    this.status.set(`Imported ${r.rows.length} rows, skipped ${r.skipped.length}`);
+    this.status.set({ key: 'import-wizard.status.imported', params: { imported: r.rows.length, skipped: r.skipped.length } });
   }
 
   protected summary(r: TngImportResult): string {

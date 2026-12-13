@@ -1,0 +1,40 @@
+{
+  "title": "Image cropper",
+  "lead": "Crop, rotate, flip and zoom a picture before it is uploaded. The crop box always stays inside the picture, the result comes back as a <code>Blob</code> from <code>crop()</code>, and the EXIF orientation of photos is honoured. The demo picture is drawn in your browser; choose your own file to try a photo.",
+  "rect": {
+    "title": "Crop to a rectangle",
+    "ownPicture": "Your own picture:",
+    "png": "Crop to PNG",
+    "jpeg": "Crop to JPEG",
+    "webp": "Crop to WebP",
+    "picture": "Picture:",
+    "scaledFrom": "scaled down from",
+    "resultWouldBe": "the result would be",
+    "problem": "problem:",
+    "result": "Result: <code>{{type}}</code>, <code>{{bytes}}</code> bytes, <code>{{width}} x {{height}}</code>",
+    "resultAlt": "The cropped result"
+  },
+  "circle": {
+    "title": "Round avatar",
+    "make": "Make a 256 px avatar",
+    "avatarAlt": "The avatar"
+  },
+  "ratio": {
+    "title": "Fixed ratio with your own presets"
+  },
+  "keyboard": {
+    "heading": "Keyboard and touch",
+    "focus": "Focus the crop area with <kbd>Tab</kbd>. Arrow keys move the box by 1 px (<kbd>Shift</kbd>: 10 px); with <kbd>Alt</kbd> they resize it.",
+    "zoom": "<kbd>+</kbd> and <kbd>-</kbd> zoom; <kbd>[</kbd> and <kbd>]</kbd> rotate by 90 degrees. The toolbar has the same actions plus a fine rotation slider.",
+    "mouse": "Mouse: drag the box to move it, the eight handles to resize it, the area around it to move the picture, the wheel to zoom.",
+    "touch": "Touch: drag the same way, and pinch with two fingers to zoom. The handles grow on touch screens."
+  },
+  "notes": {
+    "heading": "Notes",
+    "size": "Pictures with a side over <code>maxSourceSize</code> (8192 px by default) are scaled down when loaded; the <code>loaded</code> output says so.",
+    "cors": "A picture from another site only works when that site allows it (CORS). Otherwise it is shown, but <code>crop()</code> rejects and <code>failed</code> reports <code>tainted</code>.",
+    "decode": "A file that is not a picture reports <code>decode</code>. Both messages are replaceable through <code>labels</code>.",
+    "circle": "The circle shape locks the ratio to 1. The result stays square pixels unless <code>maskOutput</code> is set.",
+    "rotation": "A fine rotation zooms the picture in just enough to keep the box covered, so there are never empty corners in the result."
+  }
+}

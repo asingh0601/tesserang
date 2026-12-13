@@ -1,0 +1,1 @@
+{"aria":"Paquet requis","title":"Nécessite un paquet supplémentaire","needs":"nécessite que ce paquet soit installé dans votre application. Tous les autres composants TesseraNG fonctionnent sans lui.","copy":"Copier","copyAria":"Copier la commande d'installation","importFrom":"Importer depuis","package":"Paquet","angular":"Angular","angularDefault":"Angular 21 ou plus récent"}

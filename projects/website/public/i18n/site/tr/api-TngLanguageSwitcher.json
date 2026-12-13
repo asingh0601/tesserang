@@ -1,0 +1,1 @@
+{"inputs":{"languages":"Kullanıcının seçebileceği diller. `provideTngI18n()` kullanıldığında isteğe bağlıdır.","label":"Değiştiricinin erişilebilir adı."},"models":{"value":"Seçili dil anahtarı. İki yönlü bağlanabilir."},"outputs":{"changed":"Kullanıcı bir dil seçtiğinde dil kodunu yayar."}}

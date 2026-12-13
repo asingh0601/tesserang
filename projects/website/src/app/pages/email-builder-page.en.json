@@ -1,0 +1,55 @@
+{
+  "title": "Email builder",
+  "lead": "A drag-and-drop designer for emails. Drop blocks onto a canvas, edit them in a properties panel and export email-client-safe HTML plus a plain-text version. It is UI only: nothing is sent and no request is made.",
+  "demos": {
+    "full": {
+      "title": "Full builder with a starter newsletter",
+      "status": "Selected block: <code>{{selected}}</code> · {{blocks}} top-level blocks · {{checks}} checks to review"
+    },
+    "readonly": {
+      "title": "Preview only (read-only)"
+    },
+    "export": {
+      "title": "Export panel",
+      "button": "Export the design above",
+      "size": "{{size}} KB of HTML",
+      "plainText": "Plain text",
+      "copyHtml": "Copy HTML",
+      "copyText": "Copy text",
+      "htmlLabel": "Exported HTML",
+      "textLabel": "Exported plain text"
+    }
+  },
+  "blocks": {
+    "heading": "Blocks",
+    "intro": "Heading, text (bold, italic, underline, links, bullet and numbered lists), image, button, divider, spacer, columns (2 to 4, stacking on mobile), social icons, a menu row and a footer with an unsubscribe link. Text is stored as structured data, never as HTML.",
+    "noHtml": "<strong>There is no custom HTML block, on purpose.</strong> Pasted HTML is the usual way script, tracking pixels and broken markup get into an email, and a stored raw-HTML field cannot be made safe to render again. Every value in the design is coerced and escaped on export, URLs are limited to <code>http</code>, <code>https</code>, <code>mailto</code>, <code>tel</code> and merge-tag placeholders, and colours and fonts are validated."
+  },
+  "mergeTags": {
+    "heading": "Merge tags",
+    "intro": "Pass <code>mergeTags</code> and every text field gets an insert menu. Tags show as chips on the canvas, the export keeps the placeholder for your sending system, and the preview swaps in each tag's <code>sample</code>."
+  },
+  "exported": {
+    "heading": "Exported HTML",
+    "tables": "Table based layout with <code>role=\"presentation\"</code>, inline styles, no flexbox or grid.",
+    "outlook": "Outlook conditional comments around the body width and around columns.",
+    "preheader": "A hidden preheader, and a small style block for stacking on narrow screens and for dark mode, kept next to the inlined styles.",
+    "buttons": "Bulletproof buttons (the padding lives in the table cell), alt text on every image, escaped text and attributes.",
+    "social": "Social icons are exported as coloured text badges, because email clients do not render inline SVG; the editor draws SVG icons."
+  },
+  "checks": {
+    "heading": "Checks",
+    "intro": "The <em>Checks</em> tab warns about missing alt text, images without a width, button text with low contrast, links without a valid URL, empty blocks, HTML above 100 KB (Gmail clips it) and a missing footer or unsubscribe link. Each entry selects the block. <code>tngEmailLint(design)</code> gives the same list without the editor."
+  },
+  "preview": {
+    "heading": "Preview and dark mode",
+    "intro": "Preview renders the real export in a sandboxed frame, at full width or in a 375 px phone, with a simulated dark scheme. The editor chrome follows the theme; the email on the canvas stays light on purpose, because it shows the colours the design chose."
+  },
+  "a11y": {
+    "heading": "Keyboard and accessibility",
+    "palette": "Palette: Tab to an item, Enter or Space adds it after the selected block (or into the selected column).",
+    "canvas": "Canvas: arrow keys move the selection, Alt+Up and Alt+Down reorder (and leave a column at its edge), Ctrl+D duplicates, Delete removes, Enter moves into the properties panel, Escape in the panel returns to the block. Ctrl+Z and Ctrl+Y undo and redo.",
+    "drag": "Dragging uses pointer events; on touch screens use the grip on a selected block, and tap a palette item to add it.",
+    "announce": "Every change is announced in a polite live region, and every control has a label. All texts can be replaced with the <code>labels</code> input."
+  }
+}

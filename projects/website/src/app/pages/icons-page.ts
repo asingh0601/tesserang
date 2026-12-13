@@ -2,6 +2,10 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { TngButton, TngCodeBlock, TngIcon, TngIconRegistry, TngIconSet } from 'tesserang';
 import { TESSERA_ICON_SET } from 'tesserang-icons';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './icons-page.en.json';
+
+registerEn('icons', en);
 
 interface PackInfo {
   prefix: string;
@@ -23,34 +27,29 @@ const OWN: PackInfo = {
 const PAGE = 240;
 
 @Component({
-  imports: [TngIcon, TngButton, TngCodeBlock, DemoBlock],
+  imports: [TngIcon, TngButton, TngCodeBlock, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Icons</h1>
-    <p class="lead">
-      One list of icons, used one way. Install the optional package tesserang-icons and every icon works by its plain name in the
-      tng-icon component: a name the TesseraNG pack has uses the TesseraNG icon, and any other name is looked up in Lucide, Tabler,
-      Heroicons, Bootstrap Icons, Material, Phosphor and the other sets. Write the prefix first (lucide:home) to choose a set.
-      Nothing to register per set.
-    </p>
+    <h1>{{ 'icons.title' | t }}</h1>
+    <p class="lead">{{ 'icons.lead' | t }}</p>
 
-    <section class="browser" aria-label="Icon browser" data-ai-skip>
+    <section class="browser" [attr.aria-label]="'icons.browser.ariaLabel' | t" data-ai-skip>
       <div class="bar">
         <label class="field grow">
-          <span>Search</span>
-          <input type="search" placeholder="Search icons, for example arrow or user" [value]="query()" (input)="query.set($any($event.target).value); shown.set(PAGE)" />
+          <span>{{ 'icons.browser.search' | t }}</span>
+          <input type="search" [placeholder]="'icons.browser.searchPlaceholder' | t" [value]="query()" (input)="query.set($any($event.target).value); shown.set(PAGE)" />
         </label>
       </div>
 
       <p class="meta">
-        <b>{{ total() }}</b> icons from {{ ready() }} of {{ packs().length }} sets in one list. The TesseraNG pack comes first; the others are marked with their set and keep their own licence.
-        @if (loading()) { <span class="attr">Loading more sets...</span> }
+        <span [tHtml]="'icons.browser.summary'" [tHtmlParams]="{ total: total(), ready: ready(), sets: packs().length }"></span>
+        @if (loading()) { <span class="attr">{{ 'icons.browser.loading' | t }}</span> }
       </p>
 
       @if (failedSets().length) {
-        <p class="note bad" role="alert">Some sets could not be loaded ({{ failedSets().join(', ') }}). Run <code>npm run gen</code> to stage the icon sets, then reload.</p>
+        <p class="note bad" role="alert" [tHtml]="'icons.browser.failed'" [tHtmlParams]="{ sets: failedSets().join(', ') }"></p>
       }
       @if (true) {
-        <p class="note" role="status">{{ matches().length }} {{ matches().length === 1 ? 'icon' : 'icons' }}@if (query()) { matching "{{ query() }}" }</p>
+        <p class="note" role="status">{{ (matches().length === 1 ? 'icons.browser.countOne' : 'icons.browser.countOther') | t: { count: matches().length } }}@if (query()) { {{ 'icons.browser.matching' | t: { query: query() } }} }</p>
         <div class="grid" role="list">
           @for (n of visible(); track n) {
             <button type="button" class="cell" role="listitem" [class.on]="n === selected()" [attr.title]="n" [attr.aria-label]="n" (click)="selected.set(n)">
@@ -58,12 +57,12 @@ const PAGE = 240;
               <span>{{ short(n) }}</span>
             </button>
           } @empty {
-            <p class="note">No icon matches. Try a shorter word.</p>
+            <p class="note">{{ 'icons.browser.empty' | t }}</p>
           }
         </div>
         @if (matches().length > visible().length) {
           <div class="more">
-            <button tng-button variant="outline" size="sm" (click)="shown.set(shown() + PAGE)">Show {{ Math.min(PAGE, matches().length - visible().length) }} more</button>
+            <button tng-button variant="outline" size="sm" (click)="shown.set(shown() + PAGE)">{{ 'icons.browser.showMore' | t: { count: Math.min(PAGE, matches().length - visible().length) } }}</button>
           </div>
         }
       }
@@ -75,21 +74,21 @@ const PAGE = 240;
             <h2>{{ n }}</h2>
             @if (selInfo(); as i) {
               <p class="meta">
-                {{ i.name }} by {{ i.author.name }}, licence {{ i.license.title }}
+                {{ 'icons.detail.by' | t: { name: i.name, author: i.author.name ?? '', license: i.license.title ?? '' } }}
                 @if (i.license.spdx === 'CC-BY-4.0') {
-                  <span class="attr">Attribution required: keep the credit "{{ i.name }} by {{ i.author.name }}, CC BY 4.0".</span>
+                  <span class="attr">{{ 'icons.detail.attribution' | t: { name: i.name, author: i.author.name ?? '' } }}</span>
                 }
               </p>
             }
             <label class="field">
-              <span>Size {{ size() }}px</span>
+              <span>{{ 'icons.detail.size' | t: { size: size() } }}</span>
               <input type="range" min="16" max="96" step="4" [value]="size()" (input)="size.set(+$any($event.target).value)" />
             </label>
             <tng-code-block [code]="usage()" language="html" />
             <div class="row">
-              <button tng-button size="sm" (click)="copy(n)">{{ copied() === n ? 'Copied' : 'Copy name' }}</button>
+              <button tng-button size="sm" (click)="copy(n)">{{ (copied() === n ? 'icons.detail.copied' : 'icons.detail.copyName') | t }}</button>
               @if (n.startsWith('tng:')) {
-                <button tng-button size="sm" variant="outline" (click)="copy('tng-i tng-i-' + short(n))">{{ copied() === 'tng-i tng-i-' + short(n) ? 'Copied' : 'Copy class' }}</button>
+                <button tng-button size="sm" variant="outline" (click)="copy('tng-i tng-i-' + short(n))">{{ (copied() === 'tng-i tng-i-' + short(n) ? 'icons.detail.copied' : 'icons.detail.copyClass') | t }}</button>
               }
             </div>
           </div>
@@ -97,23 +96,14 @@ const PAGE = 240;
       }
     </section>
 
-    <h2>Install</h2>
-    <p>
-      <code>ng add tesserang --icons</code> installs the package, registers it and serves its <code>sets/</code> folder at
-      <code>/tng-icons</code>. Or by hand: <code>npm install tesserang-icons</code>, the provider below, and the assets entry
-      <code>{{ '{' }} glob: '**&#47;*', input: 'node_modules/tesserang-icons/sets', output: '/tng-icons' {{ '}' }}</code> in
-      <code>angular.json</code>.
-    </p>
+    <h2>{{ 'icons.install.heading' | t }}</h2>
+    <p [tHtml]="'icons.install.steps'"></p>
     <tng-code-block [code]="packTs" language="ts" />
-    <p>
-      The big sets are plain JSON files, not part of your bundle: a set is fetched the first time one of its icons is drawn, and a small
-      name index (fetched once) tells <code>name="home"</code> which set has it. A name that exists in the TesseraNG pack always uses the
-      TesseraNG icon.
-    </p>
+    <p [tHtml]="'icons.install.loading'"></p>
     <tng-code-block [code]="usageHtml" language="html" />
-    <h2>Plain names</h2>
-    <p>The first icon is in the TesseraNG pack; the others are found in other sets by the same plain name.</p>
-    <web-demo title="Names from the pack and from other sets" [code]="namesCode" [ts]="providerTs">
+    <h2>{{ 'icons.names.heading' | t }}</h2>
+    <p>{{ 'icons.names.intro' | t }}</p>
+    <web-demo [title]="'icons.names.demo' | t" [code]="namesCode" [ts]="providerTs">
       <div class="try">
         <tng-icon name="search" size="1.6rem" label="search" />
         <tng-icon name="rocket" size="1.6rem" label="rocket" />
@@ -123,9 +113,9 @@ const PAGE = 240;
       </div>
     </web-demo>
 
-    <h2>Size, colour and accessible name</h2>
-    <p>Icons take the text colour and any size. Without <code>label</code> an icon is decorative and hidden from screen readers.</p>
-    <web-demo title="Size, colour and label" [code]="sizeCode">
+    <h2>{{ 'icons.size.heading' | t }}</h2>
+    <p [tHtml]="'icons.size.intro'"></p>
+    <web-demo [title]="'icons.size.demo' | t" [code]="sizeCode">
       <div class="try">
         <tng-icon name="bell" size="1rem" />
         <tng-icon name="bell" size="2rem" />
@@ -134,32 +124,21 @@ const PAGE = 240;
       </div>
     </web-demo>
 
-    <h2>As a class</h2>
-    <p>The TesseraNG icons are also CSS classes, for places where a component is awkward (a pseudo-element, plain HTML).</p>
-    <web-demo title="The tng-i class" [code]="classCode">
+    <h2>{{ 'icons.classes.heading' | t }}</h2>
+    <p>{{ 'icons.classes.intro' | t }}</p>
+    <web-demo [title]="'icons.classes.demo' | t" [code]="classCode">
       <div class="try"><i class="tng-i tng-i-user" style="font-size: 1.6rem"></i> <i class="tng-i tng-i-settings" style="font-size: 1.6rem"></i></div>
     </web-demo>
 
-    <p>
-      Icons are drawn in the current text colour, at the size you give, and only drawing elements are kept: scripts, styles and external
-      links inside a set are removed. The TesseraNG icons are also available as classes, <code>&lt;i class="tng-i tng-i-user"&gt;&lt;/i&gt;</code>
-      (the <code>icons.css</code> file of the package).
-    </p>
-    <p class="note">
-      <b>Licences.</b> The sets are other projects' work, redistributed under their own licences (MIT, ISC, Apache 2.0, CC0 and, for Font
-      Awesome, CC BY 4.0, which asks you to keep a credit). The package carries a <code>sets/NOTICE.md</code> with the credits; keep it
-      with the files you ship.
-    </p>
+    <p [tHtml]="'icons.classes.outro'"></p>
+    <p class="note" [tHtml]="'icons.licences'"></p>
 
-    <h2>Your own icons</h2>
-    <p>Register a set of your own with the same shape, or add icons to the registry at run time.</p>
+    <h2>{{ 'icons.own.heading' | t }}</h2>
+    <p>{{ 'icons.own.intro' | t }}</p>
     <tng-code-block [code]="ownTs" language="ts" />
 
-    <h2>The TesseraNG pack</h2>
-    <p>
-      {{ ownCount }} line icons on a 24 by 24 grid with 2 px round strokes, all drawn for this library and released with it under the MIT
-      licence. The pack is a separate, optional package: the library itself ships only the few icons its own components use.
-    </p>
+    <h2>{{ 'icons.pack.heading' | t }}</h2>
+    <p [tHtml]="'icons.pack.body'" [tHtmlParams]="{ count: ownCount }"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

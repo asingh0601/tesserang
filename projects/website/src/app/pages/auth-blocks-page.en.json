@@ -1,0 +1,57 @@
+{
+  "title": "Account blocks",
+  "lead": "Five ready-made pieces for the account area of an app: a login card, code verification, a profile menu, an API key list and a session list. They are <strong>UI only</strong>: they never call a server and never store a password or a token. They collect and validate input, then emit an output; your app does the real work and tells the block how it went (loading, error, new data). Every demo below uses fake handlers, so nothing here signs anyone in.",
+  "login": {
+    "heading": "Login card",
+    "intro": "One card with four modes (<code>signin</code>, <code>signup</code>, <code>forgot</code>, <code>reset</code>) switched by the two-way <code>mode</code> model. <code>submitted</code> fires only when every shown field is valid. Try an empty submit (the first invalid field gets focus and the messages are announced), then sign in with the password <code>wrong-password</code> to see the error banner.",
+    "demo": "Sign in, sign up and forgot password"
+  },
+  "rules": {
+    "heading": "Password rules",
+    "intro": "<code>passwordRules</code> takes a list of <code>{ id, label, test }</code>; the card shows them as a live checklist and blocks sign up and reset until all are met. <code>tngPasswordRules()</code> builds the usual ones. The password field also shows the strength meter of <code>tng-password</code>. Rules are a convenience for the user, not security: check them again on the server.",
+    "demo": "A stricter policy, fields chosen by flags"
+  },
+  "otp": {
+    "heading": "Code verification",
+    "intro": "Uses <code>tng-input-otp</code>, so paste of a whole code works, and submits by itself at full length. The resend button counts down <code>resendSeconds</code> and comes back when it reaches zero. In this demo the right code is <code>123456</code>; three wrong tries lock the boxes until you resend.",
+    "demo": "Verify with attempts and resend"
+  },
+  "profile": {
+    "heading": "Profile menu",
+    "intro": "An avatar button that opens an account menu with the person's name and e-mail, your items (sections and dividers), slots for a theme switch and a language picker, and sign out. A badge on the avatar shows unread notifications.",
+    "demo": "Menu with sections and slots"
+  },
+  "keys": {
+    "heading": "API keys",
+    "intro": "The list only ever receives a <code>prefix</code>, never a whole key, and cuts it to <code>prefixLength</code> characters even if you pass more. When a key is created, pass it once through <code>newKey</code>: it shows masked, with a reveal toggle, a copy button and a warning that it will not be shown again. Revoking asks for confirmation first.",
+    "demo": "Create, copy once and revoke"
+  },
+  "sessions": {
+    "heading": "Session list",
+    "intro": "The current session is marked and has no sign out button. Other sessions can be signed out one by one, or all at once; both ask for confirmation. IP addresses are masked unless <code>maskIp</code> is turned off.",
+    "demo": "Revoke one or all others"
+  },
+  "text": {
+    "heading": "Text and translation",
+    "intro": "Every visible text is an input with an English default. The blocks take a partial <code>labels</code> object (for example <code>{ signinTitle: 'Iniciar sesión' }</code>); the relative times follow <code>locale</code>. Password rule texts come from <code>tngPasswordRules</code> with its <code>labels</code> option."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "login": "<strong>Login card:</strong> a real <code>form</code> named by its heading. <kbd>Enter</kbd> submits. On an invalid submit focus moves to the first invalid field; invalid fields get <code>aria-invalid</code> and <code>aria-describedby</code> pointing at their message and the rules checklist. The error banner is <code>role=\"alert\"</code>, the info banner <code>role=\"status\"</code>. Rules are listed with \"done\" or \"missing\" text, so colour is never the only signal. The reveal button of <code>tng-password</code> is a mouse and touch helper (it is not in the tab order); keyboard users can still type and check the password.",
+    "otp": "<strong>Code verification:</strong> boxes move with <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd>, <kbd>Backspace</kbd> steps back, paste fills all. The error is an alert and the shake stops under <code>prefers-reduced-motion</code>. The countdown text changes every second but is not announced each time; a polite status says \"A new code was sent\" and \"You can request a new code now\".",
+    "profile": "<strong>Profile menu:</strong> the button announces the name, the menu and the notification count. <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> open it and focus the first item; <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> and typing a letter move; <kbd>Esc</kbd> closes and returns focus to the button; <kbd>Tab</kbd> past either end closes it.",
+    "keys": "<strong>API keys:</strong> status is text as well as colour. The new key panel takes focus when it appears and gives it back to the create button when dismissed. Dialogs trap focus, close on <kbd>Esc</kbd> and start on the safe button.",
+    "sessions": "<strong>Sessions:</strong> the list is a real list; each sign out button names its session. Relative times carry the exact date as a tooltip and in <code>datetime</code>."
+  },
+  "security": {
+    "heading": "Security notes: what your app must still do",
+    "server": "<strong>Validate on the server.</strong> E-mail format, password rules, the terms checkbox and the code are conveniences here. Enforce them again, and never trust the <code>submitted</code> value.",
+    "passwords": "<strong>Passwords and tokens.</strong> The blocks keep the typed password only in memory while the card is open and clear it when the mode changes, on <code>reset()</code> and on destroy. They never write to storage or cookies. Send credentials over HTTPS, in a request body, never in a URL. Clear your own copy after use.",
+    "rate": "<strong>Rate limit and lock out</strong> sign in, code checks and resend on the server (per account and per IP). <code>attemptsLeft</code> and the resend cooldown are only a display; a script ignores them. Give the same message for \"unknown e-mail\" and \"wrong password\", and for forgot password always say a link was sent.",
+    "codes": "<strong>Codes:</strong> make them short lived and single use, compare in constant time, and do not log them. The WebOTP hint is optional; the SMS text needs the <code>&#64;host #code</code> last line format.",
+    "keys": "<strong>API keys:</strong> generate the key on the server, store only a hash and the prefix, and return the secret exactly once in the create response. Do not keep it in app state after the user dismisses the panel, and never put it in <code>keys</code>. Check scopes and expiry on every request; the \"expired\" and \"revoked\" chips are display only. Revoke must really invalidate the key at once.",
+    "sessions": "<strong>Sessions:</strong> the current flag, the revoke buttons and the masked IP are display. Make the server refuse to revoke the caller's own session through this path, check that the session belongs to the user, and require a recent sign in for \"sign out all others\".",
+    "social": "<strong>Social buttons</strong> and OAuth redirects belong to your app. Validate <code>state</code>, use PKCE, and only redirect to known URLs.",
+    "output": "<strong>Output safety.</strong> All text is rendered as text, never as HTML. The profile menu only follows <code>http</code>, <code>https</code>, <code>mailto</code>, <code>tel</code> and relative links."
+  }
+}

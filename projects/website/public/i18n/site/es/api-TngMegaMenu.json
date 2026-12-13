@@ -1,0 +1,1 @@
+{"inputs":{"items":"Elementos de menú de nivel superior con sus columnas.","orientation":"Dirección de la barra de menús: horizontal (predeterminada) o vertical.","ariaLabel":"Nombre accesible del menú."},"outputs":{"itemSelected":"Se eligió un enlace dentro de un panel (o un enlace de nivel superior)."}}

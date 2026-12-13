@@ -1,0 +1,1 @@
+{"title":"選択ボタン","lead":"1つの値、または multiple 指定時は配列にバインドされるトグルボタンの並び。","demos":{"single":"単一","multiple":"複数","custom":"カスタム項目と無効なオプション"},"footer":"出力：changed、optionClicked。テンプレート：オプションを暗黙の値、インデックスを持つ <code>#item</code>。"}

@@ -3,6 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TngAvatar, TngButton, TngCard, TngCodeBlock, TngCheckbox, TngIcon, TngInputText, TngSeverity, TngStat, TngTag, TngTheme, TngToggleSwitch } from 'tesserang';
 import { TngDataGrid, TngGridCell, TngGridColumn } from 'tesserang/data';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './home.en.json';
+
+registerEn('home', en);
 
 interface OrderRow {
   id: string;
@@ -14,46 +18,43 @@ interface OrderRow {
 }
 
 const SWATCHES = [
-  { name: 'Ocean', color: '#0369a1' },
-  { name: 'Navy', color: '#1e3a8a' },
-  { name: 'Slate', color: '#334155' },
-  { name: 'Teal', color: '#0f766e' },
-  { name: 'Forest', color: '#166534' },
-  { name: 'Claret', color: '#881337' },
+  { name: 'home.theming.colours.ocean', color: '#0369a1' },
+  { name: 'home.theming.colours.navy', color: '#1e3a8a' },
+  { name: 'home.theming.colours.slate', color: '#334155' },
+  { name: 'home.theming.colours.teal', color: '#0f766e' },
+  { name: 'home.theming.colours.forest', color: '#166534' },
+  { name: 'home.theming.colours.claret', color: '#881337' },
 ];
 
 @Component({
-  imports: [FormsModule, RouterLink, TngAvatar, TngButton, TngCard, TngCodeBlock, TngCheckbox, TngDataGrid, TngGridCell, TngIcon, TngInputText, TngStat, TngTag, TngToggleSwitch],
+  imports: [FormsModule, RouterLink, TngAvatar, TngButton, TngCard, TngCodeBlock, TngCheckbox, TngDataGrid, TngGridCell, TngIcon, TngInputText, TngStat, TngTag, TngToggleSwitch, SiteTranslatePipe, SiteHtml],
   template: `
     <!-- Hero -->
     <section class="hero">
       <div class="hero__mesh" aria-hidden="true"></div>
       <div class="wrap hero__grid">
         <div class="hero__copy">
-          <a class="pill" routerLink="/grid"><span class="pill__new">Featured</span> Data grid with virtual scroll, selection and resizable columns <tng-icon name="arrow-right" /></a>
-          <h1>Build Angular apps from <span class="grad">one design system</span>.</h1>
-          <p class="hero__lead">
-            Components, an app shell and a data grid that share a single set of design tokens. Change one colour and
-            the whole interface follows, in light or dark.
-          </p>
+          <a class="pill" routerLink="/grid"><span class="pill__new">{{ 'home.hero.featured' | t }}</span> {{ 'home.hero.featuredText' | t }} <tng-icon name="arrow-right" /></a>
+          <h1 [tHtml]="'home.hero.title'"></h1>
+          <p class="hero__lead">{{ 'home.hero.lead' | t }}</p>
           <div class="cta">
-            <a tng-button size="lg" routerLink="/components">Get started <tng-icon name="arrow-right" /></a>
-            <a tng-button size="lg" variant="outline" routerLink="/theming">Theme designer</a>
+            <a tng-button size="lg" routerLink="/components">{{ 'home.hero.getStarted' | t }} <tng-icon name="arrow-right" /></a>
+            <a tng-button size="lg" variant="outline" routerLink="/theming">{{ 'home.hero.themeDesigner' | t }}</a>
           </div>
           <div class="installs">
             @for (c of installCommands; track c.cmd) {
               <div class="install">
                 <code><span>$</span> {{ c.cmd }}</code>
-                <button type="button" (click)="copyInstall(c.cmd)" [attr.aria-label]="copied() === c.cmd ? 'Copied' : 'Copy ' + c.cmd">
+                <button type="button" (click)="copyInstall(c.cmd)" [attr.aria-label]="(copied() === c.cmd ? 'home.hero.copied' : 'home.hero.copy') | t: { cmd: c.cmd }">
                   <tng-icon [name]="copied() === c.cmd ? 'check' : 'copy'" />
                 </button>
               </div>
             }
           </div>
-          <p class="installs__hint">Use <code>ng add tesserang</code> in an Angular app: it installs the package, adds the theme and sets up the providers. <a routerLink="/installation">All install steps</a></p>
+          <p class="installs__hint">{{ 'home.hero.installHintBefore' | t }} <code>ng add tesserang</code> {{ 'home.hero.installHintAfter' | t }} <a routerLink="/installation">{{ 'home.hero.installHintLink' | t }}</a></p>
           <a class="ai-strip" routerLink="/ai">
             <tng-icon name="sparkles" />
-            <span><strong>Compatible with AI.</strong> Every component has a Markdown page, <code>llms.txt</code>, <code>AGENTS.md</code> and an MCP server, so coding agents can use it correctly.</span>
+            <span><strong>{{ 'home.hero.aiLead' | t }}</strong> {{ 'home.hero.aiPage' | t }} <code>llms.txt</code>, <code>AGENTS.md</code> {{ 'home.hero.aiRest' | t }}</span>
             <tng-icon name="arrow-right" />
           </a>
         </div>
@@ -127,17 +128,17 @@ const SWATCHES = [
 
     <!-- Component gallery: plain images (light and dark), no live components, loaded only when scrolled to -->
     <section class="wrap block gallery">
-      <p class="eyebrow">The components</p>
-      <h2 class="block__title">More than a form kit</h2>
-      <p class="block__lead">A virtual-scrolling data grid, Gantt, scheduler, charts, KPI tiles and a flow editor, all from the same design tokens.</p>
+      <p class="eyebrow">{{ 'home.gallery.eyebrow' | t }}</p>
+      <h2 class="block__title">{{ 'home.gallery.heading' | t }}</h2>
+      <p class="block__lead">{{ 'home.gallery.lead' | t }}</p>
       <div class="shots">
         @for (s of shots; track s.slug) {
           <a class="shot" [routerLink]="s.link">
             <span class="shot__frame" [style.aspect-ratio]="s.w + ' / ' + s.h">
-              <img class="shot__img shot__img--light" [src]="'/home/' + s.slug + '-light.webp'" [alt]="s.alt" [attr.width]="s.w" [attr.height]="s.h" loading="lazy" decoding="async" />
-              <img class="shot__img shot__img--dark" [src]="'/home/' + s.slug + '-dark.webp'" [alt]="s.alt" [attr.width]="s.w" [attr.height]="s.h" loading="lazy" decoding="async" />
+              <img class="shot__img shot__img--light" [src]="'/home/' + s.slug + '-light.webp'" [alt]="s.alt | t" [attr.width]="s.w" [attr.height]="s.h" loading="lazy" decoding="async" />
+              <img class="shot__img shot__img--dark" [src]="'/home/' + s.slug + '-dark.webp'" [alt]="s.alt | t" [attr.width]="s.w" [attr.height]="s.h" loading="lazy" decoding="async" />
             </span>
-            <span class="shot__cap"><strong>{{ s.title }}</strong><small>{{ s.text }}</small></span>
+            <span class="shot__cap"><strong>{{ s.title | t }}</strong><small>{{ s.text | t }}</small></span>
           </a>
         }
       </div>
@@ -145,15 +146,15 @@ const SWATCHES = [
 
     <!-- Features -->
     <section class="wrap block">
-      <p class="eyebrow">Why TesseraNG</p>
-      <h2 class="block__title">Everything in one coherent system</h2>
-      <p class="block__lead">One set of tokens drives every component, so screens stay consistent as the product grows.</p>
+      <p class="eyebrow">{{ 'home.features.eyebrow' | t }}</p>
+      <h2 class="block__title">{{ 'home.features.heading' | t }}</h2>
+      <p class="block__lead">{{ 'home.features.lead' | t }}</p>
       <div class="features">
         @for (f of features; track f.title) {
           <article class="feature" [style.--f]="f.hue">
             <span class="feature__icon"><tng-icon [name]="f.icon" /></span>
-            <h3>{{ f.title }}</h3>
-            <p>{{ f.text }}</p>
+            <h3>{{ f.title | t }}</h3>
+            <p>{{ f.text | t }}</p>
           </article>
         }
       </div>
@@ -161,15 +162,15 @@ const SWATCHES = [
 
     <!-- Modern Angular -->
     <section class="wrap block modern">
-      <p class="eyebrow">Built for modern Angular</p>
-      <h2 class="block__title">Signals all the way down</h2>
-      <p class="block__lead">No decorators, no manual change detection, no module boilerplate. Just the current Angular APIs, end to end.</p>
+      <p class="eyebrow">{{ 'home.modern.eyebrow' | t }}</p>
+      <h2 class="block__title">{{ 'home.modern.heading' | t }}</h2>
+      <p class="block__lead">{{ 'home.modern.lead' | t }}</p>
       <div class="modern__grid">
         <ul class="modern__list">
           @for (m of modern; track m.title) {
             <li>
               <span class="modern__tick"><tng-icon name="check" /></span>
-              <div><h3>{{ m.title }}</h3><p>{{ m.text }}</p></div>
+              <div><h3>{{ m.title | t }}</h3><p>{{ m.text | t }}</p></div>
             </li>
           }
         </ul>
@@ -177,28 +178,28 @@ const SWATCHES = [
           <tng-code-block [code]="signalSample" language="ts" />
         </div>
       </div>
-      <div class="compat" aria-label="Supported Angular versions">
-        <span class="compat__label">Supported Angular</span>
+      <div class="compat" [attr.aria-label]="'home.modern.compatLabel' | t">
+        <span class="compat__label">{{ 'home.modern.supported' | t }}</span>
         @for (v of versions; track v.n) {
-          <span class="compat__chip" [class.is-current]="v.current">Angular {{ v.n }} @if (v.current) { <small>current</small> }</span>
+          <span class="compat__chip" [class.is-current]="v.current">{{ 'home.modern.version' | t: { n: v.n } }} @if (v.current) { <small>{{ 'home.modern.current' | t }}</small> }</span>
         }
-        <span class="compat__note">Angular 20 or newer. Peer dependencies only: no CDK, no extra runtime.</span>
+        <span class="compat__note">{{ 'home.modern.note' | t }}</span>
       </div>
     </section>
 
     <!-- Theming -->
     <section class="wrap block theming">
-      <p class="eyebrow">Theming</p>
-      <h2 class="block__title">Change it once, see it everywhere</h2>
-      <p class="block__lead">Pick a brand colour and a corner radius. Every component updates, and so does this whole page.</p>
+      <p class="eyebrow">{{ 'home.theming.eyebrow' | t }}</p>
+      <h2 class="block__title">{{ 'home.theming.heading' | t }}</h2>
+      <p class="block__lead">{{ 'home.theming.lead' | t }}</p>
 
       <div class="stage">
         <div class="stage__controls">
           <div class="ctl">
-            <span class="ctl__label">Brand colour <b>{{ brandName() }}</b></span>
-            <div class="swatches" role="radiogroup" aria-label="Brand colour">
+            <span class="ctl__label">{{ 'home.theming.brandColour' | t }} <b>{{ brandName() | t }}</b></span>
+            <div class="swatches" role="radiogroup" [attr.aria-label]="'home.theming.brandColour' | t">
               @for (s of swatches; track s.name) {
-                <button type="button" class="sw" role="radio" [attr.aria-checked]="isBrand(s.color)" [attr.aria-label]="s.name" [title]="s.name" [style.--c]="s.color" (click)="brand(s.color)">
+                <button type="button" class="sw" role="radio" [attr.aria-checked]="isBrand(s.color)" [attr.aria-label]="s.name | t" [title]="s.name | t" [style.--c]="s.color" (click)="brand(s.color)">
                   @if (isBrand(s.color)) {
                     <tng-icon name="check" />
                   }
@@ -207,11 +208,11 @@ const SWATCHES = [
             </div>
           </div>
           <label class="ctl">
-            <span class="ctl__label">Corner radius <b>{{ radius() }}px</b></span>
+            <span class="ctl__label">{{ 'home.theming.cornerRadius' | t }} <b>{{ radius() }}px</b></span>
             <input class="range" type="range" min="0" max="20" [value]="radius()" (input)="setRadius(+$any($event.target).value)" />
           </label>
           <div class="ctl">
-            <span class="ctl__label">What changes</span>
+            <span class="ctl__label">{{ 'home.theming.whatChanges' | t }}</span>
             <pre class="tokens"><code><span class="k">--tng-primary</span>: {{ brandNow() }};
 <span class="k">--tng-radius</span>: {{ radius() }}px;</code></pre>
           </div>
@@ -245,11 +246,11 @@ const SWATCHES = [
     <!-- Closing -->
     <section class="wrap block block--last">
       <div class="final">
-        <h2>Start building with TesseraNG</h2>
-        <p>Browse the components, then shape the theme to your product.</p>
+        <h2>{{ 'home.closing.heading' | t }}</h2>
+        <p>{{ 'home.closing.lead' | t }}</p>
         <div class="cta cta--center">
-          <a tng-button size="lg" routerLink="/components">Browse components</a>
-          <a tng-button size="lg" variant="outline" routerLink="/shell">See the app shell</a>
+          <a tng-button size="lg" routerLink="/components">{{ 'home.closing.browse' | t }}</a>
+          <a tng-button size="lg" variant="outline" routerLink="/shell">{{ 'home.closing.shell' | t }}</a>
         </div>
       </div>
     </section>
@@ -260,12 +261,12 @@ export class HomePage {
   private readonly theme = inject(TngTheme);
 
   protected readonly shots = [
-    { slug: 'grid', link: '/grid', w: 778, h: 668, title: 'Data grid', text: 'Virtual scrolling, sorting, filters and selection.', alt: 'Data grid with sortable columns and row selection' },
-    { slug: 'gantt', link: '/gantt', w: 778, h: 545, title: 'Gantt chart', text: 'Drag to plan, with dependencies and today marker.', alt: 'Gantt chart with tasks, dependencies and a today line' },
-    { slug: 'chart', link: '/chart', w: 778, h: 275, title: 'Charts', text: 'Bar, line, area, pie and more, themed by the same tokens.', alt: 'Chart styled with the TesseraNG design tokens' },
-    { slug: 'scheduler', link: '/scheduler', w: 778, h: 743, title: 'Scheduler', text: 'Day, week and month views for events.', alt: 'Calendar scheduler showing a week of events' },
-    { slug: 'kpi-grid', link: '/kpi-grid', w: 778, h: 449, title: 'KPI tiles', text: 'Metrics with trends and sparklines.', alt: 'Grid of KPI tiles with trend badges and sparklines' },
-    { slug: 'flow-editor', link: '/flow-editor', w: 778, h: 576, title: 'Flow editor', text: 'Nodes and connections for workflows and diagrams.', alt: 'Flow editor with connected nodes' },
+    { slug: 'grid', link: '/grid', w: 778, h: 668, title: 'home.gallery.shots.grid.title', text: 'home.gallery.shots.grid.text', alt: 'home.gallery.shots.grid.alt' },
+    { slug: 'gantt', link: '/gantt', w: 778, h: 545, title: 'home.gallery.shots.gantt.title', text: 'home.gallery.shots.gantt.text', alt: 'home.gallery.shots.gantt.alt' },
+    { slug: 'chart', link: '/chart', w: 778, h: 275, title: 'home.gallery.shots.chart.title', text: 'home.gallery.shots.chart.text', alt: 'home.gallery.shots.chart.alt' },
+    { slug: 'scheduler', link: '/scheduler', w: 778, h: 743, title: 'home.gallery.shots.scheduler.title', text: 'home.gallery.shots.scheduler.text', alt: 'home.gallery.shots.scheduler.alt' },
+    { slug: 'kpi-grid', link: '/kpi-grid', w: 778, h: 449, title: 'home.gallery.shots.kpiGrid.title', text: 'home.gallery.shots.kpiGrid.text', alt: 'home.gallery.shots.kpiGrid.alt' },
+    { slug: 'flow-editor', link: '/flow-editor', w: 778, h: 576, title: 'home.gallery.shots.flowEditor.title', text: 'home.gallery.shots.flowEditor.text', alt: 'home.gallery.shots.flowEditor.alt' },
   ];
   protected readonly query = signal('');
   protected readonly copied = signal('');
@@ -317,11 +318,11 @@ export class HomePage {
   protected readonly versions = [{ n: 22, current: true }, { n: 21, current: false }, { n: 20, current: false }];
 
   protected readonly modern = [
-    { title: 'Signal inputs, outputs and model()', text: 'Every component uses input(), output() and model(). There is not a single @Input or @Output in the library.' },
-    { title: 'OnPush with computed state', text: 'All components are OnPush and derive their view from signals, so only what changed re-renders.' },
-    { title: 'Works with every forms API', text: 'ngModel, reactive forms and Signal Forms ([formField]) bind to the same controls.' },
-    { title: 'Standalone and tree-shakeable', text: 'Import the one component you need. No NgModules, and unused components never reach your bundle.' },
-    { title: 'Typed and accessible', text: 'Strict types for every input and event, native elements first, keyboard support and visible focus.' },
+    { title: 'home.modern.items.signals.title', text: 'home.modern.items.signals.text' },
+    { title: 'home.modern.items.onPush.title', text: 'home.modern.items.onPush.text' },
+    { title: 'home.modern.items.forms.title', text: 'home.modern.items.forms.text' },
+    { title: 'home.modern.items.standalone.title', text: 'home.modern.items.standalone.text' },
+    { title: 'home.modern.items.typed.title', text: 'home.modern.items.typed.text' },
   ];
 
   protected readonly signalSample = `import { Component, signal } from '@angular/core';
@@ -344,14 +345,14 @@ export class Settings {
 }`;
 
   protected readonly features = [
-    { icon: 'sparkles', hue: '#7c3aed', title: 'Compatible with AI', text: 'Markdown pages, llms.txt, AGENTS.md and an MCP server let coding agents use every component correctly.' },
-    { icon: 'terminal', hue: '#0891b2', title: 'One command setup', text: 'Run ng add tesserang: it installs the package, the theme and the providers for you.' },
-    { icon: 'sliders', hue: '#0369a1', title: 'Token driven theming', text: 'Colours, radius, type and spacing are CSS variables, so a re-brand is one call.' },
-    { icon: 'moon', hue: '#6366f1', title: 'Light and dark', text: 'Follows the system or the visitor’s choice. Every component ships both looks.' },
-    { icon: 'layers', hue: '#0d9488', title: 'App shell included', text: 'Header, sidebar, search, notifications, language and zoom tools.' },
-    { icon: 'grid', hue: '#d97706', title: 'A real data grid', text: 'Sort, filter, page, select, resize, export and scroll ten thousand rows.' },
-    { icon: 'shield', hue: '#16a34a', title: 'Accessible', text: 'Native elements first, with keyboard support, labels and focus rings.' },
-    { icon: 'zap', hue: '#db2777', title: 'Modern Angular', text: 'Standalone, signal based and OnPush. Import what you use and nothing else.' },
+    { icon: 'sparkles', hue: '#7c3aed', title: 'home.features.items.ai.title', text: 'home.features.items.ai.text' },
+    { icon: 'terminal', hue: '#0891b2', title: 'home.features.items.setup.title', text: 'home.features.items.setup.text' },
+    { icon: 'sliders', hue: '#0369a1', title: 'home.features.items.theming.title', text: 'home.features.items.theming.text' },
+    { icon: 'moon', hue: '#6366f1', title: 'home.features.items.darkMode.title', text: 'home.features.items.darkMode.text' },
+    { icon: 'layers', hue: '#0d9488', title: 'home.features.items.shell.title', text: 'home.features.items.shell.text' },
+    { icon: 'grid', hue: '#d97706', title: 'home.features.items.grid.title', text: 'home.features.items.grid.text' },
+    { icon: 'shield', hue: '#16a34a', title: 'home.features.items.accessible.title', text: 'home.features.items.accessible.text' },
+    { icon: 'zap', hue: '#db2777', title: 'home.features.items.modern.title', text: 'home.features.items.modern.text' },
   ];
 
   protected copyInstall(cmd: string): void {
@@ -369,7 +370,7 @@ export class Settings {
   }
 
   protected brandName(): string {
-    return SWATCHES.find((s) => s.color === this.brandNow())?.name ?? 'Custom';
+    return SWATCHES.find((s) => s.color === this.brandNow())?.name ?? 'home.theming.colours.custom';
   }
 
   protected isBrand(color: string): boolean {

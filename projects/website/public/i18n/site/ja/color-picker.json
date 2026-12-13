@@ -1,0 +1,1 @@
+{"title":"カラーピッカー","lead":"彩度と明度の領域、色相スライダー、または16進数や RGB 値の入力で色を選びます。モデルは16進数の文字列（<code>#rrggbb</code>）なので、<code>ngModel</code> とリアクティブフォームで動作します。","demos":{"popup":"ポップアップ","inline":"インライン","value":"値：<code>{{value}}</code>"},"keyboard":"キーボード: 矢印キーで領域内のつまみを移動します(Shift で大きく移動)。矢印キー、Home、End で色相スライダーを動かし、Escape でポップアップを閉じます。"}

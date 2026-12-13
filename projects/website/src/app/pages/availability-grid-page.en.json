@@ -1,0 +1,24 @@
+{
+  "title": "Availability grid",
+  "lead": "A week of days by time where people paint the hours they are available. The value is a short list of ranges per weekday, easy to store and send, and the grid copes with touch, mouse, pen and keyboard.",
+  "demos": {
+    "basic": "Paint with the pointer, 30 minute steps",
+    "lock": "15 minute steps, week starting on Sunday, 24 hour labels, locked hours",
+    "hourly": "Hourly cells without the toolbar",
+    "readonly": "Read only and disabled",
+    "conv": "Cells and ranges"
+  },
+  "conversions": {
+    "heading": "Using the conversions on their own",
+    "intro": "The same pure functions the grid uses are exported, so a server-side or test can convert too."
+  },
+  "painting": {
+    "heading": "Painting and keyboard",
+    "mouse": "<strong>Mouse and pen:</strong> press on a cell and drag. The first cell decides: starting on an empty cell paints available, starting on a filled cell erases. The rectangle you cover is previewed and applied on release. Click toggles one cell. Shift+click applies the rectangle from the last clicked cell with that cell's state.",
+    "touch": "<strong>Touch:</strong> a quick swipe scrolls the page as usual. Press and hold for a moment on a cell, then drag to paint; a short tap toggles one cell. Nothing outside the grid is blocked.",
+    "keyboard": "<strong>Keyboard:</strong> Tab enters the grid (one tab stop), arrow keys move, Page Up and Page Down jump an hour, Home and End go to the first and last time. Space or Enter toggles the cell. Hold Shift with the arrows to select a rectangle, then Space applies it; Escape cancels.",
+    "toolbar": "Click a day name to fill or empty that day's shown hours. The toolbar copies one day to others (weekdays, weekend, all) and clears everything. Locked cells are hatched, skipped by painting and read as locked.",
+    "rounding": "A range that does not line up with the step is rounded to the nearest step when it is shown; ranges outside <code>dayStart</code> and <code>dayEnd</code> are kept untouched.",
+    "summary": "A live summary below the grid (for example \"Mon–Fri 9 AM–5 PM\") is announced to screen readers after every change. On a narrow screen the labels shrink and only whole hours are labelled."
+  }
+}

@@ -1,0 +1,1 @@
+{"inputs":{"key":"Adımın benzersiz tanımlayıcısı.","label":"Üstbilgide ve panelin üstünde gösterilen başlık.","description":"Etiketin altındaki ikinci satır.","optional":"İsteğe bağlı bir adım geçersiz bırakılabilir ve ilerlemeyi engellemez.","valid":"Adımın geçerli olup olmadığı: bir boolean, boolean döndüren bir işlev veya bir Angular FormGroup ya da FormControl."}}

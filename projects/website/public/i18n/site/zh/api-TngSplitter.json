@@ -1,0 +1,1 @@
+{"inputs":{"layout":"面板的分割方向：horizontal（默认）或 vertical。","keyStep":"每次按方向键移动的百分比。","gutterLabel":"分隔条的标签，供屏幕阅读器使用。"},"outputs":{"resized":"拖动或按键调整大小完成后的尺寸，以百分比表示。"}}

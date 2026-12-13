@@ -1,47 +1,48 @@
 import { Component, computed, signal } from '@angular/core';
 import { TngAvailRange, TngAvailabilityGrid, tngAvailCellsToRanges, tngAvailRangesToCells } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './availability-grid-page.en.json';
+
+registerEn('availability-grid', en);
 
 @Component({
-  imports: [TngAvailabilityGrid, DemoBlock],
+  imports: [TngAvailabilityGrid, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Availability grid</h1>
-    <p class="lead">
-      A week of days by time where people paint the hours they are available. The value is a short list of ranges per
-      weekday, easy to store and send, and the grid copes with touch, mouse, pen and keyboard.
-    </p>
+    <h1>{{ 'availability-grid.title' | t }}</h1>
+    <p class="lead">{{ 'availability-grid.lead' | t }}</p>
 
-    <web-demo title="Paint with the pointer, 30 minute steps" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'availability-grid.demos.basic' | t" [code]="basicCode" [ts]="basicTs">
       <tng-availability-grid [(value)]="hours" dayStart="07:00" dayEnd="21:00" />
       <pre class="json">{{ json() }}</pre>
     </web-demo>
 
-    <web-demo title="15 minute steps, week starting on Sunday, 24 hour labels, locked hours" [code]="lockCode" [ts]="lockTs">
+    <web-demo [title]="'availability-grid.demos.lock' | t" [code]="lockCode" [ts]="lockTs">
       <tng-availability-grid [(value)]="shifts" [step]="15" [weekStart]="0" [locked]="meetings" [hourFormat]="24" dayStart="08:00" dayEnd="18:00" />
     </web-demo>
 
-    <web-demo title="Hourly cells without the toolbar" [code]="hourlyCode">
+    <web-demo [title]="'availability-grid.demos.hourly' | t" [code]="hourlyCode">
       <tng-availability-grid [(value)]="hourly" [step]="60" [showToolbar]="false" dayStart="06:00" dayEnd="22:00" />
     </web-demo>
 
-    <web-demo title="Read only and disabled" [code]="readonlyCode">
+    <web-demo [title]="'availability-grid.demos.readonly' | t" [code]="readonlyCode">
       <tng-availability-grid [value]="hours()" [readonly]="true" dayStart="08:00" dayEnd="18:00" />
     </web-demo>
 
-    <h2>Using the conversions on their own</h2>
-    <p>The same pure functions the grid uses are exported, so a server-side or test can convert too.</p>
-    <web-demo title="Cells and ranges" [code]="convCode" [ts]="convTs">
+    <h2>{{ 'availability-grid.conversions.heading' | t }}</h2>
+    <p>{{ 'availability-grid.conversions.intro' | t }}</p>
+    <web-demo [title]="'availability-grid.demos.conv' | t" [code]="convCode" [ts]="convTs">
       <pre class="json">{{ conv() }}</pre>
     </web-demo>
 
-    <h2>Painting and keyboard</h2>
+    <h2>{{ 'availability-grid.painting.heading' | t }}</h2>
     <ul>
-      <li><strong>Mouse and pen:</strong> press on a cell and drag. The first cell decides: starting on an empty cell paints available, starting on a filled cell erases. The rectangle you cover is previewed and applied on release. Click toggles one cell. Shift+click applies the rectangle from the last clicked cell with that cell's state.</li>
-      <li><strong>Touch:</strong> a quick swipe scrolls the page as usual. Press and hold for a moment on a cell, then drag to paint; a short tap toggles one cell. Nothing outside the grid is blocked.</li>
-      <li><strong>Keyboard:</strong> Tab enters the grid (one tab stop), arrow keys move, Page Up and Page Down jump an hour, Home and End go to the first and last time. Space or Enter toggles the cell. Hold Shift with the arrows to select a rectangle, then Space applies it; Escape cancels.</li>
-      <li>Click a day name to fill or empty that day's shown hours. The toolbar copies one day to others (weekdays, weekend, all) and clears everything. Locked cells are hatched, skipped by painting and read as locked.</li>
-      <li>A range that does not line up with the step is rounded to the nearest step when it is shown; ranges outside <code>dayStart</code> and <code>dayEnd</code> are kept untouched.</li>
-      <li>A live summary below the grid (for example "Mon–Fri 9 AM–5 PM") is announced to screen readers after every change. On a narrow screen the labels shrink and only whole hours are labelled.</li>
+      <li [tHtml]="'availability-grid.painting.mouse'"></li>
+      <li [tHtml]="'availability-grid.painting.touch'"></li>
+      <li [tHtml]="'availability-grid.painting.keyboard'"></li>
+      <li [tHtml]="'availability-grid.painting.toolbar'"></li>
+      <li [tHtml]="'availability-grid.painting.rounding'"></li>
+      <li [tHtml]="'availability-grid.painting.summary'"></li>
     </ul>
   `,
   styles: `

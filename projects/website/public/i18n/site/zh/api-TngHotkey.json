@@ -1,0 +1,1 @@
+{"inputs":{"combo":"快捷键，例如 `mod+s`、`ctrl+shift+p` 或 `g then h`。","scope":"`global` 监听整个页面；`element` 仅在按键发生在宿主元素内部时才响应。","preventDefault":"对按键事件调用 `preventDefault()`（例如阻止浏览器自带的 Ctrl+S）。","allowInInputs":"用户在输入框、多行文本框、选择框或可编辑元素中输入时也会触发。","description":"速查表的文本。没有描述的快捷键不会列在其中。","group":"速查表中的分组标题。","disabled":"关闭该快捷键。"},"outputs":{"triggered":"在快捷键被按下时触发键盘事件。"}}

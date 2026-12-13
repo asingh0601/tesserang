@@ -1,0 +1,1 @@
+{"inputs":{"items":"要显示的菜单项。","target":"元素、`ElementRef` 或 `'document'`。默认：父元素。","ariaLabel":"菜单的无障碍名称。","longPress":"在触摸屏上长按该毫秒数后打开；0 表示关闭此功能。","disabled":"为 true 时，不干预浏览器自带的右键菜单。"},"outputs":{"itemSelected":"发出用户选择的项。","shown":"菜单打开时触发。","hidden":"菜单关闭时触发。"}}

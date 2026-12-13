@@ -9,53 +9,53 @@ import {
   TngThemeChanger,
 } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './header-tools-page.en.json';
+
+registerEn('header-tools', en);
 
 /** The header tools of the app shell, each shown on its own so they can be used anywhere. */
 @Component({
-  imports: [DemoBlock, TngColorModeSwitch, TngLanguageSwitcher, TngNotificationBell, TngTextZoom, TngThemeChanger],
+  imports: [DemoBlock, TngColorModeSwitch, TngLanguageSwitcher, TngNotificationBell, TngTextZoom, TngThemeChanger, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Header tools</h1>
-    <p class="lead">
-      Five small controls that belong in an app header but work anywhere: language, colour mode, brand colour, text size and a
-      notification bell. Each one remembers the visitor's choice in local storage and applies it to the whole page, so the demos below
-      change this site as you use them.
-    </p>
+    <h1>{{ 'header-tools.title' | t }}</h1>
+    <p class="lead">{{ 'header-tools.lead' | t }}</p>
 
-    <h2>Language switcher</h2>
-    <p>A compact menu of the languages you pass in. The choice is stored and shared through <code>[(value)]</code>.</p>
-    <web-demo title="Language switcher" [code]="langCode" [ts]="langTs">
+    <h2>{{ 'header-tools.language.heading' | t }}</h2>
+    <p [tHtml]="'header-tools.language.text'"></p>
+    <web-demo [title]="'header-tools.language.demoTitle' | t" [code]="langCode" [ts]="langTs">
       <tng-language-switcher [languages]="languages" [(value)]="language" />
-      <span class="muted">Selected: {{ language() ?? 'none' }}</span>
+      <span class="muted">{{ 'header-tools.language.selected' | t: { value: language() ?? ('header-tools.language.none' | t) } }}</span>
     </web-demo>
 
-    <h2>Colour mode</h2>
-    <p>Light, dark or follow the system. It sets <code>data-tng-mode</code> on the page and stores the choice under <code>tng-mode</code>.</p>
-    <web-demo title="Segmented and button variants" [code]="modeCode">
+    <h2>{{ 'header-tools.mode.heading' | t }}</h2>
+    <p [tHtml]="'header-tools.mode.text'"></p>
+    <web-demo [title]="'header-tools.mode.demoTitle' | t" [code]="modeCode">
       <tng-color-mode-switch />
       <tng-color-mode-switch variant="button" />
     </web-demo>
 
-    <h2>Theme changer</h2>
-    <p>A palette button with a set of sober brand colours. It calls <code>TngTheme.setBrand()</code>, so every shade token is rebuilt.</p>
-    <web-demo title="Theme changer" [code]="themeCode">
+    <h2>{{ 'header-tools.theme.heading' | t }}</h2>
+    <p [tHtml]="'header-tools.theme.text'"></p>
+    <web-demo [title]="'header-tools.theme.demoTitle' | t" [code]="themeCode">
       <tng-theme-changer />
     </web-demo>
-    <web-demo title="Your own colours" [code]="themeCustomCode">
+    <web-demo [title]="'header-tools.theme.customTitle' | t" [code]="themeCustomCode">
       <tng-theme-changer [themes]="brands" />
     </web-demo>
 
-    <h2>Text size</h2>
-    <p>Smaller, reset and larger buttons that scale the root font size between <code>min</code> and <code>max</code> percent.</p>
-    <web-demo title="Text zoom" [code]="zoomCode">
+    <h2>{{ 'header-tools.zoom.heading' | t }}</h2>
+    <p [tHtml]="'header-tools.zoom.text'"></p>
+    <web-demo [title]="'header-tools.zoom.demoTitle' | t" [code]="zoomCode">
       <tng-text-zoom />
       <tng-text-zoom [min]="80" [max]="150" [step]="10" />
     </web-demo>
 
-    <h2>Notification bell</h2>
-    <p>A bell with an unread badge and a dropdown list. You own the data; the bell emits what the user clicks.</p>
-    <web-demo title="Notification bell" [code]="bellCode" [ts]="bellTs">
+    <h2>{{ 'header-tools.bell.heading' | t }}</h2>
+    <p>{{ 'header-tools.bell.text' | t }}</p>
+    <web-demo [title]="'header-tools.bell.demoTitle' | t" [code]="bellCode" [ts]="bellTs">
       <tng-notification-bell [items]="notes()" (itemClicked)="read($event)" (markAllRead)="readAll()" />
-      <span class="muted">Unread: {{ unread() }}</span>
+      <span class="muted">{{ 'header-tools.bell.unread' | t: { count: unread() } }}</span>
     </web-demo>
   `,
 })

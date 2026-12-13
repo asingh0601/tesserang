@@ -1,24 +1,25 @@
 import { Component } from '@angular/core';
 import { TngButton, TngStyleClass } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './style-class-page.en.json';
+
+registerEn('style-class', en);
 
 @Component({
-  imports: [TngStyleClass, TngButton, DemoBlock],
+  imports: [TngStyleClass, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Style class</h1>
-    <p class="lead">
-      A declarative class toggle. On a click (or another event) a directive adds, removes or toggles CSS classes on a
-      target element, with optional enter and leave classes and animation hooks. No component code needed.
-    </p>
+    <h1>{{ 'style-class.title' | t }}</h1>
+    <p class="lead">{{ 'style-class.lead' | t }}</p>
 
-    <web-demo title="Toggle a class on the next element" [code]="toggleCode">
+    <web-demo [title]="'style-class.demos.toggle.title' | t" [code]="toggleCode">
       <div class="stack">
-        <button tng-button variant="outline" tngStyleClass selector="@next" toggleClass="sc-highlight">Toggle highlight</button>
-        <div class="sc-box">This box gains and loses <code>sc-highlight</code>.</div>
+        <button tng-button variant="outline" tngStyleClass selector="@next" toggleClass="sc-highlight">{{ 'style-class.demos.toggle.button' | t }}</button>
+        <div class="sc-box" [tHtml]="'style-class.demos.toggle.box'"></div>
       </div>
     </web-demo>
 
-    <web-demo title="Enter and leave with animation" [code]="animCode">
+    <web-demo [title]="'style-class.demos.animation.title' | t" [code]="animCode">
       <div class="stack">
         <button
           tng-button
@@ -30,43 +31,43 @@ import { DemoBlock } from '../shared/demo-block';
           leaveActiveClass="sc-fade-out"
           [initiallyShown]="true"
         >
-          Show or hide
+          {{ 'style-class.demos.animation.button' | t }}
         </button>
         <div class="sc-box sc-visible">
-          Fades in and out. With reduced motion preferred it switches instantly.
+          {{ 'style-class.demos.animation.box' | t }}
         </div>
       </div>
     </web-demo>
 
-    <web-demo title="Hide on outside click" [code]="outsideCode">
+    <web-demo [title]="'style-class.demos.outside.title' | t" [code]="outsideCode">
       <div class="stack">
-        <button tng-button tngStyleClass selector="@next" toggleClass="sc-show" hideOnOutsideClick>Open panel</button>
-        <div class="sc-pop">Click anywhere outside this panel and its button to close it.</div>
+        <button tng-button tngStyleClass selector="@next" toggleClass="sc-show" hideOnOutsideClick>{{ 'style-class.demos.outside.button' | t }}</button>
+        <div class="sc-pop">{{ 'style-class.demos.outside.panel' | t }}</div>
       </div>
     </web-demo>
 
-    <web-demo title="Other targets" [code]="targetsCode">
+    <web-demo [title]="'style-class.demos.targets.title' | t" [code]="targetsCode">
       <div class="stack">
         <div class="sc-box">
           <button tng-button variant="text" tngStyleClass selector="@parent" toggleClass="sc-highlight">&#64;parent</button>
-          <button tng-button variant="text" tngStyleClass selector="#sc-by-id" toggleClass="sc-highlight">CSS selector</button>
+          <button tng-button variant="text" tngStyleClass selector="#sc-by-id" toggleClass="sc-highlight">{{ 'style-class.demos.targets.selector' | t }}</button>
         </div>
-        <div id="sc-by-id" class="sc-box">Target with id <code>sc-by-id</code></div>
+        <div id="sc-by-id" class="sc-box" [tHtml]="'style-class.demos.targets.byId'"></div>
       </div>
     </web-demo>
 
-    <h2>Selector values</h2>
+    <h2>{{ 'style-class.selectors.heading' | t }}</h2>
     <ul>
-      <li><code>&#64;next</code> (default), <code>&#64;prev</code>, <code>&#64;parent</code>, <code>&#64;grandparent</code> and <code>&#64;self</code> are resolved relative to the element carrying the directive.</li>
-      <li>Anything else is a CSS selector looked up in the document. An invalid selector does nothing instead of throwing.</li>
-      <li>Set <code>[target]</code> to an element or <code>ElementRef</code> to skip the lookup.</li>
+      <li [tHtml]="'style-class.selectors.relative'"></li>
+      <li>{{ 'style-class.selectors.css' | t }}</li>
+      <li [tHtml]="'style-class.selectors.target'"></li>
     </ul>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'style-class.a11y.heading' | t }}</h2>
     <ul>
-      <li>The directive only changes classes. When the target shows or hides content, also set <code>aria-expanded</code> and <code>aria-controls</code> on the trigger yourself, or prefer a real disclosure component such as accordion.</li>
-      <li>Use a native <code>&lt;button&gt;</code> as the trigger so Enter and Space work. A link or submit button used as trigger has its default action prevented.</li>
-      <li>Animation classes are skipped when <code>prefers-reduced-motion: reduce</code> is set.</li>
+      <li [tHtml]="'style-class.a11y.classes'"></li>
+      <li [tHtml]="'style-class.a11y.button'"></li>
+      <li [tHtml]="'style-class.a11y.motion'"></li>
     </ul>
   `,
   styles: `

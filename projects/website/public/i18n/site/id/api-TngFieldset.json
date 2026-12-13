@@ -1,0 +1,1 @@
+{"inputs":{"legend":"Teks legenda yang ditampilkan pada border fieldset.","toggleable":"Memungkinkan pengguna menciutkan dan memperluas konten dengan mengklik legenda."},"models":{"collapsed":"Flag dua arah yang bernilai true saat konten diciutkan."},"outputs":{"toggled":"Dipicu setelah pengguna memperluas atau menciutkan bagian."}}

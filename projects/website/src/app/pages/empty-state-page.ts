@@ -1,25 +1,26 @@
 import { Component } from '@angular/core';
 import { TngButton, TngEmptyState, TngResult } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './empty-state-page.en.json';
+
+registerEn('empty-state', en);
 
 @Component({
-  imports: [TngButton, TngEmptyState, TngResult, DemoBlock],
+  imports: [TngButton, TngEmptyState, TngResult, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Empty state and result</h1>
-    <p class="lead">
-      <code>tng-empty-state</code> fills a region that has nothing to show yet; <code>tng-result</code> reports the outcome of an
-      operation or stands in for a status page.
-    </p>
+    <h1>{{ 'empty-state.title' | t }}</h1>
+    <p class="lead" [tHtml]="'empty-state.lead'"></p>
 
-    <h2>Empty state</h2>
-    <web-demo title="With a built-in illustration and an action" [code]="basicCode">
+    <h2>{{ 'empty-state.empty.heading' | t }}</h2>
+    <web-demo [title]="'empty-state.empty.basic' | t" [code]="basicCode">
       <tng-empty-state title="No invoices yet" description="Invoices you create will appear here. Start with your first one." illustration="no-data">
         <button tngActions tng-button>Create invoice</button>
         <button tngActions tng-button variant="outline">Import from CSV</button>
       </tng-empty-state>
     </web-demo>
 
-    <web-demo title="All illustrations" [code]="artCode">
+    <web-demo [title]="'empty-state.empty.art' | t"[code]="artCode">
       <div class="grid">
         <tng-empty-state size="sm" title="No data" description="Nothing recorded for this period." illustration="no-data" />
         <tng-empty-state size="sm" title="No results" description="Try a different search term." illustration="no-results" />
@@ -29,7 +30,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Sizes and a projected icon" [code]="sizeCode">
+    <web-demo [title]="'empty-state.empty.sizes' | t"[code]="sizeCode">
       <div class="grid">
         <tng-empty-state size="sm" title="Small" description="For cards and table cells." illustration="inbox" />
         <tng-empty-state title="Medium" description="The default size." illustration="inbox" />
@@ -39,8 +40,8 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Result</h2>
-    <web-demo title="Success, error, warning and info" [code]="resultCode">
+    <h2>{{ 'empty-state.result.heading' | t }}</h2>
+    <web-demo [title]="'empty-state.result.statuses' | t"[code]="resultCode">
       <div class="grid">
         <tng-result size="sm" status="success" title="Payment received" subtitle="A receipt was sent to your email.">
           <button tngActions tng-button size="sm">View receipt</button>
@@ -53,7 +54,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Status pages: 404, 403 and 500" [code]="pagesCode">
+    <web-demo [title]="'empty-state.result.pages' | t"[code]="pagesCode">
       <div class="grid">
         <tng-result size="sm" status="404">
           <button tngActions tng-button size="sm">Back to home</button>
@@ -65,12 +66,12 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'empty-state.a11y.heading' | t }}</h2>
     <ul>
-      <li>Illustrations and status icons are decorative (<code>aria-hidden</code>); the title and text carry the meaning.</li>
-      <li>A result with status <code>error</code> or <code>500</code> has <code>role="alert"</code> so a failure that appears after an action is announced; success, info and warning use <code>role="status"</code>.</li>
-      <li>The status icon draws itself in; the animation is off when the system asks for reduced motion.</li>
-      <li>Every text has an English default and can be replaced with an input, so it can be translated. When a result's title or subtitle is empty a default for the status is shown.</li>
+      <li [tHtml]="'empty-state.a11y.illustrations'"></li>
+      <li [tHtml]="'empty-state.a11y.roles'"></li>
+      <li>{{ 'empty-state.a11y.motion' | t }}</li>
+      <li>{{ 'empty-state.a11y.texts' | t }}</li>
     </ul>
   `,
   styles: `

@@ -10,17 +10,18 @@ import {
   TngTextarea,
 } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './ifta-label-page.en.json';
+
+registerEn('ifta-label', en);
 
 @Component({
-  imports: [TngIftaLabel, TngInputText, TngTextarea, TngSelect, TngInputNumber, TngDatepicker, TngPassword, FormsModule, DemoBlock],
+  imports: [TngIftaLabel, TngInputText, TngTextarea, TngSelect, TngInputNumber, TngDatepicker, TngPassword, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Ifta label</h1>
-    <p class="lead">
-      "In field top alignment": the label always sits small inside the top of the field box and the value sits below it.
-      Unlike the float label there is no animation, so an empty field and a filled one look the same.
-    </p>
+    <h1>{{ 'ifta-label.title' | t }}</h1>
+    <p class="lead">{{ 'ifta-label.lead' | t }}</p>
 
-    <web-demo title="Text input" [code]="textCode" [ts]="textTs">
+    <web-demo [title]="'ifta-label.text' | t" [code]="textCode" [ts]="textTs">
       <div class="col">
         <tng-ifta-label label="Email address">
           <input tngInputText type="email" fluid [(ngModel)]="email" placeholder="name@example.com" />
@@ -31,7 +32,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Other controls" [code]="otherCode" [ts]="otherTs">
+    <web-demo [title]="'ifta-label.other' | t" [code]="otherCode" [ts]="otherTs">
       <div class="col">
         <tng-ifta-label label="Country">
           <tng-select [options]="countries" [(ngModel)]="country" placeholder="Choose a country" fluid />
@@ -51,7 +52,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Projected label" [code]="projectedCode">
+    <web-demo [title]="'ifta-label.projected' | t" [code]="projectedCode">
       <div class="col">
         <tng-ifta-label>
           <input tngInputText id="company" fluid placeholder="Acme Ltd" />
@@ -60,12 +61,12 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'ifta-label.a11y.heading' | t }}</h2>
     <ul>
-      <li>The label is a real <code>&lt;label&gt;</code>. For native controls it gets <code>for</code> and the control gets an id when it has none, so clicking the label focuses the field.</li>
-      <li>For custom controls (<code>tng-select</code>, <code>tng-datepicker</code>) the control also gets <code>aria-labelledby</code> pointing at the label.</li>
-      <li>With several controls inside, set <code>for</code> to the id of the one to label.</li>
-      <li>The label turns to the primary colour while the control has focus, and to the danger colour when it is invalid.</li>
+      <li [tHtml]="'ifta-label.a11y.label'"></li>
+      <li [tHtml]="'ifta-label.a11y.custom'"></li>
+      <li [tHtml]="'ifta-label.a11y.several'"></li>
+      <li [tHtml]="'ifta-label.a11y.colors'"></li>
     </ul>
   `,
   styles: `

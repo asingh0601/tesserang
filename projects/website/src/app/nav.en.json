@@ -1,0 +1,570 @@
+{
+  "categories": {
+    "getStarted": "Get started",
+    "components": "Components",
+    "form": "Form",
+    "data": "Data",
+    "media": "Media",
+    "overlay": "Overlay",
+    "navigation": "Navigation",
+    "layout": "Layout",
+    "display": "Display"
+  },
+  "items": {
+    "home": {
+      "label": "Introduction"
+    },
+    "theming": {
+      "label": "Theme designer"
+    },
+    "shell": {
+      "label": "App shell"
+    },
+    "ai": {
+      "label": "AI agents"
+    },
+    "components": {
+      "label": "All components"
+    },
+    "button": {
+      "label": "Button",
+      "desc": "Variants, sizes and a loading state for buttons and links."
+    },
+    "inputText": {
+      "label": "Input text",
+      "desc": "Text box and text area with size and invalid states."
+    },
+    "forms": {
+      "label": "Forms integration",
+      "desc": "ngModel, reactive forms and Signal Forms with the same controls."
+    },
+    "captcha": {
+      "label": "Captcha",
+      "desc": "Cloudflare Turnstile or Google reCAPTCHA v3 through one component."
+    },
+    "choice": {
+      "label": "Choice controls",
+      "desc": "Binary and grouped choices that work with forms."
+    },
+    "select": {
+      "label": "Select",
+      "desc": "Single select, multi-select with chips, and autocomplete."
+    },
+    "inputNumber": {
+      "label": "Advanced inputs",
+      "desc": "Formatted number entry, input masks, one time codes and a strength meter."
+    },
+    "inputDecor": {
+      "label": "Input adornments",
+      "desc": "Floating labels, icons inside fields and joined input groups."
+    },
+    "selectButton": {
+      "label": "Select button",
+      "desc": "A segmented choice for a few options."
+    },
+    "datepicker": {
+      "label": "Date picker",
+      "desc": "Single dates and ranges with limits, locales and inline mode."
+    },
+    "grid": {
+      "label": "Data grid",
+      "desc": "Virtual scrolling, sorting, filters, selection, column tools and CSV export."
+    },
+    "tree": {
+      "label": "Tree",
+      "desc": "Expandable hierarchy with single, multiple and checkbox selection."
+    },
+    "i18n": {
+      "label": "Translation",
+      "desc": "Built-in language layer: pass your JSON, switch language, no extra packages."
+    },
+    "headerTools": {
+      "label": "Header tools",
+      "desc": "Language switcher, colour mode, theme colour, text size and notification bell."
+    },
+    "gantt": {
+      "label": "Gantt chart",
+      "desc": "Drag to plan: dependencies, progress, milestones and three zoom scales."
+    },
+    "chart": {
+      "label": "Chart",
+      "desc": "Bar, line, area, pie, doughnut and radar charts that follow your theme."
+    },
+    "dialog": {
+      "label": "Dialog and drawer",
+      "desc": "Modal windows, confirmation prompts and side panels."
+    },
+    "toast": {
+      "label": "Toast",
+      "desc": "Stacked, auto-dismissing notifications."
+    },
+    "tooltip": {
+      "label": "Tooltip and popover",
+      "desc": "Hints on hover and focus, and anchored floating panels."
+    },
+    "menu": {
+      "label": "Menu",
+      "desc": "Dropdown menus with icons, separators and submenus."
+    },
+    "tabs": {
+      "label": "Tabs and accordion",
+      "desc": "Switch between panels or fold content away."
+    },
+    "stepper": {
+      "label": "Stepper",
+      "desc": "Guide people through a sequence, horizontal or vertical."
+    },
+    "scrollTop": {
+      "label": "Scroll top",
+      "desc": "A button that appears after scrolling and takes you back up."
+    },
+    "badge": {
+      "label": "Badge and divider",
+      "desc": "Counts, status dots and section dividers."
+    },
+    "display": {
+      "label": "Tag, avatar, card, stat",
+      "desc": "Labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks."
+    },
+    "skeleton": {
+      "label": "Skeleton, progress",
+      "desc": "Loading placeholders and progress bars."
+    },
+    "slider": {
+      "label": "Slider, rating, knob, toggle",
+      "desc": "Range sliders, star ratings, a circular knob and pressable toggle buttons."
+    },
+    "colorPicker": {
+      "label": "Color picker",
+      "desc": "Inline or popup picker with hue and saturation area, hex and RGB."
+    },
+    "listPickers": {
+      "label": "Listbox and tree select",
+      "desc": "Always-visible lists, a dropdown showing a tree, and nested cascading options."
+    },
+    "chipsUpload": {
+      "label": "Chips and file upload",
+      "desc": "Free-text multi-value entry, and a drag and drop file picker with previews."
+    },
+    "fieldsetInplace": {
+      "label": "Fieldset and inplace",
+      "desc": "Collapsible grouped sections and click-to-edit content."
+    },
+    "dataDisplay": {
+      "label": "Timeline, org chart, data view",
+      "desc": "Timelines, organisation charts, meters, list or grid views and tree tables."
+    },
+    "listsIndicators": {
+      "label": "Order and pick lists, chips",
+      "desc": "Reorder lists, move items between two lists, chips, spinners and avatar groups."
+    },
+    "media": {
+      "label": "Image, carousel, galleria",
+      "desc": "Image preview, before and after compare, carousels and galleries."
+    },
+    "menus": {
+      "label": "Menubar and mega menu",
+      "desc": "Menu bars, tiered and context menus, mega menus and stacked panel menus."
+    },
+    "dock": {
+      "label": "Dock and speed dial",
+      "desc": "A magnifying icon dock and a floating action button that fans out."
+    },
+    "panel": {
+      "label": "Panel, splitter, toolbar",
+      "desc": "Titled collapsible panels, resizable panes, styled scrolling and toolbars."
+    },
+    "messages": {
+      "label": "Message, confirm popup, block UI",
+      "desc": "Inline notices, anchored confirmations and a blocking cover with a spinner."
+    },
+    "extras": {
+      "label": "Terminal, editor, helpers",
+      "desc": "Terminal, virtual scroller, rich-text editor, ripple, focus trap, key filter and more."
+    },
+    "splitButton": {
+      "label": "Split button",
+      "desc": "A button with a menu of related actions."
+    },
+    "iftaLabel": {
+      "label": "Ifta label",
+      "desc": "A label that sits inside the top of the field."
+    },
+    "styleClass": {
+      "label": "Style class",
+      "desc": "Toggle or add a CSS class on another element from a click."
+    },
+    "dynamicDialog": {
+      "label": "Dynamic dialog",
+      "desc": "Open any component in a dialog from code and get its result."
+    },
+    "commandPalette": {
+      "label": "Command palette",
+      "desc": "A Ctrl+K style searchable list of commands."
+    },
+    "timePicker": {
+      "label": "Time picker",
+      "desc": "Hours, minutes and optional seconds, 12 or 24 hour."
+    },
+    "mention": {
+      "label": "Mention",
+      "desc": "A text area that suggests names after an @ or other trigger."
+    },
+    "kanban": {
+      "label": "Kanban board",
+      "desc": "Columns of cards you drag between lists."
+    },
+    "signaturePad": {
+      "label": "Signature pad",
+      "desc": "Draw a signature with mouse, touch or pen."
+    },
+    "scheduler": {
+      "label": "Scheduler",
+      "desc": "Month, week and day calendar views with events."
+    },
+    "tour": {
+      "label": "Product tour",
+      "desc": "Highlight parts of the page step by step to guide new users."
+    },
+    "emptyState": {
+      "label": "Empty state and result",
+      "desc": "Standard layouts for no data, success, error and not found."
+    },
+    "sparkline": {
+      "label": "Sparkline and gauge",
+      "desc": "Tiny trend lines and dial gauges drawn as SVG."
+    },
+    "qrCode": {
+      "label": "QR code",
+      "desc": "A QR code generated in the browser, no image service."
+    },
+    "filterBuilder": {
+      "label": "Filter builder",
+      "desc": "An and/or rule editor that builds a query for a grid or an API."
+    },
+    "formBuilder": {
+      "label": "Form builder",
+      "desc": "Render a whole form from a JSON schema, with validation."
+    },
+    "fileManager": {
+      "label": "File manager",
+      "desc": "Folders, breadcrumbs, upload, rename, delete and preview of files."
+    },
+    "pricingTable": {
+      "label": "Pricing table",
+      "desc": "Plan cards with a billing toggle and a feature list."
+    },
+    "commentThread": {
+      "label": "Comment thread",
+      "desc": "Nested comments with replies, edit and delete."
+    },
+    "notificationList": {
+      "label": "Notification list",
+      "desc": "A notification centre list with read, unread and grouping."
+    },
+    "activityFeed": {
+      "label": "Activity feed",
+      "desc": "A step by step history of what happened and who did it."
+    },
+    "flowEditor": {
+      "label": "Flow editor",
+      "desc": "Drag nodes and connect them with edges: diagrams and workflows."
+    },
+    "viz": {
+      "label": "Heatmap, treemap, funnel and Sankey",
+      "desc": "Four more chart types drawn as SVG without a chart library."
+    },
+    "mindMap": {
+      "label": "Mind map",
+      "desc": "A branching map of ideas you can expand, collapse and edit."
+    },
+    "hotkey": {
+      "label": "Hotkeys",
+      "desc": "Keyboard shortcuts on any element and an overlay that lists them."
+    },
+    "copyButton": {
+      "label": "Copy button",
+      "desc": "Copy text to the clipboard with feedback."
+    },
+    "highlight": {
+      "label": "Highlight",
+      "desc": "Mark the part of a text that matches a search."
+    },
+    "infiniteScroll": {
+      "label": "Infinite scroll",
+      "desc": "Load more rows when the user nears the end of a list."
+    },
+    "masonry": {
+      "label": "Masonry",
+      "desc": "A column layout that packs items of different heights."
+    },
+    "window": {
+      "label": "Window",
+      "desc": "A draggable, resizable window with minimise and maximise."
+    },
+    "diffViewer": {
+      "label": "Diff viewer",
+      "desc": "Compare two texts side by side or inline."
+    },
+    "markdownEditor": {
+      "label": "Markdown editor",
+      "desc": "Write markdown with a toolbar and a live safe preview."
+    },
+    "tagInput": {
+      "label": "Tag and email input",
+      "desc": "Type values that turn into removable, validated chips."
+    },
+    "phoneInput": {
+      "label": "Phone input",
+      "desc": "A phone number with a country picker, formatting and validation."
+    },
+    "currencyInput": {
+      "label": "Currency input",
+      "desc": "An amount with a currency symbol, grouping and locale rules."
+    },
+    "addressAutocomplete": {
+      "label": "Address autocomplete",
+      "desc": "Suggest addresses from any provider you plug in."
+    },
+    "cookieConsent": {
+      "label": "Cookie consent",
+      "desc": "A consent banner with categories and a saved choice."
+    },
+    "whatsNew": {
+      "label": "What's new",
+      "desc": "A changelog popup that shows only unseen entries."
+    },
+    "statusBanner": {
+      "label": "Status banner",
+      "desc": "A site wide banner for incidents, maintenance and news."
+    },
+    "richTextEditor": {
+      "label": "Rich text editor",
+      "desc": "A WYSIWYG editor with tables, images, links and clean paste."
+    },
+    "spreadsheet": {
+      "label": "Spreadsheet",
+      "desc": "Cells with ranges, copy and paste, fill handle and formulas."
+    },
+    "selectionToolbar": {
+      "label": "Selection toolbar",
+      "desc": "A bulk action bar that appears when rows are selected."
+    },
+    "savedViews": {
+      "label": "Saved views",
+      "desc": "Save, name, share and restore grid filters, sorts and columns."
+    },
+    "chartsExtra": {
+      "label": "Waterfall, candlestick, bullet and radar",
+      "desc": "Four more chart types drawn as SVG."
+    },
+    "geo": {
+      "label": "Map and location picker",
+      "desc": "A coloured region map and a latitude and longitude picker."
+    },
+    "mediaPlayer": {
+      "label": "Media player",
+      "desc": "Audio and video with captions, speed control and a waveform."
+    },
+    "imageCropper": {
+      "label": "Image cropper",
+      "desc": "Crop, rotate and zoom an image before upload."
+    },
+    "authBlocks": {
+      "label": "Account blocks",
+      "desc": "Login card, code verification, profile menu, API keys and sessions."
+    },
+    "siteBlocks": {
+      "label": "Page blocks",
+      "desc": "Hero, feature grid, FAQ, testimonials, footer and a docs layout."
+    },
+    "countdown": {
+      "label": "Countdown",
+      "desc": "Count down to a date, or time a task, with callbacks."
+    },
+    "ratingSummary": {
+      "label": "Rating summary",
+      "desc": "Average, count and a histogram of star ratings."
+    },
+    "dateRangeSlider": {
+      "label": "Range slider",
+      "desc": "Pick a number or date range by dragging two handles."
+    },
+    "printReport": {
+      "label": "Print report",
+      "desc": "A paged layout with headers, footers and page breaks for printing."
+    },
+    "emailBuilder": {
+      "label": "Email builder",
+      "desc": "Drag and drop blocks to design an email and export email safe HTML."
+    },
+    "whatsappBuilder": {
+      "label": "WhatsApp template builder",
+      "desc": "Design a WhatsApp message template with variables and buttons, with a live preview."
+    },
+    "smsBuilder": {
+      "label": "SMS composer",
+      "desc": "Write a text message with segment counting, encoding warnings and merge fields."
+    },
+    "chat": {
+      "label": "Chat and AI messages",
+      "desc": "Message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations."
+    },
+    "jsonViewer": {
+      "label": "JSON viewer and editor",
+      "desc": "Browse and edit JSON as a collapsible tree with search, copy and path display."
+    },
+    "cronBuilder": {
+      "label": "Cron builder",
+      "desc": "Build a cron expression with fields and presets, with a plain language description and next run times."
+    },
+    "regexTester": {
+      "label": "Regex tester",
+      "desc": "Try a regular expression on sample text with highlighted matches and groups."
+    },
+    "codeEditor": {
+      "label": "Code editor",
+      "desc": "A light code editor with line numbers and syntax highlighting, no external dependency."
+    },
+    "recurrenceEditor": {
+      "label": "Recurrence editor",
+      "desc": "Edit a repeating event rule (RRULE) with a readable summary and upcoming dates."
+    },
+    "importWizard": {
+      "label": "Import wizard",
+      "desc": "Import a CSV file in steps: upload, map columns, preview errors, confirm."
+    },
+    "exportDialog": {
+      "label": "Export dialog",
+      "desc": "Choose a format and columns, then export rows as CSV, JSON or a printable table."
+    },
+    "permissionsMatrix": {
+      "label": "Permissions matrix",
+      "desc": "A grid of roles against permissions with group toggles and keyboard support."
+    },
+    "lightbox": {
+      "label": "Lightbox",
+      "desc": "Open images full screen with zoom, swipe, thumbnails and captions."
+    },
+    "filePreview": {
+      "label": "File preview",
+      "desc": "Preview images, PDFs, text and video from a URL or a File."
+    },
+    "lineItems": {
+      "label": "Line items",
+      "desc": "An invoice style table of items with quantity, price, tax, discount and totals."
+    },
+    "paymentInputs": {
+      "label": "Card, IBAN and VAT inputs",
+      "desc": "Inputs that format and validate card numbers, IBANs and VAT ids."
+    },
+    "checkoutStepper": {
+      "label": "Checkout stepper",
+      "desc": "A multi step checkout flow with a summary and per step validation."
+    },
+    "orderTracking": {
+      "label": "Order tracking",
+      "desc": "A shipment timeline with status, dates and carrier events."
+    },
+    "quantityStepper": {
+      "label": "Quantity stepper",
+      "desc": "A compact minus, number, plus control with limits and long press repeat."
+    },
+    "slotPicker": {
+      "label": "Time slot picker",
+      "desc": "Pick a day and a free time slot, with time zone display and disabled slots."
+    },
+    "availabilityGrid": {
+      "label": "Availability grid",
+      "desc": "Mark weekly available hours by painting cells in a day by time grid."
+    },
+    "resourceTimeline": {
+      "label": "Resource timeline",
+      "desc": "Rooms or staff as rows and time across, with bookings you drag and resize."
+    },
+    "networkGraph": {
+      "label": "Network graph",
+      "desc": "A force laid out graph of nodes and links with zoom, drag and selection."
+    },
+    "calendarHeatmap": {
+      "label": "Calendar heatmap",
+      "desc": "A year of daily values as a grid of coloured squares."
+    },
+    "liveAnnouncer": {
+      "label": "Live announcer",
+      "desc": "Announce messages to screen readers through a shared live region."
+    },
+    "skipLinks": {
+      "label": "Skip links",
+      "desc": "Links that appear on focus and jump past repeated page content."
+    },
+    "shortcutsDialog": {
+      "label": "Shortcuts dialog",
+      "desc": "A cheat sheet of keyboard shortcuts opened with a key, grouped and searchable."
+    },
+    "sortableList": {
+      "label": "Sortable list",
+      "desc": "Reorder items by drag and drop or by keyboard."
+    },
+    "contrastChecker": {
+      "label": "Contrast checker",
+      "desc": "Check the WCAG contrast of a text and background colour pair and suggest fixes."
+    },
+    "formWizard": {
+      "label": "Form wizard with autosave",
+      "desc": "A multi step form with per step validation, draft autosave and a saved status indicator."
+    },
+    "addressBook": {
+      "label": "Address book",
+      "desc": "Pick, add, edit and delete saved addresses, with a default address."
+    },
+    "permissionTags": {
+      "label": "Permission tags",
+      "desc": "Edit a set of permissions as tags with grouped suggestions and implied permissions."
+    },
+    "kpiGrid": {
+      "label": "KPI grid",
+      "desc": "A grid of KPI cards you reorder by drag or keyboard."
+    },
+    "donutChart": {
+      "label": "Drillable donut chart",
+      "desc": "A donut chart with a legend that drills into a slice."
+    },
+    "progressRings": {
+      "label": "Goal progress rings",
+      "desc": "Concentric rings that show progress towards several goals."
+    },
+    "commentEditor": {
+      "label": "Comment editor and reactions",
+      "desc": "A comment box with mentions, attachments, and emoji reactions for a message."
+    },
+    "poll": {
+      "label": "Poll",
+      "desc": "A poll with single or multiple choice, results bars and a closing time."
+    },
+    "changelog": {
+      "label": "Changelog",
+      "desc": "A release notes timeline with versions, change types and filters."
+    },
+    "dashboardGrid": {
+      "label": "Dashboard grid",
+      "desc": "A grid of widgets you drag and resize, with layout save and restore."
+    },
+    "icons": {
+      "label": "Icons",
+      "desc": "The optional tesserang-icons package: the TesseraNG pack plus Lucide, Tabler, Heroicons, Bootstrap, Material, Phosphor and more, all used by plain name, e.g. tng-icon name=\"home\"."
+    },
+    "compareSplit": {
+      "label": "Compare split",
+      "desc": "Show two pieces of content side by side with a draggable divider."
+    },
+    "bottomSheet": {
+      "label": "Bottom sheet",
+      "desc": "A sheet that slides up from the bottom with snap points, built for phones."
+    },
+    "instantCheckout": {
+      "label": "Instant checkout",
+      "desc": "Pay buttons for Razorpay, PayPal, Stripe, Google Pay, Apple Pay and UPI, with your server creating and verifying the order."
+    }
+  }
+}

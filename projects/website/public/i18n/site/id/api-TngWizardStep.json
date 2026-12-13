@@ -1,0 +1,1 @@
+{"inputs":{"key":"Pengenal unik langkah.","label":"Judul yang ditampilkan di header dan di atas panel.","description":"Baris kedua di bawah label.","optional":"Langkah opsional boleh dibiarkan tidak valid dan tidak menghalangi untuk lanjut.","valid":"Apakah langkah valid: boolean, fungsi yang mengembalikannya, atau FormGroup atau FormControl Angular."}}

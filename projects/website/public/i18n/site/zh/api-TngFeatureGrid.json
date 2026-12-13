@@ -1,0 +1,1 @@
+{"inputs":{"features":"要显示的功能。","columns":"桌面宽度下的列数（1 到 4）。","columnsTablet":"平板宽度下的列数。默认为 2（当 `columns` 更小时则更少）。","columnsMobile":"手机宽度下的列数。默认为 1。","variant":"条目的外观。","heading":"网格上方的可选标题。","description":"标题下方的可选文本。","headingLevel":"`heading` 的标题级别；功能标题使用下一级。","linkLabel":"有 `link` 但没有 `linkLabel` 的功能项所用的链接文本。","ariaLabel":"没有标题时该区块的无障碍名称。"}}

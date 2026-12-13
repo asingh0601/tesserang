@@ -1,0 +1,1 @@
+{"inputs":{"columns":"Nombre de colonnes, ou correspondance entre largeur minimale du conteneur en px et colonnes, par exemple `{ 0: 1, 640: 2, 1024: 3 }`.","gap":"Espace entre les éléments et les colonnes en px."}}

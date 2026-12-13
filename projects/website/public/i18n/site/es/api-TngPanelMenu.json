@@ -1,0 +1,1 @@
+{"inputs":{"items":"Entradas de menú, cada una con una lista opcional de elementos anidados.","multiple":"Permite varias ramas abiertas al mismo nivel. Por defecto, true.","ariaLabel":"Nombre accesible del menú."},"models":{"expanded":"Los elementos que están abiertos."},"outputs":{"itemSelected":"Se eligió un elemento hoja."}}

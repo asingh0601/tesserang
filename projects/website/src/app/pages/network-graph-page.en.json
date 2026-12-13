@@ -1,0 +1,52 @@
+{
+  "title": "Network graph",
+  "lead": "Nodes and links laid out by a force simulation, or by the <code>x</code> and <code>y</code> you give. Groups get a colour <em>and</em> a shape, links can be directed and weighted, and the graph pans, zooms, drags, selects and searches. Small graphs are drawn as SVG, large ones on a canvas, with the same inputs.",
+  "demos": {
+    "basic": {
+      "title": "Teams, groups and directed links",
+      "ariaLabel": "Who mentors whom",
+      "status": "Selected: {{selected}}. Last click: {{click}}. Hover a node to highlight its neighbours, drag it to pin it (double click unpins), Ctrl and scroll zooms.",
+      "none": "none",
+      "noneYet": "none yet",
+      "clickSelected": "{{id}} (selected)",
+      "clickUnselected": "{{id}} (unselected)"
+    },
+    "static": {
+      "title": "Static layout with your own positions and link labels",
+      "ariaLabel": "Network topology"
+    },
+    "big": {
+      "title": "Two thousand nodes on a canvas",
+      "regenerate": "Generate again",
+      "status": "{{nodes}} nodes, {{links}} links. Layout {{state}}.",
+      "finished": "finished",
+      "running": "running",
+      "ariaLabel": "Random graph with two thousand nodes"
+    },
+    "methods": {
+      "title": "Several selections, pinned nodes and the methods",
+      "fit": "Fit",
+      "shake": "Shake layout",
+      "goTo": "Go to Rae",
+      "clear": "Clear selection",
+      "status": "{{count}} selected. Last pinned: {{pinned}}.",
+      "pinned": "{{id}} at {{x}}, {{y}}",
+      "noneYet": "none yet",
+      "ariaLabel": "Mentoring, multiple selection"
+    }
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "keyboard": "The graph is one tab stop. Arrow keys walk along links to the connected node that lies in that direction; Page Up, Page Down, Home and End visit every node, so unconnected nodes are reachable too. Enter or Space selects, <kbd>+</kbd> and <kbd>-</kbd> zoom, <kbd>0</kbd> fits the view, <kbd>P</kbd> pins or unpins, Alt with the arrows pans, Escape clears the selection.",
+    "announce": "Every move is announced in a live region, for example <em>Ada, group Engineering, 3 connections: Bo, Cy, Di</em>. A table that lists each node, its group and the nodes it links to (and from, for directed links) is always in the page for screen readers; <code>tableVisible</code> shows it on screen.",
+    "colour": "Colour is never the only cue: each group also has its own shape, shown in the legend, and selected, searched and focused nodes get outlines.",
+    "wheel": "The wheel only zooms with Ctrl (or a trackpad pinch), so the page keeps scrolling; <code>wheelZoom=\"always\"</code> changes that. On touch one finger drags a node or the background and two fingers pinch, so a tall graph can trap a swipe: keep it shorter than the screen.",
+    "motion": "With <code>prefers-reduced-motion</code> (or <code>[animate]=\"false\"</code>) the layout is settled at once instead of animating. Colours come from the <code>--tng-*</code> tokens and the visualisation palette, so dark mode follows the theme.",
+    "texts": "Every text is replaceable through the <code>texts</code> input."
+  },
+  "notes": {
+    "heading": "Notes",
+    "duplicates": "Duplicate node ids keep the first node, links to unknown nodes are ignored and a link from a node to itself is drawn as a small loop.",
+    "layout": "The layout runs a few steps per frame and stops when it has cooled down. Repulsion is computed on a grid, so it grows about linearly with the number of nodes. The pure helpers (<code>tngGraphBuild</code>, <code>tngGraphCreateSim</code>, <code>tngGraphTick</code>, <code>tngGraphSettle</code> and others) are exported, so you can lay a graph out on the server or in a worker."
+  }
+}

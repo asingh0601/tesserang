@@ -1,14 +1,18 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngStep, TngStepper } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './stepper-page.en.json';
+
+registerEn('stepper', en);
 
 @Component({
-  imports: [TngStepper, TngStep, TngButton, DemoBlock],
+  imports: [TngStepper, TngStep, TngButton, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Stepper</h1>
-    <p class="lead">A step by step flow. Steps are children; the active one shows its content.</p>
+    <h1>{{ 'stepper.title' | t }}</h1>
+    <p class="lead">{{ 'stepper.lead' | t }}</p>
 
-    <web-demo title="Horizontal" [code]="horizontal">
+    <web-demo [title]="'stepper.horizontal' | t" [code]="horizontal">
       <div class="wide">
         <tng-stepper #s [(value)]="step">
           <tng-step value="1" label="Account" description="Your details">
@@ -30,7 +34,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Vertical, linear" [code]="vertical">
+    <web-demo [title]="'stepper.vertical' | t" [code]="vertical">
       <div class="wide">
         <tng-stepper #v orientation="vertical" [linear]="true" [(value)]="step2">
           <tng-step value="a" label="Details"><p>First step.</p><button tng-button size="sm" (click)="v.next()">Continue</button></tng-step>
@@ -41,7 +45,7 @@ import { DemoBlock } from '../shared/demo-block';
     </web-demo>
 
 
-    <p>Stepper methods: next(), prev(). Output: changed.</p>
+    <p>{{ 'stepper.methods' | t }}</p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

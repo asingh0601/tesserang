@@ -1,0 +1,73 @@
+{
+  "title": "Rich text editor",
+  "lead": "A WYSIWYG editor whose value is an HTML string. Whatever is typed, pasted, dropped, loaded or edited in the source tab goes through an allow-list sanitiser, so the value is safe to store and to render. It works with <code>ngModel</code>, reactive forms and Signal Forms (<code>[formField]</code>), has a collapsing toolbar, tables, task lists, links, images (with your own upload), clean paste from Word and Google Docs, an HTML source tab and a character limit.",
+  "demos": {
+    "basic": {
+      "title": "Basic, with ngModel",
+      "placeholder": "Start writing...",
+      "value": "The value ({{count}} characters of HTML)"
+    },
+    "form": {
+      "title": "Reactive form with required and a limit",
+      "placeholder": "Describe the problem",
+      "required": "A description is required.",
+      "limit": "Required, up to 400 characters.",
+      "status": "Status: <code>{{status}}</code>, touched: <code>{{touched}}</code>"
+    },
+    "images": {
+      "title": "Images through your own upload",
+      "placeholder": "Paste or drop an image, or use the Image button",
+      "text": "Paste, drop or pick an image file: <code>imageUpload</code> fires with the file, <code>imageHandler</code> stores it and returns the URL (here a fake upload that takes 800 ms and returns a placeholder picture).",
+      "uploaded": "Uploaded so far: {{list}}",
+      "nothing": "nothing"
+    },
+    "toolbar": {
+      "title": "Custom toolbar",
+      "placeholder": "A minimal editor for comments"
+    },
+    "markdown": {
+      "title": "Markdown shortcuts and paste options",
+      "placeholder": "Try typing # Title, - item, 1. step or > quote",
+      "text": "Type <code># </code> for a heading, <code>- </code> for a list, <code>1. </code> for a numbered list, <code>[] </code> for a task list, <code>&gt; </code> for a quote, a word between backticks for inline code, or three backticks and Enter for a code block. Paste cleans Word and Google Docs markup; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> pastes plain text."
+    },
+    "readonly": {
+      "title": "Read only"
+    },
+    "states": {
+      "title": "Disabled and invalid"
+    },
+    "sanitiser": {
+      "title": "The sanitiser on its own",
+      "text": "<code>tngSanitizeHtml(html, options)</code> parses in a detached document and rebuilds the tree from an allow-list. Edit the input; the output is what the editor would store.",
+      "input": "Untrusted input",
+      "inputAria": "Untrusted HTML",
+      "output": "Sanitised output"
+    }
+  },
+  "edits": {
+    "title": "How it edits",
+    "surface": "The editing surface is a <code>contenteditable</code> element, but <strong>formatting does not use <code>document.execCommand</code></strong>. Bold, lists, headings, links, tables, colours and the rest are implemented with <code>Selection</code>, <code>Range</code> and plain DOM operations, and undo and redo are the editor's own history of sanitised snapshots (about 200 steps, typing is grouped). The browser still does typing, caret movement, spell-check, IME composition, copy and cut. Enter, Backspace at the start of a block, Tab in lists and tables, paste and drop are handled by the editor so every browser behaves the same.",
+    "blocks": "Blocks are <code>p</code>, <code>h1</code> to <code>h6</code>, <code>pre</code>, lists, <code>blockquote</code>, tables and <code>hr</code>. A list item holds its text directly; a table cell holds paragraphs.",
+    "limits": "Limits: merged table cells (<code>colspan</code>, <code>rowspan</code>) are kept but not created, and the row and column commands assume a plain grid. Indent and outdent act on list items only."
+  },
+  "safety": {
+    "title": "Safety",
+    "allowList": "Every value in and out passes <code>tngSanitizeHtml</code>: scripts, styles, frames, forms, svg, math and event handlers are dropped; only the style properties colour, background colour, font size and text alignment survive, with validated values; links keep <code>http</code>, <code>https</code>, <code>mailto</code>, <code>tel</code> and relative addresses (whitespace hidden in the scheme and <code>//host</code> are refused) and get <code>rel=\"noopener noreferrer\"</code>; images keep <code>http</code>, <code>https</code> and relative sources, plus <code>data:image/png|jpeg|gif|webp|avif</code> only with <code>allowDataImages</code>.",
+    "noDom": "Without a DOM (server rendering that has no <code>DOMParser</code>) the sanitiser escapes everything, so the result is text, never markup.",
+    "innerHtml": "The editing area is filled with <code>innerHTML</code> only from sanitiser output. Still sanitise on the server too: a client check is never your only defence."
+  },
+  "keyboard": {
+    "title": "Keyboard",
+    "shortcuts": "<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd> bold, <kbd>I</kbd> italic, <kbd>U</kbd> underline, <kbd>Shift</kbd>+<kbd>X</kbd> strikethrough, <kbd>K</kbd> link, <kbd>Z</kbd> undo, <kbd>Y</kbd> or <kbd>Shift</kbd>+<kbd>Z</kbd> redo, <kbd>Shift</kbd>+<kbd>V</kbd> paste as plain text.",
+    "toolbar": "The toolbar is one tab stop with a roving tabindex: arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move inside it, <kbd>Esc</kbd> returns to the text, and <kbd>Alt</kbd>+<kbd>F10</kbd> jumps from the text to the toolbar.",
+    "menu": "On a menu button <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>Down</kbd> opens the menu; arrows, <kbd>Home</kbd> and <kbd>End</kbd> move, <kbd>Esc</kbd> closes and returns to the button.",
+    "tab": "<kbd>Tab</kbd> in a list indents, <kbd>Shift</kbd>+<kbd>Tab</kbd> outdents; in a table it moves between cells (and adds a row after the last one). Elsewhere <kbd>Tab</kbd> leaves the editor, so it is never a keyboard trap.",
+    "enter": "<kbd>Enter</kbd> on an empty list item or empty quote line steps out; <kbd>Backspace</kbd> at the start of a heading, code block or item turns it back into a paragraph."
+  },
+  "a11y": {
+    "title": "Accessibility",
+    "roles": "The surface is <code>role=\"textbox\"</code> with <code>aria-multiline</code>, <code>aria-readonly</code> and <code>aria-invalid</code>; the counter is its description. Tool buttons have names and <code>aria-pressed</code> for toggles; menus use <code>role=\"menu\"</code> with radio items.",
+    "dialogs": "The link and image dialogs are labelled, validate with an <code>aria-invalid</code> field and a <code>role=\"alert\"</code> message, close with <kbd>Esc</kbd> and return the focus to the button that opened them.",
+    "live": "Uploading, a reached character limit and image errors are announced in a polite live region. All texts come from the <code>labels</code> input."
+  }
+}

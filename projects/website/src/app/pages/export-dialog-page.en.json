@@ -1,0 +1,25 @@
+{
+  "title": "Export dialog",
+  "lead": "A dialog to export rows as CSV, TSV, JSON or a printable table. The user picks and orders the columns, all rows or only the selected ones, the file name and the separator. It builds a Blob, starts the download (or the browser print dialog) and also hands you the Blob.",
+  "demos": {
+    "basic": {
+      "title": "Export with selected rows",
+      "export": "Export...",
+      "clearSelection": "Clear selection",
+      "selectFirstTwo": "Select the first two people",
+      "rowsSelected": "{{count}} rows selected",
+      "exported": "Exported {{rows}} rows as {{filename}} ({{bytes}} bytes)."
+    },
+    "writers": "Writers without the dialog"
+  },
+  "formulas": {
+    "heading": "Spreadsheet formula protection",
+    "text": "A cell that starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> can run as a formula when the CSV is opened in a spreadsheet. <code>tngToCsv</code> and the dialog put an apostrophe in front of such text by default (plain numbers such as -5 are left alone). Turn it off with <code>guardFormulas: false</code> only for data you trust. The second person's note in the sample data shows it at work."
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "dialog": "The dialog traps focus, closes with Escape and returns focus to the button that opened it. Formats are a radio group; columns are checkboxes with Move up and Move down buttons, so ordering needs no dragging.",
+    "preview": "The preview shows what the first five rows will look like. Export stays disabled, with a note, when no column or row is chosen.",
+    "fileNames": "File names are cleaned (path characters, control characters and reserved Windows names). Every text can be replaced through <code>labels</code>."
+  }
+}

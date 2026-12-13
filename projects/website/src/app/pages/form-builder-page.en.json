@@ -1,0 +1,37 @@
+{
+  "title": "Form builder",
+  "lead": "Render a whole form from a JSON schema. The component builds a real Angular reactive <code>FormGroup</code> from it (read it as <code>form()</code>), shows validation messages after a field is touched or the form is submitted, and hides fields whose <code>showIf</code> condition fails.",
+  "demos": {
+    "signup": "A form from JSON, with sections and a live value",
+    "conditional": "Conditional fields with showIf",
+    "messages": "Validation messages you can translate",
+    "allTypes": "Every field type",
+    "readonly": "Read-only and disabled"
+  },
+  "signup": {
+    "valid": "Valid: <code>{{valid}}</code>. Value of the visible fields:",
+    "lastSubmitted": "Last submitted:"
+  },
+  "readonly": {
+    "makeEditable": "Make editable",
+    "makeReadonly": "Make read-only",
+    "enable": "Enable",
+    "disable": "Disable"
+  },
+  "schema": {
+    "heading": "Schema",
+    "intro": "<code>schema.fields</code> lists fields and sections in order. A section is <code>{ title, description, columns, showIf, fields }</code>. Sections only group things visually; every field belongs to one flat form value keyed by <code>name</code>. A field has <code>type</code>, <code>label</code>, <code>placeholder</code>, <code>help</code>, <code>options</code>, <code>default</code>, <code>required</code>, <code>min</code>, <code>max</code>, <code>minLength</code>, <code>maxLength</code>, <code>pattern</code>, <code>showIf</code> and <code>columns</code>.",
+    "types": "<strong>Types:</strong> text, textarea, number, email, password, tel, url, select, multiselect, radio, checkbox, switch, date, time, slider, rating, tags and file.",
+    "lists": "<strong>Lists:</strong> for multiselect, tags, file and checkbox groups (a checkbox with <code>options</code>), <code>minLength</code> and <code>maxLength</code> count items.",
+    "grid": "<strong>Grid:</strong> a four column grid. <code>columns</code> is how many columns a field spans (default 4, the full row). Below 560px of the form's own width every field takes a full row.",
+    "showIf": "<strong>showIf:</strong> a filter-builder rule such as <code>{ field: 'type', operator: 'equals', value: 'company' }</code>, a group of rules, or an array of rules that must all hold. A hidden field is disabled, so it is neither validated nor part of the value.",
+    "validation": "<strong>Validation:</strong> messages appear after a field is touched or the form is submitted. Override texts with the <code>messages</code> input (or <code>messages</code> on a field) using <code>{requiredLength}</code>, <code>{min}</code>, <code>{max}</code> and <code>{label}</code>.",
+    "helpers": "<code>tngBuildFormGroup(schema)</code> builds the same group without the component, for server side checks or tests. <code>tngVisibleFieldNames</code>, <code>tngFormDefaults</code> and <code>tngFormErrorMessage</code> are exported too."
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "labels": "Every control has a label (a real <code>label</code> or a group with a legend-style heading), required fields say so to screen readers, and help text and error text are linked with <code>aria-describedby</code>.",
+    "refused": "A refused submit shows an alert, marks the controls invalid and moves focus to the first invalid one.",
+    "readonly": "In read-only mode text, number and rating controls stay readable and focusable; the other controls are disabled."
+  }
+}

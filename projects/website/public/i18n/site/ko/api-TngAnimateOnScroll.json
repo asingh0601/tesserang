@@ -1,0 +1,1 @@
+{"inputs":{"tngAnimateOnScroll":"진입 시 추가되는 클래스입니다(`tng-aos--in`에 더해).","threshold":"보여야 하는 요소의 비율이며 0에서 1 사이입니다.","rootMargin":"애니메이션을 트리거하는 데 사용하는 뷰포트 주변 여백이며 CSS margin 문자열로 지정합니다.","once":"처음에만 애니메이션을 적용하며, false이면 스크롤로 벗어날 때 클래스를 다시 제거합니다."},"outputs":{"visibleChange":"진입 시 true, 이탈 시 false와 함께 발생합니다(이탈은 `once`가 false일 때만)."}}

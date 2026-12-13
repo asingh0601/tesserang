@@ -1,0 +1,1 @@
+{"inputs":{"items":"菜单条目，每个条目可带一个可选的嵌套项列表。","multiple":"允许同一层级同时展开多个分支。默认为 true。","ariaLabel":"菜单的无障碍名称。"},"models":{"expanded":"已展开的项。"},"outputs":{"itemSelected":"选中了一个叶子项。"}}

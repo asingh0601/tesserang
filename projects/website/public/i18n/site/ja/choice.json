@@ -1,0 +1,1 @@
+{"title":"チェックボックス、ラジオ、スイッチ","lead":"ngModel およびリアクティブフォームで動作する選択コントロール。","value":"値：{{value}}","none":"なし","bool":{"title":"チェックボックス、boolean","agree":"同意します"},"group":{"title":"チェックボックスグループ"},"radio":{"title":"ラジオボタン"},"switch":{"title":"トグルスイッチ","notifications":"通知","disabled":"無効"}}

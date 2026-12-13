@@ -1,0 +1,31 @@
+{
+  "title": "Recurrence editor",
+  "lead": "Edit a repeating rule the way calendar apps do: every N days, weeks, months or years, on chosen weekdays, a day of the month or \"the second Monday\", ending never, after N times or on a date. The value is a standard RFC 5545 <code>RRULE</code> string, so it works with iCalendar files and most calendar APIs.",
+  "demos": {
+    "weekly": "Weekly meeting",
+    "monthly": "Monthly on the last Friday, ending on a date, with ngModel",
+    "unsupported": "A rule the editor cannot represent",
+    "translated": "Translated texts",
+    "helpers": "The pure helpers"
+  },
+  "model": "Model:",
+  "kept": "The text is kept as it is until you change something:",
+  "probe": {
+    "rejected": "Rejected: {{error}}",
+    "result": "{{description}}. Writes back as {{rule}}. From 2026-03-01: {{dates}}"
+  },
+  "supported": {
+    "heading": "Supported rules",
+    "freq": "<code>FREQ</code> of DAILY, WEEKLY, MONTHLY or YEARLY, with <code>INTERVAL</code> from 1 to 999.",
+    "byday": "Weekly: <code>BYDAY</code> with a list of weekdays (<code>MO,WE,FR</code>). Monthly and yearly: one <code>BYMONTHDAY</code> (1 to 31, or -1 for the last day) <em>or</em> one <code>BYDAY</code> with a position (<code>2MO</code>, <code>-1FR</code>). Yearly adds one <code>BYMONTH</code>.",
+    "end": "End: none, <code>COUNT</code> (1 to 9999) or <code>UNTIL</code> as a date. <code>UNTIL</code> is written as a date (<code>20261231</code>); a date-time is read as its date. The first date is the first one on or after the start that fits the rule, and COUNT counts from there.",
+    "skipped": "Months without the chosen day (the 31st, February 29th) are skipped, as RFC 5545 says.",
+    "rejected": "Everything else (hourly or finer frequencies, <code>BYSETPOS</code>, <code>BYHOUR</code>, lists of month days, <code>DTSTART</code> lines, <code>WKST</code> other than Monday) is rejected with a clear message. The editor never guesses."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "native": "Every control is a native input, select, radio or button with a label. The weekday buttons are a group of toggle buttons with <code>aria-pressed</code> and full day names as their accessible names.",
+    "radio": "The month day or n-th weekday choice and the end choice are native radio groups: arrow keys move inside a group, Tab leaves it.",
+    "live": "The summary sentence is a polite live region, and the preview list uses <code>time</code> elements. At phone width the controls wrap and nothing overflows."
+  }
+}

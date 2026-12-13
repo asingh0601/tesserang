@@ -1,25 +1,25 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TngButton, TngDashboardGrid, TngDashboardItem, TngDashboardWidgetDef, tngGridMove, tngGridRestore } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './dashboard-grid-page.en.json';
+
+registerEn('dashboard-grid', en);
 
 @Component({
-  imports: [TngDashboardGrid, TngDashboardWidgetDef, TngButton, DemoBlock],
+  imports: [TngDashboardGrid, TngDashboardWidgetDef, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Dashboard grid</h1>
-    <p class="lead">
-      A grid of widgets you drag and resize. Bind <code>[(layout)]</code> to a list of <code>{{ '{ id, x, y, w, h }' }}</code> cells, give each
-      widget a template with <code>tngDashboardWidget</code> and switch <code>[(editing)]</code> on to rearrange. Widgets snap to cells, push
-      each other down or float up, and the whole thing works from the keyboard. The layout maths is a set of pure functions you can use without the component.
-    </p>
+    <h1>{{ 'dashboard-grid.title' | t }}</h1>
+    <p class="lead" [tHtml]="'dashboard-grid.lead'"></p>
 
-    <web-demo title="Editable dashboard with add, remove and save" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'dashboard-grid.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="bar">
         <button tng-button size="sm" [variant]="editing() ? 'solid' : 'outline'" (click)="editing.set(!editing())" [attr.aria-pressed]="editing()">
-          {{ editing() ? 'Done' : 'Edit layout' }}
+          {{ (editing() ? 'dashboard-grid.demos.basic.done' : 'dashboard-grid.demos.basic.edit') | t }}
         </button>
-        <button tng-button size="sm" variant="outline" (click)="addWidget()">Add widget</button>
-        <button tng-button size="sm" variant="text" (click)="saved.set(grid.serialize())">Save</button>
-        <button tng-button size="sm" variant="text" (click)="grid.restore(saved())" [disabled]="!saved()">Restore</button>
+        <button tng-button size="sm" variant="outline" (click)="addWidget()">{{ 'dashboard-grid.demos.basic.add' | t }}</button>
+        <button tng-button size="sm" variant="text" (click)="saved.set(grid.serialize())">{{ 'dashboard-grid.demos.basic.save' | t }}</button>
+        <button tng-button size="sm" variant="text" (click)="grid.restore(saved())" [disabled]="!saved()">{{ 'dashboard-grid.demos.basic.restore' | t }}</button>
       </div>
       <tng-dashboard-grid #grid [(layout)]="layout" [(editing)]="editing" [rowHeight]="64" (widgetRemoved)="removed.set($event + '')">
         <ng-template tngDashboardWidget="revenue">
@@ -54,10 +54,10 @@ import { DemoBlock } from '../shared/demo-block';
           <p class="muted">Added from the toolbar.</p>
         </ng-template>
       </tng-dashboard-grid>
-      <p class="muted">Layout now: <code>{{ summary() }}</code>{{ removed() ? ' · removed ' + removed() : '' }}</p>
+      <p class="muted">{{ 'dashboard-grid.demos.basic.layoutNow' | t }} <code>{{ summary() }}</code>{{ removed() ? ('dashboard-grid.demos.basic.removed' | t: { id: removed() }) : '' }}</p>
     </web-demo>
 
-    <web-demo title="Locked widget, no compaction and size limits" [code]="lockedCode" [ts]="lockedTs">
+    <web-demo [title]="'dashboard-grid.demos.locked.title' | t"[code]="lockedCode" [ts]="lockedTs">
       <tng-dashboard-grid [(layout)]="pinned" [editing]="true" [compact]="false" [columns]="8" [rowHeight]="56" [removable]="false">
         <ng-template tngDashboardWidget="header"><strong>Pinned header (locked)</strong></ng-template>
         <ng-template tngDashboardWidget="a" let-item>Min 2 x 1, max 4 x 3. Now {{ item.w }} x {{ item.h }}</ng-template>
@@ -65,34 +65,29 @@ import { DemoBlock } from '../shared/demo-block';
       </tng-dashboard-grid>
     </web-demo>
 
-    <web-demo title="Restoring bad saved data" [code]="restoreCode" [ts]="restoreTs">
-      <p class="muted">The saved text below has a duplicate id, a zero size, a negative position, a widget wider than the grid and an overlap.</p>
+    <web-demo [title]="'dashboard-grid.demos.restore.title' | t" [code]="restoreCode" [ts]="restoreTs">
+      <p class="muted">{{ 'dashboard-grid.demos.restore.note' | t }}</p>
       <pre class="raw">{{ badJson }}</pre>
       <tng-dashboard-grid [layout]="repaired" [rowHeight]="44">
         <ng-template tngDashboardWidget="*" let-item>{{ item.id }} at {{ item.x }},{{ item.y }} ({{ item.w }}x{{ item.h }})</ng-template>
       </tng-dashboard-grid>
     </web-demo>
 
-    <web-demo title="The pure layout engine" [code]="engineCode" [ts]="engineTs">
-      <p>
-        <code>tngGridMove</code> puts <em>revenue</em> at column 3: <code>{{ engineResult }}</code>
-      </p>
+    <web-demo [title]="'dashboard-grid.demos.engine.title' | t" [code]="engineCode" [ts]="engineTs">
+      <p [tHtml]="'dashboard-grid.demos.engine.text'" [tHtmlParams]="{ result: engineResult }"></p>
     </web-demo>
 
-    <h2>Why a new component, not the splitter or masonry</h2>
-    <p>
-      The splitter divides one box into resizable panes and masonry packs items by content height. A dashboard needs free two-dimensional placement
-      with collisions, locking and size limits, which neither does, so the grid has its own engine.
-    </p>
+    <h2>{{ 'dashboard-grid.why.heading' | t }}</h2>
+    <p>{{ 'dashboard-grid.why.text' | t }}</p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'dashboard-grid.a11y.heading' | t }}</h2>
     <ul>
-      <li>In edit mode every unlocked widget is a tab stop. Press Space or Enter to pick it up, the arrow keys move it one cell, Shift with the arrows resizes it, Space or Enter drops it and Escape cancels. Leaving the widget cancels too. The model changes only on drop.</li>
-      <li>A live region announces each step (for example "Revenue at column 3, row 1") and says when a key press can go no further. With compaction on, Up and Down jump past a neighbour when a single row would be undone at once. Every sentence is overridable through <code>texts</code>.</li>
-      <li>Drag by the grip, resize from any edge or corner. The grip and handles use <code>touch-action: none</code> so touch drags never scroll the page, while the widget bodies scroll normally. Handles grow on coarse pointers.</li>
-      <li>Below the <code>breakpoint</code> width (container, not window) the grid becomes one column in reading order and edit mode is off, because a drag grid is not usable there. Use <code>[breakpoint]="0"</code> to never stack.</li>
-      <li>Locked widgets cannot be dragged or resized and nothing can be dropped onto them. The grid is read-only until <code>editing</code> is on. The layout is mirrored in right-to-left pages.</li>
-      <li>Not included: auto-scroll of the page while dragging near an edge, and keyboard reordering while stacked.</li>
+      <li>{{ 'dashboard-grid.a11y.edit' | t }}</li>
+      <li [tHtml]="'dashboard-grid.a11y.live'"></li>
+      <li [tHtml]="'dashboard-grid.a11y.touch'"></li>
+      <li [tHtml]="'dashboard-grid.a11y.breakpoint'"></li>
+      <li [tHtml]="'dashboard-grid.a11y.locked'"></li>
+      <li>{{ 'dashboard-grid.a11y.notIncluded' | t }}</li>
     </ul>
   `,
   styles: `

@@ -1,0 +1,1 @@
+{"title":"색상 선택기","lead":"채도와 명도 영역, 색조 슬라이더로 색상을 선택하거나 16진수 또는 RGB 값을 입력합니다. 모델은 16진수 문자열(<code>#rrggbb</code>)이므로 <code>ngModel</code> 및 리액티브 폼과 함께 동작합니다.","demos":{"popup":"팝업","inline":"인라인","value":"값: <code>{{value}}</code>"},"keyboard":"키보드: 화살표로 영역 안의 썸을 이동합니다(Shift는 더 큰 단위). 화살표, Home, End로 색조 슬라이더를 이동하고, Escape로 팝업을 닫습니다."}

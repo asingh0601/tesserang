@@ -1,42 +1,46 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TngCopyButton } from 'tesserang';
+import { SiteTranslatePipe, registerEn } from './site-i18n';
+import en from './requires-note.en.json';
+
+registerEn('requiresNote', en);
 
 /** A callout for components that need an extra npm package: it is required to use them. */
 @Component({
   selector: 'web-requires',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TngCopyButton],
+  imports: [TngCopyButton, SiteTranslatePipe],
   template: `
-    <aside class="req" aria-label="Required package">
+    <aside class="req" [attr.aria-label]="'requiresNote.aria' | t">
       <div class="req__head">
         <span class="req__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2 3 6.5v6.2c0 4.7 3.8 7.8 9 9.3 5.2-1.5 9-4.6 9-9.3V6.5L12 2zm-1 14-3.500-3.500 1.400-1.400L11 13.200l4.600-4.600 1.400 1.400L11 16z"/></svg>
         </span>
         <div>
-          <strong>Requires an extra package</strong>
+          <strong>{{ 'requiresNote.title' | t }}</strong>
           <span class="req__sub">
-            <code>{{ component() }}</code> needs this package installed in your app. Every other TesseraNG component works without it.
+            <code>{{ component() }}</code> {{ 'requiresNote.needs' | t }}
           </span>
         </div>
       </div>
 
       <div class="req__cmd">
         <code>{{ command() }}</code>
-        <tng-copy-button variant="text" [value]="command()" label="Copy" ariaLabel="Copy install command" [showIcon]="false" />
+        <tng-copy-button variant="text" [value]="command()" [label]="'requiresNote.copy' | t" [ariaLabel]="'requiresNote.copyAria' | t" [showIcon]="false" />
       </div>
 
       <dl class="req__facts">
         <div>
-          <dt>Import from</dt>
+          <dt>{{ 'requiresNote.importFrom' | t }}</dt>
           <dd><code>{{ entry() }}</code></dd>
         </div>
         <div>
-          <dt>Package</dt>
+          <dt>{{ 'requiresNote.package' | t }}</dt>
           <dd>{{ packages() }}</dd>
         </div>
         <div>
-          <dt>Angular</dt>
-          <dd>{{ angular() }}</dd>
+          <dt>{{ 'requiresNote.angular' | t }}</dt>
+          <dd>{{ angular() || ('requiresNote.angularDefault' | t) }}</dd>
         </div>
       </dl>
     </aside>
@@ -71,6 +75,6 @@ export class RequiresNote {
   readonly command = input.required<string>();
   /** The package names and versions, as text. */
   readonly packages = input.required<string>();
-  /** The Angular versions needed. */
-  readonly angular = input('Angular 21 or newer');
+  /** The Angular versions needed; empty shows the default text. */
+  readonly angular = input('');
 }

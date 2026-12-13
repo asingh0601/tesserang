@@ -1,0 +1,33 @@
+{
+  "title": "Mention",
+  "lead": "A text area that suggests names after an <code>@</code> or another trigger typed at the start of a word. The value is the plain text. The list sits at the caret, filters as you type and works with the keyboard.",
+  "demos": {
+    "basic": "People with @",
+    "triggers": "Two triggers: @ people and # tags, custom row",
+    "async": "Fetching suggestions: searchChange",
+    "states": "States"
+  },
+  "placeholders": {
+    "basic": "Type @ to mention someone",
+    "triggers": "Try @gr or #ang",
+    "async": "Type @ and a letter (a fake server answers after a moment)",
+    "invalid": "Invalid",
+    "disabled": "Disabled"
+  },
+  "triggers": {
+    "summary": "Last picked: {{picked}}. Mentions found: {{found}}",
+    "nothingYet": "nothing yet",
+    "none": "none"
+  },
+  "reading": {
+    "heading": "Reading the mentions",
+    "intro": "<code>mentions()</code> is a signal listing the mentions in the current text, each with its trigger, label, original item and position. Reference the component (<code>#multi</code> above) and read <code>multi.mentions()</code>. A mention is a trigger at a word start followed by the label of a suggestion, so it follows edits to the text."
+  },
+  "a11y": {
+    "heading": "Keyboard and accessibility",
+    "combobox": "The text area is a combobox and the list a listbox; the highlighted option is announced through <code>aria-activedescendant</code>, and a polite status says how many suggestions there are.",
+    "keys": "Arrow Up and Arrow Down move (wrapping), Enter or Tab insert, Escape closes and keeps the list closed for that word.",
+    "wordStart": "A trigger only counts at the start of a word, so an e-mail address such as <code>name@example.com</code> does not open the list.",
+    "caret": "The list is placed at the caret by measuring a hidden copy of the text area. For very long text (past 20,000 characters before the caret) it sits at the lower left of the field instead."
+  }
+}

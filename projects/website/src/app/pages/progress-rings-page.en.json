@@ -1,0 +1,24 @@
+{
+  "title": "Goal progress rings",
+  "lead": "Concentric rings that show progress towards several goals, like an activity tracker. Rings fill with an animation, go on for a second lap past 100 percent, and every figure is repeated as text in the legend.",
+  "demos": {
+    "basic": "Three daily goals, one of them beaten",
+    "center": "A custom centre and compact numbers",
+    "count": "From one to six rings",
+    "edge": "Invalid goals do not break the chart"
+  },
+  "actions": {
+    "addProgress": "Add progress",
+    "reset": "Reset",
+    "selected": "Selected ring: {{ring}}"
+  },
+  "none": "none",
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "keyboard": "Tab enters the chart and the arrow keys move between rings (outermost first); Enter or Space emits <code>ringSelect</code>. Every ring has a text name such as <em>Move: 450 of 600 kcal, 75%</em>, with <em>over target</em> added when the goal is beaten.",
+    "legend": "The legend lists every goal with its figures and percentage, so no information lives only in the drawing. With <code>[showLegend]=\"false\"</code> it stays available to screen readers.",
+    "overTarget": "Past 100 percent the ring draws a darker second lap and a tick at the start, and the legend marks the figure with a star. Colour is not the only cue: each legend row carries the number of its ring, counted from the outside.",
+    "hover": "Hovering or focusing a ring or its legend row highlights both and shows a tooltip. The fill animation is skipped when the visitor prefers reduced motion or <code>[animate]=\"false\"</code>.",
+    "responsive": "The chart scales down to its container (a phone included) and stacks the legend under it on narrow containers. Rings get thinner as more are added; six fit comfortably."
+  }
+}

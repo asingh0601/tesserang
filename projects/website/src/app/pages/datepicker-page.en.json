@@ -1,0 +1,20 @@
+{
+  "title": "Datepicker",
+  "lead": "Pick a date or a range from a popup or inline calendar. Month and year names, week start and date format follow the locale through Intl. Works with <code>ngModel</code> and reactive forms.",
+  "noDate": "No date",
+  "noValue": "No value",
+  "demos": {
+    "single": "Single date",
+    "range": "Range",
+    "limits": "Limits: min, max, no weekends, Monday first",
+    "inline": "Inline, German locale",
+    "time24": "Date and time, 24 hour",
+    "time12": "Date and time, 12 hour with seconds, 5 minute steps",
+    "timeOnly": "Time only"
+  },
+  "dateTime": {
+    "heading": "Date and time",
+    "intro": "<code>showTime</code> adds hour, minute (and with <code>showSeconds</code> second) spinner columns under the calendar; the value is a <code>Date</code> with that time. Picking a day keeps the popup open so the time can be set; Done, Escape or a press outside closes it. <code>timeOnly</code> shows just the spinner. <code>hourFormat</code> is 12 or 24. Time applies to single selection (not ranges), and <code>min</code> and <code>max</code> limit the day, not the time. For a plain time field see the time picker."
+  },
+  "footer": "Value: a <code>Date</code> (single) or <code>[start, end]</code> (range, written once both ends are picked). Outputs: <code>changed</code>, <code>opened</code>, <code>closed</code>. Keyboard: arrows, Home, End, PageUp, PageDown (Shift for a year), Enter, Escape. Click the month or the year in the header for a quick pick."
+}

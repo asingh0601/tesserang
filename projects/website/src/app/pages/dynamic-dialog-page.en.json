@@ -1,0 +1,50 @@
+{
+  "title": "Dynamic dialog",
+  "lead": "<code>TngDialogService.open(Component, config)</code> shows any standalone component in a dialog, with no <code>&lt;tng-dialog&gt;</code> in a template. It is the same window as <code>tng-dialog</code>: header, close button, focus trap, scroll lock, Escape and focus returning to the opener. You get a <code>TngDialogRef</code> back, and the opened component can inject the same ref to close itself with a result.",
+  "dismissed": "Dismissed",
+  "editPerson": {
+    "name": "Name",
+    "role": "Role",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "step": {
+    "text": "This is dialog number {{level}}. Escape closes only the top one.",
+    "another": "Open another",
+    "close": "Close"
+  },
+  "demos": {
+    "open": {
+      "title": "Open a component and get its result",
+      "header": "Edit person",
+      "nothingSaved": "Nothing saved yet",
+      "saved": "Saved {{name}}, {{role}}"
+    },
+    "stack": {
+      "title": "Stacked dialogs",
+      "button": "Open a stack",
+      "header": "Dialog {{level}}",
+      "closed": "Dialog {{level}} closed"
+    },
+    "plain": {
+      "title": "Modal-less, no close button",
+      "button": "Open without backdrop",
+      "header": "No backdrop"
+    }
+  },
+  "results": {
+    "heading": "Results: observable, signals, no promise",
+    "text": "<code>ref.onClose</code> is an RxJS observable that emits once, with the value passed to <code>close(value)</code>, and completes. A subscriber that arrives after the dialog closed still gets the value, and <code>toSignal(ref.onClose)</code> turns it into a signal. If the user dismisses the dialog (Escape, close button, backdrop) the value is <code>undefined</code>. <code>ref.result()</code> and <code>ref.closed()</code> are signals that carry the same outcome, and <code>ref.componentInstance</code> is the live component."
+  },
+  "data": {
+    "heading": "Data and inputs",
+    "text": "<code>data</code> is handed to the component through <code>inject(TNG_DIALOG_DATA)</code>. <code>inputs</code> sets the component's <code>input()</code>s with <code>setInput</code>, and <code>injector</code> chooses the parent injector when the component needs providers from a particular place."
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "role": "The window has <code>role=\"dialog\"</code>, <code>aria-modal</code> and is named by its header.",
+    "focus": "Focus moves to the first field (or the element marked <code>autofocus</code>), Tab stays inside, and focus returns to the opener on close.",
+    "escape": "Escape closes the top-most dialog only; <code>closeOnEscape</code>, <code>closable</code> and <code>dismissableMask</code> switch the ways to dismiss.",
+    "server": "On the server nothing is rendered; the returned ref is already closed."
+  }
+}

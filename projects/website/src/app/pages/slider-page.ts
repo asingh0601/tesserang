@@ -2,54 +2,55 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngKnob, TngRating, TngSlider, TngToggleButton } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './slider-page.en.json';
+
+registerEn('slider', en);
 
 @Component({
-  imports: [TngSlider, TngRating, TngKnob, TngToggleButton, FormsModule, DemoBlock],
+  imports: [TngSlider, TngRating, TngKnob, TngToggleButton, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Slider, rating, knob and toggle button</h1>
-    <p class="lead">
-      Value pickers that work with <code>ngModel</code> and reactive forms. All of them are keyboard operable and expose
-      their value to assistive technology (<code>role="slider"</code> or <code>aria-pressed</code>).
-    </p>
+    <h1>{{ 'slider.title' | t }}</h1>
+    <p class="lead" [tHtml]="'slider.lead'"></p>
 
-    <web-demo title="Slider" [code]="sliderCode">
+    <web-demo [title]="'slider.demos.slider.title' | t" [code]="sliderCode">
       <div style="max-width: 22rem; display: grid; gap: 1.25rem">
         <tng-slider [(ngModel)]="volume" ariaLabel="Volume" [fluid]="true" />
         <tng-slider [(ngModel)]="step" [min]="0" [max]="1" [step]="0.1" ariaLabel="Opacity" [fluid]="true" />
         <tng-slider [(ngModel)]="span" [range]="true" ariaLabel="Price" [fluid]="true" />
         <tng-slider [ngModel]="30" [disabled]="true" [fluid]="true" ariaLabel="Disabled" />
       </div>
-      <p class="muted">Volume <code>{{ volume() }}</code> · opacity <code>{{ step() }}</code> · range <code>{{ span() }}</code></p>
+      <p class="muted">{{ 'slider.demos.slider.volume' | t }} <code>{{ volume() }}</code> · {{ 'slider.demos.slider.opacity' | t }} <code>{{ step() }}</code> · {{ 'slider.demos.slider.range' | t }} <code>{{ span() }}</code></p>
       <div style="display: flex; gap: 2rem; align-items: flex-start">
         <tng-slider [(ngModel)]="vertical" [vertical]="true" ariaLabel="Vertical" />
-        <p class="muted">Vertical: <code>{{ vertical() }}</code></p>
+        <p class="muted">{{ 'slider.demos.slider.vertical' | t }} <code>{{ vertical() }}</code></p>
       </div>
     </web-demo>
 
-    <web-demo title="Rating" [code]="ratingCode">
+    <web-demo [title]="'slider.demos.rating.title' | t" [code]="ratingCode">
       <tng-rating [(ngModel)]="stars" />
       <tng-rating [(ngModel)]="half" [allowHalf]="true" [showClear]="true" />
       <tng-rating [ngModel]="4" [readonly]="true" />
       <tng-rating [ngModel]="2" [stars]="10" [disabled]="true" />
-      <p class="muted">Stars <code>{{ stars() }}</code> · half <code>{{ half() }}</code></p>
+      <p class="muted">{{ 'slider.demos.rating.stars' | t }} <code>{{ stars() }}</code> · {{ 'slider.demos.rating.half' | t }} <code>{{ half() }}</code></p>
     </web-demo>
 
-    <web-demo title="Knob" [code]="knobCode">
+    <web-demo [title]="'slider.demos.knob.title' | t" [code]="knobCode">
       <tng-knob ariaLabel="Level" [(ngModel)]="knob" />
       <tng-knob ariaLabel="Temperature" [(ngModel)]="temp" [min]="-20" [max]="40" [size]="120" valueTemplate="{value}°C" />
       <tng-knob ariaLabel="Read-only level" [ngModel]="35" [readonly]="true" [size]="80" [showValue]="false" />
-      <p class="muted">Drag around the ring or use the arrow keys. <code>{{ knob() }}</code> · <code>{{ temp() }}</code></p>
+      <p class="muted">{{ 'slider.demos.knob.hint' | t }} <code>{{ knob() }}</code> · <code>{{ temp() }}</code></p>
     </web-demo>
 
-    <web-demo title="Toggle button" [code]="toggleCode">
+    <web-demo [title]="'slider.demos.toggle.title' | t" [code]="toggleCode">
       <tng-toggle-button [(ngModel)]="on" onLabel="Subscribed" offLabel="Subscribe" onIcon="check" offIcon="bell" />
       <tng-toggle-button [(ngModel)]="grid" onLabel="Grid" offLabel="List" onIcon="grid" offIcon="menu" />
       <tng-toggle-button [ngModel]="false" offLabel="Disabled" [disabled]="true" />
-      <p class="muted">Subscribed: <code>{{ on() }}</code> · grid: <code>{{ grid() }}</code></p>
+      <p class="muted">{{ 'slider.demos.toggle.subscribed' | t }} <code>{{ on() }}</code> · {{ 'slider.demos.toggle.grid' | t }} <code>{{ grid() }}</code></p>
     </web-demo>
 
 
-    <p>The model is a <code>number</code> (slider, rating, knob), a <code>[number, number]</code> for a range slider and a <code>boolean</code> for the toggle button.</p>
+    <p [tHtml]="'slider.model'"></p>
   `,
 })
 export class SliderPage {

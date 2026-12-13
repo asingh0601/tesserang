@@ -1,0 +1,1 @@
+{"inputs":{"blocked":"Recouvre le contenu d'une surcouche bloquante tant que true.","message":"Texte sous l'indicateur de chargement.","label":"Annoncé aux lecteurs d'écran lorsqu'il n'y a pas de message visible.","spinner":"Affiche un indicateur de chargement sur la surcouche.","fullScreen":"Bloque toute la page au lieu de l'élément hôte."}}

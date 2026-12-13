@@ -1,0 +1,37 @@
+{
+  "title": "Signature pad",
+  "lead": "A canvas to sign with a mouse, a finger or a pen. The form value is a PNG data URL (an empty string while nothing is drawn), so it works with <code>ngModel</code>, reactive forms and Signal Forms. Ink is smoothed and a pen varies the width with the pressure.",
+  "demos": {
+    "model": {
+      "title": "With ngModel",
+      "value": "Value is a PNG data URL ({{count}} characters). Preview:",
+      "previewAlt": "Preview of the drawn signature",
+      "none": "Nothing signed yet."
+    },
+    "reactive": {
+      "title": "Reactive form with a required signature",
+      "status": "Control is {{state}}.",
+      "valid": "valid",
+      "invalid": "invalid (signature required)"
+    },
+    "style": "Colours, width and background",
+    "methods": {
+      "title": "Methods: undo, clear, SVG and PNG",
+      "undo": "Undo",
+      "clear": "Clear",
+      "exportSvg": "Export SVG",
+      "exportPng": "Export PNG",
+      "empty": "Empty: {{value}}",
+      "svg": "SVG: {{count}} characters, starts with",
+      "png": "PNG: {{count}} characters"
+    },
+    "state": "Disabled and read-only"
+  },
+  "accessibility": {
+    "heading": "Accessibility and behaviour",
+    "pointer": "Drawing needs a pointer. The Undo and Clear buttons are real buttons in the tab order; set a stored signature back with <code>writeValue</code> (or by assigning the form value).",
+    "liveRegion": "A live region announces \"Signature started, 1 stroke\", \"Last stroke removed\" and \"Signature cleared\"; every text is an input and <code>messages</code> replaces the spoken sentences.",
+    "canvas": "The canvas fills its container (or <code>width</code>) and follows resizes and the device pixel ratio; the drawing scales with it. Pointer capture is released at the end of every stroke, when the pad is disabled and when it is destroyed. Only the first finger draws.",
+    "ink": "Without <code>penColor</code> the ink follows <code>--tng-text</code> and redraws when light or dark mode changes. The exported PNG uses the colour at the time of export, so set <code>penColor</code> and <code>backgroundColor</code> explicitly if the image is stored."
+  }
+}

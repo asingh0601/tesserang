@@ -1,0 +1,57 @@
+{
+  "title": "Tag, avatar, card, stat, segmented, breadcrumb, code block",
+  "lead": "Small display pieces for labels, people, summaries, choices, location and code.",
+  "tag": {
+    "heading": "Tag",
+    "intro": "A short status label such as Paid or Draft. The colour is a hint, so always keep the meaning in the text as well.",
+    "severities": "Severities",
+    "square": "Square corners",
+    "a11y": "<strong>Accessibility.</strong> A tag is plain text with no role. Do not rely on colour alone: write the state out (\"Overdue\", not just a red dot)."
+  },
+  "avatar": {
+    "heading": "Avatar",
+    "intro": "A round picture, or the initials of the name when there is no picture (or it fails to load).",
+    "initials": "Initials and sizes",
+    "picture": "Picture with fallback",
+    "a11y": "<strong>Accessibility.</strong> The avatar has <code>role=\"img\"</code> and uses <code>label</code> as its accessible name, so give it the person's full name. An avatar without a label is exposed with no name."
+  },
+  "card": {
+    "heading": "Card",
+    "intro": "A bordered surface with an optional title, subtitle, actions slot and footer slot.",
+    "demo": "Title, actions and footer",
+    "untitled": "A card without a title is just a padded surface for your own content.",
+    "a11y": "<strong>Accessibility.</strong> The title renders as an <code>h3</code>. Place cards under an <code>h2</code> so the heading order stays correct; a card is not a landmark."
+  },
+  "stat": {
+    "heading": "Stat",
+    "intro": "A figure with a label and an optional change. The trend sets the colour and arrow of the change.",
+    "trends": "Trends",
+    "a11y": "<strong>Accessibility.</strong> The change text should say what it means (\"+12.4% vs last month\"); the arrow and colour only repeat it.",
+    "sparkTitle": "Stat with a sparkline and a trend chip",
+    "sparkNote": "<strong>Sparkline and chip.</strong> <code>sparkline</code> takes a number array and draws a <code>tng-sparkline</code> under the value (its own text summary is the accessible name unless you set <code>sparklineLabel</code>); <code>delta</code> is a percentage that shows a chip with an arrow. The chip is announced as \"Up 12.4%\", so it does not rely on colour. Without these inputs the stat looks exactly as before; you can also project your own chart with the <code>tngStatSparkline</code> attribute."
+  },
+  "segmented": {
+    "heading": "Segmented",
+    "intro": "Pick one of a few options. It behaves like a radio group: one tab stop, arrow keys, Home and End move and select.",
+    "twoWay": "Two way value",
+    "selected": "Selected:",
+    "disabled": "With a disabled option",
+    "a11y": "<strong>Accessibility.</strong> <code>role=\"radiogroup\"</code> with <code>role=\"radio\"</code> buttons; set <code>label</code> to name the group. Disabled options are skipped by the arrow keys."
+  },
+  "breadcrumb": {
+    "heading": "Breadcrumb",
+    "intro": "The path to the current page. Items with a <code>link</code> navigate with the router; the last item is the current page.",
+    "trail": "Trail",
+    "long": "Long trail wraps",
+    "max": "Collapse the middle with maxItems",
+    "maxNote": "With <code>maxItems</code> the first and the last items stay and the ones in between collapse into an ellipsis button. It opens a menu of the hidden items; choose one to navigate. The default is unlimited, so existing trails look the same.",
+    "a11y": "<strong>Accessibility.</strong> A <code>nav</code> landmark named Breadcrumb; the last item has <code>aria-current=\"page\"</code>. The ellipsis is a button named by <code>moreLabel</code> with <code>aria-haspopup=\"menu\"</code> and <code>aria-expanded</code>; <kbd>Enter</kbd> or <kbd>Space</kbd> opens the menu, <kbd>Arrow</kbd> keys move, <kbd>Escape</kbd> closes it and focus returns to the button."
+  },
+  "code": {
+    "heading": "Code block",
+    "intro": "A highlighted listing with a copy button. The text is always escaped, so HTML in the code is shown, never run.",
+    "htmlTs": "HTML and TypeScript",
+    "hostile": "Hostile markup is displayed as text",
+    "a11y": "<strong>Accessibility.</strong> The copy button is a real button whose name switches to \"Copied\"; the listing scrolls sideways and can be reached by keyboard in browsers that make scrollers focusable."
+  }
+}

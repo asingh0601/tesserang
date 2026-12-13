@@ -1,0 +1,1 @@
+{"title":"树","lead":"支持展开与折叠的层级数据，可单选、多选或复选框选择（父节点显示部分选中状态），并完整支持键盘操作：上下键移动，右键展开，左键折叠或跳转到父节点，Home、End、Enter 或空格，以及 * 展开同级节点。","none":"无","demos":{"single":{"title":"单选","expandAll":"全部展开","collapseAll":"全部折叠","ariaLabel":"项目文件","selected":"已选择：{{label}}"},"checkbox":{"title":"复选框选择","ariaLabel":"选择文件","checked":"已勾选：{{count}}"},"template":{"title":"自定义节点模板"}}}

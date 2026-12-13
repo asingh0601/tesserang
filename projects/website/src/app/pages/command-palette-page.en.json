@@ -1,0 +1,37 @@
+{
+  "title": "Command palette",
+  "lead": "A modal list of commands. The default shortcut is <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on Apple devices); this site already uses that key for its own search, so the demos below use <kbd>Ctrl</kbd>+<kbd>J</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>. Type to filter, use the arrow keys to move and Enter to run.",
+  "demos": {
+    "grouped": {
+      "title": "Grouped commands with shortcut hints",
+      "open": "Open command palette",
+      "ran": "Ran: {{label}}"
+    },
+    "recent": {
+      "title": "Recent commands and another shortcut",
+      "open": "Open (Ctrl+Shift+P)",
+      "recent": "Recent: {{list}}",
+      "none": "none yet",
+      "placeholder": "Search commands…",
+      "recentLabel": "Recently used"
+    },
+    "plain": {
+      "title": "No global shortcut (button only), empty state",
+      "open": "Open with no shortcut",
+      "emptyText": "Nothing here. Try another word."
+    }
+  },
+  "matching": {
+    "title": "How matching works",
+    "ranking": "Results are ranked: the start of the label first, then the start of a word, then anywhere in the label, then keywords, then the group, then letters in order (so <code>tdt</code> finds \"Toggle dark theme\").",
+    "words": "Every word you type has to match. Matched letters are underlined in the label. Groups are ordered by their best match.",
+    "disabled": "Disabled commands stay visible, dimmed. The keyboard skips them and Enter cannot run them."
+  },
+  "a11y": {
+    "title": "Accessibility and keyboard",
+    "combobox": "The search box is a <code>combobox</code> that controls a <code>listbox</code>; the highlighted row is announced through <code>aria-activedescendant</code>, and the number of results is announced in a polite live region.",
+    "keys": "<kbd>↑</kbd> <kbd>↓</kbd> move (wrapping), <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last, <kbd>Enter</kbd> runs, <kbd>Esc</kbd> closes. Typing always goes to the search box. Tab stays inside the palette.",
+    "scroll": "The page behind cannot scroll while it is open, and focus returns to whatever had it before.",
+    "texts": "All visible text (<code>placeholder</code>, <code>emptyText</code>, <code>recentLabel</code>, <code>resultsText</code>, <code>label</code>) is an input so you can translate it."
+  }
+}

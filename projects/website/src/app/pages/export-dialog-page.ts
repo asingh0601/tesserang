@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngExportColumn, TngExportDialog, TngExportResult, tngToCsv, tngToJson } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './export-dialog-page.en.json';
+
+registerEn('export-dialog', en);
 
 interface Person {
   id: number;
@@ -12,43 +16,36 @@ interface Person {
 }
 
 @Component({
-  imports: [TngButton, TngExportDialog, DemoBlock],
+  imports: [TngButton, TngExportDialog, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Export dialog</h1>
-    <p class="lead">
-      A dialog to export rows as CSV, TSV, JSON or a printable table. The user picks and orders the columns, all rows or only the selected ones,
-      the file name and the separator. It builds a Blob, starts the download (or the browser print dialog) and also hands you the Blob.
-    </p>
+    <h1>{{ 'export-dialog.title' | t }}</h1>
+    <p class="lead">{{ 'export-dialog.lead' | t }}</p>
 
-    <web-demo title="Export with selected rows" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'export-dialog.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="bar">
-        <button tng-button (click)="open.set(true)">Export...</button>
-        <button tng-button variant="outline" (click)="toggleSelection()">{{ selected().length ? 'Clear selection' : 'Select the first two people' }}</button>
+        <button tng-button (click)="open.set(true)">{{ 'export-dialog.demos.basic.export' | t }}</button>
+        <button tng-button variant="outline" (click)="toggleSelection()">{{ (selected().length ? 'export-dialog.demos.basic.clearSelection' : 'export-dialog.demos.basic.selectFirstTwo') | t }}</button>
       </div>
-      <p class="muted">{{ selected().length }} rows selected</p>
+      <p class="muted">{{ 'export-dialog.demos.basic.rowsSelected' | t: { count: selected().length } }}</p>
       <tng-export-dialog [(visible)]="open" [rows]="people" [columns]="columns" [selectedRows]="selected()" filename="people" (exported)="last.set($event)" />
       @if (last(); as l) {
-        <p class="muted" role="status">Exported {{ l.rowCount }} rows as {{ l.filename }} ({{ l.blob.size }} bytes).</p>
+        <p class="muted" role="status">{{ 'export-dialog.demos.basic.exported' | t: { rows: l.rowCount, filename: l.filename, bytes: l.blob.size } }}</p>
       }
     </web-demo>
 
-    <web-demo title="Writers without the dialog" [code]="writerCode" [ts]="writerTs">
+    <web-demo [title]="'export-dialog.demos.writers' | t" [code]="writerCode" [ts]="writerTs">
       <pre class="out">{{ csvText }}</pre>
       <pre class="out">{{ jsonText }}</pre>
     </web-demo>
 
-    <h2>Spreadsheet formula protection</h2>
-    <p>
-      A cell that starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> can run as a formula when the CSV is opened in a spreadsheet.
-      <code>tngToCsv</code> and the dialog put an apostrophe in front of such text by default (plain numbers such as -5 are left alone). Turn it
-      off with <code>guardFormulas: false</code> only for data you trust. The second person's note in the sample data shows it at work.
-    </p>
+    <h2>{{ 'export-dialog.formulas.heading' | t }}</h2>
+    <p [tHtml]="'export-dialog.formulas.text'"></p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'export-dialog.accessibility.heading' | t }}</h2>
     <ul>
-      <li>The dialog traps focus, closes with Escape and returns focus to the button that opened it. Formats are a radio group; columns are checkboxes with Move up and Move down buttons, so ordering needs no dragging.</li>
-      <li>The preview shows what the first five rows will look like. Export stays disabled, with a note, when no column or row is chosen.</li>
-      <li>File names are cleaned (path characters, control characters and reserved Windows names). Every text can be replaced through <code>labels</code>.</li>
+      <li>{{ 'export-dialog.accessibility.dialog' | t }}</li>
+      <li>{{ 'export-dialog.accessibility.preview' | t }}</li>
+      <li [tHtml]="'export-dialog.accessibility.fileNames'"></li>
     </ul>
   `,
   styles: `

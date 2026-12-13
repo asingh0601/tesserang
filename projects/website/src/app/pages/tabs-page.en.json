@@ -1,0 +1,14 @@
+{
+  "title": "Tabs and accordion",
+  "lead": "Two ways to show one section at a time.",
+  "tabs": {
+    "heading": "Tabs",
+    "basic": "Basic"
+  },
+  "accordion": {
+    "heading": "Accordion",
+    "single": "Single",
+    "multiple": "Multiple"
+  },
+  "outputs": "Outputs: tng-tabs changed; tng-accordion toggled."
+}

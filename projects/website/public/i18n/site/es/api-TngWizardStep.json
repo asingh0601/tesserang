@@ -1,0 +1,1 @@
+{"inputs":{"key":"Identificador único del paso.","label":"Título mostrado en el encabezado y sobre el panel.","description":"Una segunda línea bajo la etiqueta.","optional":"Un paso opcional puede quedar no válido y no impide avanzar.","valid":"Si el paso es válido: un booleano, una función que lo devuelve, o un FormGroup o FormControl de Angular."}}

@@ -1,0 +1,1 @@
+{"inputs":{"links":"Os links, na ordem de tabulação. Padrão: um link para o elemento `main` da página.","ariaLabel":"Nome acessível do grupo de links.","hideMissing":"Omite links cujo destino não está na página quando os links recebem foco."},"outputs":{"skipped":"Emite depois que um link foi usado, com o link e se o seu destino foi encontrado."}}

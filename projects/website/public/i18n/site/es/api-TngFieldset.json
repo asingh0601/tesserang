@@ -1,0 +1,1 @@
+{"inputs":{"legend":"Texto de la leyenda que se muestra en el borde del fieldset.","toggleable":"Permite al usuario contraer y expandir el contenido haciendo clic en la leyenda."},"models":{"collapsed":"Indicador bidireccional que es true mientras el contenido está contraído."},"outputs":{"toggled":"Se dispara cuando el usuario expande o contrae la sección."}}

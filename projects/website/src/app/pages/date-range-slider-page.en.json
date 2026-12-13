@@ -1,0 +1,31 @@
+{
+  "title": "Range slider",
+  "lead": "A two-handle slider for a range of numbers, dates or times of day. It works with <code>ngModel</code>, reactive forms and <code>[(value)]</code>, shows a tooltip while dragging, and every handle is a proper slider for keyboard and screen reader users.",
+  "numbers": {
+    "title": "Numbers with a histogram",
+    "price": "Price:"
+  },
+  "dates": {
+    "title": "Dates (step in days)",
+    "stay": "Stay:",
+    "gap": "(minimum two days apart)"
+  },
+  "time": {
+    "title": "Time of day, pushable handles",
+    "hours": "Hours:",
+    "hint": "Drag one handle into the other and it pushes it along, keeping 30 minutes between them."
+  },
+  "forms": {
+    "title": "Forms, disabled and invalid"
+  },
+  "rtl": {
+    "title": "Right to left"
+  },
+  "a11y": {
+    "heading": "Keyboard and accessibility",
+    "roles": "Each handle is <code>role=\"slider\"</code> with <code>aria-valuemin</code>, <code>aria-valuemax</code> and <code>aria-valuenow</code>; <code>aria-valuetext</code> is the formatted value (\"Mar 15, 2027\", \"09:30\"). The limits of a handle account for <code>minGap</code>.",
+    "keys": "Arrow keys step, PageUp and PageDown step ten times (<code>pageSteps</code>), Home and End jump to the ends. In right-to-left layouts the left and right arrows swap; Up and Down always increase and decrease.",
+    "pointer": "Dragging uses pointer capture, so it keeps working outside the track and on touch screens. Clicking the track moves the nearest handle.",
+    "dates": "Dates are counted in local calendar days, so a daylight-saving change never shifts a step. A <code>type=\"date\"</code> slider emits <code>Date</code>s at local midnight, a <code>type=\"time\"</code> slider emits <code>HH:mm</code> strings."
+  }
+}

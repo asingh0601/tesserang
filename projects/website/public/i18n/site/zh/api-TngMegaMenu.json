@@ -1,0 +1,1 @@
+{"inputs":{"items":"顶级菜单项及其各列。","orientation":"菜单栏的方向：horizontal（默认）或 vertical。","ariaLabel":"菜单的无障碍名称。"},"outputs":{"itemSelected":"选中了面板内的链接（或顶层链接）。"}}

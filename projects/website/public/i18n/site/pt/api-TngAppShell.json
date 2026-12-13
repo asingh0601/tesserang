@@ -1,0 +1,1 @@
+{"inputs":{"scrollTop":"Exibe um botão de voltar ao topo em todas as páginas do shell, depois que a página foi rolada além de `scrollTopThreshold`.","scrollTopThreshold":"Pixels rolados antes de o botão de voltar ao topo aparecer.","scrollTopLabel":"Nome acessível do botão de voltar ao topo."}}

@@ -1,0 +1,1 @@
+{"inputs":{"scrollTop":"페이지를 `scrollTopThreshold` 이상 스크롤한 뒤 셸의 모든 페이지에 맨 위로 버튼을 표시합니다.","scrollTopThreshold":"맨 위로 버튼이 나타나기 전까지 스크롤하는 픽셀 수입니다.","scrollTopLabel":"맨 위로 버튼의 접근성 이름."}}

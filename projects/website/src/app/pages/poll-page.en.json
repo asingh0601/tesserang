@@ -1,0 +1,28 @@
+{
+  "title": "Poll",
+  "lead": "A poll with single or multiple choice. After voting it shows result bars with counts and percentages that always add up to 100. It can show results before the vote, allow a changed vote, count down to a closing time, and list voters by name.",
+  "demos": {
+    "single": "Single choice with a saving error",
+    "multi": "Multiple choice, up to 2, results visible first",
+    "close": "Closing time and a closed poll",
+    "named": "Named voters",
+    "edge": "Rounding and edge cases"
+  },
+  "failServer": "Make the server fail (the vote is undone)",
+  "percentCheck": "Percent check: <code>tngPollPercents([1, 1, 1])</code> gives <code>{{pct}}</code>.",
+  "notes": {
+    "heading": "Notes",
+    "twoWay": "<code>options</code> and <code>myVote</code> are two-way. A vote updates both at once; with <code>voteHandler</code> a rejected promise puts both back and shows an error.",
+    "percent": "Percentages use the largest remainder method so they sum to 100; ties go to the earlier option. Percent is the share of all votes cast (in a multiple choice poll one voter counts once per option).",
+    "closing": "The closing time comes from <code>closesAt</code> (or force it with <code>closed</code>). A closed poll shows results only. The countdown updates every second in the last hour.",
+    "labels": "Option labels are rendered as text. Option ids must be unique: <code>myVote</code> holds ids.",
+    "range": "Poll with 2 to 20 options works; zero votes shows 0% everywhere."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "inputs": "A single choice poll is a group of native radio buttons (arrow keys move and select), a multiple choice poll a group of checkboxes (Space toggles). Tab reaches the Vote button.",
+    "results": "Every result is real text (label, count, percent, \"Your vote\"); the bars are decoration. The saved, failed and closed states are announced politely.",
+    "timer": "The countdown has <code>role=\"timer\"</code>, so it is not announced every second.",
+    "texts": "All texts are inputs."
+  }
+}

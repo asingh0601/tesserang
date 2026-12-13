@@ -1,0 +1,39 @@
+{
+  "title": "Phone input",
+  "lead": "A country picker with flag and calling code, a searchable list of about 240 countries, and a national number box that groups digits as you type. The value is the number in E.164 form (<code>+14155552671</code>) or an object. It works with <code>ngModel</code>, reactive forms and Signal Forms.",
+  "note": "<strong>Validation is a plausibility check, not verification.</strong> It compares the number of digits with the usual range for the country. It does not know which numbers are assigned, whether a line is active, or whether it is mobile or fixed, and the length table is rounded. To confirm ownership, send a code by SMS or a call. The library does not include or import libphonenumber; use that (or a lookup service) on your server if you need carrier-grade checks.",
+  "value": "Value:",
+  "country": "country:",
+  "demos": {
+    "basic": "ngModel, E.164 value, preferred countries",
+    "reactive": "Reactive form with object value and validation",
+    "parse": "tngParsePhone playground",
+    "states": "States, sizes and text codes"
+  },
+  "basic": {
+    "paste": "Paste <code>+44 7911 123456</code> or type a leading <code>+</code> or <code>00</code> to switch the country. A leading trunk zero is dropped (<code>07911 123456</code> in the UK)."
+  },
+  "reactive": {
+    "required": "A number is required.",
+    "incomplete": "That number does not look complete for its country ({{reason}}).",
+    "submit": "Submit",
+    "plausible": "Looks plausible. Verify it with an SMS code before you trust it."
+  },
+  "parse": {
+    "text": "Text",
+    "defaultCountry": "Default country"
+  },
+  "notes": {
+    "heading": "Notes",
+    "countries": "<code>countries</code> replaces the built-in list (a <code>TngCountry[]</code> with name, ISO2, calling code, pattern and the minimum and maximum national digits); <code>preferredCountries</code> lists ISO2 codes shown first.",
+    "shared": "Countries that share a calling code (US and Canada, UK and Jersey) are told apart by the selected country; a pasted <code>+1</code> number keeps the country already chosen when it shares the code, otherwise it picks the main one (US).",
+    "autoDetect": "<code>autoDetect</code> reads <code>navigator.language</code> after the first render, so it never runs during server rendering and never overrides a country you set.",
+    "model": "The model is <code>null</code> while the box is empty. With <code>valueType=\"object\"</code> it is <code>{ e164, country, callingCode, nationalNumber, valid }</code>. The component also adds the <code>tngPhone</code> validator error, and exposes <code>valid</code> and <code>parsed</code> signals."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "picker": "The country button announces the country and code and opens a list with a search box (a combobox over a listbox). <kbd>↓</kbd> opens it from the button; <kbd>↓</kbd> <kbd>↑</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> choose, <kbd>Enter</kbd> picks, <kbd>Esc</kbd> closes and returns focus to the button. Search matches name, ISO code or calling code.",
+    "flags": "Flags are emoji and hidden from assistive technology; the name and calling code are always in text. Some systems draw flag emoji as two letters; switch them off with <code>showFlags</code>.",
+    "invalid": "Once the field has been left, an implausible length turns the border red, sets <code>aria-invalid</code> and is announced in a live region. All texts (<code>countryLabel</code>, <code>searchLabel</code>, <code>emptyMessage</code>, <code>messages</code>) are inputs."
+  }
+}

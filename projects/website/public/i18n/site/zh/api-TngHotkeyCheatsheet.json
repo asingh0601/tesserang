@@ -1,0 +1,1 @@
+{"inputs":{"trigger":"打开它的按键。为空则关闭该快捷键。","header":"对话框标题。","emptyText":"没有任何快捷键带有描述时的文本。","defaultGroup":"没有分组的快捷键所用的标题。","thenLabel":"`g then h` 这类按键序列中各步骤之间的词。","triggerDescription":"列表中触发键本身的描述。","triggerGroup":"触发键本身在列表中所属的分组。","closeLabel":"关闭按钮的无障碍标签。"},"models":{"visible":"速查表是否打开。支持双向绑定。"},"outputs":{"triggered":"在用户通过触发键打开速查表时触发。"}}

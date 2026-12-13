@@ -1,0 +1,41 @@
+{
+  "title": "Scheduler",
+  "lead": "A calendar with month, week, day and agenda views. Events stack, overlap side by side, span days, and can be dragged and resized with mouse, touch or keyboard. All times are local to the browser; there is no time zone conversion.",
+  "demos": {
+    "month": "Basic month",
+    "week": "Week with editable events",
+    "day": "Day view",
+    "agenda": "Agenda",
+    "colors": "Custom colours and more than fits",
+    "i18n": "Translated labels and locale"
+  },
+  "status": "Clicked: {{clicked}}. Picked: {{picked}}",
+  "nothingYet": "nothing yet",
+  "dragHint": "Drag an event or its bottom edge, or Tab to an event and press Alt+arrows.",
+  "describe": {
+    "allDay": "{{start}} (all day)",
+    "range": "{{start}} to {{end}}"
+  },
+  "changed": "{{title}} now {{start}} to {{end}}",
+  "picked": "Picked {{slot}}",
+  "behaviour": {
+    "heading": "Behaviour",
+    "overlap": "Overlapping timed events in the week and day views share the column width; events that only touch do not.",
+    "month": "In the month view a multi-day event is one bar per week row. Beyond <code>maxEventsPerDay</code> rows a day shows \"+N more\", which opens a list of that day.",
+    "allDay": "An all-day event ends exclusively when its end is exactly midnight (like iCalendar); an all-day event whose end equals its start covers that one day.",
+    "drag": "Dragging never changes the <code>events</code> array. The <code>eventChange</code> output carries the original event plus the new start and end; apply it by replacing the array.",
+    "snap": "Drags snap to <code>slotMinutes</code>. In the month view an event moves by whole days and keeps its time of day. The week and day views resize by the bottom edge.",
+    "touch": "On touch, press and hold an event or cell for about a third of a second to start a drag; a quick swipe scrolls the page as usual.",
+    "narrow": "On a narrow screen the week view shows about three days and scrolls sideways, and the toolbar wraps onto two lines."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "intro": "The calendar is a <code>grid</code> of <code>gridcell</code>s with a single tab stop; every event is a button labelled with its title, time and date. A live region announces the period when it changes.",
+    "arrows": "<kbd>Arrow keys</kbd> move between days (month) or days and time slots (week, day); the arrow up from the first slot reaches the all-day row.",
+    "homeEnd": "<kbd>Home</kbd> and <kbd>End</kbd> go to the start or end of the week row, or to the first and last slot of the day.",
+    "page": "<kbd>PageUp</kbd> and <kbd>PageDown</kbd> change the month, week, day or agenda period.",
+    "enter": "<kbd>Enter</kbd> or <kbd>Space</kbd> on a cell emits <code>slotSelect</code>; <kbd>Enter</kbd> on an event emits <code>eventClick</code>.",
+    "alt": "<kbd>Alt</kbd>+arrows move a focused event when <code>editable</code> is on; <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Up</kbd> or <kbd>Down</kbd> change its length.",
+    "esc": "<kbd>Esc</kbd> closes the \"more\" list (focus returns to its button) or cancels a drag."
+  }
+}

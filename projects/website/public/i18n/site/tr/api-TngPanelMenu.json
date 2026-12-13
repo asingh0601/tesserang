@@ -1,0 +1,1 @@
+{"inputs":{"items":"Her biri isteğe bağlı bir iç içe öğe listesi taşıyan menü girdileri.","multiple":"Aynı düzeyde birden çok dalın açık olmasına izin verir. Varsayılan true.","ariaLabel":"Menünün erişilebilir adı."},"models":{"expanded":"Açık olan öğeler."},"outputs":{"itemSelected":"Bir yaprak öğe seçildi."}}

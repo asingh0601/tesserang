@@ -1,0 +1,28 @@
+{
+  "title": "Gantt chart",
+  "lead": "A task tree and a day, week or month timeline with progress, milestones, dependency arrows and a today line. Drag a bar to move it, drag its ends to resize it, or use the arrow keys on a focused bar.",
+  "demos": {
+    "basic": {
+      "title": "Project plan",
+      "moved": "Moved <code>{{name}}</code> to {{start}} &ndash; {{end}}.",
+      "hint": "Drag a bar, or focus one and press the arrow keys."
+    },
+    "readonly": {
+      "title": "Read only, month scale"
+    }
+  },
+  "shape": {
+    "heading": "Task shape",
+    "field": "Field",
+    "type": "Type",
+    "notes": "Notes",
+    "id": "Unique.",
+    "name": "Shown in the list and on the bar.",
+    "dates": "First and last day. ISO strings (YYYY-MM-DD) stay strings when edited.",
+    "progress": "0 to 100.",
+    "parent": "Makes this a child of a summary task. A summary takes its span and progress from its children.",
+    "dependsOn": "Finish-to-start arrows from those tasks.",
+    "milestone": "A diamond on the start day.",
+    "color": "Any CSS colour."
+  }
+}

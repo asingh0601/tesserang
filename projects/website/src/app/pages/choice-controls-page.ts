@@ -2,36 +2,40 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngCheckbox, TngRadioButton, TngToggleSwitch } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './choice-controls-page.en.json';
+
+registerEn('choice', en);
 
 /** One page serves the three choice controls; the route data picks the heading. */
 @Component({
-  imports: [FormsModule, TngCheckbox, TngRadioButton, TngToggleSwitch, DemoBlock],
+  imports: [FormsModule, TngCheckbox, TngRadioButton, TngToggleSwitch, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Checkbox, radio and switch</h1>
-    <p class="lead">Choice controls that work with ngModel and reactive forms.</p>
+    <h1>{{ 'choice.title' | t }}</h1>
+    <p class="lead">{{ 'choice.lead' | t }}</p>
 
-    <web-demo title="Checkbox, boolean" [code]="boolCode">
-      <label class="item"><tng-checkbox [binary]="true" [(ngModel)]="agree" /> I agree</label>
-      <span class="muted">Value: {{ agree() }}</span>
+    <web-demo [title]="'choice.bool.title' | t" [code]="boolCode">
+      <label class="item"><tng-checkbox [binary]="true" [(ngModel)]="agree" /> {{ 'choice.bool.agree' | t }}</label>
+      <span class="muted">{{ 'choice.value' | t: { value: agree() } }}</span>
     </web-demo>
 
-    <web-demo title="Checkbox group" [code]="groupCode">
+    <web-demo [title]="'choice.group.title' | t" [code]="groupCode">
       @for (c of cities; track c) {
         <label class="item"><tng-checkbox [value]="c" [(ngModel)]="picked" /> {{ c }}</label>
       }
-      <span class="muted">Value: {{ picked().join(', ') || 'none' }}</span>
+      <span class="muted">{{ 'choice.value' | t: { value: picked().join(', ') || ('choice.none' | t) } }}</span>
     </web-demo>
 
-    <web-demo title="Radio button" [code]="radioCode">
+    <web-demo [title]="'choice.radio.title' | t" [code]="radioCode">
       @for (s of sizes; track s) {
         <label class="item"><tng-radio-button name="size" [value]="s" [(ngModel)]="size" /> {{ s }}</label>
       }
-      <span class="muted">Value: {{ size() }}</span>
+      <span class="muted">{{ 'choice.value' | t: { value: size() } }}</span>
     </web-demo>
 
-    <web-demo title="Toggle switch" [code]="switchCode">
-      <label class="item"><tng-toggle-switch ariaLabel="Notifications" [(ngModel)]="on" /> Notifications</label>
-      <label class="item"><tng-toggle-switch ariaLabel="Disabled" [ngModel]="true" disabled /> Disabled</label>
+    <web-demo [title]="'choice.switch.title' | t" [code]="switchCode">
+      <label class="item"><tng-toggle-switch [ariaLabel]="'choice.switch.notifications' | t" [(ngModel)]="on" /> {{ 'choice.switch.notifications' | t }}</label>
+      <label class="item"><tng-toggle-switch [ariaLabel]="'choice.switch.disabled' | t" [ngModel]="true" disabled /> {{ 'choice.switch.disabled' | t }}</label>
     </web-demo>
   `,
   styles: `

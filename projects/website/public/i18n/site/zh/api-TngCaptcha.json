@@ -1,0 +1,1 @@
+{"inputs":{"provider":"Turnstile 会渲染一个小组件；reCAPTCHA v3 则是不可见的。","siteKey":"来自你的 Cloudflare 或 Google 控制台的公开站点密钥。","action":"仅限 reCAPTCHA：令牌所对应的操作名称，例如 `login`。","verifiedLabel":"令牌签发时朗读的文本。","protectedLabel":"仅限 reCAPTCHA：用于替代小组件显示的提示。"},"models":{"token":"最新的令牌，或空字符串。支持双向绑定；提供方或密钥变化时会被清空。"},"outputs":{"failed":"发出来自提供方的非致命问题（脚本被拦截、验证失败、令牌过期）。"}}

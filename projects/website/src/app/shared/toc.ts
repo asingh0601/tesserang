@@ -3,6 +3,10 @@ import { DestroyRef, Component, PLATFORM_ID, inject, signal } from '@angular/cor
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
+import { SiteTranslatePipe, registerEn } from './site-i18n';
+import en from './toc.en.json';
+
+registerEn('toc', en);
 
 interface Heading {
   id: string;
@@ -13,10 +17,11 @@ interface Heading {
 /** "On this page": the headings of the current docs page, with the one in view highlighted. */
 @Component({
   selector: 'web-toc',
+  imports: [SiteTranslatePipe],
   template: `
     @if (items().length > 1) {
-      <nav class="toc" aria-label="On this page">
-        <p class="toc__title">On this page</p>
+      <nav class="toc" [attr.aria-label]="'toc.title' | t">
+        <p class="toc__title">{{ 'toc.title' | t }}</p>
         <ul>
           @for (h of items(); track h.id) {
             <li [class.is-sub]="h.level === 3">

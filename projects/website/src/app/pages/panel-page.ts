@@ -1,27 +1,31 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngPanel, TngScrollPanel, TngSplitter, TngSplitterPanel, TngToolbar } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './panel-page.en.json';
+
+registerEn('panel', en);
 
 @Component({
-  imports: [TngButton, TngPanel, TngSplitter, TngSplitterPanel, TngScrollPanel, TngToolbar, DemoBlock],
+  imports: [TngButton, TngPanel, TngSplitter, TngSplitterPanel, TngScrollPanel, TngToolbar, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Panel, splitter, scroll panel and toolbar</h1>
-    <p class="lead">Containers for laying out a screen: a titled section, resizable panes, styled scrollbars and an action bar.</p>
+    <h1>{{ 'panel.title' | t }}</h1>
+    <p class="lead">{{ 'panel.lead' | t }}</p>
 
-    <h2>Panel</h2>
-    <web-demo title="Panel" [code]="panelCode">
+    <h2>{{ 'panel.panel.heading' | t }}</h2>
+    <web-demo [title]="'panel.panel.heading' | t" [code]="panelCode">
       <div class="full">
         <tng-panel header="Account" [toggleable]="true" [toggleOnTitleClick]="true" [(collapsed)]="collapsed">
           <button tng-button size="sm" variant="outline" tngPanelActions>Edit</button>
-          <p class="p">Name, e-mail and billing details live here. Click the title or the arrow to collapse.</p>
+          <p class="p">{{ 'panel.panel.body' | t }}</p>
           <div tngPanelFooter><span class="muted">Updated today</span></div>
         </tng-panel>
-        <p class="muted">Collapsed: {{ collapsed() }}</p>
+        <p class="muted">{{ 'panel.panel.collapsed' | t: { value: collapsed() } }}</p>
       </div>
     </web-demo>
 
-    <h2>Splitter</h2>
-    <web-demo title="Horizontal and nested vertical" [code]="splitCode">
+    <h2>{{ 'panel.splitter.heading' | t }}</h2>
+    <web-demo [title]="'panel.splitter.demo' | t" [code]="splitCode">
       <tng-splitter class="split" (resized)="sizes.set($event.map(round).join(' / '))">
         <tng-splitter-panel [size]="30" [minSize]="15">Navigation</tng-splitter-panel>
         <tng-splitter-panel>
@@ -31,22 +35,22 @@ import { DemoBlock } from '../shared/demo-block';
           </tng-splitter>
         </tng-splitter-panel>
       </tng-splitter>
-      <p class="muted">Sizes after the last resize: {{ sizes() || 'none yet' }}. Focus a gutter and use the arrow keys.</p>
+      <p class="muted">{{ 'panel.splitter.sizes' | t: { value: sizes() || ('panel.splitter.noneYet' | t) } }}</p>
     </web-demo>
 
-    <h2>Scroll panel</h2>
-    <web-demo title="Scroll panel" [code]="scrollCode">
-      <tng-scroll-panel class="scroll" ariaLabel="Long text">
+    <h2>{{ 'panel.scroll.heading' | t }}</h2>
+    <web-demo [title]="'panel.scroll.heading' | t" [code]="scrollCode">
+      <tng-scroll-panel class="scroll" [ariaLabel]="'panel.scroll.label' | t">
         @for (n of rows; track n) {
-          <p class="row">Line {{ n }}: a long line that is wide enough to make this panel scroll sideways as well as down.</p>
+          <p class="row">{{ 'panel.scroll.line' | t: { n: n } }}</p>
         }
       </tng-scroll-panel>
     </web-demo>
 
-    <h2>Toolbar</h2>
-    <web-demo title="Toolbar" [code]="toolbarCode">
+    <h2>{{ 'panel.toolbar.heading' | t }}</h2>
+    <web-demo [title]="'panel.toolbar.heading' | t" [code]="toolbarCode">
       <div class="full">
-        <tng-toolbar ariaLabel="Document actions">
+        <tng-toolbar [ariaLabel]="'panel.toolbar.label' | t">
           <button tng-button size="sm" tngToolbarStart>New</button>
           <button tng-button size="sm" variant="outline" tngToolbarStart>Open</button>
           <strong tngToolbarCenter>Quarterly report</strong>

@@ -1,0 +1,73 @@
+{
+  "title": "Data grid",
+  "lead": "Sorting, filters, paging, selection, column chooser, grouping with aggregates, inline editing, row expansion, a pivot view, CSV export, virtual scroll and server side mode.",
+  "demos": {
+    "full": {
+      "title": "Full featured",
+      "selected": "Selected: {{count}}. Shift click a header to sort by several columns."
+    },
+    "virtual": {
+      "title": "Virtual scroll, 10,000 rows"
+    },
+    "lazy": {
+      "title": "Server side (lazy)"
+    },
+    "chooser": {
+      "heading": "Column chooser",
+      "text": "Add <code>columnChooser</code> for a menu with a checkbox per column, drag handles and Up / Down buttons to reorder, and a reset link. With a <code>stateKey</code> the order and visibility are stored in localStorage (a failing or missing storage is ignored). Try it, then reload the page.",
+      "title": "Show, hide and reorder columns"
+    },
+    "group": {
+      "heading": "Row grouping and aggregates",
+      "text": "Set <code>groupBy</code> to one or more fields for collapsible group header rows. A column <code>aggregate</code> (sum, avg, min, max or count) shows in each group header and, with <code>footer</code>, in a footer row over all filtered rows. Group aggregates cover the whole group even when it spans pages.",
+      "title": "Group by role and city",
+      "label": "Group by",
+      "none": "None",
+      "role": "Role",
+      "roleCity": "Role, then city"
+    },
+    "edit": {
+      "heading": "Editable cells",
+      "text": "A column with an <code>editor</code> (text, number, select, boolean or date) is editable: double click a cell, or focus it with the arrow keys and press Enter or F2. Enter saves, Escape cancels, Tab saves and moves to the next editable cell, and a column <code>validate</code> function can reject a value with a message. The grid never changes your rows: apply <code>(cellEdit)</code> to your own data.",
+      "title": "Edit in place with validation",
+      "hint": "Edit a cell to see the event here.",
+      "changed": "{{name}}: {{field}} changed from {{from}} to {{to}}."
+    },
+    "expand": {
+      "heading": "Row expansion",
+      "text": "Put an <code>&lt;ng-template #rowDetail let-row&gt;</code> inside the grid and every row gets a chevron button (<code>aria-expanded</code>) that opens the detail below it. <code>expandedRows</code> is a two-way model.",
+      "title": "Expandable rows",
+      "count": "Expanded: {{count}}"
+    },
+    "pivot": {
+      "heading": "Pivot view",
+      "text": "The <code>pivot</code> input turns the data into a read-only cross-tab: row fields, the field whose values become columns, the field to aggregate, and totals for every row and column. Search and filters still apply.",
+      "title": "Salary by role and city",
+      "label": "Aggregate"
+    },
+    "bulk": {
+      "heading": "Bulk actions with a selection toolbar",
+      "text": "A <code>tng-selection-toolbar</code> next to the grid turns row selection into bulk actions. Bind its <code>count</code> to the length of the grid's two-way <code>selection</code>, project the action buttons, and answer <code>(selectAll)</code> and <code>(clear)</code> by changing that selection. The grid itself stays unchanged.",
+      "title": "Export or delete the selected rows",
+      "export": "Export CSV",
+      "delete": "Delete",
+      "hint": "Select rows to see the toolbar.",
+      "exported": "Exported {{count}} rows.",
+      "deleted": "Deleted {{count}} rows, {{left}} left."
+    },
+    "views": {
+      "heading": "Saved views",
+      "text": "A <code>tng-saved-views</code> menu keeps named snapshots of the grid: filters, sort, column order and visibility, grouping and search. The grid's <code>getState()</code> and <code>setState()</code> read and apply that snapshot, and <code>sort</code>, <code>filters</code>, <code>search</code> and <code>groupBy</code> are two-way, so the menu always knows the current state and shows a dot when it differs from the applied view. Change a filter, sort a column or hide one, then save a view; reload the page and it is still there.",
+      "title": "Save, apply and reset grid views"
+    }
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "chevron": "The chevron buttons carry <code>aria-expanded</code> (and <code>aria-controls</code> while open); group headers have <code>aria-level</code> and an expand button named after the group.",
+    "grid": "A grid with editable columns gets <code>role=\"grid\"</code> and a roving tab stop: arrow keys, Home and End move between cells, Enter or F2 edits, Escape and Tab as above.",
+    "editors": "Editors are named after their column; an invalid value sets <code>aria-invalid</code> and shows the message as an alert. A polite live region announces edit mode, saved values, cancellations and column moves.",
+    "toolbar": "The selection toolbar announces the count in a polite live region and clears the selection on Escape while focus is inside it; the saved views menu is a keyboard operable menu with a naming dialog.",
+    "rowcount": "<code>aria-rowcount</code> reports the number of rows (rows of the pivot with its heading row).",
+    "labels": "Every text, including the announcements, is part of the <code>labels</code> input for translation."
+  }
+}

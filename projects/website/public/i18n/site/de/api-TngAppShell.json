@@ -1,0 +1,1 @@
+{"inputs":{"scrollTop":"Zeigt auf jeder Seite der Shell eine Schaltfläche „Nach oben“, nachdem die Seite über `scrollTopThreshold` hinaus gescrollt wurde.","scrollTopThreshold":"Pixel, die gescrollt werden müssen, bevor die Schaltfläche „Nach oben“ erscheint.","scrollTopLabel":"Zugänglicher Name der Nach-oben-Schaltfläche."}}

@@ -1,0 +1,1 @@
+{"inputs":{"tngAnimateOnScroll":"进入时额外添加的类（除 `tng-aos--in` 之外）。","threshold":"元素必须可见的比例，0 到 1。","rootMargin":"用于触发动画的视口外边距，格式为 CSS margin 字符串。","once":"仅在首次播放动画；为 false 时，滚出视图后会再次移除这些类。"},"outputs":{"visibleChange":"进入时以 true 触发，退出时以 false 触发（仅当 `once` 为 false 时才会在退出时触发）。"}}

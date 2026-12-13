@@ -1,0 +1,1 @@
+{"inputs":{"prompt":"显示在输入行之前的文本。","welcomeMessage":"终端首次渲染时输出的消息。","ariaLabel":"终端区域的无障碍名称。","historyLimit":"为方向键历史记录保留的最近命令数。"},"outputs":{"command":"用户在非空行按下 Enter 时，携带去除首尾空白的命令文本触发。"}}

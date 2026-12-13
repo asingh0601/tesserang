@@ -2,19 +2,19 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngButton, TngHotkey, TngHotkeyCheatsheet, TngInputText } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './hotkey-page.en.json';
+
+registerEn('hotkey', en);
 
 @Component({
-  imports: [TngButton, TngHotkey, TngHotkeyCheatsheet, TngInputText, FormsModule, DemoBlock],
+  imports: [TngButton, TngHotkey, TngHotkeyCheatsheet, TngInputText, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Hotkeys</h1>
-    <p class="lead">
-      <code>tngHotkey</code> runs code when a keyboard shortcut is pressed; <code>tng-hotkey-cheatsheet</code> lists every shortcut
-      that has a description. One document listener serves all of them. Press <kbd>?</kbd> anywhere on this page to see the list
-      of the shortcuts used in the demos below.
-    </p>
+    <h1>{{ 'hotkey.title' | t }}</h1>
+    <p class="lead" [tHtml]="'hotkey.lead'"></p>
 
-    <h2>A shortcut on any element</h2>
-    <web-demo title="Save with Ctrl+S or Cmd+S" [code]="basicCode" [ts]="basicTs">
+    <h2>{{ 'hotkey.basic.heading' | t }}</h2>
+    <web-demo [title]="'hotkey.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <button
         tng-button
         tngHotkey="mod+s"
@@ -24,80 +24,71 @@ import { DemoBlock } from '../shared/demo-block';
       >
         Save
       </button>
-      <span class="result">Saved {{ saved() }} times. Try <kbd>{{ modKey }}</kbd>+<kbd>S</kbd>; the browser's own save dialog is suppressed.</span>
+      <span class="result" [tHtml]="'hotkey.basic.result'" [tHtmlParams]="{ count: saved(), mod: modKey }"></span>
     </web-demo>
 
-    <web-demo title="Several modifiers and a sequence" [code]="seqCode" [ts]="seqTs">
+    <web-demo [title]="'hotkey.seq.title' | t" [code]="seqCode" [ts]="seqTs">
       <div class="col">
         <div>
-          <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> opens the palette.
-          <span class="tag" tngHotkey="alt+shift+p" description="Open the command palette" group="Navigation" (triggered)="last.set('Palette opened')">palette</span>
+          <span [tHtml]="'hotkey.seq.palette'"></span>
+          <span class="tag" tngHotkey="alt+shift+p" description="Open the command palette" group="Navigation" (triggered)="last.set('hotkey.seq.paletteOpened')">palette</span>
         </div>
         <div>
-          <kbd>g</kbd> then <kbd>h</kbd> goes home, <kbd>g</kbd> then <kbd>i</kbd> opens the inbox. Press the second key within a second.
-          <span class="tag" tngHotkey="g then h" description="Go to home" group="Navigation" (triggered)="last.set('Went home')">home</span>
-          <span class="tag" tngHotkey="g then i" description="Go to the inbox" group="Navigation" (triggered)="last.set('Inbox opened')">inbox</span>
+          <span [tHtml]="'hotkey.seq.go'"></span>
+          <span class="tag" tngHotkey="g then h" description="Go to home" group="Navigation" (triggered)="last.set('hotkey.seq.wentHome')">home</span>
+          <span class="tag" tngHotkey="g then i" description="Go to the inbox" group="Navigation" (triggered)="last.set('hotkey.seq.inboxOpened')">inbox</span>
         </div>
-        <div class="result">Last action: {{ last() || 'none yet' }}</div>
+        <div class="result">{{ 'hotkey.seq.last' | t: { value: last() ? (last() | t) : ('hotkey.noneYet' | t) } }}</div>
       </div>
     </web-demo>
 
-    <h2>Scope and text fields</h2>
-    <p>
-      By default a shortcut is global but ignored while the user types in an input, textarea, select or editable element, so a single
-      letter never steals typing. <code>allowInInputs</code> lifts that for one shortcut; <code>scope="element"</code> limits a
-      shortcut to key presses that happen inside the element it is on.
-    </p>
-    <web-demo title="Element scope and allowInInputs" [code]="scopeCode" [ts]="scopeTs">
+    <h2>{{ 'hotkey.scope.heading' | t }}</h2>
+    <p [tHtml]="'hotkey.scope.intro'"></p>
+    <web-demo [title]="'hotkey.scope.title' | t" [code]="scopeCode" [ts]="scopeTs">
       <div class="panel" tabindex="0" aria-label="Notes panel" tngHotkey="e" scope="element" description="Edit the focused notes panel" group="Notes" (triggered)="editing.set(!editing())">
         <strong>Notes panel</strong>
-        <span>Focus this panel and press <kbd>E</kbd>. It does nothing when the focus is elsewhere.</span>
-        <span class="result">Editing: {{ editing() ? 'on' : 'off' }}</span>
+        <span [tHtml]="'hotkey.scope.panelHint'"></span>
+        <span class="result">{{ 'hotkey.scope.editing' | t: { value: (editing() ? 'hotkey.scope.on' : 'hotkey.scope.off') | t } }}</span>
         <input
           tngInputText
-          placeholder="Type here, then press Ctrl+Enter"
-          aria-label="Note"
+          [placeholder]="'hotkey.scope.placeholder' | t"
+          [attr.aria-label]="'hotkey.scope.note' | t"
           [(ngModel)]="note"
           tngHotkey="ctrl+enter"
           allowInInputs
           description="Send the note"
           group="Notes"
-          (triggered)="sent.set(note || '(empty)'); note = ''"
+          (triggered)="sent.set(note); sentEmpty.set(!note); note = ''"
         />
-        <span class="result">Sent: {{ sent() || 'nothing yet' }}</span>
+        <span class="result">{{ 'hotkey.scope.sent' | t: { value: sentEmpty() ? ('hotkey.scope.empty' | t) : (sent() || ('hotkey.scope.nothingYet' | t)) } }}</span>
       </div>
     </web-demo>
 
-    <h2>The cheat sheet</h2>
-    <p>
-      Place one <code>tng-hotkey-cheatsheet</code> in your app shell. It opens with <kbd>?</kbd> (change it with
-      <code>trigger</code>, or set it to an empty string and open it from a button with <code>[(visible)]</code>), lists the
-      shortcuts that have a <code>description</code>, grouped by <code>group</code>, with the platform's symbols
-      (<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>⌥</kbd> on Apple devices, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Alt</kbd> elsewhere).
-    </p>
-    <web-demo title="Open it from a button or with the question mark" [code]="sheetCode" [ts]="sheetTs">
-      <button tng-button variant="outline" (click)="sheet.set(true)">Show shortcuts</button>
-      <span class="result">or press <kbd>?</kbd></span>
+    <h2>{{ 'hotkey.sheet.heading' | t }}</h2>
+    <p [tHtml]="'hotkey.sheet.intro'"></p>
+    <web-demo [title]="'hotkey.sheet.title' | t" [code]="sheetCode" [ts]="sheetTs">
+      <button tng-button variant="outline" (click)="sheet.set(true)">{{ 'hotkey.sheet.show' | t }}</button>
+      <span class="result" [tHtml]="'hotkey.sheet.orPress'"></span>
       <tng-hotkey-cheatsheet [(visible)]="sheet" />
     </web-demo>
 
-    <h2>Combo syntax</h2>
+    <h2>{{ 'hotkey.syntax.heading' | t }}</h2>
     <ul>
-      <li><code>mod</code> is <kbd>⌘</kbd> on Apple devices and <kbd>Ctrl</kbd> elsewhere; <code>ctrl</code>, <code>meta</code>/<code>cmd</code>, <code>alt</code>/<code>option</code> and <code>shift</code> are literal.</li>
-      <li>Keys are matched on what the key types (<code>event.key</code>), so shortcuts follow the user's layout (Dvorak, AZERTY). When the layout does not produce a Latin letter (Cyrillic, or Option on a Mac), the physical key (<code>event.code</code>) is used.</li>
-      <li>Names: <code>enter</code>, <code>escape</code>/<code>esc</code>, <code>space</code>, <code>tab</code>, <code>arrowup</code>/<code>up</code>, <code>backspace</code>, <code>delete</code>, <code>f1</code> to <code>f12</code>, <code>plus</code> or <code>ctrl++</code> for the plus key.</li>
-      <li>A sequence is steps joined by <code>then</code>: <code>g then h</code>. The next key has to come within one second; any other key cancels it.</li>
-      <li>Shift is ignored for punctuation such as <code>?</code>, because some layouts need it and some do not.</li>
-      <li>Two shortcuts that can fire on the same key press (or one is the start of a sequence of the other) log one warning in development. Nothing is logged in production.</li>
-      <li>For code, inject <code>TngHotkeyService</code>: <code>register(combo, handler, options)</code> returns an unregister function and <code>shortcuts()</code> is a signal of everything registered.</li>
+      <li [tHtml]="'hotkey.syntax.mod'"></li>
+      <li [tHtml]="'hotkey.syntax.layout'"></li>
+      <li [tHtml]="'hotkey.syntax.names'"></li>
+      <li [tHtml]="'hotkey.syntax.sequence'"></li>
+      <li [tHtml]="'hotkey.syntax.shift'"></li>
+      <li [tHtml]="'hotkey.syntax.conflicts'"></li>
+      <li [tHtml]="'hotkey.syntax.service'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'hotkey.a11y.heading' | t }}</h2>
     <ul>
-      <li>Shortcuts are an extra: every action should stay reachable with the mouse and the Tab key. Put a shortcut on the control that performs the action, so a screen reader user finds the same thing.</li>
-      <li>Single key shortcuts (<kbd>?</kbd>, <kbd>E</kbd>) are off while a text field has focus, which keeps typing and speech input safe. Consider letting users turn them off (WCAG 2.1.4) by binding <code>disabled</code> to a setting.</li>
-      <li>The cheat sheet is a dialog: focus is trapped, <kbd>Esc</kbd> or the close button closes it and focus returns to where it was. Each shortcut is a row with its key caps in <code>kbd</code> elements.</li>
-      <li>All visible text (<code>header</code>, <code>emptyText</code>, <code>defaultGroup</code>, <code>thenLabel</code>, <code>triggerDescription</code>, <code>closeLabel</code>) is an input so you can translate it.</li>
+      <li [tHtml]="'hotkey.a11y.extra'"></li>
+      <li [tHtml]="'hotkey.a11y.single'"></li>
+      <li [tHtml]="'hotkey.a11y.dialog'"></li>
+      <li [tHtml]="'hotkey.a11y.text'"></li>
     </ul>
   `,
   styles: `
@@ -116,6 +107,7 @@ export class HotkeyPage {
   protected readonly last = signal('');
   protected readonly editing = signal(false);
   protected readonly sent = signal('');
+  protected readonly sentEmpty = signal(false);
   protected readonly sheet = signal(false);
   protected note = '';
   protected readonly modKey = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform) ? '⌘' : 'Ctrl';

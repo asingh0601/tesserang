@@ -1,0 +1,1 @@
+{"inputs":{"items":"要显示的菜单条目，包括分隔线和嵌套项。","popup":"浮动显示在触发器旁，而不是内联渲染。","ariaLabel":"菜单的无障碍名称。","placement":"弹出菜单相对于其触发器的展开位置，例如 bottom-start（默认）或 top-end。"},"outputs":{"itemSelected":"选中了一个没有子菜单的项。","shown":"弹出菜单打开时触发。","hidden":"弹出菜单关闭时触发。"}}

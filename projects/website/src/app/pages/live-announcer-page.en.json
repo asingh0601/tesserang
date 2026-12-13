@@ -1,0 +1,39 @@
+{
+  "title": "Live announcer",
+  "lead": "Tell screen reader users what changed without moving focus. <code>TngLiveAnnouncer</code> keeps one visually hidden live region (created the first time it is needed), queues messages so none is lost, repeats the same text when asked to, and clears itself.",
+  "basic": {
+    "title": "Polite and assertive messages with a visible log",
+    "save": "Save draft (polite)",
+    "lost": "Connection lost (assertive)",
+    "same": "Same message again",
+    "queue": "Queue three",
+    "logLabel": "What was announced",
+    "empty": "Nothing announced yet. Screen readers speak these; the list shows them to everyone.",
+    "clear": "Clear the log"
+  },
+  "messages": {
+    "draftSaved": "Draft saved",
+    "connectionLost": "Connection lost. Changes are kept on this device.",
+    "upload1": "Uploading file 1 of 3",
+    "upload2": "Uploading file 2 of 3",
+    "uploadDone": "Upload complete"
+  },
+  "directive": {
+    "title": "The tngAnnounce directive",
+    "add": "Add to cart",
+    "empty": "Empty the cart",
+    "cartEmpty": "Cart is empty",
+    "one": "1 item in your cart",
+    "many": "{{count}} items in your cart",
+    "note": "The text changes, so it is announced; clearing it to nothing announces nothing. The log above shows each one."
+  },
+  "behaviour": {
+    "heading": "How it behaves",
+    "regions": "A <code>role=\"status\"</code> (polite) and a <code>role=\"alert\"</code> (assertive) region are added to <code>body</code> on first use. They are clipped to one pixel instead of hidden with <code>display:none</code>, so assistive technology still reads them.",
+    "queue": "A message stays alone in its region for 150 ms before the next queued one replaces it, so a burst is heard in order. Pass <code>replace: true</code> to drop what is still waiting (the sortable list does this for rapid keyboard moves).",
+    "repeat": "Announcing the same text twice in a row toggles a trailing non-breaking space, so the second one is spoken too.",
+    "clear": "The region is emptied four seconds after the last message. The delays, the history size and the queue size come from <code>TNG_LIVE_ANNOUNCER_CONFIG</code>.",
+    "server": "On the server nothing touches the document; messages are only recorded in <code>history</code>.",
+    "assertive": "Use <code>assertive</code> for errors and lost connections only; it interrupts what the user is hearing."
+  }
+}

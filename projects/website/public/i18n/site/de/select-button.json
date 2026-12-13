@@ -1,0 +1,1 @@
+{"title":"Auswahl-Button","lead":"Eine Reihe von Umschaltbuttons, gebunden an einen Wert oder mit multiple an ein Array.","demos":{"single":"Einzeln","multiple":"Mehrfach","custom":"Eigener Eintrag und deaktivierte Option"},"footer":"Outputs: changed, optionClicked. Template: <code>#item</code> mit der Option als implizit und dem Index."}

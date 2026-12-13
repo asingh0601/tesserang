@@ -1,0 +1,1 @@
+{"inputs":{"items":"Saran: string biasa atau objek dengan label, deskripsi, dan prompt yang dikirim.","layout":"`chips` (pil kecil) atau `cards` (judul dan deskripsi).","ariaLabel":"Nama aksesibel kelompok.","disabled":"Menonaktifkan setiap saran."},"outputs":{"pick":"Memancarkan saran yang dipilih; `prompt` sudah terisi (default-nya label)."}}

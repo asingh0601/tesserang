@@ -1,52 +1,49 @@
 import { Component, signal } from '@angular/core';
 import { TngRegexReport, TngRegexTester } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './regex-tester-page.en.json';
+
+registerEn('regex-tester', en);
 
 @Component({
-  imports: [TngRegexTester, DemoBlock],
+  imports: [TngRegexTester, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Regex tester</h1>
-    <p class="lead">
-      Type a pattern and some sample text. Matches are highlighted in place, every capture group (numbered and named) is listed with its position, and a
-      replacement preview shows what <code>$1</code> or <code>$&lt;name&gt;</code> would produce. Matching runs in a Worker with a time limit, so a
-      pattern that backtracks without end is stopped instead of freezing the page.
-    </p>
+    <h1>{{ 'regex-tester.title' | t }}</h1>
+    <p class="lead" [tHtml]="'regex-tester.lead'"></p>
 
-    <web-demo title="Dates with named groups and a replacement" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'regex-tester.demos.basic' | t" [code]="basicCode" [ts]="basicTs">
       <tng-regex-tester [(pattern)]="pattern" [(flags)]="flags" [(text)]="text" [(replacement)]="replacement" (ran)="report.set($event)" />
-      <p class="muted">Last run: {{ report() ? report()!.status + ', ' + report()!.matches + ' matches' : 'not yet' }}</p>
+      <p class="muted">{{ 'regex-tester.lastRun' | t }} {{ report() ? ('regex-tester.runResult' | t: { status: report()!.status, count: report()!.matches }) : ('regex-tester.notYet' | t) }}</p>
     </web-demo>
 
-    <web-demo title="A catastrophic pattern is stopped" [code]="evilCode">
-      <p class="muted">The pattern <code>(a+)+$</code> on a long run of "a" followed by "!" needs exponential time. The tester gives up after the budget (here 700 ms) and says so.</p>
+    <web-demo [title]="'regex-tester.demos.evil' | t" [code]="evilCode">
+      <p class="muted" [tHtml]="'regex-tester.evilNote'"></p>
       <tng-regex-tester [pattern]="evil" flags="" [text]="evilText" [timeoutMs]="700" [showReplace]="false" [rows]="3" />
     </web-demo>
 
-    <web-demo title="Without the replacement field, fewer listed matches" [code]="smallCode">
+    <web-demo [title]="'regex-tester.demos.small' | t" [code]="smallCode">
       <tng-regex-tester pattern="\\b\\w{5,}\\b" flags="g" [text]="prose" [showReplace]="false" [maxListed]="4" [rows]="4" />
     </web-demo>
 
-    <h2>How the catastrophic-backtracking guard works</h2>
+    <h2>{{ 'regex-tester.guard.heading' | t }}</h2>
     <ol>
-      <li>The pattern is first compiled on the page. Compiling never runs it, so a syntax error is shown at once with the engine's message.</li>
-      <li>Matching itself runs in a <strong>Worker created from a Blob</strong> (no extra file to host). The page keeps a timer; when <code>timeoutMs</code> (default 1000) passes, it calls <code>worker.terminate()</code>, which kills the stuck regular expression for real, and shows the message.</li>
-      <li>A new run (every keystroke, after a short delay) cancels the previous one the same way, so results never arrive out of order.</li>
-      <li>If workers are not available (a server-side render, or a Content-Security-Policy without <code>worker-src blob:</code>), the pattern runs on the page only when it passes a check for the classic dangerous shapes (a quantified group that contains a quantifier or an alternation); otherwise the tester explains why it did not run it.</li>
-      <li>Matches are capped (<code>maxMatches</code>, default 1000) and so is the sample length (<code>maxLength</code>). Empty matches advance the position, so <code>x*</code> cannot loop.</li>
+      <li>{{ 'regex-tester.guard.compile' | t }}</li>
+      <li [tHtml]="'regex-tester.guard.worker'"></li>
+      <li>{{ 'regex-tester.guard.cancel' | t }}</li>
+      <li [tHtml]="'regex-tester.guard.fallback'"></li>
+      <li [tHtml]="'regex-tester.guard.caps'"></li>
     </ol>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'regex-tester.a11y.heading' | t }}</h2>
     <ul>
-      <li>The pattern, sample text and replacement are labelled inputs; an invalid pattern sets <code>aria-invalid</code> and its message is a live alert. The match count is announced politely.</li>
-      <li>Flags are toggle buttons with <code>aria-pressed</code> and a text description. The highlight layer is hidden from assistive technology; the textarea itself is what they read.</li>
-      <li>Highlights use two colours and a number badge in the list, so they never rely on colour alone. Dark mode follows the theme.</li>
+      <li [tHtml]="'regex-tester.a11y.inputs'"></li>
+      <li [tHtml]="'regex-tester.a11y.flags'"></li>
+      <li>{{ 'regex-tester.a11y.highlights' | t }}</li>
     </ul>
 
-    <h2>Helpers</h2>
-    <p>
-      <code>tngRegexBuild</code> (compile without running), <code>tngRegexRun</code> (the matcher), <code>tngRegexExecute</code> (the guarded run, returns a promise and a
-      <code>cancel</code>), <code>tngRegexSegments</code> (cut a text around matches) and <code>tngRegexRisky</code> (the shape check) are exported.
-    </p>
+    <h2>{{ 'regex-tester.helpers.heading' | t }}</h2>
+    <p [tHtml]="'regex-tester.helpers.body'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

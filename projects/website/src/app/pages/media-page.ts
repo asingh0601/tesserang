@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngCarousel, TngCarouselBreakpoint, TngGalleria, TngGalleriaImage, TngImage, TngImageCompare } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './media-page.en.json';
+
+registerEn('media', en);
 
 /** Sample photographs in public/images/gallery (from picsum.photos, Unsplash licence). */
 const photo = (n: number, size: 'big' | 'small' = 'big') => `images/gallery/${size}-${n}.jpg`;
@@ -12,31 +16,28 @@ interface Product {
 }
 
 @Component({
-  imports: [TngImage, TngImageCompare, TngCarousel, TngGalleria, DemoBlock],
+  imports: [TngImage, TngImageCompare, TngCarousel, TngGalleria, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Image, image compare, carousel and galleria</h1>
-    <p class="lead">
-      Four ways to show pictures. All are keyboard operable and touch friendly: swipe the carousel and galleria,
-      drag the comparison handle. The demo photographs are real pictures served from the site.
-    </p>
+    <h1>{{ 'media.title' | t }}</h1>
+    <p class="lead">{{ 'media.lead' | t }}</p>
 
-    <h2>Image</h2>
-    <web-demo title="Image with preview" [code]="imageCode">
+    <h2>{{ 'media.image.heading' | t }}</h2>
+    <web-demo [title]="'media.image.title' | t" [code]="imageCode">
       <div class="row">
         <tng-image [src]="pics[0]" alt="Mountain lake" width="240px" />
         <tng-image [src]="pics[1]" [previewSrc]="large" alt="Snowy peaks" width="240px" [preview]="true" />
       </div>
-      <p class="muted">The second image opens a viewer: zoom with the buttons, the wheel or + and -, rotate with R, drag to pan, Escape closes.</p>
+      <p class="muted">{{ 'media.image.note' | t }}</p>
     </web-demo>
 
-    <h2>Image compare</h2>
-    <web-demo title="Before and after" [code]="compareCode">
+    <h2>{{ 'media.compare.heading' | t }}</h2>
+    <web-demo [title]="'media.compare.title' | t" [code]="compareCode">
       <tng-image-compare [before]="beforeImg" [after]="afterImg" [(position)]="pos" style="max-width: 520px" />
-      <p class="muted">Position: <code>{{ pos().toFixed(0) }}</code>. Focus the handle and use the arrow keys, Home and End.</p>
+      <p class="muted" [tHtml]="'media.compare.note'" [tHtmlParams]="{ position: pos().toFixed(0) }"></p>
     </web-demo>
 
-    <h2>Carousel</h2>
-    <web-demo title="Responsive items per view" [code]="carouselCode">
+    <h2>{{ 'media.carousel.heading' | t }}</h2>
+    <web-demo [title]="'media.carousel.title' | t" [code]="carouselCode">
       <tng-carousel [value]="products" [numVisible]="3" [numScroll]="1" [responsiveOptions]="breakpoints" [circular]="true" ariaLabel="Featured products">
         <ng-template #item let-p>
           <div class="product">
@@ -47,7 +48,7 @@ interface Product {
         </ng-template>
       </tng-carousel>
     </web-demo>
-    <web-demo title="Autoplay, one item" [code]="autoCode">
+    <web-demo [title]="'media.carousel.autoTitle' | t" [code]="autoCode">
       <tng-carousel [value]="products" [autoplayInterval]="3500" [circular]="true" [showNavigators]="false" ariaLabel="Highlights">
         <ng-template #item let-p>
           <div class="product product--wide">
@@ -56,14 +57,14 @@ interface Product {
           </div>
         </ng-template>
       </tng-carousel>
-      <p class="muted">Autoplay pauses on hover and focus and is off when the visitor prefers reduced motion.</p>
+      <p class="muted">{{ 'media.carousel.autoNote' | t }}</p>
     </web-demo>
 
-    <h2>Galleria</h2>
-    <web-demo title="Thumbnails, captions and full screen" [code]="galleriaCode">
+    <h2>{{ 'media.galleria.heading' | t }}</h2>
+    <web-demo [title]="'media.galleria.title' | t" [code]="galleriaCode">
       <tng-galleria [value]="images" [showIndicators]="true" [circular]="true" style="max-width: 720px" />
     </web-demo>
-    <web-demo title="Thumbnails on the side" [code]="sideCode">
+    <web-demo [title]="'media.galleria.sideTitle' | t" [code]="sideCode">
       <tng-galleria [value]="images" thumbnailsPosition="left" [showFullscreenButton]="false" style="max-width: 720px; height: 22rem" />
     </web-demo>
 

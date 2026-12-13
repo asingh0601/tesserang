@@ -2,6 +2,10 @@ import { Component, signal } from '@angular/core';
 import { TngButton, TngDataView, TngMeterGroup, TngMeterItem, TngTag, TngTimeline, TngTimelineEvent, TngTreeTable, TngTreeTableColumn, TngTreeTableColumnResize, TngTreeTableNode } from 'tesserang';
 import { TngOrganizationChart, TngOrgNode } from 'tesserang/diagrams';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './data-display-page.en.json';
+
+registerEn('data-display', en);
 
 interface Product {
   name: string;
@@ -24,69 +28,60 @@ const PRODUCTS: Product[] = [
 ];
 
 @Component({
-  imports: [TngButton, TngTimeline, TngOrganizationChart, TngMeterGroup, TngDataView, TngTreeTable, TngTag, DemoBlock],
+  imports: [TngButton, TngTimeline, TngOrganizationChart, TngMeterGroup, TngDataView, TngTreeTable, TngTag, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Timeline, organization chart, meter group, data view and tree table</h1>
-    <p class="lead">Components for showing structured data: events along a line, a hierarchy as boxes and connectors, parts of a whole, a collection as list or cards, and a tree with columns.</p>
+    <h1>{{ 'data-display.title' | t }}</h1>
+    <p class="lead">{{ 'data-display.lead' | t }}</p>
 
-    <h2>Timeline</h2>
-    <web-demo title="Alternating vertical timeline" [code]="timelineCode">
+    <h2>{{ 'data-display.timeline.heading' | t }}</h2>
+    <web-demo [title]="'data-display.timeline.alternate' | t" [code]="timelineCode">
       <tng-timeline [value]="events" align="alternate" ariaLabel="Order progress" />
     </web-demo>
-    <web-demo title="Horizontal with custom content" [code]="timelineHCode">
+    <web-demo [title]="'data-display.timeline.horizontal' | t" [code]="timelineHCode">
       <tng-timeline [value]="events" layout="horizontal" align="bottom">
         <ng-template #content let-e><strong>{{ e.title }}</strong><br /><small class="muted">{{ e.description }}</small></ng-template>
       </tng-timeline>
     </web-demo>
 
-    <h2>Organization chart</h2>
-    <web-demo title="Selectable, collapsible chart" [code]="orgCode">
+    <h2>{{ 'data-display.org.heading' | t }}</h2>
+    <web-demo [title]="'data-display.org.selectable' | t" [code]="orgCode">
       <tng-organization-chart [value]="org" selectionMode="single" [(selection)]="picked" ariaLabel="Company structure" />
-      <p class="muted">Selected: <code>{{ pickedName() }}</code>. Arrow keys move between boxes; + and - expand and collapse.</p>
+      <p class="muted">{{ 'data-display.org.selected' | t }} <code>{{ pickedName() || ('data-display.org.none' | t) }}</code>{{ 'data-display.org.selectedHelp' | t }}</p>
     </web-demo>
-    <web-demo title="Toolbar, search, collapsed state and tree keys" [code]="orgToolsCode" [ts]="orgToolsTs">
+    <web-demo [title]="'data-display.org.tools' | t" [code]="orgToolsCode" [ts]="orgToolsTs">
       <tng-organization-chart
         [value]="bigOrg" [(collapsedIds)]="orgCollapsed" showToolbar searchable keyNav="tree"
         selectionMode="single" ariaLabel="Company structure with tools" />
-      <p class="muted">Collapsed: <code>{{ orgCollapsed()?.join(', ') || 'none' }}</code></p>
+      <p class="muted">{{ 'data-display.org.collapsed' | t }} <code>{{ orgCollapsed()?.join(', ') || ('data-display.org.none' | t) }}</code></p>
     </web-demo>
-    <web-demo title="Zoom, pan, fit to width and a list on phones" [code]="orgZoomCode">
+    <web-demo [title]="'data-display.org.zoom' | t" [code]="orgZoomCode">
       <tng-organization-chart [value]="bigOrg" showToolbar zoomable [layoutBelow]="480" ariaLabel="Zoomable company structure" />
     </web-demo>
-    <web-demo title="Export as SVG or PNG" [code]="orgExportCode" [ts]="orgExportTs">
-      <button tng-button variant="outline" type="button" (click)="exportChart(chart, 'png')">Download PNG</button>
-      <button tng-button variant="outline" type="button" (click)="exportChart(chart, 'svg')">Download SVG</button>
+    <web-demo [title]="'data-display.org.export.title' | t" [code]="orgExportCode" [ts]="orgExportTs">
+      <button tng-button variant="outline" type="button" (click)="exportChart(chart, 'png')">{{ 'data-display.org.export.png' | t }}</button>
+      <button tng-button variant="outline" type="button" (click)="exportChart(chart, 'svg')">{{ 'data-display.org.export.svg' | t }}</button>
       <tng-organization-chart #chart [value]="org" ariaLabel="Company structure for export" />
     </web-demo>
 
-    <h3>Organization chart: accessibility and keyboard</h3>
-    <p>
-      Every node is a <code>treeitem</code> that is also the focusable element, so a screen reader announces its name, level, position in the
-      set, expanded and selected state when focus lands on it. There is a single tab stop (roving tabindex). The name comes from the node box;
-      a collapsed node also announces how many nodes are hidden.
-    </p>
+    <h3>{{ 'data-display.org.accessibility.heading' | t }}</h3>
+    <p [tHtml]="'data-display.org.accessibility.intro'"></p>
     <ul>
-      <li><strong>Always:</strong> Home and End (first and last visible node), <code>*</code> (expand the siblings), Enter or Space (select), Shift+Down and Shift+Up (expand and collapse), Escape (to the search box when <code>searchable</code>), F3 (next match).</li>
-      <li><strong><code>keyNav="chart"</code> (default):</strong> Up parent, Down first child (expands a collapsed node first), Left and Right siblings, <code>+</code> and <code>-</code> expand and collapse.</li>
-      <li><strong><code>keyNav="tree"</code>:</strong> Up and Down through the visible nodes in order, Right expands a collapsed node or enters the first child, Left collapses or goes to the parent.</li>
-      <li><strong>Zoomable:</strong> <code>+</code>, <code>-</code> and <code>0</code> zoom (and no longer expand or collapse); Ctrl+wheel and a trackpad pinch zoom, two fingers pinch on touch, dragging the background pans with a mouse. The page keeps scrolling with the plain wheel unless <code>wheelZoom="always"</code>.</li>
+      <li [tHtml]="'data-display.org.accessibility.always'"></li>
+      <li [tHtml]="'data-display.org.accessibility.chart'"></li>
+      <li [tHtml]="'data-display.org.accessibility.tree'"></li>
+      <li [tHtml]="'data-display.org.accessibility.zoomable'"></li>
     </ul>
-    <h3>Organization chart: export</h3>
-    <p>
-      <code>exportImage('svg' | 'png')</code> works without dependencies: it copies the computed styles of the chart into an SVG
-      <code>foreignObject</code>, so the boxes stay HTML. It is faithful in browsers; some vector editors cannot show a foreignObject
-      (use PNG there). Images inside a custom node template must be data URLs or same-origin to be drawn. For paper, the chart has print CSS: hide the
-      toolbar, no scroll box, full size, so <kbd>Ctrl</kbd>+<kbd>P</kbd> prints the whole chart.
-    </p>
+    <h3>{{ 'data-display.org.exportNotes.heading' | t }}</h3>
+    <p [tHtml]="'data-display.org.exportNotes.text'"></p>
 
-    <h2>Meter group</h2>
-    <web-demo title="Segments with a legend" [code]="meterCode">
+    <h2>{{ 'data-display.meter.heading' | t }}</h2>
+    <web-demo [title]="'data-display.meter.segments' | t" [code]="meterCode">
       <tng-meter-group [value]="usage" [showPercent]="true" ariaLabel="Storage usage" />
       <tng-meter-group [value]="usage" orientation="vertical" legendPosition="end" />
     </web-demo>
 
-    <h2>Data view</h2>
-    <web-demo title="List and grid with a paginator" [code]="viewCode">
+    <h2>{{ 'data-display.dataView.heading' | t }}</h2>
+    <web-demo [title]="'data-display.dataView.listGrid' | t" [code]="viewCode">
       <tng-data-view [value]="products" [rows]="4" sortField="name" [rowsPerPageOptions]="[4, 8]" ariaLabel="Products">
         <div header><strong>Products</strong></div>
         <ng-template #listItem let-p>
@@ -109,8 +104,8 @@ const PRODUCTS: Product[] = [
       </tng-data-view>
     </web-demo>
 
-    <h2>Tree table</h2>
-    <web-demo title="Hierarchical rows with columns" [code]="ttCode">
+    <h2>{{ 'data-display.treeTable.heading' | t }}</h2>
+    <web-demo [title]="'data-display.treeTable.hierarchical' | t" [code]="ttCode">
       <tng-tree-table [value]="tasks" [columns]="columns" selectionMode="single" [(selection)]="task" ariaLabel="Project tasks">
         <ng-template #cell let-node let-column="column" let-value="value">
           @if (column.field === 'status') {
@@ -122,11 +117,11 @@ const PRODUCTS: Product[] = [
       </tng-tree-table>
     </web-demo>
 
-    <h3 class="sub">Resizable columns</h3>
-    <p class="lead">Add <code>resizableColumns</code> and every header gets a drag handle on its right edge. Double click the handle to fit the column to its widest content. With the keyboard, focus a header and press <kbd>Alt</kbd>+<kbd>Left</kbd> or <kbd>Alt</kbd>+<kbd>Right</kbd> (add <kbd>Shift</kbd> for a bigger step) or <kbd>Alt</kbd>+<kbd>Home</kbd> to auto-fit. Columns keep a minimum width (<code>minColumnWidth</code> or the column's <code>minWidth</code>), and a column with <code>resizable: false</code> stays fixed. <code>(columnResize)</code> reports the column and its new width.</p>
-    <web-demo title="Resize the task columns" [code]="ttResizeCode" [ts]="ttResizeTs">
+    <h3 class="sub">{{ 'data-display.treeTable.resizable.heading' | t }}</h3>
+    <p class="lead" [tHtml]="'data-display.treeTable.resizable.intro'"></p>
+    <web-demo [title]="'data-display.treeTable.resizable.demo' | t" [code]="ttResizeCode" [ts]="ttResizeTs">
       <tng-tree-table [value]="tasks" [columns]="resizeColumns" resizableColumns [minColumnWidth]="70" (columnResize)="onResize($event)" ariaLabel="Resizable project tasks" />
-      <p class="muted" aria-live="polite">{{ lastResize() }}</p>
+      <p class="muted" aria-live="polite">{{ lastResize().key | t: lastResize().params }}</p>
     </web-demo>
 
 
@@ -175,7 +170,7 @@ export class DataDisplayPage {
   }
   protected pickedName(): string {
     const p = this.picked();
-    return p && !Array.isArray(p) ? p.label : 'none';
+    return p && !Array.isArray(p) ? p.label : '';
   }
 
   protected readonly usage: TngMeterItem[] = [
@@ -213,9 +208,12 @@ export class DataDisplayPage {
     { field: 'status', header: 'Status', width: '8rem' },
     { field: 'hours', header: 'Hours', align: 'end', width: '7rem', resizable: false },
   ];
-  protected readonly lastResize = signal('Drag a header edge, or focus a header and press Alt+Left or Alt+Right.');
+  protected readonly lastResize = signal<{ key: string; params: Record<string, string | number> }>({ key: 'data-display.treeTable.resizable.hint', params: {} });
   protected onResize(e: TngTreeTableColumnResize): void {
-    this.lastResize.set(`${e.column.header}: ${e.previousWidth || 'auto'} to ${e.width} px.`);
+    this.lastResize.set({
+      key: 'data-display.treeTable.resizable.resized',
+      params: { column: e.column.header, from: e.previousWidth || 'auto', to: e.width },
+    });
   }
 
   protected readonly timelineCode = `<tng-timeline [value]="events" align="alternate" />

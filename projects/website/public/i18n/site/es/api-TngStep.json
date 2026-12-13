@@ -1,0 +1,1 @@
+{"inputs":{"value":"Identificador del paso, usado para compararlo con el valor activo.","label":"Título mostrado en el encabezado del paso.","description":"Una segunda línea bajo la etiqueta.","disabled":"Desactiva el control y bloquea la interacción del usuario.","invalid":"Marca el paso como fallido."}}

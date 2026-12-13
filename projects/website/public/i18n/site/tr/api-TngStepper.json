@@ -1,0 +1,1 @@
+{"inputs":{"orientation":"Adım başlıklarının yerleşimi: yatay (varsayılan) veya dikey.","linear":"Doğrusal kipte başlık düğmeleri yalnızca geri gider; ileri gitmek için next() kullanın."},"models":{"value":"Etkin adımın `value` değeri. Varsayılan ilk adımdır."},"outputs":{"changed":"Kullanıcı adımı değiştirdiğinde yeni etkin adım değerini yayar."}}

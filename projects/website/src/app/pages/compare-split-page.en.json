@@ -1,0 +1,28 @@
+{
+  "title": "Compare split",
+  "lead": "Two panes of any content with a draggable divider, built for comparing: before and after text, two tables, two images, two code listings. Project the panes with <code>tngCompareStart</code> and <code>tngCompareEnd</code> and bind <code>[(position)]</code>.",
+  "demos": {
+    "text": "Before and after text",
+    "vertical": "Top and bottom, with the collapsed side bound",
+    "store": "Two panels with a minimum size and a remembered position",
+    "stack": "Stacks on narrow containers"
+  },
+  "dividerAt": "Divider at {{pos}}%. Drag it, use the arrow keys, Home and End, or double click it to collapse a side.",
+  "collapsedSide": "Collapsed side: {{side}}",
+  "none": "none",
+  "storeNote": "Neither side can get under 25%. Reload the page: the divider stays where you left it.",
+  "planA": "Plan A: side by side above 520px of width",
+  "planB": "Plan B: stacked below it",
+  "why": {
+    "heading": "Why not the splitter",
+    "body": "The splitter divides a layout into any number of panels and reports sizes after a drag. Compare split is a different tool for a different job: exactly two named panes, a two-way <code>position</code> and <code>collapsed</code>, collapse by double click, a stored position, stacking on narrow containers and spoken sizes for the divider. Folding that into the splitter would have meant a second, incompatible content model inside it, so it stays a small separate component and the two share only the idea of a separator role."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "divider": "The divider is a focusable <code>separator</code> with <code>aria-valuenow</code>, a minimum, a maximum and a spoken value (<code>valueTextTemplate</code>). The two panes are labelled regions.",
+    "keys": "Arrow keys move it by <code>keyStep</code> percent (Left and Right side by side, Up and Down when stacked vertically, mirrored in right-to-left pages), Home and End go to the limits, Enter collapses the smaller side or restores it.",
+    "collapsed": "A collapsed pane is inert and hidden from assistive technology; the divider stays so it can be dragged back out.",
+    "touch": "The divider uses <code>touch-action: none</code>, so a finger drag moves it without scrolling the page, and it grows on coarse pointers.",
+    "labels": "Every label is an input. Colours come from the theme tokens, so dark mode follows."
+  }
+}

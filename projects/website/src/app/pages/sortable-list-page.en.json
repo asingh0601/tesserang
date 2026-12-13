@@ -1,0 +1,35 @@
+{
+  "title": "Sortable list",
+  "lead": "A list you reorder by dragging with a mouse, finger or pen, or with the keyboard alone. Bind <code>[(items)]</code>, render each item with an <code>#item</code> template and listen to <code>(reordered)</code> for the from and to indexes. Every keyboard step is spoken through the <a href=\"/live-announcer\">live announcer</a>.",
+  "moveText": "\"{{title}}\" from {{from}} to {{to}}",
+  "handle": {
+    "title": "With a drag handle and a template",
+    "lastMove": "Last move: {{value}}",
+    "none": "none yet"
+  },
+  "plain": {
+    "title": "No handle: the whole row drags (long press on touch)"
+  },
+  "row": {
+    "title": "Horizontal, and a pinned item that cannot be picked up"
+  },
+  "buttons": {
+    "title": "Move up and down buttons for people who do not drag"
+  },
+  "big": {
+    "title": "5,000 items",
+    "note": "Drag near the top or bottom edge and the list scrolls by itself. The drop position is found with a binary search, so a long list stays smooth.",
+    "moved": "\"{{title}}\" moved from {{from}} to {{to}}.",
+    "hint": "Drag a row by its handle, or focus a handle and press Space."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "focus": "One item (or one handle) is a tab stop; <kbd>Up</kbd> and <kbd>Down</kbd> (<kbd>Left</kbd> and <kbd>Right</kbd> in a horizontal list), <kbd>Home</kbd> and <kbd>End</kbd> move focus between items.",
+    "pickUp": "<kbd>Space</kbd> or <kbd>Enter</kbd> picks the focused item up. Then the arrow keys move it one place, <kbd>Home</kbd> and <kbd>End</kbd> jump to the ends, <kbd>Space</kbd> or <kbd>Enter</kbd> drops it, <kbd>Escape</kbd> or <kbd>Tab</kbd> puts it back. Your array changes only on drop.",
+    "announce": "Each step is announced through <code>TngLiveAnnouncer</code>, for example <em>Dropped Write release notes, position 3 of 5</em>. Every sentence can be replaced with <code>messages</code>, and <code>[announce]=\"false\"</code> turns it off.",
+    "pointer": "Mouse and pen start a drag after 4 px of movement. With a handle, touch drags from the handle at once; without one, press and hold for 240 ms so a swipe still scrolls the page.",
+    "inside": "Buttons, links and fields inside an item keep working. Mark anything else with <code>data-tng-no-drag</code>. A placeholder shows where the item will land.",
+    "buttons": "Pointer drags are not the only way: provide buttons that call <code>moveItem</code> (third demo) when users cannot drag at all.",
+    "tokens": "All colours are <code>--tng-*</code> tokens, so dark mode follows the theme. Set <code>--tng-sortable-max-height</code> to give the list its own scroll area."
+  }
+}

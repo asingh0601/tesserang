@@ -1,0 +1,44 @@
+{
+  "title": "QR code",
+  "lead": "A QR code generated in the browser by a built-in encoder: no image service, no dependency. It is drawn as one SVG path, so it is crisp at any size and prints well.",
+  "demos": {
+    "basic": "Basic",
+    "levels": "Error correction levels",
+    "colors": "Colours and quiet zone",
+    "logo": "Centre logo",
+    "download": "Download as SVG or PNG",
+    "tooLong": "Value too long"
+  },
+  "basic": {
+    "textLabel": "Text to encode",
+    "info": "Version {{version}}, {{modules}} x {{modules}} modules, level {{level}}, mask {{mask}}."
+  },
+  "levels": {
+    "note": "Higher levels survive more damage and need a larger symbol. L 7%, M 15%, Q 25%, H 30%."
+  },
+  "colors": {
+    "note": "The default is dark on light in both themes and is never inverted in dark mode: scanners need dark modules on a light ground. Keep a quiet zone of 4 modules where you can."
+  },
+  "logo": {
+    "raised": "The level was raised to {{level}} automatically (version {{version}})."
+  },
+  "download": {
+    "svg": "Download SVG",
+    "png": "Download PNG",
+    "dataUrl": "Read data URL",
+    "result": "PNG data URL of {{length}} characters, starts with <code>{{start}}</code>."
+  },
+  "tooLong": {
+    "short": "Use a short value",
+    "long": "Use 3,000 characters",
+    "errorText": "This text is too long to fit in a QR code.",
+    "failedOutput": "failed output:"
+  },
+  "notes": {
+    "heading": "Notes",
+    "encoding": "Numeric, alphanumeric (digits, capitals and <code> $%*+-./:</code>) and UTF-8 byte data are mixed automatically to keep the symbol small. Versions 1 to 40 are used as needed, up to 2,953 bytes at level L.",
+    "role": "The symbol is exposed as <code>role=\"img\"</code> with <code>ariaLabel</code>. Describe what the code opens, not the encoded text.",
+    "logo": "A logo covers the middle of the code, so the level is raised to H. Keep it small (the default is 20% of the width) and test the result with a real scanner.",
+    "export": "Use <code>toSvg()</code> for print or email templates and <code>toDataUrl('png')</code> for a bitmap. The <code>failed</code> output reports a value that does not fit version 40."
+  }
+}

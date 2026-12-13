@@ -1,0 +1,1 @@
+{"inputs":{"position":"Canto ou borda da tela onde os toasts aparecem.","label":"Nome acessível da região de notificações.","closeLabel":"Nome acessível do botão de dispensar em cada toast.","max":"Máximo de toasts exibidos ao mesmo tempo (os mais novos são mantidos). Padrão 6."}}

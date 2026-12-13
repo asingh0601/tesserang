@@ -1,0 +1,1 @@
+{"inputs":{"items":"Öneriler: düz dizeler veya bir etiketi, açıklaması ve gönderilecek istemi olan nesneler.","layout":"`chips` (küçük haplar) ya da `cards` (başlık ve açıklama).","ariaLabel":"Grubun erişilebilir adı.","disabled":"Her öneriyi devre dışı bırakır."},"outputs":{"pick":"Seçilen öneriyi yayar; `prompt` zaten doldurulmuştur (varsayılanı etikettir)."}}

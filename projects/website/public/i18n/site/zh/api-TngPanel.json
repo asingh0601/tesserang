@@ -1,0 +1,1 @@
+{"inputs":{"header":"面板的标题文字。","toggleable":"显示折叠按钮。","toggleOnTitleClick":"点击标题同样可以切换（需要 `toggleable`）。","expandLabel":"面板折叠时，切换按钮的无障碍标签。","collapseLabel":"面板展开时，切换按钮的无障碍标签。"},"models":{"collapsed":"面板的双向折叠状态；绑定后会显示切换按钮。"},"outputs":{"toggled":"用户切换面板时发出新的折叠状态。"}}

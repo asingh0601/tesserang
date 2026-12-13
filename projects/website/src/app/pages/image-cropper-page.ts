@@ -2,21 +2,22 @@ import { afterNextRender, Component, signal, viewChild } from '@angular/core';
 import { TngButton } from 'tesserang';
 import { TngCropFailure, TngCropLoaded, TngImageCropper } from 'tesserang/media';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './image-cropper-page.en.json';
+
 import { makePicture } from '../shared/demo-media';
 
-@Component({
-  imports: [TngButton, TngImageCropper, DemoBlock],
-  template: `
-    <h1>Image cropper</h1>
-    <p class="lead">
-      Crop, rotate, flip and zoom a picture before it is uploaded. The crop box always stays inside the picture, the result comes back as a
-      <code>Blob</code> from <code>crop()</code>, and the EXIF orientation of photos is honoured. The demo picture is drawn in your browser;
-      choose your own file to try a photo.
-    </p>
+registerEn('image-cropper', en);
 
-    <web-demo title="Crop to a rectangle" [code]="rectCode" [ts]="rectTs">
+@Component({
+  imports: [TngButton, TngImageCropper, DemoBlock, SiteTranslatePipe, SiteHtml],
+  template: `
+    <h1>{{ 'image-cropper.title' | t }}</h1>
+    <p class="lead" [tHtml]="'image-cropper.lead'"></p>
+
+    <web-demo [title]="'image-cropper.rect.title' | t" [code]="rectCode" [ts]="rectTs">
       <p>
-        <label>Your own picture: <input type="file" accept="image/*" (change)="pick($event)" /></label>
+        <label>{{ 'image-cropper.rect.ownPicture' | t }} <input type="file" accept="image/*" (change)="pick($event)" /></label>
       </p>
       <tng-image-cropper
         #rect
@@ -26,30 +27,30 @@ import { makePicture } from '../shared/demo-media';
         (failed)="problem.set($event)"
       />
       <div class="btns">
-        <button tng-button size="sm" (click)="cropRect('image/png')">Crop to PNG</button>
-        <button tng-button size="sm" variant="outline" (click)="cropRect('image/jpeg')">Crop to JPEG</button>
-        <button tng-button size="sm" variant="outline" (click)="cropRect('image/webp')">Crop to WebP</button>
+        <button tng-button size="sm" (click)="cropRect('image/png')">{{ 'image-cropper.rect.png' | t }}</button>
+        <button tng-button size="sm" variant="outline" (click)="cropRect('image/jpeg')">{{ 'image-cropper.rect.jpeg' | t }}</button>
+        <button tng-button size="sm" variant="outline" (click)="cropRect('image/webp')">{{ 'image-cropper.rect.webp' | t }}</button>
       </div>
       <p class="muted">
-        Picture: <code>{{ info()?.width ?? 0 }} x {{ info()?.height ?? 0 }}</code>@if (info()?.downscaled) { (scaled down from
-        {{ info()?.originalWidth }} x {{ info()?.originalHeight }}) } &middot; the result would be <code>{{ size().width }} x {{ size().height }}</code>
-        @if (problem(); as p) { &middot; problem: <code>{{ p.code }}</code> }
+        {{ 'image-cropper.rect.picture' | t }} <code>{{ info()?.width ?? 0 }} x {{ info()?.height ?? 0 }}</code>@if (info()?.downscaled) { ({{ 'image-cropper.rect.scaledFrom' | t }}
+        {{ info()?.originalWidth }} x {{ info()?.originalHeight }}) } &middot; {{ 'image-cropper.rect.resultWouldBe' | t }} <code>{{ size().width }} x {{ size().height }}</code>
+        @if (problem(); as p) { &middot; {{ 'image-cropper.rect.problem' | t }} <code>{{ p.code }}</code> }
       </p>
       @if (result(); as r) {
-        <p class="muted">Result: <code>{{ r.type }}</code>, <code>{{ r.bytes }}</code> bytes, <code>{{ r.width }} x {{ r.height }}</code></p>
-        <img [src]="r.url" alt="The cropped result" style="max-width: 100%; max-height: 14rem; border-radius: 8px" />
+        <p class="muted" [tHtml]="'image-cropper.rect.result'" [tHtmlParams]="{ type: r.type, bytes: r.bytes, width: r.width, height: r.height }"></p>
+        <img [src]="r.url" [alt]="'image-cropper.rect.resultAlt' | t" style="max-width: 100%; max-height: 14rem; border-radius: 8px" />
       }
     </web-demo>
 
-    <web-demo title="Round avatar" [code]="circleCode" [ts]="circleTs">
+    <web-demo [title]="'image-cropper.circle.title' | t" [code]="circleCode" [ts]="circleTs">
       <tng-image-cropper #round [src]="source()" shape="circle" [showGrid]="false" [maxOutputWidth]="256" [maxOutputHeight]="256" [maskOutput]="true" height="18rem" />
-      <div class="btns"><button tng-button size="sm" (click)="cropRound()">Make a 256 px avatar</button></div>
+      <div class="btns"><button tng-button size="sm" (click)="cropRound()">{{ 'image-cropper.circle.make' | t }}</button></div>
       @if (avatar(); as a) {
-        <img [src]="a" alt="The avatar" style="width: 96px; height: 96px; border-radius: 50%" />
+        <img [src]="a" [alt]="'image-cropper.circle.avatarAlt' | t" style="width: 96px; height: 96px; border-radius: 50%" />
       }
     </web-demo>
 
-    <web-demo title="Fixed ratio with your own presets" [code]="ratioCode" [ts]="ratioTs">
+    <web-demo [title]="'image-cropper.ratio.title' | t" [code]="ratioCode" [ts]="ratioTs">
       <tng-image-cropper
         [src]="source()"
         [aspectRatio]="2"
@@ -60,21 +61,21 @@ import { makePicture } from '../shared/demo-media';
       />
     </web-demo>
 
-    <h2>Keyboard and touch</h2>
+    <h2>{{ 'image-cropper.keyboard.heading' | t }}</h2>
     <ul>
-      <li>Focus the crop area with <kbd>Tab</kbd>. Arrow keys move the box by 1 px (<kbd>Shift</kbd>: 10 px); with <kbd>Alt</kbd> they resize it.</li>
-      <li><kbd>+</kbd> and <kbd>-</kbd> zoom; <kbd>[</kbd> and <kbd>]</kbd> rotate by 90 degrees. The toolbar has the same actions plus a fine rotation slider.</li>
-      <li>Mouse: drag the box to move it, the eight handles to resize it, the area around it to move the picture, the wheel to zoom.</li>
-      <li>Touch: drag the same way, and pinch with two fingers to zoom. The handles grow on touch screens.</li>
+      <li [tHtml]="'image-cropper.keyboard.focus'"></li>
+      <li [tHtml]="'image-cropper.keyboard.zoom'"></li>
+      <li>{{ 'image-cropper.keyboard.mouse' | t }}</li>
+      <li>{{ 'image-cropper.keyboard.touch' | t }}</li>
     </ul>
 
-    <h2>Notes</h2>
+    <h2>{{ 'image-cropper.notes.heading' | t }}</h2>
     <ul>
-      <li>Pictures with a side over <code>maxSourceSize</code> (8192 px by default) are scaled down when loaded; the <code>loaded</code> output says so.</li>
-      <li>A picture from another site only works when that site allows it (CORS). Otherwise it is shown, but <code>crop()</code> rejects and <code>failed</code> reports <code>tainted</code>.</li>
-      <li>A file that is not a picture reports <code>decode</code>. Both messages are replaceable through <code>labels</code>.</li>
-      <li>The circle shape locks the ratio to 1. The result stays square pixels unless <code>maskOutput</code> is set.</li>
-      <li>A fine rotation zooms the picture in just enough to keep the box covered, so there are never empty corners in the result.</li>
+      <li [tHtml]="'image-cropper.notes.size'"></li>
+      <li [tHtml]="'image-cropper.notes.cors'"></li>
+      <li [tHtml]="'image-cropper.notes.decode'"></li>
+      <li [tHtml]="'image-cropper.notes.circle'"></li>
+      <li>{{ 'image-cropper.notes.rotation' | t }}</li>
     </ul>
   `,
   styles: `

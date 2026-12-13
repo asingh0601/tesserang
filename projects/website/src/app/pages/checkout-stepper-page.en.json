@@ -1,0 +1,37 @@
+{
+  "title": "Checkout stepper",
+  "lead": "A multi step checkout (cart, address, shipping, payment, review) with per step validation, back and next buttons, status icons and an order summary that is sticky beside the steps on wide screens and collapses above them on phones. Steps and summary are templates; a step with <code>[valid]=\"false\"</code> cannot be passed.",
+  "basic": {
+    "title": "Five steps with gating and a summary"
+  },
+  "gating": {
+    "heading": "Validation gating and step events",
+    "intro": "A step with <code>[valid]=\"false\"</code> blocks Continue and every later header; going back is always allowed. A step the user has left that became invalid again is marked <em>needs attention</em>. <code>(stepChange)</code> fires when the user changes step, and <code>goTo(id)</code> jumps programmatically but still respects the gating.",
+    "title": "Gating, invalid state and step events",
+    "jumpConfirm": "Jump to Confirm",
+    "jumpEmail": "Jump to Email",
+    "stepChange": "stepChange: {{log}}",
+    "nothingYet": "nothing yet",
+    "note": "Clear the email on the first step, continue is disabled; type one, go to Confirm, return and clear it again: Email shows the warning marker."
+  },
+  "busy": {
+    "heading": "Busy state and a completed order",
+    "intro": "<code>complete</code> only fires from the last step while every step is valid. Set <code>busy</code> while the order is sent: the buttons and headers are disabled until you clear it. After that the demo swaps the stepper for a read-only confirmation.",
+    "title": "Placing the order (busy) and the completed state",
+    "sending": "Sending the order, the stepper is locked for a moment...",
+    "startOver": "Start over"
+  },
+  "labels": {
+    "heading": "Custom labels and an expanded summary",
+    "intro": "<code>labels</code> takes a partial object, so every text can be translated. <code>summaryExpanded</code> starts the phone summary open; on wide screens the summary is always visible beside the steps. Resize the window below 48rem to see the toggle.",
+    "title": "Spanish labels and summaryExpanded"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "headers": "The step headers are buttons in an ordered list inside a <code>nav</code>; the current one has <code>aria-current=\"step\"</code>, and a hidden text says <em>completed</em> or <em>needs attention</em>. Left, Right, Up, Down, Home and End move between enabled headers.",
+    "next": "The next button is disabled and explained (<code>aria-describedby</code>) while the step is invalid. Later headers stay disabled until every step before them is valid; going back is always allowed.",
+    "focus": "After a step change focus moves to the step's heading and a live region announces <em>Step 2 of 5: Address</em>, so keyboard and screen reader users land in the new content.",
+    "dom": "Visited steps stay in the DOM (hidden), so typed values survive going back and forth.",
+    "responsive": "Below 48rem of width the summary becomes a disclosure button (<code>aria-expanded</code>) with the total on it; below 40rem the header shows the current step name only. All texts come from <code>labels</code>."
+  }
+}

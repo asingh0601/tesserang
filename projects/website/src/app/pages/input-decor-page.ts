@@ -2,16 +2,20 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngButton, TngFloatLabel, TngIconField, TngInputGroup, TngInputGroupAddon, TngInputIcon, TngInputText, TngInputNumber } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './input-decor-page.en.json';
+
+registerEn('input-decor', en);
 
 @Component({
-  imports: [FormsModule, TngInputText, TngInputNumber, TngButton, TngFloatLabel, TngIconField, TngInputIcon, TngInputGroup, TngInputGroupAddon, DemoBlock],
+  imports: [FormsModule, TngInputText, TngInputNumber, TngButton, TngFloatLabel, TngIconField, TngInputIcon, TngInputGroup, TngInputGroupAddon, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Float label, icon field and input group</h1>
-    <p class="lead">Wrappers that decorate a text box.</p>
+    <h1>{{ 'input-decor.title' | t }}</h1>
+    <p class="lead">{{ 'input-decor.lead' | t }}</p>
 
-    <h2>Float label</h2>
-    <p class="lead">The label floats when the control has focus or a value. The control needs the tng-filled class, which tngInputText, tngTextarea and the form components add.</p>
-    <web-demo title="Variants" [code]="floatCode">
+    <h2>{{ 'input-decor.floatLabel.heading' | t }}</h2>
+    <p class="lead">{{ 'input-decor.floatLabel.intro' | t }}</p>
+    <web-demo [title]="'input-decor.floatLabel.variants' | t" [code]="floatCode">
       <tng-float-label>
         <input tngInputText id="fl1" [(ngModel)]="name1" />
         <label for="fl1">Over</label>
@@ -26,8 +30,8 @@ import { DemoBlock } from '../shared/demo-block';
       </tng-float-label>
     </web-demo>
 
-    <h2>Icon field</h2>
-    <web-demo title="Start and end icons" [code]="iconCode">
+    <h2>{{ 'input-decor.iconField.heading' | t }}</h2>
+    <web-demo [title]="'input-decor.iconField.startEnd' | t" [code]="iconCode">
       <tng-icon-field>
         <tng-input-icon name="search" />
         <input tngInputText placeholder="Search" />
@@ -38,8 +42,8 @@ import { DemoBlock } from '../shared/demo-block';
       </tng-icon-field>
     </web-demo>
 
-    <h2>Input group</h2>
-    <web-demo title="Addons and buttons" [code]="groupCode">
+    <h2>{{ 'input-decor.inputGroup.heading' | t }}</h2>
+    <web-demo [title]="'input-decor.inputGroup.addons' | t" [code]="groupCode">
       <tng-input-group>
         <tng-input-group-addon>https://</tng-input-group-addon>
         <input tngInputText placeholder="example.com" />

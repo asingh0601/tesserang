@@ -1,0 +1,1 @@
+{"inputs":{"rich":"A estrutura de texto rico a editar.","mergeTags":"Tags de mesclagem oferecidas pelo menu de inserção.","labels":"Textos do editor (nomes dos botões); chaves ausentes usam o inglês."},"outputs":{"richChange":"Emite a nova estrutura após cada edição."}}

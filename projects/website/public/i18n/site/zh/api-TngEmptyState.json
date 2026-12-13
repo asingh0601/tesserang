@@ -1,0 +1,1 @@
+{"inputs":{"title":"空状态的标题。","description":"标题下方的说明。","illustration":"内置插图之一。留空则仅使用投影的 `tngIllustration` 内容。","size":"整体尺寸：`sm` 适用于卡片或表格单元格，`lg` 适用于整页。"}}

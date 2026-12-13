@@ -1,0 +1,41 @@
+{
+  "title": "Lightbox",
+  "lead": "A full-screen viewer for a list of pictures, and optionally videos. Open it at any index, step with buttons, keys or a swipe, zoom with Ctrl and the wheel, a double tap or a pinch, drag to pan, and jump with the thumbnail strip. Add the <code>tngLightboxTrigger</code> directive to any thumbnail or link to open it at that picture.",
+  "demos": {
+    "grid": {
+      "title": "A thumbnail grid that opens the lightbox"
+    },
+    "model": {
+      "title": "Open from code with two-way open and index, looping, download and open original",
+      "openViewer": "Open the viewer",
+      "openAt": "Open at picture 4",
+      "open": "open:",
+      "index": "index:"
+    },
+    "video": {
+      "title": "Pictures and a video in the same list",
+      "recording": "Recording a 4 second clip...",
+      "openMixed": "Open the mixed list",
+      "record": "Record a demo clip and open",
+      "note": "The clip is drawn on a canvas in your browser, nothing is downloaded."
+    },
+    "edge": {
+      "title": "A broken picture, a single picture and an empty list",
+      "broken": "Broken picture in a list",
+      "single": "One picture only",
+      "empty": "Empty list (nothing opens)"
+    },
+    "labels": {
+      "title": "Translated texts, no thumbnails, no zoom"
+    }
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "dialog": "The viewer is a modal <code>role=\"dialog\"</code> named \"Image viewer\". Focus moves into it, Tab and Shift+Tab stay inside, and on close focus returns to the element that opened it. Page scroll is locked while it is open.",
+    "keys": "Left and Right arrows step, Home and End jump to the first and last picture, Escape closes, <kbd>+</kbd> and <kbd>-</kbd> zoom, <kbd>0</kbd> resets. With a video playing, the arrow keys stay with the player.",
+    "live": "A polite live region announces \"Image 3 of 8\" and the caption on every change. The thumbnail strip is one tab stop; the current thumbnail has <code>aria-current</code>.",
+    "pointer": "Mouse: Ctrl and the wheel zoom around the pointer, a double click zooms to 2x and back, drag pans a zoomed picture. Touch: swipe left or right to step, double tap to zoom, pinch to zoom and pan with one finger. Tapping the empty area around the picture closes the viewer (switch off with <code>closeOnBackdrop</code>).",
+    "preload": "The next and previous pictures are loaded in advance (<code>preload</code>). Each picture has its own loading spinner and error message. With <code>prefers-reduced-motion</code> the fade, zoom easing and smooth thumbnail scrolling are switched off.",
+    "theme": "The overlay is dark in both modes; in dark mode it follows the <code>--tng-text</code> tokens. Every text is replaceable through <code>labels</code>."
+  }
+}

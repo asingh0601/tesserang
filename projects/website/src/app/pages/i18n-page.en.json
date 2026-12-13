@@ -1,0 +1,38 @@
+{
+  "title": "Translation",
+  "lead": "A small translation layer is built in. Give it your language JSON, drop in the language switcher, and every <code>tngT</code> pipe or <code>t()</code> call updates when the language changes. No extra package, no build step per language.",
+  "how": {
+    "heading": "How it works",
+    "provide": {
+      "title": "Provide languages",
+      "text": "Point to your JSON files, or pass the texts in code."
+    },
+    "switcher": {
+      "title": "Add the switcher",
+      "text": "<code>&lt;tng-language-switcher /&gt;</code> needs no inputs and switches the whole app."
+    },
+    "translate": {
+      "title": "Translate",
+      "text": "Use the <code>tngT</code> pipe in templates or <code>TngI18n.t()</code> in code."
+    }
+  },
+  "try": {
+    "title": "Try it",
+    "language": "Language",
+    "missing": "A missing key shows the key itself:"
+  },
+  "setup": {
+    "heading": "Setup",
+    "jsonTitle": "Language files from JSON",
+    "jsonText": "Each file is fetched the first time that language is chosen and cached. Open this site's <code>/i18n/es.json</code> to see the format.",
+    "codeTitle": "Texts in code",
+    "codeText": "Good for a few labels, or merge JSON you loaded yourself with <code>addMessages()</code>."
+  },
+  "good": {
+    "heading": "Good to know",
+    "keys": "Keys are dotted paths into nested JSON (<code>demo.actions.save</code>). A missing text falls back to the default language, then to the key.",
+    "format": "Files use the ngx-translate format: nested JSON, dotted keys, and placeholders written <code>{{name}}</code> that are replaced from the params object (a single <code>{name}</code> also works).",
+    "stored": "The choice is stored (<code>tng-language</code>) and restored on the next visit, and <code>&lt;html lang&gt;</code> follows it.",
+    "other": "Already using ngx-translate or Angular i18n? Skip <code>provideTngI18n</code> and bind the switcher yourself: <code>[languages]</code>, <code>[(value)]</code> and <code>(changed)</code>."
+  }
+}

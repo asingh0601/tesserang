@@ -1,0 +1,1 @@
+{"inputs":{"orientation":"Layout dos cabeçalhos dos passos: horizontal (padrão) ou vertical.","linear":"No modo linear, os botões do cabeçalho só voltam; use next() para avançar."},"models":{"value":"O `value` do passo ativo. O padrão é o primeiro passo."},"outputs":{"changed":"Emite o novo valor do passo ativo quando o usuário muda de passo."}}

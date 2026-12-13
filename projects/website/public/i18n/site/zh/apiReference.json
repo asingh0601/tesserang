@@ -1,0 +1,1 @@
+{"title":"API 参考","intro":"由库源码生成，因此始终与代码保持一致。每个输入都是信号输入；双向成员可配合 <code>[(name)]</code> 使用。","copy":"复制","copyAria":"复制导入语句","inputs":"输入属性","twoWay":"双向绑定","slots":"模板插槽","outputs":"输出属性","required":"必填","th":{"name":"姓名","type":"类型","default":"默认","description":"描述","slot":"插槽","payload":"载荷"}}

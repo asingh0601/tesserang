@@ -1,0 +1,28 @@
+{
+  "title": "Slider, rating, knob and toggle button",
+  "lead": "Value pickers that work with <code>ngModel</code> and reactive forms. All of them are keyboard operable and expose their value to assistive technology (<code>role=\"slider\"</code> or <code>aria-pressed</code>).",
+  "demos": {
+    "slider": {
+      "title": "Slider",
+      "volume": "Volume",
+      "opacity": "opacity",
+      "range": "range",
+      "vertical": "Vertical:"
+    },
+    "rating": {
+      "title": "Rating",
+      "stars": "Stars",
+      "half": "half"
+    },
+    "knob": {
+      "title": "Knob",
+      "hint": "Drag around the ring or use the arrow keys."
+    },
+    "toggle": {
+      "title": "Toggle button",
+      "subscribed": "Subscribed:",
+      "grid": "grid:"
+    }
+  },
+  "model": "The model is a <code>number</code> (slider, rating, knob), a <code>[number, number]</code> for a range slider and a <code>boolean</code> for the toggle button."
+}

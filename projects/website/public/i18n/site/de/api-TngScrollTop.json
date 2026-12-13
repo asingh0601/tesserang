@@ -1,0 +1,1 @@
+{"inputs":{"threshold":"Scrolldistanz in px, bevor der Button erscheint.","behavior":"Scroll-Animation beim Zurückspringen nach oben: smooth (Standard) oder auto.","position":"Seite des Bildschirms, auf der der Button sitzt: start oder end (Standard).","ariaLabel":"Zugängliche Beschriftung des Buttons."}}

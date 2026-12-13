@@ -2,43 +2,39 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngTimePicker } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './time-picker-page.en.json';
+
+registerEn('time-picker', en);
 
 @Component({
-  imports: [TngTimePicker, FormsModule, DemoBlock],
+  imports: [TngTimePicker, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Time picker</h1>
-    <p class="lead">
-      Hours, minutes and optional seconds, on a 12 or 24 hour clock. Type a time or use the spinner columns in a popup
-      or inline. Works with <code>ngModel</code>, reactive forms and Signal Forms.
-    </p>
+    <h1>{{ 'time-picker.title' | t }}</h1>
+    <p class="lead" [tHtml]="'time-picker.lead'"></p>
 
-    <h2>Value</h2>
-    <p>
-      By default the value is a <code>Date</code> and only its time is used. The picker keeps the date part of the last
-      <code>Date</code> it was given (otherwise today's), so you can bind a full date and time. Set
-      <code>valueType="string"</code> to bind a 24 hour string, <code>'HH:mm'</code> or <code>'HH:mm:ss'</code> with
-      <code>showSeconds</code>, which is easy to store and send.
-    </p>
+    <h2>{{ 'time-picker.value.heading' | t }}</h2>
+    <p [tHtml]="'time-picker.value.text'"></p>
 
-    <web-demo title="Basic" [code]="basicCode">
+    <web-demo [title]="'time-picker.basic.title' | t" [code]="basicCode">
       <tng-time-picker [(ngModel)]="time" placeholder="Pick a time" ariaLabel="Meeting time" />
-      <span class="out">{{ time ? time.toLocaleTimeString() : 'No time' }}</span>
+      <span class="out">{{ time ? time.toLocaleTimeString() : ('time-picker.basic.none' | t) }}</span>
     </web-demo>
 
-    <web-demo title="12 hour clock with seconds" [code]="twelveCode">
+    <web-demo [title]="'time-picker.twelve.title' | t" [code]="twelveCode">
       <tng-time-picker [(ngModel)]="time12" [hourFormat]="12" showSeconds ariaLabel="Alarm" />
     </web-demo>
 
-    <web-demo title="String value, 15 minute steps, office hours" [code]="stringCode">
+    <web-demo [title]="'time-picker.string.title' | t" [code]="stringCode">
       <tng-time-picker [(ngModel)]="start" valueType="string" [stepMinute]="15" min="09:00" max="17:30" ariaLabel="Start" />
-      <span class="out">Value: {{ start ?? 'null' }}</span>
+      <span class="out">{{ 'time-picker.string.value' | t }} {{ start ?? 'null' }}</span>
     </web-demo>
 
-    <web-demo title="Inline" [code]="inlineCode">
+    <web-demo [title]="'time-picker.inline.title' | t" [code]="inlineCode">
       <tng-time-picker inline [hourFormat]="12" [(ngModel)]="inlineTime" ariaLabel="Time" />
     </web-demo>
 
-    <web-demo title="Sizes and states" [code]="statesCode">
+    <web-demo [title]="'time-picker.states.title' | t" [code]="statesCode">
       <tng-time-picker size="small" ariaLabel="Small" placeholder="Small" />
       <tng-time-picker ariaLabel="Medium" placeholder="Medium" />
       <tng-time-picker size="large" ariaLabel="Large" placeholder="Large" />
@@ -46,28 +42,18 @@ import { DemoBlock } from '../shared/demo-block';
       <tng-time-picker disabled ariaLabel="Disabled" placeholder="Disabled" />
     </web-demo>
 
-    <h2>Typing</h2>
-    <p>
-      The field parses leniently: <code>14:05</code>, <code>9:30 pm</code>, <code>930pm</code>, <code>0930</code>,
-      <code>9</code> and <code>12am</code> all work. Text that is not a time is dropped and the last value comes back.
-      Times outside <code>min</code> and <code>max</code> are moved to the nearest allowed time.
-    </p>
+    <h2>{{ 'time-picker.typing.heading' | t }}</h2>
+    <p [tHtml]="'time-picker.typing.text'"></p>
 
-    <h2>Keyboard and accessibility</h2>
+    <h2>{{ 'time-picker.a11y.heading' | t }}</h2>
     <ul>
-      <li>The field is a combobox. Click it, press the arrow down key or use the clock button to open the spinner.</li>
-      <li>
-        Each column is a <code>spinbutton</code>. Up and Down change it by its step, Page Up and Page Down by a bigger step,
-        Home and End jump to the limits, digits type a value, <kbd>A</kbd> and <kbd>P</kbd> set AM and PM. Left and Right move
-        between columns. Minutes wrap without changing the hour.
-      </li>
-      <li>Enter and Escape close the popup and return focus to the field. Tab leaving the popup closes it.</li>
-      <li>Every text, including the column names and AM/PM, is an input so it can be translated.</li>
+      <li>{{ 'time-picker.a11y.combobox' | t }}</li>
+      <li [tHtml]="'time-picker.a11y.spinbutton'"></li>
+      <li>{{ 'time-picker.a11y.close' | t }}</li>
+      <li>{{ 'time-picker.a11y.texts' | t }}</li>
     </ul>
 
-    <p class="muted">
-      For a date with a time use the datepicker with <code>showTime</code>; it uses the same spinner.
-    </p>
+    <p class="muted" [tHtml]="'time-picker.datepicker'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

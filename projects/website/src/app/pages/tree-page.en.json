@@ -1,0 +1,22 @@
+{
+  "title": "Tree",
+  "lead": "Hierarchical data with expand and collapse, single, multiple or checkbox selection (parents show a partial state) and full keyboard support: up and down, Right to expand, Left to collapse or go to the parent, Home, End, Enter or Space, and * to expand siblings.",
+  "none": "none",
+  "demos": {
+    "single": {
+      "title": "Single selection",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "ariaLabel": "Project files",
+      "selected": "Selected: {{label}}"
+    },
+    "checkbox": {
+      "title": "Checkbox selection",
+      "ariaLabel": "Choose files",
+      "checked": "Checked: {{count}}"
+    },
+    "template": {
+      "title": "Custom node template"
+    }
+  }
+}

@@ -1,60 +1,60 @@
 import { Component, signal } from '@angular/core';
 import { TngLineItem, TngLineItems, TngLineTotalsResult, tngLineTotals } from 'tesserang/payments';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './line-items-page.en.json';
+
+registerEn('line-items', en);
 
 @Component({
-  imports: [TngLineItems, DemoBlock],
+  imports: [TngLineItems, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Line items</h1>
-    <p class="lead">
-      An invoice style editable table: description, quantity, unit price, tax rate, discount and line total, with add, remove,
-      duplicate and reorder, and a summary of subtotal, discount, tax by rate, shipping and total. All money is computed in
-      integer minor units, so <code>0.1 + 0.2</code> is exactly <code>0.30</code>. Below 40rem of width each row becomes a card.
-    </p>
+    <h1>{{ 'line-items.title' | t }}</h1>
+    <p class="lead" [tHtml]="'line-items.lead'"></p>
 
-    <web-demo title="Invoice with tax by rate" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'line-items.demos.invoice.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
       <tng-line-items [(items)]="invoice" currency="EUR" locale="en-IE" [taxRates]="[0, 9, 23]" (totalsChange)="totals.set($event)" />
-      <p class="muted">Total in minor units: {{ totals()?.total }} (tax {{ totals()?.tax }})</p>
+      <p class="muted">{{ 'line-items.demos.invoice.total' | t: { total: totals()?.total ?? '', tax: totals()?.tax ?? '' } }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Prices that include tax, in US dollars" [code]="inclusiveCode">
+    <web-demo [title]="'line-items.demos.inclusive.title' | t" [code]="inclusiveCode">
       <div class="stack">
       <tng-line-items [(items)]="shop" currency="USD" locale="en-US" taxMode="inclusive" [taxRates]="[0, 8.875]" [showDiscount]="false" />
       </div>
     </web-demo>
 
-    <web-demo title="Read-only" [code]="readonlyCode">
+    <web-demo [title]="'line-items.demos.readonly.title' | t" [code]="readonlyCode">
       <div class="stack">
       <tng-line-items [items]="invoice()" currency="EUR" locale="de-DE" [readonly]="true" [showShipping]="false" [showOrderDiscount]="false" />
       </div>
     </web-demo>
 
-    <web-demo title="Limits, validation and credit lines" [code]="limitsCode">
+    <web-demo [title]="'line-items.demos.limits.title' | t" [code]="limitsCode">
       <div class="stack">
       <tng-line-items [(items)]="credit" currency="GBP" locale="en-GB" [maxItems]="4" [minItems]="1" [allowNegative]="true" showErrors="always" [taxRates]="[0, 20]" />
       </div>
     </web-demo>
 
-    <h2>Rounding rules</h2>
-    <p>The same rules are used by <code>tngLineTotals</code>, which you can call without the component, for example on the server. They are covered by unit tests.</p>
+    <h2>{{ 'line-items.rounding.heading' | t }}</h2>
+    <p [tHtml]="'line-items.rounding.intro'"></p>
     <ol>
-      <li>Everything is computed on exact decimal digits and integer minor units. Half a cent rounds away from zero (0.005 becomes 0.01, -0.005 becomes -0.01).</li>
-      <li>A line is quantity times unit price, exact; the line discount is subtracted exactly and the line is rounded once. Unit prices may have more decimals than the currency (0.0125).</li>
-      <li>The subtotal is the sum of the rounded lines. An order discount is rounded once and shared over the tax rates with the largest remainder method, so the parts add up to the cent.</li>
-      <li>Tax is computed once per rate on the sum of that rate, not per line, and rounded once. For prices that include tax the tax is <code>amount x rate / (100 + rate)</code>.</li>
-      <li>Shipping is added after the order discount and taxed at <code>shippingTaxRate</code>.</li>
-      <li>Amounts are exact up to about 9 trillion in major units; values beyond that lose precision when turned into a JavaScript number.</li>
+      <li>{{ 'line-items.rounding.exact' | t }}</li>
+      <li>{{ 'line-items.rounding.line' | t }}</li>
+      <li>{{ 'line-items.rounding.subtotal' | t }}</li>
+      <li [tHtml]="'line-items.rounding.tax'"></li>
+      <li [tHtml]="'line-items.rounding.shipping'"></li>
+      <li>{{ 'line-items.rounding.range' | t }}</li>
     </ol>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'line-items.a11y.heading' | t }}</h2>
     <ul>
-      <li>It is a real table with column headers; every control is named with its column and row (for example <em>Qty, item 2</em>). On phones the headers become labels inside each card.</li>
-      <li>Tab goes through the fields and the row buttons. <kbd>Alt</kbd> + <kbd>Up</kbd> or <kbd>Down</kbd> in a description moves the row; the move, add and remove buttons do the same and keep focus on the moved row.</li>
-      <li>Adding a row focuses its description; removing one focuses its neighbour. A live region announces added, removed and moved rows.</li>
-      <li>Errors are text under the field, linked with <code>aria-describedby</code>, and shown once a row was left (or at once with <code>showErrors="always"</code>). Every text is replaceable through <code>labels</code> and <code>messages</code>.</li>
-      <li>Numbers accept a comma or a point as the decimal mark. The component also works as a form control, with a <code>lineItems</code> validation error listing the rows that have problems.</li>
+      <li [tHtml]="'line-items.a11y.table'"></li>
+      <li [tHtml]="'line-items.a11y.keys'"></li>
+      <li>{{ 'line-items.a11y.focus' | t }}</li>
+      <li [tHtml]="'line-items.a11y.errors'"></li>
+      <li [tHtml]="'line-items.a11y.numbers'"></li>
     </ul>
   `,
   styles: `

@@ -1,0 +1,1 @@
+{"inputs":{"multiple":"Erlaubt mehrere gleichzeitig geöffnete Panels."},"models":{"value":"Schlüssel der geöffneten Panels."},"outputs":{"toggled":"Gibt den Panel-Schlüssel und den neuen Öffnungszustand aus, wenn ein Panel umgeschaltet wird."}}

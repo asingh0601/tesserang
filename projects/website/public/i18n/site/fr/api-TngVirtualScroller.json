@@ -1,0 +1,1 @@
+{"inputs":{"items":"La liste complète des éléments ; seules les lignes visibles sont rendues.","itemSize":"Hauteur de chaque ligne en pixels.","height":"Hauteur CSS de la zone de défilement.","buffer":"Lignes supplémentaires rendues au-dessus et en dessous des lignes visibles.","ariaLabel":"Nom accessible de la liste défilante."}}

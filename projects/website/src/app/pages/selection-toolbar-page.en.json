@@ -1,0 +1,37 @@
+{
+  "title": "Selection toolbar",
+  "lead": "A bulk action bar that slides in when something is selected: \"3 selected\", your own action buttons, \"Select all N\" and \"Clear\". It is not tied to a particular list: bind <code>count</code> to however many items you have selected and react to <code>(selectAll)</code> and <code>(clear)</code>. The demos below share one selection, so ticking a message in any of them updates every bar.",
+  "demos": {
+    "bottom": {
+      "title": "Sticky at the bottom",
+      "inbox": "Inbox",
+      "empty": "The inbox is empty.",
+      "tick": "Tick a few messages.",
+      "archived": "Archived {{count}} messages (demo only, nothing is removed).",
+      "deleted": "Deleted {{count}} messages."
+    },
+    "top": {
+      "title": "Sticky at the top",
+      "inbox": "Inbox, bar on top"
+    },
+    "inline": {
+      "title": "Inline, in the page flow",
+      "note": "Tick a message in a demo above: this bar opens and pushes the text below it down instead of floating over it."
+    },
+    "labels": {
+      "title": "Translated texts"
+    }
+  },
+  "grid": {
+    "heading": "Using it with the data grid",
+    "intro": "The grid's two-way <code>selection</code> is all it needs. The data grid page has a bulk export and delete demo built this way."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "region": "The bar is a labelled region (<code>ariaLabel</code>). While nothing is selected it is hidden and <code>inert</code>, so it takes no tab stop.",
+    "live": "A polite live region reads \"3 selected\" whenever the count changes.",
+    "escape": "Escape clears the selection while focus is inside the bar. Tab moves through your actions, then Select all and Clear.",
+    "motion": "The slide animation is switched off for visitors who prefer reduced motion. All texts are inputs with <code>{count}</code> and <code>{total}</code> placeholders.",
+    "position": "Place the bar after the list for <code>position=\"bottom\"</code> and before it for <code>position=\"top\"</code>: it sticks to the edge of the scrolling area it sits in."
+  }
+}

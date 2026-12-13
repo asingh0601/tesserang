@@ -1,28 +1,22 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { TngApiKey, TngApiKeyCreate, TngApiKeyList, TngLoginCard, TngLoginMode, TngLoginValue, TngNewApiKey, TngOtpVerify, TngProfileMenu, TngProfileMenuEntry, TngSession, TngSessionList, tngPasswordRules } from 'tesserang/blocks';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './auth-blocks-page.en.json';
+
+registerEn('auth-blocks', en);
 
 const DAY = 86400_000;
 
 @Component({
-  imports: [TngLoginCard, TngOtpVerify, TngProfileMenu, TngApiKeyList, TngSessionList, DemoBlock],
+  imports: [TngLoginCard, TngOtpVerify, TngProfileMenu, TngApiKeyList, TngSessionList, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Account blocks</h1>
-    <p class="lead">
-      Five ready-made pieces for the account area of an app: a login card, code verification, a profile menu, an API key list
-      and a session list. They are <strong>UI only</strong>: they never call a server and never store a password or a token. They
-      collect and validate input, then emit an output; your app does the real work and tells the block how it went (loading, error,
-      new data). Every demo below uses fake handlers, so nothing here signs anyone in.
-    </p>
+    <h1>{{ 'auth-blocks.title' | t }}</h1>
+    <p class="lead" [tHtml]="'auth-blocks.lead'"></p>
 
-    <h2>Login card</h2>
-    <p>
-      One card with four modes (<code>signin</code>, <code>signup</code>, <code>forgot</code>, <code>reset</code>) switched by the
-      two-way <code>mode</code> model. <code>submitted</code> fires only when every shown field is valid. Try an empty submit (the
-      first invalid field gets focus and the messages are announced), then sign in with the password <code>wrong-password</code> to
-      see the error banner.
-    </p>
-    <web-demo title="Sign in, sign up and forgot password" [code]="loginCode" [ts]="loginTs">
+    <h2>{{ 'auth-blocks.login.heading' | t }}</h2>
+    <p [tHtml]="'auth-blocks.login.intro'"></p>
+    <web-demo [title]="'auth-blocks.login.demo' | t" [code]="loginCode" [ts]="loginTs">
       <div class="stage">
         <tng-login-card
           [(mode)]="mode"
@@ -38,26 +32,17 @@ const DAY = 86400_000;
       </div>
     </web-demo>
 
-    <h2>Password rules</h2>
-    <p>
-      <code>passwordRules</code> takes a list of <code>{{ '{' }} id, label, test {{ '}' }}</code>; the card shows them as a live
-      checklist and blocks sign up and reset until all are met. <code>tngPasswordRules()</code> builds the usual ones. The password
-      field also shows the strength meter of <code>tng-password</code>. Rules are a convenience for the user, not security: check them
-      again on the server.
-    </p>
-    <web-demo title="A stricter policy, fields chosen by flags" [code]="rulesCode" [ts]="rulesTs">
+    <h2>{{ 'auth-blocks.rules.heading' | t }}</h2>
+    <p [tHtml]="'auth-blocks.rules.intro'"></p>
+    <web-demo [title]="'auth-blocks.rules.demo' | t" [code]="rulesCode" [ts]="rulesTs">
       <div class="stage">
         <tng-login-card mode="signup" [passwordRules]="strict" [showName]="false" [showTerms]="false" [showModeLinks]="false" />
       </div>
     </web-demo>
 
-    <h2>Code verification</h2>
-    <p>
-      Uses <code>tng-input-otp</code>, so paste of a whole code works, and submits by itself at full length. The resend button counts
-      down <code>resendSeconds</code> and comes back when it reaches zero. In this demo the right code is <code>123456</code>;
-      three wrong tries lock the boxes until you resend.
-    </p>
-    <web-demo title="Verify with attempts and resend" [code]="otpCode" [ts]="otpTs">
+    <h2>{{ 'auth-blocks.otp.heading' | t }}</h2>
+    <p [tHtml]="'auth-blocks.otp.intro'"></p>
+    <web-demo [title]="'auth-blocks.otp.demo' | t" [code]="otpCode" [ts]="otpTs">
       <div class="stage">
         <tng-otp-verify
           [length]="6"
@@ -72,12 +57,9 @@ const DAY = 86400_000;
       </div>
     </web-demo>
 
-    <h2>Profile menu</h2>
-    <p>
-      An avatar button that opens an account menu with the person's name and e-mail, your items (sections and dividers), slots for a
-      theme switch and a language picker, and sign out. A badge on the avatar shows unread notifications.
-    </p>
-    <web-demo title="Menu with sections and slots" [code]="profileCode" [ts]="profileTs">
+    <h2>{{ 'auth-blocks.profile.heading' | t }}</h2>
+    <p>{{ 'auth-blocks.profile.intro' | t }}</p>
+    <web-demo [title]="'auth-blocks.profile.demo' | t" [code]="profileCode" [ts]="profileTs">
       <div class="stage stage--row">
         <tng-profile-menu
           [user]="{ name: 'Ana Pérez', email: 'ana.perez@example.com' }"
@@ -102,13 +84,9 @@ const DAY = 86400_000;
       </div>
     </web-demo>
 
-    <h2>API keys</h2>
-    <p>
-      The list only ever receives a <code>prefix</code>, never a whole key, and cuts it to <code>prefixLength</code> characters even
-      if you pass more. When a key is created, pass it once through <code>newKey</code>: it shows masked, with a reveal toggle, a
-      copy button and a warning that it will not be shown again. Revoking asks for confirmation first.
-    </p>
-    <web-demo title="Create, copy once and revoke" [code]="keysCode" [ts]="keysTs">
+    <h2>{{ 'auth-blocks.keys.heading' | t }}</h2>
+    <p [tHtml]="'auth-blocks.keys.intro'"></p>
+    <web-demo [title]="'auth-blocks.keys.demo' | t" [code]="keysCode" [ts]="keysTs">
       <div class="stage stage--wide">
         <tng-api-key-list
           [keys]="keys()"
@@ -121,43 +99,36 @@ const DAY = 86400_000;
       </div>
     </web-demo>
 
-    <h2>Session list</h2>
-    <p>
-      The current session is marked and has no sign out button. Other sessions can be signed out one by one, or all at once; both ask
-      for confirmation. IP addresses are masked unless <code>maskIp</code> is turned off.
-    </p>
-    <web-demo title="Revoke one or all others" [code]="sessionsCode" [ts]="sessionsTs">
+    <h2>{{ 'auth-blocks.sessions.heading' | t }}</h2>
+    <p [tHtml]="'auth-blocks.sessions.intro'"></p>
+    <web-demo [title]="'auth-blocks.sessions.demo' | t" [code]="sessionsCode" [ts]="sessionsTs">
       <div class="stage stage--wide">
         <tng-session-list [sessions]="sessions()" (revoke)="onRevokeSession($event)" (revokeOthers)="onRevokeOthers($event)" />
       </div>
     </web-demo>
 
-    <h2>Text and translation</h2>
-    <p>
-      Every visible text is an input with an English default. The blocks take a partial <code>labels</code> object (for example
-      <code>{{ '{' }} signinTitle: 'Iniciar sesión' {{ '}' }}</code>); the relative times follow <code>locale</code>. Password rule
-      texts come from <code>tngPasswordRules</code> with its <code>labels</code> option.
-    </p>
+    <h2>{{ 'auth-blocks.text.heading' | t }}</h2>
+    <p [tHtml]="'auth-blocks.text.intro'"></p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'auth-blocks.a11y.heading' | t }}</h2>
     <ul>
-      <li><strong>Login card:</strong> a real <code>form</code> named by its heading. <kbd>Enter</kbd> submits. On an invalid submit focus moves to the first invalid field; invalid fields get <code>aria-invalid</code> and <code>aria-describedby</code> pointing at their message and the rules checklist. The error banner is <code>role="alert"</code>, the info banner <code>role="status"</code>. Rules are listed with "done" or "missing" text, so colour is never the only signal. The reveal button of <code>tng-password</code> is a mouse and touch helper (it is not in the tab order); keyboard users can still type and check the password.</li>
-      <li><strong>Code verification:</strong> boxes move with <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd>, <kbd>Backspace</kbd> steps back, paste fills all. The error is an alert and the shake stops under <code>prefers-reduced-motion</code>. The countdown text changes every second but is not announced each time; a polite status says "A new code was sent" and "You can request a new code now".</li>
-      <li><strong>Profile menu:</strong> the button announces the name, the menu and the notification count. <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> open it and focus the first item; <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> and typing a letter move; <kbd>Esc</kbd> closes and returns focus to the button; <kbd>Tab</kbd> past either end closes it.</li>
-      <li><strong>API keys:</strong> status is text as well as colour. The new key panel takes focus when it appears and gives it back to the create button when dismissed. Dialogs trap focus, close on <kbd>Esc</kbd> and start on the safe button.</li>
-      <li><strong>Sessions:</strong> the list is a real list; each sign out button names its session. Relative times carry the exact date as a tooltip and in <code>datetime</code>.</li>
+      <li [tHtml]="'auth-blocks.a11y.login'"></li>
+      <li [tHtml]="'auth-blocks.a11y.otp'"></li>
+      <li [tHtml]="'auth-blocks.a11y.profile'"></li>
+      <li [tHtml]="'auth-blocks.a11y.keys'"></li>
+      <li [tHtml]="'auth-blocks.a11y.sessions'"></li>
     </ul>
 
-    <h2>Security notes: what your app must still do</h2>
+    <h2>{{ 'auth-blocks.security.heading' | t }}</h2>
     <ul>
-      <li><strong>Validate on the server.</strong> E-mail format, password rules, the terms checkbox and the code are conveniences here. Enforce them again, and never trust the <code>submitted</code> value.</li>
-      <li><strong>Passwords and tokens.</strong> The blocks keep the typed password only in memory while the card is open and clear it when the mode changes, on <code>reset()</code> and on destroy. They never write to storage or cookies. Send credentials over HTTPS, in a request body, never in a URL. Clear your own copy after use.</li>
-      <li><strong>Rate limit and lock out</strong> sign in, code checks and resend on the server (per account and per IP). <code>attemptsLeft</code> and the resend cooldown are only a display; a script ignores them. Give the same message for "unknown e-mail" and "wrong password", and for forgot password always say a link was sent.</li>
-      <li><strong>Codes:</strong> make them short lived and single use, compare in constant time, and do not log them. The WebOTP hint is optional; the SMS text needs the <code>&#64;host #code</code> last line format.</li>
-      <li><strong>API keys:</strong> generate the key on the server, store only a hash and the prefix, and return the secret exactly once in the create response. Do not keep it in app state after the user dismisses the panel, and never put it in <code>keys</code>. Check scopes and expiry on every request; the "expired" and "revoked" chips are display only. Revoke must really invalidate the key at once.</li>
-      <li><strong>Sessions:</strong> the current flag, the revoke buttons and the masked IP are display. Make the server refuse to revoke the caller's own session through this path, check that the session belongs to the user, and require a recent sign in for "sign out all others".</li>
-      <li><strong>Social buttons</strong> and OAuth redirects belong to your app. Validate <code>state</code>, use PKCE, and only redirect to known URLs.</li>
-      <li><strong>Output safety.</strong> All text is rendered as text, never as HTML. The profile menu only follows <code>http</code>, <code>https</code>, <code>mailto</code>, <code>tel</code> and relative links.</li>
+      <li [tHtml]="'auth-blocks.security.server'"></li>
+      <li [tHtml]="'auth-blocks.security.passwords'"></li>
+      <li [tHtml]="'auth-blocks.security.rate'"></li>
+      <li [tHtml]="'auth-blocks.security.codes'"></li>
+      <li [tHtml]="'auth-blocks.security.keys'"></li>
+      <li [tHtml]="'auth-blocks.security.sessions'"></li>
+      <li [tHtml]="'auth-blocks.security.social'"></li>
+      <li [tHtml]="'auth-blocks.security.output'"></li>
     </ul>
   `,
   styles: `

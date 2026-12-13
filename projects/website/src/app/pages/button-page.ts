@@ -1,27 +1,31 @@
 import { Component } from '@angular/core';
 import { TngButton } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './button-page.en.json';
+
+registerEn('button', en);
 
 @Component({
-  imports: [TngButton, DemoBlock],
+  imports: [TngButton, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Button</h1>
-    <p class="lead">A native button or link with variants, sizes and a loading state.</p>
+    <h1>{{ 'button.title' | t }}</h1>
+    <p class="lead">{{ 'button.lead' | t }}</p>
 
-    <web-demo title="Variants" [code]="variants">
+    <web-demo [title]="'button.variants' | t" [code]="variants">
       <button tng-button>Solid</button>
       <button tng-button variant="outline">Outline</button>
       <button tng-button variant="text">Text</button>
       <button tng-button variant="danger">Danger</button>
     </web-demo>
 
-    <web-demo title="Sizes" [code]="sizes">
+    <web-demo [title]="'button.sizes' | t" [code]="sizes">
       <button tng-button size="sm">Small</button>
       <button tng-button size="md">Medium</button>
       <button tng-button size="lg">Large</button>
     </web-demo>
 
-    <web-demo title="States" [code]="states">
+    <web-demo [title]="'button.states' | t" [code]="states">
       <button tng-button [loading]="true">Saving</button>
       <button tng-button disabled>Disabled</button>
     </web-demo>

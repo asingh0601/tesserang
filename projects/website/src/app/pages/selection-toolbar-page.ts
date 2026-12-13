@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngSelectionToolbar } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './selection-toolbar-page.en.json';
+
+registerEn('selection-toolbar', en);
 
 interface Mail {
   id: number;
@@ -22,17 +26,13 @@ const MAILS: Mail[] = [
 ];
 
 @Component({
-  imports: [TngSelectionToolbar, TngButton, DemoBlock],
+  imports: [TngSelectionToolbar, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Selection toolbar</h1>
-    <p class="lead">
-      A bulk action bar that slides in when something is selected: "3 selected", your own action buttons, "Select all N" and "Clear". It is not tied to
-      a particular list: bind <code>count</code> to however many items you have selected and react to <code>(selectAll)</code> and <code>(clear)</code>.
-      The demos below share one selection, so ticking a message in any of them updates every bar.
-    </p>
+    <h1>{{ 'selection-toolbar.title' | t }}</h1>
+    <p class="lead" [tHtml]="'selection-toolbar.lead'"></p>
 
-    <web-demo title="Sticky at the bottom" [code]="bottomCode" [ts]="bottomTs">
-      <div class="box" role="group" aria-label="Inbox">
+    <web-demo [title]="'selection-toolbar.demos.bottom.title' | t" [code]="bottomCode" [ts]="bottomTs">
+      <div class="box" role="group" [attr.aria-label]="'selection-toolbar.demos.bottom.inbox' | t">
         @for (m of mails(); track m.id) {
           <label class="row">
             <input type="checkbox" [checked]="isOn(m.id)" (change)="toggle(m.id)" />
@@ -40,18 +40,18 @@ const MAILS: Mail[] = [
             <span class="subject">{{ m.subject }}</span>
           </label>
         } @empty {
-          <p class="empty">The inbox is empty.</p>
+          <p class="empty">{{ 'selection-toolbar.demos.bottom.empty' | t }}</p>
         }
         <tng-selection-toolbar [count]="selected().size" [total]="mails().length" (selectAll)="selectAll()" (clear)="clear()">
           <button tng-button size="sm" variant="outline" type="button" (click)="archive()">Archive</button>
           <button tng-button size="sm" variant="danger" type="button" (click)="remove()">Delete</button>
         </tng-selection-toolbar>
       </div>
-      <p class="muted" aria-live="polite">{{ message() }}</p>
+      <p class="muted" aria-live="polite">{{ message().key | t: { count: message().count } }}</p>
     </web-demo>
 
-    <web-demo title="Sticky at the top" [code]="topCode">
-      <div class="box" role="group" aria-label="Inbox, bar on top">
+    <web-demo [title]="'selection-toolbar.demos.top.title' | t" [code]="topCode">
+      <div class="box" role="group" [attr.aria-label]="'selection-toolbar.demos.top.inbox' | t">
         <tng-selection-toolbar position="top" [count]="selected().size" [total]="mails().length" (selectAll)="selectAll()" (clear)="clear()">
           <button tng-button size="sm" variant="outline" type="button" (click)="archive()">Archive</button>
         </tng-selection-toolbar>
@@ -65,16 +65,16 @@ const MAILS: Mail[] = [
       </div>
     </web-demo>
 
-    <web-demo title="Inline, in the page flow" [code]="inlineCode">
+    <web-demo [title]="'selection-toolbar.demos.inline.title' | t" [code]="inlineCode">
       <div class="wide">
         <tng-selection-toolbar inline [count]="selected().size" [total]="mails().length" (selectAll)="selectAll()" (clear)="clear()">
           <button tng-button size="sm" variant="outline" type="button" (click)="archive()">Archive</button>
         </tng-selection-toolbar>
-        <p class="muted">Tick a message in a demo above: this bar opens and pushes the text below it down instead of floating over it.</p>
+        <p class="muted">{{ 'selection-toolbar.demos.inline.note' | t }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Translated texts" [code]="labelsCode">
+    <web-demo [title]="'selection-toolbar.demos.labels.title' | t" [code]="labelsCode">
       <div class="wide">
         <tng-selection-toolbar
           inline
@@ -92,16 +92,16 @@ const MAILS: Mail[] = [
       </div>
     </web-demo>
 
-    <h2>Using it with the data grid</h2>
-    <p class="lead">The grid's two-way <code>selection</code> is all it needs. The data grid page has a bulk export and delete demo built this way.</p>
+    <h2>{{ 'selection-toolbar.grid.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'selection-toolbar.grid.intro'"></p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'selection-toolbar.a11y.heading' | t }}</h2>
     <ul class="notes">
-      <li>The bar is a labelled region (<code>ariaLabel</code>). While nothing is selected it is hidden and <code>inert</code>, so it takes no tab stop.</li>
-      <li>A polite live region reads "3 selected" whenever the count changes.</li>
-      <li>Escape clears the selection while focus is inside the bar. Tab moves through your actions, then Select all and Clear.</li>
-      <li>The slide animation is switched off for visitors who prefer reduced motion. All texts are inputs with <code>{{ '{count}' }}</code> and <code>{{ '{total}' }}</code> placeholders.</li>
-      <li>Place the bar after the list for <code>position="bottom"</code> and before it for <code>position="top"</code>: it sticks to the edge of the scrolling area it sits in.</li>
+      <li [tHtml]="'selection-toolbar.a11y.region'"></li>
+      <li>{{ 'selection-toolbar.a11y.live' | t }}</li>
+      <li>{{ 'selection-toolbar.a11y.escape' | t }}</li>
+      <li [tHtml]="'selection-toolbar.a11y.motion'"></li>
+      <li [tHtml]="'selection-toolbar.a11y.position'"></li>
     </ul>
   `,
   styles: `
@@ -122,7 +122,7 @@ const MAILS: Mail[] = [
 export class SelectionToolbarPage {
   protected readonly mails = signal<Mail[]>(MAILS);
   protected readonly selected = signal<ReadonlySet<number>>(new Set());
-  protected readonly message = signal('Tick a few messages.');
+  protected readonly message = signal({ key: 'selection-toolbar.demos.bottom.tick', count: 0 });
 
   protected isOn(id: number): boolean {
     return this.selected().has(id);
@@ -141,13 +141,13 @@ export class SelectionToolbarPage {
     this.selected.set(new Set());
   }
   protected archive(): void {
-    this.message.set(`Archived ${this.selected().size} messages (demo only, nothing is removed).`);
+    this.message.set({ key: 'selection-toolbar.demos.bottom.archived', count: this.selected().size });
     this.clear();
   }
   protected remove(): void {
     const gone = this.selected();
     this.mails.update((all) => all.filter((m) => !gone.has(m.id)));
-    this.message.set(`Deleted ${gone.size} messages.`);
+    this.message.set({ key: 'selection-toolbar.demos.bottom.deleted', count: gone.size });
     this.clear();
   }
 

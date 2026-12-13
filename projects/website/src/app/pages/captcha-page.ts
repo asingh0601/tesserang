@@ -3,30 +3,30 @@ import { TngButton, TngInputText } from 'tesserang';
 import { TngCaptcha, TngCaptchaError } from 'tesserang/captcha';
 import { DemoBlock } from '../shared/demo-block';
 import { RequiresNote } from '../shared/requires-note';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './captcha-page.en.json';
+
+registerEn('captcha', en);
 
 /** Cloudflare's published test key: it always passes and works on any domain, including localhost. */
 const TURNSTILE_TEST_KEY = '1x00000000000000000000AA';
 
 @Component({
-  imports: [RequiresNote, TngCaptcha, TngButton, TngInputText, DemoBlock],
+  imports: [RequiresNote, TngCaptcha, TngButton, TngInputText, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Captcha</h1>
-    <p class="lead">
-      Protect a form with Cloudflare Turnstile or Google reCAPTCHA v3 through one component. It is built on
-      <a href="https://www.npmjs.com/package/&#64;angx/ngx-easy-captcha" target="_blank" rel="noopener noreferrer"><code>&#64;angx/ngx-easy-captcha</code></a>,
-      which loads the provider script only when needed and removes the widget and script when the component is destroyed.
-    </p>
+    <h1>{{ 'captcha.title' | t }}</h1>
+    <p class="lead" [tHtml]="'captcha.lead'"></p>
 
     <web-requires
       component="tng-captcha"
       entry="tesserang/captcha"
       command="npm install @angx/ngx-easy-captcha"
-      packages="@angx/ngx-easy-captcha 3.1 or newer"
+      [packages]="'captcha.requires.packages' | t"
     />
 
-    <h2>Cloudflare Turnstile</h2>
-    <p>An interactive widget rendered in place. This demo uses Cloudflare's test site key, which always passes.</p>
-    <web-demo title="Turnstile in a form" [code]="turnstileCode" [ts]="turnstileTs">
+    <h2>{{ 'captcha.turnstile.heading' | t }}</h2>
+    <p>{{ 'captcha.turnstile.intro' | t }}</p>
+    <web-demo [title]="'captcha.turnstile.demo' | t" [code]="turnstileCode" [ts]="turnstileTs">
       <form class="form" (submit)="submit($event)">
         <input tngInputText fluid placeholder="Email address" aria-label="Email address" />
         <tng-captcha #cap provider="turnstile" [siteKey]="testKey" [(token)]="token" (failed)="onFail($event)" />
@@ -36,48 +36,36 @@ const TURNSTILE_TEST_KEY = '1x00000000000000000000AA';
         </div>
         <p class="muted">
           @if (token()) {
-            Token received ({{ token().length }} characters). Send it to your server and verify it there.
+            {{ 'captcha.turnstile.token' | t: { count: token().length } }}
           } @else {
-            Waiting for the challenge.
+            {{ 'captcha.turnstile.waiting' | t }}
           }
         </p>
         @if (error(); as e) {
           <p class="err">{{ e }}</p>
         }
         @if (sent()) {
-          <p class="muted">Submitted with a token. In a real app the server verifies it.</p>
+          <p class="muted">{{ 'captcha.turnstile.sent' | t }}</p>
         }
       </form>
     </web-demo>
 
-    <h2>Google reCAPTCHA v3</h2>
-    <p>
-      Invisible: there is no challenge, only a score. The component shows a small notice and Google's own badge appears at the bottom
-      right of the page. <code>action</code> names what the token is for.
-    </p>
-    <web-demo title="reCAPTCHA v3" [code]="recaptchaCode">
-      <p class="muted">
-        There is no universal test key for reCAPTCHA v3, so this one is shown as code. Register your domain, including
-        <code>localhost</code>, for a site key.
-      </p>
+    <h2>{{ 'captcha.recaptcha.heading' | t }}</h2>
+    <p [tHtml]="'captcha.recaptcha.intro'"></p>
+    <web-demo [title]="'captcha.recaptcha.demo' | t" [code]="recaptchaCode">
+      <p class="muted" [tHtml]="'captcha.recaptcha.note'"></p>
     </web-demo>
 
-    <h2>Verify on your server</h2>
-    <p>
-      A token proves nothing until your back end posts it, with your <strong>secret</strong> key, to the provider's verification
-      endpoint. Never put the secret key in the browser.
-    </p>
+    <h2>{{ 'captcha.verify.heading' | t }}</h2>
+    <p [tHtml]="'captcha.verify.intro'"></p>
 
-    <h2>Good to know</h2>
+    <h2>{{ 'captcha.good.heading' | t }}</h2>
     <ul>
-      <li>The token is cleared whenever the provider, key or action changes, and after a provider error.</li>
-      <li>Several captchas on one page share one script tag safely.</li>
-      <li>Safe with server-side rendering: nothing runs until the page is in the browser.</li>
-      <li>
-        If you set a Content-Security-Policy, allow the provider: <code>https://challenges.cloudflare.com</code> for Turnstile, and
-        <code>https://www.google.com</code> and <code>https://www.gstatic.com</code> for reCAPTCHA.
-      </li>
-      <li>Cloudflare test keys: <code>1x00000000000000000000AA</code> always passes, <code>2x00000000000000000000AB</code> always blocks, <code>3x00000000000000000000FF</code> forces an interactive challenge.</li>
+      <li>{{ 'captcha.good.cleared' | t }}</li>
+      <li>{{ 'captcha.good.shared' | t }}</li>
+      <li>{{ 'captcha.good.ssr' | t }}</li>
+      <li [tHtml]="'captcha.good.csp'"></li>
+      <li [tHtml]="'captcha.good.keys'"></li>
     </ul>
   `,
   styles: `

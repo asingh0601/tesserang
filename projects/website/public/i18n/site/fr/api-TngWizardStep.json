@@ -1,0 +1,1 @@
+{"inputs":{"key":"Identifiant unique de l'étape.","label":"Titre affiché dans l'en-tête et au-dessus du panneau.","description":"Seconde ligne sous le libellé.","optional":"Une étape facultative peut rester invalide et n'empêche pas de continuer.","valid":"Si l'étape est valide : un booléen, une fonction qui en renvoie un, ou un FormGroup ou FormControl Angular."}}

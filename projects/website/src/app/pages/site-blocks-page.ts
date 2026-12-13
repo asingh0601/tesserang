@@ -2,18 +2,19 @@ import { Component } from '@angular/core';
 import { TngBreadcrumb, TngButton, TngNavItem } from 'tesserang';
 import { TngDocsLayout, TngFaq, TngFaqItem, TngFeature, TngFeatureGrid, TngFooterColumn, TngHero, TngSiteFooter, TngSocialLink, TngTestimonial, TngTestimonials, tngFaqJsonLd } from 'tesserang/blocks';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './site-blocks-page.en.json';
+
+registerEn('site-blocks', en);
 
 @Component({
-  imports: [TngHero, TngFeatureGrid, TngFaq, TngTestimonials, TngSiteFooter, TngDocsLayout, TngBreadcrumb, TngButton, DemoBlock],
+  imports: [TngHero, TngFeatureGrid, TngFaq, TngTestimonials, TngSiteFooter, TngDocsLayout, TngBreadcrumb, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Page blocks</h1>
-    <p class="lead">
-      Six blocks for marketing and documentation sites: hero, feature grid, FAQ, testimonials, footer and a three pane docs layout.
-      All text comes from inputs and projected slots, so nothing is hard coded and every label can be translated.
-    </p>
+    <h1>{{ 'site-blocks.title' | t }}</h1>
+    <p class="lead">{{ 'site-blocks.lead' | t }}</p>
 
-    <h2>Hero</h2>
-    <web-demo title="Centered with grid pattern" [code]="heroCentered">
+    <h2>{{ 'site-blocks.hero.heading' | t }}</h2>
+    <web-demo [title]="'site-blocks.hero.centered' | t" [code]="heroCentered">
       <div class="wide">
         <tng-hero eyebrow="Version 2 is out" title="Ship pages that feel finished" subtitle="Composable blocks that follow your theme tokens, light and dark, from phone to desktop." pattern="grid" size="sm">
           <a tngActions tng-button href="#hero">Get started</a>
@@ -22,7 +23,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Split with media, as h2" [code]="heroSplit">
+    <web-demo [title]="'site-blocks.hero.split' | t" [code]="heroSplit">
       <div class="wide">
         <tng-hero eyebrow="Dashboards" title="See every number at a glance" subtitle="Charts, tables and filters share one design language." layout="split" pattern="gradient" size="sm" [headingLevel]="2">
           <button tngActions tng-button>Start free</button>
@@ -31,58 +32,54 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Feature grid</h2>
-    <web-demo title="Cards in three columns, one highlighted" [code]="grid3">
+    <h2>{{ 'site-blocks.features.heading' | t }}</h2>
+    <web-demo [title]="'site-blocks.features.cards' | t" [code]="grid3">
       <div class="wide">
         <tng-feature-grid heading="Everything you need" description="Pick the pieces, skip the rest." [features]="features" [columns]="3" />
       </div>
     </web-demo>
 
-    <web-demo title="Plain, four columns" [code]="grid4">
+    <web-demo [title]="'site-blocks.features.plain' | t" [code]="grid4">
       <div class="wide">
         <tng-feature-grid ariaLabel="Highlights" [features]="features" [columns]="4" variant="plain" />
       </div>
     </web-demo>
 
-    <web-demo title="Icons on the left, two columns" [code]="gridLeft">
+    <web-demo [title]="'site-blocks.features.iconsLeft' | t" [code]="gridLeft">
       <div class="wide">
         <tng-feature-grid ariaLabel="Highlights" [features]="features" [columns]="2" variant="icons-left" />
       </div>
     </web-demo>
 
-    <h2>FAQ</h2>
-    <p>
-      The answers are plain text or templates, never HTML strings. Type in the search box to filter and highlight; open a
-      question and the address gets its <code>#id</code>, so the link can be shared. <code>tngFaqJsonLd(items)</code> returns
-      the schema.org object for the app to put into a <code>script type="application/ld+json"</code> tag.
-    </p>
-    <web-demo title="Searchable accordion" [code]="faqCode" [ts]="faqTs">
+    <h2>{{ 'site-blocks.faq.heading' | t }}</h2>
+    <p [tHtml]="'site-blocks.faq.intro'"></p>
+    <web-demo [title]="'site-blocks.faq.searchable' | t" [code]="faqCode" [ts]="faqTs">
       <div class="wide">
         <tng-faq heading="Frequently asked questions" [items]="faqs" />
       </div>
     </web-demo>
-    <web-demo title="Several open at once, no search" [code]="faqMulti">
+    <web-demo [title]="'site-blocks.faq.multiple' | t" [code]="faqMulti">
       <div class="wide">
         <tng-faq ariaLabel="Billing questions" [items]="faqs" [allowMultiple]="true" [searchable]="false" [syncHash]="false" />
       </div>
     </web-demo>
-    <p>JSON-LD of the demo above:</p>
+    <p>{{ 'site-blocks.faq.jsonLd' | t }}</p>
     <pre class="json">{{ faqJson }}</pre>
 
-    <h2>Testimonials</h2>
-    <web-demo title="Grid" [code]="tGrid">
+    <h2>{{ 'site-blocks.testimonials.heading' | t }}</h2>
+    <web-demo [title]="'site-blocks.testimonials.grid' | t" [code]="tGrid">
       <div class="wide"><tng-testimonials heading="Teams ship faster" [items]="quotes" /></div>
     </web-demo>
-    <web-demo title="Carousel with autoplay" [code]="tCarousel">
+    <web-demo [title]="'site-blocks.testimonials.carousel' | t" [code]="tCarousel">
       <div class="wide"><tng-testimonials heading="What people say" [items]="quotes" layout="carousel" [autoplayInterval]="7000" /></div>
     </web-demo>
-    <web-demo title="Featured quote" [code]="tFeatured">
+    <web-demo [title]="'site-blocks.testimonials.featured' | t" [code]="tFeatured">
       <div class="wide"><tng-testimonials ariaLabel="Featured testimonial" [items]="quotes" layout="featured" /></div>
     </web-demo>
 
-    <h2>Site footer</h2>
-    <p>Below 640 px (<code>collapseBelow</code>) the columns turn into an accordion.</p>
-    <web-demo title="Footer with slots" [code]="footerCode">
+    <h2>{{ 'site-blocks.footer.heading' | t }}</h2>
+    <p [tHtml]="'site-blocks.footer.intro'"></p>
+    <web-demo [title]="'site-blocks.footer.demo' | t" [code]="footerCode">
       <div class="wide">
         <tng-site-footer [columns]="columns" [social]="social" copyright="2026 Northwind Labs. All rights reserved.">
           <div tngBrand>
@@ -101,14 +98,9 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Docs layout</h2>
-    <p>
-      Left navigation (the library's sidebar), the page in the middle and an "On this page" outline built from the headings
-      inside the page (<code>outlineSelector</code>, default <code>h2, h3</code>). The current heading is highlighted while you
-      scroll, clicking an entry scrolls smoothly (instantly with reduced motion) and puts the hash into the address. Below 80rem
-      the outline and below 64rem the navigation move into drawers. Scroll the box below.
-    </p>
-    <web-demo title="Three panes" [code]="docsCode" [ts]="docsTs">
+    <h2>{{ 'site-blocks.docs.heading' | t }}</h2>
+    <p [tHtml]="'site-blocks.docs.intro'"></p>
+    <web-demo [title]="'site-blocks.docs.demo' | t" [code]="docsCode" [ts]="docsTs">
       <div class="docs-box">
         <tng-docs-layout [nav]="docsNav" [scrollOffset]="16" landmark="article" [prev]="{ label: 'Introduction', href: '/site-blocks' }" [next]="{ label: 'Installation', href: '/site-blocks', hint: 'Getting started' }">
           <tng-breadcrumb tngBreadcrumb [items]="crumbs" />
@@ -133,9 +125,9 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Landing page composition</h2>
-    <p>Several blocks stacked into one page, with the FAQ structured data ready for the app to inject.</p>
-    <web-demo title="Hero, features, testimonials, FAQ and footer" [code]="landingCode">
+    <h2>{{ 'site-blocks.landing.heading' | t }}</h2>
+    <p>{{ 'site-blocks.landing.intro' | t }}</p>
+    <web-demo [title]="'site-blocks.landing.demo' | t" [code]="landingCode">
       <div class="landing">
         <tng-hero eyebrow="Open beta" title="Northwind Publish" subtitle="Write once, publish everywhere, keep your brand on every page." pattern="dots" size="sm" [headingLevel]="2">
           <a tngActions tng-button href="#landing">Try it free</a>
@@ -150,14 +142,14 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Accessibility notes</h2>
+    <h2>{{ 'site-blocks.a11y.heading' | t }}</h2>
     <ul>
-      <li>Each block is wrapped in a <code>section</code> named by its heading (or by <code>ariaLabel</code>), the footer is a <code>footer</code> landmark and its link columns are <code>nav</code> elements with names.</li>
-      <li>Hero titles use <code>headingLevel</code> so the page keeps one h1; feature titles sit one level below their section heading.</li>
-      <li>FAQ: the accordion buttons use <code>aria-expanded</code> and <code>aria-controls</code>, the match count is announced through a polite live region and Escape clears the search. Answers are rendered as text or templates, never as HTML strings.</li>
-      <li>Carousel: <code>aria-roledescription="carousel"</code> and <code>"slide"</code>, hidden slides are removed from the tab order and the accessibility tree, arrow keys move between slides, dots and arrows are real buttons. Autoplay stops on hover and focus, has a visible pause button, and never runs with reduced motion. The live region is off while the carousel advances by itself.</li>
-      <li>Footer: social links are named by their label, the icon is decorative.</li>
-      <li>Docs layout: a skip link is the first tab stop, the outline marks the current heading with <code>aria-current="location"</code>, drawers are dialogs with a focus trap, Escape closes them and focus returns to the button that opened them. Use <code>landmark="article"</code> when the app already has a <code>main</code>.</li>
+      <li [tHtml]="'site-blocks.a11y.landmarks'"></li>
+      <li [tHtml]="'site-blocks.a11y.headings'"></li>
+      <li [tHtml]="'site-blocks.a11y.faq'"></li>
+      <li [tHtml]="'site-blocks.a11y.carousel'"></li>
+      <li [tHtml]="'site-blocks.a11y.footer'"></li>
+      <li [tHtml]="'site-blocks.a11y.docs'"></li>
     </ul>
   `,
   styles: `

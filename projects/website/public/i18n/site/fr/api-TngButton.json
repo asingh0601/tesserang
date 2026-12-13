@@ -1,0 +1,1 @@
+{"inputs":{"variant":"Style visuel du bouton, par exemple solid (par défaut).","size":"Taille du bouton : sm, md (par défaut) ou lg.","loading":"Affiche un indicateur de chargement et bloque les clics tant que true."}}

@@ -1,0 +1,1 @@
+{"inputs":{"value":"メーターのセグメント。それぞれにラベル、値、任意の色を指定できます。","max":"バーが満タンになる値。セグメントの値はこの値を基準に計算されます。","orientation":"バーの向き: horizontal(既定)または vertical。","showLegend":"true(既定)の場合、セグメントの凡例を表示します。","legendPosition":"バーに対する凡例の位置: start または end(既定)。","showPercent":"true の場合、凡例に各セグメントのパーセンテージを表示します。","ariaLabel":"メーターグループのアクセシブルな名前。"}}

@@ -1,0 +1,33 @@
+{
+  "title": "Header tools",
+  "lead": "Five small controls that belong in an app header but work anywhere: language, colour mode, brand colour, text size and a notification bell. Each one remembers the visitor's choice in local storage and applies it to the whole page, so the demos below change this site as you use them.",
+  "language": {
+    "heading": "Language switcher",
+    "text": "A compact menu of the languages you pass in. The choice is stored and shared through <code>[(value)]</code>.",
+    "demoTitle": "Language switcher",
+    "selected": "Selected: {{value}}",
+    "none": "none"
+  },
+  "mode": {
+    "heading": "Colour mode",
+    "text": "Light, dark or follow the system. It sets <code>data-tng-mode</code> on the page and stores the choice under <code>tng-mode</code>.",
+    "demoTitle": "Segmented and button variants"
+  },
+  "theme": {
+    "heading": "Theme changer",
+    "text": "A palette button with a set of sober brand colours. It calls <code>TngTheme.setBrand()</code>, so every shade token is rebuilt.",
+    "demoTitle": "Theme changer",
+    "customTitle": "Your own colours"
+  },
+  "zoom": {
+    "heading": "Text size",
+    "text": "Smaller, reset and larger buttons that scale the root font size between <code>min</code> and <code>max</code> percent.",
+    "demoTitle": "Text zoom"
+  },
+  "bell": {
+    "heading": "Notification bell",
+    "text": "A bell with an unread badge and a dropdown list. You own the data; the bell emits what the user clicks.",
+    "demoTitle": "Notification bell",
+    "unread": "Unread: {{count}}"
+  }
+}

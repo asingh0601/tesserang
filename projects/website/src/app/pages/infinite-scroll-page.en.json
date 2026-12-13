@@ -1,0 +1,47 @@
+{
+  "title": "Infinite scroll",
+  "lead": "<code>tngInfiniteScroll</code> emits <code>loadMore</code> when the end of a scroll container is within <code>threshold</code> pixels. Bind <code>loading</code> while your request runs and <code>disabled</code> when everything is loaded. It watches a 1px sentinel with an <code>IntersectionObserver</code> and uses scroll events where that is missing.",
+  "list": {
+    "heading": "Loading pages as you scroll",
+    "title": "A scroll container with a fake async loader",
+    "ariaLabel": "Orders, loads more when you reach the end",
+    "loading": "Loading more orders...",
+    "allLoaded": "All {{count}} orders are loaded.",
+    "result": "{{count}} loaded, page {{page}} of {{pages}}"
+  },
+  "chat": {
+    "heading": "Chat style: load older messages upwards",
+    "intro": "With <code>direction=\"up\"</code> the event fires near the top and, when the older messages are added above, the scroll position is corrected so the message you were reading does not jump.",
+    "title": "direction up keeps the scroll position",
+    "ariaLabel": "Conversation, scroll up for older messages",
+    "loading": "Loading older messages...",
+    "start": "Start of the conversation.",
+    "you": "You",
+    "ada": "Ada",
+    "message": "{{who}}, message {{id}}"
+  },
+  "window": {
+    "heading": "Scrolling the page",
+    "intro": "When the list is part of the page and the window scrolls, put the directive on the list and set <code>target=\"window\"</code>. The distance is then measured from the bottom edge of the list to the bottom of the screen, so a footer under the list does not matter.",
+    "title": "target window",
+    "hint": "Scroll this page down slowly towards the end of the feed: each time its bottom edge comes within 150 px of the bottom of the screen, the next 5 posts load (jumping straight past the feed skips it). Pages loaded: {{pages}} of 4.",
+    "post": "Post {{number}}",
+    "postText": "Appended when the page scrolled near the end of this list.",
+    "loading": "Loading 5 more posts...",
+    "allLoaded": "All 20 posts are loaded, so <code>disabled</code> removes the listeners."
+  },
+  "doubleFiring": {
+    "heading": "How double firing is avoided",
+    "loading": "No event is sent while <code>loading</code> is true. When it turns false the end is checked again, so a page that was too short to fill the container loads the next one.",
+    "sync": "If you do not bind <code>loading</code> (a synchronous load), the next event waits until the content has grown.",
+    "disabled": "Set <code>disabled</code> once the last page is in; the sentinel and listeners are removed. Everything is removed on destroy.",
+    "server": "On the server nothing runs (no observers are created), so the first page is rendered by your own code."
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "container": "A scroll container must be reachable with the keyboard: give it <code>tabindex=\"0\"</code>, a role and a name (as in the demos) so <kbd>Tab</kbd> focuses it and <kbd>↑</kbd> <kbd>↓</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> <kbd>Home</kbd> <kbd>End</kbd> scroll it and trigger loading.",
+    "status": "Say what is happening: a visible \"Loading more\" line (the spinner is decorative) and a final \"All loaded\" line. A polite live region reports the count.",
+    "endless": "Endless lists are hard to leave and to find things in. Offer a search or a \"load more\" button next to it for keyboard and screen reader users when the list is long; the button can call the same loader.",
+    "sentinel": "The sentinel is hidden from assistive technology (<code>aria-hidden</code>)."
+  }
+}

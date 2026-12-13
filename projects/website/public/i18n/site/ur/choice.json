@@ -1,0 +1,1 @@
+{"title":"چیک باکس، ریڈیو اور سوئچ","lead":"ngModel اور reactive forms کے ساتھ کام کرنے والے انتخابی کنٹرولز۔","value":"ویلیو: {{value}}","none":"کوئی نہیں","bool":{"title":"چیک باکس، boolean","agree":"میں متفق ہوں"},"group":{"title":"چیک باکس گروپ"},"radio":{"title":"ریڈیو بٹن"},"switch":{"title":"ٹوگل سوئچ","notifications":"نوٹیفکیشنز","disabled":"غیر فعال"}}

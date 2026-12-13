@@ -1,0 +1,46 @@
+{
+  "title": "Address autocomplete",
+  "lead": "A text box that suggests addresses from a lookup you provide. The library makes no network call and holds no keys: you pass a <code>provider</code> function that receives the text and an <code>AbortSignal</code> and returns suggestions. It waits for a pause in typing, cancels superseded requests, ignores answers that arrive late, and hands out the structured address of the suggestion that was picked.",
+  "demos": {
+    "basic": {
+      "title": "Demo provider with ngModel",
+      "text": "Text:",
+      "note": "The demo provider filters a fake list of twelve addresses after a short delay. Nothing leaves the browser."
+    },
+    "reactive": {
+      "title": "Reactive form, custom row template and validation",
+      "error": "Choose or type a delivery address.",
+      "city": "City",
+      "postalCode": "Postal code",
+      "country": "Country",
+      "coordinates": "Coordinates"
+    },
+    "states": {
+      "title": "Loading, empty and failing providers",
+      "slow": "Slow provider (2 s)",
+      "empty": "Always empty",
+      "failing": "Always fails",
+      "disabled": "Disabled",
+      "small": "Small",
+      "large": "Large"
+    }
+  },
+  "provider": {
+    "heading": "Writing a provider",
+    "intro": "A provider is <code>(query, signal) =&gt; Promise&lt;TngAddressSuggestion[]&gt;</code> (an Observable works too). Pass the signal to <code>fetch</code> so a superseded request is really cancelled; an aborted request is never reported as an error. Each suggestion carries the structured address, which is what <code>addressSelected</code> emits. The recipes below are documentation only: keep keys on your own server or restrict them by referrer, and read each provider's terms before you cache or store results.",
+    "nominatim": "Self-hosted Nominatim (OpenStreetMap)",
+    "mapbox": "Mapbox Geocoding",
+    "google": "Google Places (New) autocomplete through your own endpoint"
+  },
+  "notes": {
+    "heading": "Notes",
+    "limits": "<code>debounce</code> (default 250 ms) and <code>minChars</code> (default 3) limit requests; <code>maxResults</code> trims the list. Every text (<code>emptyMessage</code>, <code>errorMessage</code>, <code>loadingMessage</code>, <code>resultsMessage</code>) is an input.",
+    "model": "The model is the text in the box; picking a suggestion sets it to <code>address.formatted</code>. Typing again edits the text freely, so a user can always enter an address the provider does not know.",
+    "searchError": "<code>searchError</code> emits when the provider throws or rejects, so you can log it; the list then shows <code>errorMessage</code>."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "combobox": "The input is a combobox over a listbox (<code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code>, <code>aria-busy</code> while loading). A polite live region announces searching, the number of suggestions, the empty state and failures.",
+    "keys": "<kbd>↓</kbd> <kbd>↑</kbd> move through the list (wrapping), <kbd>Enter</kbd> picks the highlighted suggestion, <kbd>Esc</kbd> closes the list, <kbd>Tab</kbd> leaves without picking. <kbd>↓</kbd> reopens the last results."
+  }
+}

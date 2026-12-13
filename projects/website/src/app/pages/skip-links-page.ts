@@ -1,17 +1,18 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngSkipLink, TngSkipLinks, TngSkipResult } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './skip-links-page.en.json';
+
+registerEn('skip-links', en);
 
 @Component({
-  imports: [TngSkipLinks, TngButton, DemoBlock],
+  imports: [TngSkipLinks, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Skip links</h1>
-    <p class="lead">
-      Links that stay out of sight until a keyboard user tabs to them, then jump straight to the main content, the navigation or the search box.
-      This site uses them: reload the page, press <kbd>Tab</kbd> once and they slide in at the top left.
-    </p>
+    <h1>{{ 'skip-links.title' | t }}</h1>
+    <p class="lead" [tHtml]="'skip-links.lead'"></p>
 
-    <web-demo title="Try it on a small page" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'skip-links.try.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="mock">
         <tng-skip-links [links]="links" ariaLabel="Skip links for the sample page" (skipped)="last.set($event)" />
         <header class="mock__head" id="demo-head">Acme Store</header>
@@ -25,27 +26,23 @@ import { DemoBlock } from '../shared/demo-block';
         </div>
       </div>
       <div class="row">
-        <button tng-button variant="outline" (click)="focusFirst($event)">Focus the first skip link</button>
-        <span class="muted">{{ message() }}</span>
+        <button tng-button variant="outline" (click)="focusFirst($event)">{{ 'skip-links.try.focusFirst' | t }}</button>
+        <span class="muted">{{ last() ? ((last()!.found ? 'skip-links.try.usedFound' : 'skip-links.try.usedMissing') | t: { label: last()!.link.label }) : ('skip-links.try.nothingUsed' | t) }}</span>
       </div>
     </web-demo>
 
-    <web-demo title="Ready-made sets for the app shell and the docs layout" [code]="presetCode" [ts]="presetTs">
-      <p class="muted">
-        <code>TNG_SKIP_LINKS_SHELL</code> points at <code>tng-app-shell</code>'s main area, the sidebar navigation and the search box.
-        <code>TNG_SKIP_LINKS_DOCS</code> points at the article and the navigation tree of <code>tng-docs-layout</code>. A link whose target is not on
-        the page (a landing page without a sidebar) is left out when the links get focus.
-      </p>
+    <web-demo [title]="'skip-links.presets.title' | t" [code]="presetCode" [ts]="presetTs">
+      <p class="muted" [tHtml]="'skip-links.presets.note'"></p>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'skip-links.a11y.heading' | t }}</h2>
     <ul>
-      <li>Put the component first in the page, before the header, so it is the first stop of <kbd>Tab</kbd>. It is a <code>nav</code> with a name and a list of real links.</li>
-      <li><kbd>Enter</kbd> on a link moves focus to its target and scrolls it into view. A target that cannot take focus (a heading, a region) gets <code>tabindex="-1"</code> until it loses focus again, so the tab order is not changed.</li>
-      <li>The click is handled instead of following the <code>#hash</code>, which is what makes it work with a <code>&lt;base href&gt;</code> and with the router.</li>
-      <li>A target is an element id (<code>main-content</code>) or a CSS selector (<code>.tng-docs__content</code>, <code>tng-search input</code>); the id is tried first.</li>
-      <li><code>skipped</code> tells you which link was used and whether its target was found, for analytics or a fallback.</li>
-      <li>The links are hidden by moving them off screen, never with <code>display:none</code>, so they stay reachable. Dark mode and reduced motion follow the theme.</li>
+      <li [tHtml]="'skip-links.a11y.first'"></li>
+      <li [tHtml]="'skip-links.a11y.enter'"></li>
+      <li [tHtml]="'skip-links.a11y.click'"></li>
+      <li [tHtml]="'skip-links.a11y.target'"></li>
+      <li [tHtml]="'skip-links.a11y.skipped'"></li>
+      <li [tHtml]="'skip-links.a11y.hidden'"></li>
     </ul>
   `,
   styles: `
@@ -71,11 +68,6 @@ export class SkipLinksPage {
     { label: 'Skip to header', target: '#demo-head' },
   ];
   protected readonly last = signal<TngSkipResult | null>(null);
-
-  protected message(): string {
-    const r = this.last();
-    return r ? `Last used: "${r.link.label}", ${r.found ? 'target focused' : 'target not found'}.` : 'Nothing used yet.';
-  }
 
   protected focusFirst(e: Event): void {
     const host = (e.target as HTMLElement).closest('web-demo')?.querySelector<HTMLElement>('.tng-skip__link');

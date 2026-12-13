@@ -1,0 +1,1 @@
+{"inputs":{"rich":"La structure de texte enrichi à modifier.","mergeTags":"Balises de fusion proposées par le menu d'insertion.","labels":"Textes de l'éditeur (noms des boutons) ; les clés absentes retombent sur l'anglais."},"outputs":{"richChange":"Émet la nouvelle structure après chaque modification."}}

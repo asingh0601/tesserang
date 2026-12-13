@@ -1,0 +1,1 @@
+{"title":"체크박스, 라디오, 스위치","lead":"ngModel 및 리액티브 폼과 함께 작동하는 선택 컨트롤.","value":"값: {{value}}","none":"없음","bool":{"title":"체크박스, boolean","agree":"동의합니다"},"group":{"title":"체크박스 그룹"},"radio":{"title":"라디오 버튼"},"switch":{"title":"토글 스위치","notifications":"알림","disabled":"비활성"}}

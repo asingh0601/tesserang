@@ -1,0 +1,1 @@
+{"inputs":{"threshold":"距离末尾多少 px 时触发 `loadMore`。","loading":"下一页加载期间设置；在其再次变为 false 之前不会触发事件。","disabled":"停止所有事件，例如最后一页加载完成时。","direction":"`down` 在接近底部时加载；`up` 在接近顶部时加载，并在前置添加项时保持滚动位置。","target":"`self` 将该元素作为滚动容器来监视；`window` 监视页面滚动，并把该元素视为列表。"},"outputs":{"loadMore":"在接近末尾且没有任何内容正在加载时触发。"}}

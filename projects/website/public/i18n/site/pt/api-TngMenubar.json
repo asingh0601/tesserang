@@ -1,0 +1,1 @@
+{"inputs":{"items":"Entradas de menu de nível superior, cada uma com um submenu opcional.","ariaLabel":"Nome acessível da barra de menus.","toggleLabel":"Rótulo do botão de alternância exibido em telas estreitas."},"outputs":{"itemSelected":"Um item folha foi escolhido."}}

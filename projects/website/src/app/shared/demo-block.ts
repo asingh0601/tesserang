@@ -1,13 +1,17 @@
 import { Component, computed, input, signal, ViewEncapsulation } from '@angular/core';
 import { TngCodeBlock, TngIcon } from 'tesserang';
 import { tsSnippet } from './ts-snippet';
+import { SiteTranslatePipe, registerEn } from './site-i18n';
+import en from './demo-block.en.json';
+
+registerEn('demoBlock', en);
 
 
 /** A live demo with a copyable, highlighted source listing. */
 @Component({
   selector: 'web-demo',
   encapsulation: ViewEncapsulation.None,
-  imports: [TngIcon, TngCodeBlock],
+  imports: [TngIcon, TngCodeBlock, SiteTranslatePipe],
   template: `
     <section class="demo">
       <header class="demo__head">
@@ -15,13 +19,13 @@ import { tsSnippet } from './ts-snippet';
         <div class="demo__actions">
           <button type="button" class="demo__btn" [attr.aria-expanded]="open()" (click)="open.set(!open())">
             <tng-icon name="code" />
-            <span>{{ open() ? 'Hide code' : 'View code' }}</span>
+            <span>{{ (open() ? 'demoBlock.hideCode' : 'demoBlock.viewCode') | t }}</span>
           </button>
         </div>
       </header>
       <div class="demo__stage"><ng-content /></div>
       @if (open()) {
-        <div class="demo__tabs" role="tablist" aria-label="Source">
+        <div class="demo__tabs" role="tablist" [attr.aria-label]="'demoBlock.source' | t">
           <button type="button" role="tab" class="demo__tab" [class.is-on]="tab() === 'html'" [attr.aria-selected]="tab() === 'html'" (click)="tab.set('html')">HTML</button>
           <button type="button" role="tab" class="demo__tab" [class.is-on]="tab() === 'ts'" [attr.aria-selected]="tab() === 'ts'" (click)="tab.set('ts')">TypeScript</button>
         </div>

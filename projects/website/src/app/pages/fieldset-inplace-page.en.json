@@ -1,0 +1,21 @@
+{
+  "title": "Fieldset and inplace",
+  "lead": "A grouped section that can collapse, and a click-to-edit wrapper that swaps display and edit content.",
+  "fieldset": {
+    "title": "Fieldset",
+    "account": "Account",
+    "plain": "A plain fieldset groups related content under a legend.",
+    "advanced": "Advanced options",
+    "toggleable": "Toggleable: press the legend to collapse. State: <code>{{state}}</code>",
+    "collapsed": "collapsed",
+    "open": "open",
+    "collapsedAtStart": "Collapsed at start",
+    "hidden": "Hidden until opened."
+  },
+  "inplace": {
+    "title": "Inplace",
+    "ariaLabel": "Edit title",
+    "clickToEdit": "(click to edit)",
+    "hint": "Enter or Escape leaves the edit; the close button does too."
+  }
+}

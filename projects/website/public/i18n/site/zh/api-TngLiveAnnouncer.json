@@ -1,0 +1,1 @@
+{"inputs":{"message":"要播报的文本。每次更改为非空值时都会播报。","politeness":"`polite`（默认）或 `assertive`。","announceInitial":"同时播报指令的初始值。"}}

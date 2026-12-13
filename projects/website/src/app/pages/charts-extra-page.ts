@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngBullet, TngBulletRange, TngBulletRow, TngCandle, TngCandlestick, TngRadar, TngRadarSeries, TngWaterfall, TngWaterfallRow, TngWaterfallStep } from 'tesserang/viz';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './charts-extra-page.en.json';
+
+registerEn('charts-extra', en);
 
 /** Deterministic random walk so every visit shows the same chart. */
 function walk(count: number, stepMs: number, start: number, from: number, seed: number): TngCandle[] {
@@ -28,103 +32,97 @@ function walk(count: number, stepMs: number, start: number, from: number, seed: 
 const r2 = (v: number): number => Math.round(v * 100) / 100;
 
 @Component({
-  imports: [TngWaterfall, TngCandlestick, TngBullet, TngRadar, DemoBlock],
+  imports: [TngWaterfall, TngCandlestick, TngBullet, TngRadar, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Waterfall, candlestick, bullet and radar</h1>
-    <p class="lead">
-      Four more chart types drawn as plain SVG, with no chart library. They fit their container (check them at phone width), follow the theme
-      and dark mode, show tooltips, can be used with the keyboard, and every one has a text alternative and a hidden data table.
-    </p>
+    <h1>{{ 'charts-extra.title' | t }}</h1>
+    <p class="lead">{{ 'charts-extra.lead' | t }}</p>
 
-    <h2>Waterfall</h2>
-    <p class="muted">A running total built from steps. Increases are solid, decreases hatched, totals grey, and the labels carry an arrow, so colour is not the only cue.</p>
+    <h2>{{ 'charts-extra.waterfall.heading' | t }}</h2>
+    <p class="muted">{{ 'charts-extra.waterfall.intro' | t }}</p>
 
-    <web-demo title="Profit bridge, vertical" [code]="wfCode" [ts]="wfTs">
+    <web-demo [title]="'charts-extra.waterfall.vertical' | t" [code]="wfCode" [ts]="wfTs">
       <div class="full">
         <tng-waterfall [steps]="bridge" [format]="money" label="Profit bridge, 2026" (stepClick)="step.set($event)" />
-        <p class="muted">Arrow keys move between steps. Clicked: <code>{{ stepText() }}</code></p>
+        <p class="muted" [tHtml]="'charts-extra.waterfall.clicked'" [tHtmlParams]="{ value: stepText() || ('charts-extra.none' | t) }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Horizontal, negative totals" [code]="wfHCode" [ts]="wfTs">
+    <web-demo [title]="'charts-extra.waterfall.horizontal' | t" [code]="wfHCode" [ts]="wfTs">
       <div class="full"><tng-waterfall [steps]="cash" orientation="horizontal" [format]="money" [rowHeight]="32" /></div>
     </web-demo>
 
-    <h2>Candlestick</h2>
-    <p class="muted">
-      Rising periods are hollow, falling ones filled. Drag to pan, pinch or use the buttons to zoom; the mouse wheel zooms while Ctrl or Cmd is held
-      (<code>wheelZoom="always"</code> removes that need). Zoomed out, neighbouring candles are aggregated into at most one bar per few pixels.
-    </p>
+    <h2>{{ 'charts-extra.candlestick.heading' | t }}</h2>
+    <p class="muted" [tHtml]="'charts-extra.candlestick.intro'"></p>
 
-    <web-demo title="Candles with volume and moving averages" [code]="csCode" [ts]="csTs">
+    <web-demo [title]="'charts-extra.candlestick.candles' | t" [code]="csCode" [ts]="csTs">
       <div class="full">
         <tng-candlestick [data]="daily" [movingAverage]="[10, 30]" [format]="usd" label="ACME daily price" (rangeChange)="range.set($event)" />
-        <p class="muted">Visible candles: <code>{{ rangeText() }}</code>. Focus the chart, then Left and Right move the crosshair, + and - zoom, Page Up and Page Down pan, 0 resets.</p>
+        <p class="muted" [tHtml]="'charts-extra.candlestick.visible'" [tHtmlParams]="{ value: rangeText() || ('charts-extra.all' | t) }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="OHLC bars, no volume" [code]="ohlcCode" [ts]="csTs">
+    <web-demo [title]="'charts-extra.candlestick.ohlc' | t" [code]="ohlcCode" [ts]="csTs">
       <div class="full"><tng-candlestick [data]="daily" type="ohlc" [showVolume]="false" [height]="260" [format]="usd" /></div>
     </web-demo>
 
-    <web-demo title="Intraday (hourly) and 6,000 candles" [code]="bigCode" [ts]="csTs">
+    <web-demo [title]="'charts-extra.candlestick.intraday' | t" [code]="bigCode" [ts]="csTs">
       <div class="full">
         <tng-candlestick [data]="hourly" [height]="240" [format]="usd" label="ACME hourly" />
-        <h3 class="gap">Six thousand daily candles, aggregated while zoomed out</h3>
+        <h3 class="gap">{{ 'charts-extra.candlestick.sixThousand' | t }}</h3>
         <tng-candlestick [data]="decades" [height]="240" [movingAverage]="[200]" [format]="usd" label="ACME since 2003" />
       </div>
     </web-demo>
 
-    <h2>Bullet</h2>
-    <p class="muted">A measure as a dark bar over poor, satisfactory and good bands, with a target line. Bands differ by lightness.</p>
+    <h2>{{ 'charts-extra.bullet.heading' | t }}</h2>
+    <p class="muted">{{ 'charts-extra.bullet.intro' | t }}</p>
 
-    <web-demo title="Single and several rows" [code]="blCode" [ts]="blTs">
+    <web-demo [title]="'charts-extra.bullet.rows' | t" [code]="blCode" [ts]="blTs">
       <div class="full">
         <tng-bullet [rows]="[kpis[0]]" [ranges]="ranges" [format]="usd0" label="Revenue" />
         <tng-bullet class="gap" [rows]="kpis" [ranges]="ranges" [format]="percent" label="Quarter scorecard" (rowClick)="kpi.set($event)" />
-        <p class="muted">Clicked: <code>{{ kpi()?.label ?? 'none' }}</code></p>
+        <p class="muted" [tHtml]="'charts-extra.bullet.clicked'" [tHtmlParams]="{ value: kpi()?.label ?? ('charts-extra.none' | t) }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Vertical, and lower is better" [code]="blVCode" [ts]="blTs">
+    <web-demo [title]="'charts-extra.bullet.vertical' | t" [code]="blVCode" [ts]="blTs">
       <div class="two">
         <tng-bullet [rows]="kpis" [ranges]="ranges" orientation="vertical" [format]="percent" [height]="220" label="Scorecard" />
         <tng-bullet [rows]="costs" [ranges]="costRanges" [higherIsBetter]="false" [format]="hours" label="Support response time" />
       </div>
     </web-demo>
 
-    <h2>Radar</h2>
-    <p class="muted">Three to twenty axes. Series differ by colour and marker shape. Legend buttons hide and show a series; hovering one highlights it.</p>
+    <h2>{{ 'charts-extra.radar.heading' | t }}</h2>
+    <p class="muted">{{ 'charts-extra.radar.intro' | t }}</p>
 
-    <web-demo title="Two series" [code]="rdCode" [ts]="rdTs">
+    <web-demo [title]="'charts-extra.radar.two' | t" [code]="rdCode" [ts]="rdTs">
       <div class="full">
         <tng-radar [axes]="skills" [series]="team" [max]="10" label="Skill profile" (activeChange)="hot.set($event)" />
-        <p class="muted">Highlighted series index: <code>{{ hot() ?? 'none' }}</code>. Focus the chart: Left and Right pick a series, Up and Down walk the axes.</p>
+        <p class="muted" [tHtml]="'charts-extra.radar.highlighted'" [tHtmlParams]="{ value: hot() ?? ('charts-extra.none' | t) }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Twelve axes, outline only" [code]="rdManyCode" [ts]="rdTs">
+    <web-demo [title]="'charts-extra.radar.twelve' | t" [code]="rdManyCode" [ts]="rdTs">
       <div class="full"><tng-radar [axes]="months" [series]="sales" [filled]="false" [height]="420" label="Sales by month" /></div>
     </web-demo>
 
-    <h2>Financial dashboard combination</h2>
+    <h2>{{ 'charts-extra.dashboard.heading' | t }}</h2>
 
-    <web-demo title="Price, bridge, targets and mix on one page" [code]="dashCode" [ts]="csTs">
+    <web-demo [title]="'charts-extra.dashboard.title' | t" [code]="dashCode" [ts]="csTs">
       <div class="dash">
-        <section class="wide"><h3>Price</h3><tng-candlestick [data]="daily" [movingAverage]="[20]" [height]="220" [volumeHeight]="48" [format]="usd" label="Price dashboard" /></section>
-        <section><h3>Profit bridge</h3><tng-waterfall [steps]="bridge" [format]="money" [height]="240" [showLegend]="false" /></section>
-        <section><h3>Targets</h3><tng-bullet [rows]="kpis" [ranges]="ranges" [format]="percent" [showLegend]="false" /></section>
-        <section><h3>Portfolio mix</h3><tng-radar [axes]="skills" [series]="team" [max]="10" [height]="300" /></section>
+        <section class="wide"><h3>{{ 'charts-extra.dashboard.price' | t }}</h3><tng-candlestick [data]="daily" [movingAverage]="[20]" [height]="220" [volumeHeight]="48" [format]="usd" label="Price dashboard" /></section>
+        <section><h3>{{ 'charts-extra.dashboard.bridge' | t }}</h3><tng-waterfall [steps]="bridge" [format]="money" [height]="240" [showLegend]="false" /></section>
+        <section><h3>{{ 'charts-extra.dashboard.targets' | t }}</h3><tng-bullet [rows]="kpis" [ranges]="ranges" [format]="percent" [showLegend]="false" /></section>
+        <section><h3>{{ 'charts-extra.dashboard.mix' | t }}</h3><tng-radar [axes]="skills" [series]="team" [max]="10" [height]="300" /></section>
       </div>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'charts-extra.a11y.heading' | t }}</h2>
     <ul class="notes">
-      <li><b>Waterfall</b>: the chart is one tab stop with a generated summary as its name (largest increase and decrease, final total). Arrow keys (Up and Down when horizontal) move between steps, Home and End jump, Escape clears; the focused step is announced in a live region. A hidden table lists step, type, amount and running total.</li>
-      <li><b>Candlestick</b>: one tab stop. Left and Right move the crosshair, Home and End jump, Page Up and Page Down pan, + and - zoom, 0 resets, Escape clears; the readout above the chart shows open, high, low, close, change and volume and the focused candle is announced. Pan and zoom buttons are real buttons. The name is a summary (range, open, close, high, low, direction). A hidden table lists the candles in view.</li>
-      <li><b>Bullet</b>: Up and Down (Left and Right when vertical) step through rows; each row reads like "Revenue: 275 against a target of 250, 110% of target, target met, in the good range".</li>
-      <li><b>Radar</b>: Left and Right choose a series, Up and Down walk the axes and announce the value; legend chips are toggle buttons (<code>aria-pressed</code>). The summary names the highest and lowest axis of each series; a hidden table has every value.</li>
-      <li>Colour is never the only carrier: hollow and filled candles, hatched decreases, marker shapes, lightness-ranked bands, arrows in labels. Animation stops under <code>prefers-reduced-motion</code>. Every text (words in tooltips, legend, buttons, summaries) is an input with an English default, and <code>describe</code> replaces the summary builder.</li>
+      <li [tHtml]="'charts-extra.a11y.waterfall'"></li>
+      <li [tHtml]="'charts-extra.a11y.candlestick'"></li>
+      <li [tHtml]="'charts-extra.a11y.bullet'"></li>
+      <li [tHtml]="'charts-extra.a11y.radar'"></li>
+      <li [tHtml]="'charts-extra.a11y.colour'"></li>
     </ul>
   `,
   styles: `
@@ -151,11 +149,11 @@ export class ChartsExtraPage {
 
   protected stepText(): string {
     const s = this.step();
-    return s ? `${s.label} ${s.value}` : 'none';
+    return s ? `${s.label} ${s.value}` : '';
   }
   protected rangeText(): string {
     const r = this.range();
-    return r ? `${r.from} to ${r.to}` : 'all';
+    return r ? `${r.from} to ${r.to}` : '';
   }
 
   protected readonly money = (v: number): string => (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US') + 'k';

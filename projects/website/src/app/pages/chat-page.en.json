@@ -1,0 +1,46 @@
+{
+  "title": "Chat and AI messages",
+  "lead": "Six parts that build an assistant chat: a message thread, a prompt composer with attachments, a streaming Markdown message, a typing indicator, suggested prompts and source citations. They are independent, so use the whole set or only the part you need.",
+  "full": {
+    "title": "A full conversation with a streaming assistant",
+    "note": "Ask anything: the assistant is a script that streams one canned answer. Use Stop while it writes, or Regenerate afterwards."
+  },
+  "composer": {
+    "title": "Composer: attachments, limits and states",
+    "lastSend": "Last send: {{value}}. This one sends with Ctrl+Enter (Enter adds a line).",
+    "nothingYet": "nothing yet"
+  },
+  "ai": {
+    "title": "AI message: streaming, thinking, code and sources",
+    "restart": "Restart the stream",
+    "again": "Stream the answer again"
+  },
+  "typing": {
+    "title": "Typing indicator"
+  },
+  "suggest": {
+    "title": "Prompt suggestions",
+    "picked": "Picked: {{value}}",
+    "nothingYet": "nothing yet"
+  },
+  "cite": {
+    "title": "Citations: chips and list",
+    "lastActivated": "Last source activated: {{value}}. Hover or focus a chip to read its snippet; Escape closes it.",
+    "none": "none"
+  },
+  "thread": {
+    "title": "Roles, error state and 5,000 messages",
+    "load": "Load 5,000 messages",
+    "reset": "Reset",
+    "count": "{{count}} messages in the model; only the newest 100 are in the page, older ones load when you scroll up."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "thread": "The thread is a scrollable <code>role=\"log\"</code> region you can focus and scroll with the arrow keys. It does not announce itself; one separate polite live region reads a short summary (author and the first 200 characters) when a reply is complete, never chunk by chunk while it streams.",
+    "messages": "Messages are articles named by author and time; day dividers are separators. The jump to latest button, retry buttons and message actions are real buttons in the tab order.",
+    "composer": "The composer: Enter sends and Shift+Enter inserts a line (set <code>sendOn=\"mod-enter\"</code> for the opposite). Enter pressed to confirm an IME candidate never sends. Over the character limit the counter turns red, the box is marked invalid and a status message is spoken. Refused files show an alert with the reason.",
+    "suggestions": "Suggestions are one tab stop; arrow keys, Home and End move between them, Enter or Space picks. Citation chips are links (http and https only) or buttons; the snippet popover opens on hover and focus and closes with Escape, and an inline marker such as [1] moves focus to its chip.",
+    "typing": "The typing indicator is a status with screen-reader text and no motion when the visitor prefers reduced motion; the streaming cursor stops blinking too.",
+    "markdown": "Message Markdown is built as DOM nodes, never <code>innerHTML</code>: raw HTML stays visible as text and link addresses pass the same protocol allowlist as the Markdown editor."
+  }
+}

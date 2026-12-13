@@ -1,0 +1,76 @@
+{
+  "title": "WhatsApp template builder",
+  "lead": "Design a WhatsApp message template with variables, formatting and buttons, and see it in a phone-style preview as you type.",
+  "note": "<strong>This component only designs the template.</strong> It never sends a message, never calls the WhatsApp Business Platform or any Meta API, and uses no WhatsApp artwork. Creating the template, its review and approval, and sending messages are done through the official platform by your application. The exported JSON is a convenience that matches the documented shape at the time of writing: verify it against the current platform docs before use. The limits are defaults that may change: check the current WhatsApp Business Platform docs and override them with the <code>limits</code> input.",
+  "demos": {
+    "marketing": {
+      "title": "Marketing template with an image header and two buttons",
+      "valid": "Valid:"
+    },
+    "auth": "Authentication template with a copy-code button",
+    "utility": "Utility template with a URL variable button and named variables",
+    "readonly": "Read-only preview",
+    "export": {
+      "title": "Export panel",
+      "caption": "Create-template body for the marketing template above (verify before use)",
+      "copy": "Copy JSON",
+      "jsonLabel": "Template JSON"
+    }
+  },
+  "variables": {
+    "heading": "Variables",
+    "add": "<strong>Add variable</strong> inserts the next number (<code>{{1}}</code>, <code>{{2}}</code>) at the caret; in named mode it inserts <code>{{variable_1}}</code>, which you rename in the text.",
+    "rules": "Numbered rules: sequential from 1, not at the very start or end of the body, not directly next to each other, and every variable needs an example. Named variables use lowercase letters, digits and underscores, and are paired with the examples in order of first appearance.",
+    "preview": "The preview shows the examples in place of the variables, or the variables as written (Show variables / Show examples).",
+    "url": "A URL button may end with <code>{{1}}</code>; it then needs an example address."
+  },
+  "formatting": {
+    "heading": "Formatting",
+    "text": "The body supports the WhatsApp markup <code>*bold*</code>, <code>_italic_</code>, <code>~strike~</code> and triple-backtick monospace, with line breaks. Use the toolbar or <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>B</kbd>, <kbd>I</kbd>, <kbd>Shift</kbd>+<kbd>X</kbd> (strike) and <kbd>Shift</kbd>+<kbd>M</kbd> (monospace); the same action on an already wrapped selection removes the markers. The preview builds DOM nodes from a parsed tree, so pasted HTML or script stays plain text. The parser approximates the app: markers open after a space or punctuation and close before a non-letter, stay inside one line (monospace may span lines), and unmatched markers stay literal."
+  },
+  "limits": {
+    "heading": "Limits and rules",
+    "intro": "Only the rules in this list are enforced. Every one is a property of the <code>limits</code> input (any subset) and can be overridden. The defaults are written from memory of the public Cloud API documentation: defaults that may change, so check the current WhatsApp Business Platform docs.",
+    "key": "Key",
+    "default": "Default",
+    "rule": "Rule",
+    "name": "The name must use lowercase letters, numbers and underscores (and at most <code>nameMaxLength</code> characters). Counters under each field count characters, an emoji counting as one.",
+    "rules": {
+      "nameMaxLength": "Template name length.",
+      "headerTextMaxLength": "Header text length.",
+      "bodyMaxLength": "Body length.",
+      "footerMaxLength": "Footer length.",
+      "buttonTextMaxLength": "Button label length.",
+      "maxButtons": "Buttons in total.",
+      "maxQuickReplies": "Quick-reply buttons.",
+      "maxUrlButtons": "URL buttons.",
+      "maxPhoneButtons": "Phone buttons.",
+      "maxCopyCodeButtons": "Copy-code buttons.",
+      "maxHeaderVariables": "Different variables in the header text.",
+      "urlMaxLength": "Button address length.",
+      "phoneMaxLength": "Phone number length.",
+      "copyCodeMaxLength": "Copy-code example length.",
+      "groupQuickReplies": "Quick replies must be next to each other, not split by other buttons.",
+      "requireMediaExample": "A media header needs an example (a warning).",
+      "requireHttpsUrl": "Button addresses must use https.",
+      "allowFooterVariables": "When false, variables in the footer are an error."
+    }
+  },
+  "checks": {
+    "heading": "Checks",
+    "text": "Findings have a severity (error, warning, note) and are listed under the form. Each finding is a button that moves focus to the field it is about. A live region announces the summary, and <code>valid</code> (also the <code>validityChange</code> output) is true when no finding is an error. Messages are translatable through <code>labels.messages</code>, keyed by issue code."
+  },
+  "helpers": {
+    "heading": "Helpers",
+    "payload": "<code>tngWhatsappToCloudApiPayload(template, style)</code> returns the create-template body (components with HEADER, BODY, FOOTER and BUTTONS, with example fields). Authentication templates have a fixed format on the platform that this export does not model.",
+    "import": "<code>tngWhatsappFromPayload(payload)</code> is a best-effort import that returns the template, the variable style and a list of what it skipped; it never throws.",
+    "pure": "<code>tngWhatsappValidate</code>, <code>tngWhatsappParseFormatting</code>, <code>tngWhatsappVariables</code> and the other pure helpers are exported for use without the component."
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "fields": "Every field has a visible label; counters are linked with <code>aria-describedby</code>; invalid fields carry <code>aria-invalid</code>.",
+    "toolbar": "The formatting toolbar is a <code>toolbar</code> of labelled buttons. The emoji picker opens on the button, moves focus into the grid, supports the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd>, and <kbd>Esc</kbd> closes it and returns focus to its button.",
+    "preview": "The preview is decorative artwork around readable text: the phone frame is hidden from assistive technology, the message text is not. The preview toggles are buttons with <code>aria-pressed</code>.",
+    "narrow": "Below 760px of component width the preview stacks under the form. Every text is an input with an English default (<code>labels</code>)."
+  }
+}

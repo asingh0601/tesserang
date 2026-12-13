@@ -1,88 +1,88 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TngComment, TngCommentThread } from 'tesserang';
 import { TngCommentEditor, TngCommentSubmit, TngReaction, TngReactions } from 'tesserang/editors';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './comment-editor-page.en.json';
+
+registerEn('comment-editor', en);
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 @Component({
-  imports: [TngCommentEditor, TngReactions, TngCommentThread, DemoBlock],
+  imports: [TngCommentEditor, TngReactions, TngCommentThread, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Comment editor and reactions</h1>
-    <p class="lead">
-      <code>tng-comment-editor</code> is a compose box for comments: it grows with the text, suggests people after the at sign, takes attachments
-      (paste, drop or pick), formats with Markdown shortcuts and a safe preview, and sends with Ctrl or Cmd with Enter.
-      <code>tng-reactions</code> is the emoji bar for a message.
-    </p>
+    <h1>{{ 'comment-editor.title' | t }}</h1>
+    <p class="lead" [tHtml]="'comment-editor.lead'"></p>
 
-    <h2>Comment editor</h2>
-    <web-demo title="Mentions, attachments, preview and draft" [code]="basicCode" [ts]="basicTs">
+    <h2>{{ 'comment-editor.editor.heading' | t }}</h2>
+    <web-demo [title]="'comment-editor.editor.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
         <tng-comment-editor [suggestions]="people" field="name" draftKey="docs-demo-basic" [maxLength]="280" accept="image/*,.pdf,.txt" [maxFiles]="3" (submit)="last.set($event)" />
         @if (last(); as l) {
           <p class="muted">
-            Sent: <code>{{ l.text }}</code> · {{ l.mentions.length }} mention(s) ({{ mentionNames(l) }}) · {{ l.files.length }} file(s)
+            {{ 'comment-editor.editor.basic.sent' | t }} <code>{{ l.text }}</code> · {{ 'comment-editor.editor.basic.counts' | t: { mentions: l.mentions.length, names: mentionNames(l), files: l.files.length } }}
           </p>
         }
       </div>
     </web-demo>
 
-    <web-demo title="Under a comment thread" [code]="threadCode" [ts]="threadTs">
+    <web-demo [title]="'comment-editor.editor.thread.title' | t" [code]="threadCode" [ts]="threadTs">
       <div class="stack">
         <tng-comment-thread [(comments)]="comments" [readonly]="true" locale="en" [collapseAfter]="0" />
-        <tng-comment-editor [suggestions]="people" field="name" ariaLabel="Add a comment" placeholder="Reply to the team... Type at to mention" (submit)="add($event)" />
+        <tng-comment-editor [suggestions]="people" field="name" [ariaLabel]="'comment-editor.editor.thread.ariaLabel' | t" [placeholder]="'comment-editor.editor.thread.placeholder' | t" (submit)="add($event)" />
       </div>
     </web-demo>
 
-    <web-demo title="Edit an existing comment" [code]="editCode" [ts]="editTs">
+    <web-demo [title]="'comment-editor.editor.edit.title' | t" [code]="editCode" [ts]="editTs">
       <div class="stack">
         @if (!editing()) {
           <p class="bubble">{{ saved() }}</p>
-          <p><button type="button" class="linkbtn" (click)="editing.set(true)">Edit comment</button></p>
+          <p><button type="button" class="linkbtn" (click)="editing.set(true)">{{ 'comment-editor.editor.edit.button' | t }}</button></p>
         } @else {
           <tng-comment-editor [editText]="saved()" [suggestions]="people" field="name" (submit)="saved.set($event.text); editing.set(false)" (cancel)="editing.set(false)" />
         }
       </div>
     </web-demo>
 
-    <web-demo title="Async send with an error" [code]="handlerCode" [ts]="handlerTs">
+    <web-demo [title]="'comment-editor.editor.async.title' | t" [code]="handlerCode" [ts]="handlerTs">
       <div class="stack">
-        <label class="check"><input type="checkbox" [checked]="fail()" (change)="fail.set(!fail())" /> Make the server fail</label>
+        <label class="check"><input type="checkbox" [checked]="fail()" (change)="fail.set(!fail())" /> {{ 'comment-editor.editor.async.fail' | t }}</label>
         <tng-comment-editor [submitHandler]="send" />
-        <p class="muted">Sent so far: {{ sentCount() }}. On a failure the text stays and an error shows; while sending the box is busy.</p>
+        <p class="muted">{{ 'comment-editor.editor.async.status' | t: { count: sentCount() } }}</p>
       </div>
     </web-demo>
 
-    <h2>Reactions</h2>
-    <web-demo title="Toggle, picker and who reacted" [code]="rxCode" [ts]="rxTs">
+    <h2>{{ 'comment-editor.reactions.heading' | t }}</h2>
+    <web-demo [title]="'comment-editor.reactions.toggle.title' | t" [code]="rxCode" [ts]="rxTs">
       <div class="stack">
-        <label class="check"><input type="checkbox" [checked]="rxFail()" (change)="rxFail.set(!rxFail())" /> Make the server fail (changes are undone)</label>
-        <tng-reactions [(reactions)]="reactions" currentUserName="Priya Nair" [maxDistinct]="6" [reactHandler]="react" (reacted)="rxLast.set($event.emoji + ($event.added ? ' added' : ' removed'))" />
-        <p class="muted">Last change: {{ rxLast() }}. At most 6 different emojis.</p>
+        <label class="check"><input type="checkbox" [checked]="rxFail()" (change)="rxFail.set(!rxFail())" /> {{ 'comment-editor.reactions.toggle.fail' | t }}</label>
+        <tng-reactions [(reactions)]="reactions" currentUserName="Priya Nair" [maxDistinct]="6" [reactHandler]="react" (reacted)="rxLast.set($event)" />
+        <p class="muted">{{ 'comment-editor.reactions.toggle.status' | t: { change: rxText() } }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Read only" [code]="roCode" [ts]="roTs">
+    <web-demo [title]="'comment-editor.reactions.readOnly.title' | t" [code]="roCode" [ts]="roTs">
       <tng-reactions [reactions]="fixed" [readonly]="true" />
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'comment-editor.notes.heading' | t }}</h2>
     <ul>
-      <li>The text keeps Markdown syntax as typed; the preview is built from a parsed tree (no HTML, links and images pass a protocol allowlist). Store the text and render it with your own safe renderer.</li>
-      <li><code>submit</code> gives <code>{{ '{ text, mentions, files }' }}</code>. Mentions carry your own suggestion object, so you can read its id. Files are the real <code>File</code> objects: upload them yourself.</li>
-      <li>With <code>submitHandler</code> the editor waits for your promise, clears on success and keeps the text on failure. Without it, it emits <code>submit</code> and clears (turn off with <code>clearOnSubmit</code>).</li>
-      <li><code>draftKey</code> keeps unsent text in localStorage (with a memory copy when storage is blocked) and restores it. Sending or cancelling removes it.</li>
-      <li>The thread has no reply slot of its own: set it to <code>readonly</code> and put the editor below, or inside your own reply row, and add the comment you get from <code>submit</code>.</li>
-      <li>Reactions: <code>reactHandler</code> receives the emoji and whether it was added. The bar updates at once and restores that emoji if the handler throws; a chip is busy while its save runs.</li>
+      <li>{{ 'comment-editor.notes.markdown' | t }}</li>
+      <li [tHtml]="'comment-editor.notes.submit'"></li>
+      <li [tHtml]="'comment-editor.notes.handler'"></li>
+      <li [tHtml]="'comment-editor.notes.draft'"></li>
+      <li [tHtml]="'comment-editor.notes.thread'"></li>
+      <li [tHtml]="'comment-editor.notes.reactions'"></li>
     </ul>
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'comment-editor.accessibility.heading' | t }}</h2>
     <ul>
-      <li>The text box is a labelled combobox (mentions); the toolbar is a labelled toolbar; the preview toggle has <code>aria-pressed</code>.</li>
-      <li>Ctrl or Cmd with Enter sends, Escape cancels (it first closes an open suggestion list), Ctrl or Cmd with B, I and E format.</li>
-      <li>Character limit, draft restore, sending and file errors are announced through live regions; file errors use <code>role="alert"</code>.</li>
-      <li>Reaction chips are toggle buttons with <code>aria-pressed</code> and a full name ("thumbs up, 3, including you"). The picker is a grid: arrow keys, Home and End move, Enter or Space picks, Escape closes and focus returns to the add button.</li>
-      <li>Every text, including the live messages and file errors, is an input.</li>
+      <li [tHtml]="'comment-editor.accessibility.combobox'"></li>
+      <li>{{ 'comment-editor.accessibility.keys' | t }}</li>
+      <li [tHtml]="'comment-editor.accessibility.live'"></li>
+      <li [tHtml]="'comment-editor.accessibility.chips'"></li>
+      <li>{{ 'comment-editor.accessibility.texts' | t }}</li>
     </ul>
   `,
   styles: `
@@ -103,7 +103,8 @@ export class CommentEditorPage {
   protected readonly editing = signal(false);
   protected readonly saved = signal('Shipping the new grid on Friday. @Ben Ito can you review the **migration notes**?');
   protected readonly rxFail = signal(false);
-  protected readonly rxLast = signal('none');
+  private readonly site = inject(SiteI18n);
+  protected readonly rxLast = signal<{ emoji: string; added: boolean } | null>(null);
   private nextId = 10;
 
   protected readonly comments = signal<TngComment[]>([
@@ -123,7 +124,12 @@ export class CommentEditorPage {
   ];
 
   protected mentionNames(v: TngCommentSubmit): string {
-    return v.mentions.map((m) => m.label).join(', ') || 'none';
+    return v.mentions.map((m) => m.label).join(', ') || this.site.t('comment-editor.none');
+  }
+
+  protected rxText(): string {
+    const r = this.rxLast();
+    return r ? this.site.t(r.added ? 'comment-editor.reactions.toggle.added' : 'comment-editor.reactions.toggle.removed', { emoji: r.emoji }) : this.site.t('comment-editor.none');
   }
 
   protected add(v: TngCommentSubmit): void {

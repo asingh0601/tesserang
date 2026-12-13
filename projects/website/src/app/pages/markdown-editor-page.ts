@@ -2,6 +2,10 @@ import { Component, computed, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TngMarkdownEditor, TngMarkdownView, tngParseMarkdown } from 'tesserang/editors';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './markdown-editor-page.en.json';
+
+registerEn('markdown-editor', en);
 
 const SAMPLE = `# Release notes
 
@@ -35,57 +39,51 @@ const total = items.reduce((sum, i) => sum + i.price, 0);
 Raw HTML such as <b>this</b> stays visible as text.`;
 
 @Component({
-  imports: [TngMarkdownEditor, FormsModule, ReactiveFormsModule, DemoBlock],
+  imports: [TngMarkdownEditor, FormsModule, ReactiveFormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Markdown editor</h1>
-    <p class="lead">
-      A textarea with a formatting toolbar and a live preview. The preview is built from a parsed tree with
-      <code>createElement</code> and <code>textContent</code>, never <code>innerHTML</code>, so pasted or hostile Markdown cannot run code.
-      The value is the Markdown source and it works with <code>ngModel</code>, reactive forms and Signal Forms.
-    </p>
+    <h1>{{ 'markdown-editor.title' | t }}</h1>
+    <p class="lead" [tHtml]="'markdown-editor.lead'"></p>
 
-    <web-demo title="Split view with ngModel" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'markdown-editor.demos.split.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-markdown-editor label="Release notes" [(ngModel)]="text" [(view)]="view" minHeight="22rem" />
-      <p class="muted">{{ text().length }} characters of source.</p>
+      <p class="muted">{{ 'markdown-editor.demos.split.characters' | t: { count: text().length } }}</p>
     </web-demo>
 
-    <web-demo title="Reactive form with a limit" [code]="formCode" [ts]="formTs">
+    <web-demo [title]="'markdown-editor.demos.form.title' | t" [code]="formCode" [ts]="formTs">
       <tng-markdown-editor label="Comment" ariaLabel="Comment" [formControl]="comment" [maxLength]="280" minHeight="9rem" placeholder="Write a comment. **Markdown** works." [invalid]="comment.invalid && comment.touched" />
-      <p class="muted">{{ comment.invalid && comment.touched ? 'A comment is required.' : 'Required, up to 280 characters.' }}</p>
+      <p class="muted">{{ comment.invalid && comment.touched ? ('markdown-editor.demos.form.required' | t) : ('markdown-editor.demos.form.hint' | t) }}</p>
     </web-demo>
 
-    <web-demo title="Read only and disabled" [code]="roCode" [ts]="roTs">
+    <web-demo [title]="'markdown-editor.demos.readonly.title' | t" [code]="roCode" [ts]="roTs">
       <tng-markdown-editor label="Read only" [ngModel]="'**Locked** text with a [link](https://example.com).'" [readonly]="true" view="preview" minHeight="5rem" />
       <br />
       <tng-markdown-editor label="Disabled" [ngModel]="'Nothing can be changed.'" [disabled]="true" view="write" minHeight="5rem" [toolbar]="false" />
     </web-demo>
 
-    <web-demo title="The parser on its own" [code]="astCode" [ts]="astCode">
-      <p class="muted">
-        <code>tngParseMarkdown('# Hi **there**')</code> returns a typed tree you can render yourself or inspect:
-      </p>
+    <web-demo [title]="'markdown-editor.demos.parser.title' | t" [code]="astCode" [ts]="astCode">
+      <p class="muted" [tHtml]="'markdown-editor.demos.parser.intro'"></p>
       <pre class="out">{{ ast() }}</pre>
     </web-demo>
 
-    <h2>Keys and editing</h2>
+    <h2>{{ 'markdown-editor.keys.heading' | t }}</h2>
     <ul>
-      <li><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd> bold, <kbd>I</kbd> italic, <kbd>K</kbd> link. Undo and redo are the textarea's own (<kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd>); every toolbar action goes through the browser's editing command so it can be undone.</li>
-      <li><kbd>Enter</kbd> inside a list item or quote continues it (numbered lists count up, task items start unchecked); <kbd>Enter</kbd> on an empty item ends the list.</li>
-      <li><kbd>Tab</kbd> on a list item indents it and <kbd>Shift</kbd>+<kbd>Tab</kbd> outdents it. Anywhere else <kbd>Tab</kbd> moves focus on, so the editor is never a keyboard trap.</li>
-      <li>The toolbar is one tab stop; use the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> to move inside it.</li>
+      <li [tHtml]="'markdown-editor.keys.format'"></li>
+      <li [tHtml]="'markdown-editor.keys.enter'"></li>
+      <li [tHtml]="'markdown-editor.keys.tab'"></li>
+      <li [tHtml]="'markdown-editor.keys.toolbar'"></li>
     </ul>
 
-    <h2>What the preview allows</h2>
+    <h2>{{ 'markdown-editor.preview.heading' | t }}</h2>
     <ul>
-      <li>Headings (ATX and underlined), paragraphs, hard breaks, emphasis, strong, strikethrough, inline code, fenced and indented code (no highlighting), block quotes, nested bullet, numbered and task lists, tables with alignment, horizontal rules.</li>
-      <li>Links: <code>http</code>, <code>https</code>, <code>mailto</code>, <code>tel</code> and relative URLs only, with <code>rel="noopener noreferrer"</code>. Images: <code>https</code> and relative only. Anything else (<code>javascript:</code>, <code>data:</code>, <code>//host</code>, hidden characters in the scheme) is shown as plain text.</li>
-      <li>Raw HTML is never interpreted; it appears as text.</li>
+      <li>{{ 'markdown-editor.preview.blocks' | t }}</li>
+      <li [tHtml]="'markdown-editor.preview.links'"></li>
+      <li>{{ 'markdown-editor.preview.html' | t }}</li>
     </ul>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'markdown-editor.a11y.heading' | t }}</h2>
     <ul>
-      <li>The toolbar has <code>role="toolbar"</code> with a roving tab stop; every button has an accessible name (all texts come from the <code>labels</code> input). The Write, Split and Preview buttons are a group of toggle buttons (<code>aria-pressed</code>).</li>
-      <li>At 600px and below the split view stacks the textarea above the preview. The preview is a focusable region so it can be scrolled by keyboard.</li>
+      <li [tHtml]="'markdown-editor.a11y.toolbar'"></li>
+      <li>{{ 'markdown-editor.a11y.layout' | t }}</li>
     </ul>
   `,
   styles: `

@@ -3,29 +3,29 @@ import { Component, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TngAddress, TngAddressAutocomplete, TngAddressProvider, TngAddressSuggestion, TngCodeBlock, tngDemoAddressProvider } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './address-autocomplete-page.en.json';
+
+registerEn('address-autocomplete', en);
 
 const lines = (...l: string[]) => l.join('\n');
 
 @Component({
-  imports: [TngAddressAutocomplete, TngCodeBlock, FormsModule, ReactiveFormsModule, JsonPipe, DemoBlock],
+  imports: [TngAddressAutocomplete, TngCodeBlock, FormsModule, ReactiveFormsModule, JsonPipe, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Address autocomplete</h1>
-    <p class="lead">
-      A text box that suggests addresses from a lookup you provide. The library makes no network call and holds no keys: you pass a <code>provider</code> function that receives the text and an
-      <code>AbortSignal</code> and returns suggestions. It waits for a pause in typing, cancels superseded requests, ignores answers that arrive late, and hands out the structured address of the
-      suggestion that was picked.
-    </p>
+    <h1>{{ 'address-autocomplete.title' | t }}</h1>
+    <p class="lead" [tHtml]="'address-autocomplete.lead'"></p>
 
-    <web-demo title="Demo provider with ngModel" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'address-autocomplete.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
         <tng-address-autocomplete [provider]="demo" [(ngModel)]="text" (addressSelected)="selected.set($event)" fluid placeholder="Try baker, tokyo or 1600" ariaLabel="Address" />
-        <p class="muted">Text: <code>{{ text }}</code></p>
+        <p class="muted">{{ 'address-autocomplete.demos.basic.text' | t }} <code>{{ text }}</code></p>
         <pre class="out">{{ selected() | json }}</pre>
-        <p class="muted">The demo provider filters a fake list of twelve addresses after a short delay. Nothing leaves the browser.</p>
+        <p class="muted">{{ 'address-autocomplete.demos.basic.note' | t }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Reactive form, custom row template and validation" [code]="reactiveCode" [ts]="reactiveTs">
+    <web-demo [title]="'address-autocomplete.demos.reactive.title' | t" [code]="reactiveCode" [ts]="reactiveTs">
       <div class="stack">
         <tng-address-autocomplete [provider]="demo" [formControl]="street" [minChars]="2" [invalid]="street.touched && street.invalid" fluid placeholder="Start typing a street" ariaLabel="Delivery address" (addressSelected)="onPick($event)">
           <ng-template #item let-s>
@@ -34,52 +34,48 @@ const lines = (...l: string[]) => l.join('\n');
           </ng-template>
         </tng-address-autocomplete>
         @if (street.touched && street.invalid) {
-          <p class="err">Choose or type a delivery address.</p>
+          <p class="err">{{ 'address-autocomplete.demos.reactive.error' | t }}</p>
         }
         <div class="fields">
-          <label>City <input class="plain" [value]="picked()?.city ?? ''" readonly /></label>
-          <label>Postal code <input class="plain" [value]="picked()?.postalCode ?? ''" readonly /></label>
-          <label>Country <input class="plain" [value]="picked()?.country ?? ''" readonly /></label>
-          <label>Coordinates <input class="plain" [value]="coords()" readonly /></label>
+          <label>{{ 'address-autocomplete.demos.reactive.city' | t }} <input class="plain" [value]="picked()?.city ?? ''" readonly /></label>
+          <label>{{ 'address-autocomplete.demos.reactive.postalCode' | t }} <input class="plain" [value]="picked()?.postalCode ?? ''" readonly /></label>
+          <label>{{ 'address-autocomplete.demos.reactive.country' | t }} <input class="plain" [value]="picked()?.country ?? ''" readonly /></label>
+          <label>{{ 'address-autocomplete.demos.reactive.coordinates' | t }} <input class="plain" [value]="coords()" readonly /></label>
         </div>
       </div>
     </web-demo>
 
-    <web-demo title="Loading, empty and failing providers" [code]="statesCode">
+    <web-demo [title]="'address-autocomplete.demos.states.title' | t" [code]="statesCode">
       <div class="stack">
-        <label class="field">Slow provider (2 s) <tng-address-autocomplete [provider]="slow" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Slow provider" /></label>
-        <label class="field">Always empty <tng-address-autocomplete [provider]="empty" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Empty provider" /></label>
-        <label class="field">Always fails <tng-address-autocomplete [provider]="failing" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Failing provider" /></label>
-        <label class="field">Disabled <tng-address-autocomplete [provider]="demo" disabled fluid ariaLabel="Disabled" /></label>
-        <label class="field">Small <tng-address-autocomplete [provider]="demo" tngSize="small" fluid ariaLabel="Small" /></label>
-        <label class="field">Large <tng-address-autocomplete [provider]="demo" tngSize="large" fluid ariaLabel="Large" /></label>
+        <label class="field">{{ 'address-autocomplete.demos.states.slow' | t }} <tng-address-autocomplete [provider]="slow" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Slow provider" /></label>
+        <label class="field">{{ 'address-autocomplete.demos.states.empty' | t }} <tng-address-autocomplete [provider]="empty" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Empty provider" /></label>
+        <label class="field">{{ 'address-autocomplete.demos.states.failing' | t }} <tng-address-autocomplete [provider]="failing" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Failing provider" /></label>
+        <label class="field">{{ 'address-autocomplete.demos.states.disabled' | t }} <tng-address-autocomplete [provider]="demo" disabled fluid ariaLabel="Disabled" /></label>
+        <label class="field">{{ 'address-autocomplete.demos.states.small' | t }} <tng-address-autocomplete [provider]="demo" tngSize="small" fluid ariaLabel="Small" /></label>
+        <label class="field">{{ 'address-autocomplete.demos.states.large' | t }} <tng-address-autocomplete [provider]="demo" tngSize="large" fluid ariaLabel="Large" /></label>
       </div>
     </web-demo>
 
-    <h2>Writing a provider</h2>
-    <p>
-      A provider is <code>(query, signal) =&gt; Promise&lt;TngAddressSuggestion[]&gt;</code> (an Observable works too). Pass the signal to <code>fetch</code> so a superseded request is really cancelled; an
-      aborted request is never reported as an error. Each suggestion carries the structured address, which is what <code>addressSelected</code> emits. The recipes below are documentation only: keep
-      keys on your own server or restrict them by referrer, and read each provider's terms before you cache or store results.
-    </p>
-    <h3>Self-hosted Nominatim (OpenStreetMap)</h3>
+    <h2>{{ 'address-autocomplete.provider.heading' | t }}</h2>
+    <p [tHtml]="'address-autocomplete.provider.intro'"></p>
+    <h3>{{ 'address-autocomplete.provider.nominatim' | t }}</h3>
     <tng-code-block [code]="nominatimCode" language="ts" />
-    <h3>Mapbox Geocoding</h3>
+    <h3>{{ 'address-autocomplete.provider.mapbox' | t }}</h3>
     <tng-code-block [code]="mapboxCode" language="ts" />
-    <h3>Google Places (New) autocomplete through your own endpoint</h3>
+    <h3>{{ 'address-autocomplete.provider.google' | t }}</h3>
     <tng-code-block [code]="googleCode" language="ts" />
 
-    <h2>Notes</h2>
+    <h2>{{ 'address-autocomplete.notes.heading' | t }}</h2>
     <ul>
-      <li><code>debounce</code> (default 250 ms) and <code>minChars</code> (default 3) limit requests; <code>maxResults</code> trims the list. Every text (<code>emptyMessage</code>, <code>errorMessage</code>, <code>loadingMessage</code>, <code>resultsMessage</code>) is an input.</li>
-      <li>The model is the text in the box; picking a suggestion sets it to <code>address.formatted</code>. Typing again edits the text freely, so a user can always enter an address the provider does not know.</li>
-      <li><code>searchError</code> emits when the provider throws or rejects, so you can log it; the list then shows <code>errorMessage</code>.</li>
+      <li [tHtml]="'address-autocomplete.notes.limits'"></li>
+      <li [tHtml]="'address-autocomplete.notes.model'"></li>
+      <li [tHtml]="'address-autocomplete.notes.searchError'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'address-autocomplete.a11y.heading' | t }}</h2>
     <ul>
-      <li>The input is a combobox over a listbox (<code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code>, <code>aria-busy</code> while loading). A polite live region announces searching, the number of suggestions, the empty state and failures.</li>
-      <li><kbd>↓</kbd> <kbd>↑</kbd> move through the list (wrapping), <kbd>Enter</kbd> picks the highlighted suggestion, <kbd>Esc</kbd> closes the list, <kbd>Tab</kbd> leaves without picking. <kbd>↓</kbd> reopens the last results.</li>
+      <li [tHtml]="'address-autocomplete.a11y.combobox'"></li>
+      <li [tHtml]="'address-autocomplete.a11y.keys'"></li>
     </ul>
   `,
   styles: `

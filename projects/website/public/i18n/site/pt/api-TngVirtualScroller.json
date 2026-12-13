@@ -1,0 +1,1 @@
+{"inputs":{"items":"A lista completa de itens; apenas as linhas visíveis são renderizadas.","itemSize":"Altura de cada linha em pixels.","height":"Altura CSS da área de rolagem.","buffer":"Linhas extras renderizadas acima e abaixo das visíveis.","ariaLabel":"Nome acessível da lista rolável."}}

@@ -1,0 +1,32 @@
+{
+  "title": "Changelog",
+  "lead": "A release notes timeline: newest version first (semver, pre-releases handled), changes grouped by type with an icon and a text label, filter chips, search, collapsed older releases, links to a version, absolute and relative dates, and a NEW badge since the last version a user saw.",
+  "main": {
+    "title": "Release notes with filters, search and NEW badges",
+    "lastSeen": "Last seen version",
+    "nothingSeen": "Nothing seen"
+  },
+  "plain": {
+    "title": "Plain text only, no tools"
+  },
+  "empty": {
+    "title": "Empty and no-match states"
+  },
+  "sort": {
+    "title": "Sorting helper with odd versions"
+  },
+  "notes": {
+    "heading": "Notes",
+    "sort": "<code>tngChangelogSort</code> orders by semver: <code>1.10.0</code> after <code>1.9.0</code>, a pre-release before its release, numeric pre-release parts as numbers. Malformed versions are kept and listed last (newest date first); a missing or unreadable date is ignored.",
+    "lastSeen": "<code>lastSeen</code> is a version (<code>'2.3.0'</code>) or a date. A release is NEW when it is newer; releases with no usable version or date are never NEW.",
+    "markdown": "Change text is plain text by default. Set <code>markdown</code> to render bold, italic, code, links and lists through the safe renderer (raw HTML stays visible as text, links pass a protocol allowlist). Plain text is the safer choice for text you do not write yourself.",
+    "collapse": "The newest <code>collapseAfter</code> releases start open, older ones show a one-line summary. A search or filter opens every match. The URL hash opens and scrolls to a release.",
+    "dates": "Date-only strings such as <code>2026-03-04</code> are shown for that calendar day in every time zone. Copy link copies the page address plus the release id (<code>release-2-4-0</code>, set the prefix with <code>idPrefix</code>)."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "list": "Releases are an ordered list; each heading holds a button with <code>aria-expanded</code> that opens or closes it. Filter chips are toggle buttons with <code>aria-pressed</code>.",
+    "labels": "Change types always have a text label next to the icon, so colour is never the only signal. Result counts and copy results are announced politely.",
+    "search": "Search: type to filter, Escape clears. Every text is an input."
+  }
+}

@@ -1,0 +1,1 @@
+{"inputs":{"text":"El texto a mostrar.","query":"Qué resaltar: una cadena (separada por espacios en términos) o un array de términos.","caseSensitive":"Distingue por separado mayúsculas y minúsculas.","diacriticSensitive":"Trata las letras con acento como distintas de la letra sin acento."}}

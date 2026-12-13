@@ -1,0 +1,1 @@
+{"title":"Tombol pilih","lead":"Sebaris tombol toggle yang terikat ke satu nilai, atau ke array dengan multiple.","demos":{"single":"Tunggal","multiple":"Ganda","custom":"Item kustom dan opsi nonaktif"},"footer":"Output: changed, optionClicked. Template: <code>#item</code> dengan opsi sebagai implicit dan index."}

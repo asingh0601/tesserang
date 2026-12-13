@@ -1,0 +1,43 @@
+{
+  "title": "Scroll top",
+  "lead": "A round button that appears once the page is scrolled down and returns it to the top. It is fixed to a corner of the window and listens to the window scroll. Scroll this page to see it at the bottom right.",
+  "note": "Each demo below turns its own button on and the others off, because every <code>tng-scroll-top</code> sits in the same corner of the window. Scroll down the page after switching a demo on.",
+  "buttonOn": "Button on",
+  "turnOn": "Turn button on",
+  "usage": {
+    "title": "Usage",
+    "appears": "It appears after 300 px of scrolling."
+  },
+  "threshold": {
+    "heading": "Threshold",
+    "intro": "<code>threshold</code> is the scroll distance in pixels before the button shows (default 400). A small value shows it almost at once; a large one only on long pages.",
+    "title": "Show after 100, 600 or 1500 px",
+    "ariaLabel": "Threshold in pixels"
+  },
+  "behavior": {
+    "heading": "Smooth or instant scrolling",
+    "intro": "<code>behavior</code> is <code>smooth</code> (default) or <code>auto</code> (instant jump). When the visitor's system asks for reduced motion (<code>prefers-reduced-motion: reduce</code>) the button always jumps instantly, whatever you set.",
+    "title": "smooth and auto",
+    "ariaLabel": "Scroll behavior"
+  },
+  "position": {
+    "heading": "Position",
+    "intro": "<code>position</code> puts the button at the <code>end</code> (right in left-to-right text, the default) or the <code>start</code> of the window.",
+    "title": "start and end",
+    "ariaLabel": "Position"
+  },
+  "label": {
+    "heading": "Translated label",
+    "intro": "The button shows an arrow icon and has no visible text, so its accessible name comes from <code>ariaLabel</code> (default <em>Scroll to top</em>). Set it to the page language.",
+    "title": "Accessible label in another language",
+    "ariaLabel": "Label language",
+    "current": "Current label: {{label}}"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "native": "The control is a native <code>button</code>: Tab reaches it, Enter or Space scrolls to the top, and it has a visible focus ring.",
+    "dom": "It is only in the DOM while the page is scrolled past the threshold, so it never adds a stop at the top of the page.",
+    "motion": "With reduced motion requested the page jumps instead of animating, and the entrance animation is turned off."
+  },
+  "filler": "Spacer so this page is long enough to scroll with the demos closed."
+}

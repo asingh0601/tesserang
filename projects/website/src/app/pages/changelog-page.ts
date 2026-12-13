@@ -1,24 +1,25 @@
 import { Component, signal } from '@angular/core';
 import { TngChangelog, TngChangelogEntry, tngChangelogSort } from 'tesserang/editors';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './changelog-page.en.json';
+
+registerEn('changelog', en);
 
 const day = (offset: number) => new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);
 
 @Component({
-  imports: [TngChangelog, DemoBlock],
+  imports: [TngChangelog, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Changelog</h1>
-    <p class="lead">
-      A release notes timeline: newest version first (semver, pre-releases handled), changes grouped by type with an icon and a text label, filter chips,
-      search, collapsed older releases, links to a version, absolute and relative dates, and a NEW badge since the last version a user saw.
-    </p>
+    <h1>{{ 'changelog.title' | t }}</h1>
+    <p class="lead">{{ 'changelog.lead' | t }}</p>
 
-    <web-demo title="Release notes with filters, search and NEW badges" [code]="mainCode" [ts]="mainTs">
+    <web-demo [title]="'changelog.main.title' | t" [code]="mainCode" [ts]="mainTs">
       <div class="wide">
         <label class="field">
-          Last seen version
+          {{ 'changelog.main.lastSeen' | t }}
           <select [value]="seen()" (change)="seen.set(\$any(\$event.target).value)">
-            <option value="">Nothing seen</option>
+            <option value="">{{ 'changelog.main.nothingSeen' | t }}</option>
             <option value="2.2.0">2.2.0</option>
             <option value="2.3.0">2.3.0</option>
             <option value="3.0.0-rc.1">3.0.0-rc.1</option>
@@ -28,35 +29,35 @@ const day = (offset: number) => new Date(Date.now() - offset * 86400000).toISOSt
       </div>
     </web-demo>
 
-    <web-demo title="Plain text only, no tools" [code]="plainCode" [ts]="plainTs">
+    <web-demo [title]="'changelog.plain.title' | t" [code]="plainCode" [ts]="plainTs">
       <div class="wide">
         <tng-changelog [entries]="hostile" [searchable]="false" [filterable]="false" dateMode="absolute" locale="en" />
       </div>
     </web-demo>
 
-    <web-demo title="Empty and no-match states" [code]="emptyCode" [ts]="emptyTs">
+    <web-demo [title]="'changelog.empty.title' | t" [code]="emptyCode" [ts]="emptyTs">
       <div class="wide">
         <tng-changelog [entries]="[]" emptyLabel="Nothing has shipped yet. Check back soon." />
       </div>
     </web-demo>
 
-    <web-demo title="Sorting helper with odd versions" [code]="sortCode" [ts]="sortTs">
+    <web-demo [title]="'changelog.sort.title' | t" [code]="sortCode" [ts]="sortTs">
       <p class="mono">{{ sorted }}</p>
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'changelog.notes.heading' | t }}</h2>
     <ul>
-      <li><code>tngChangelogSort</code> orders by semver: <code>1.10.0</code> after <code>1.9.0</code>, a pre-release before its release, numeric pre-release parts as numbers. Malformed versions are kept and listed last (newest date first); a missing or unreadable date is ignored.</li>
-      <li><code>lastSeen</code> is a version (<code>'2.3.0'</code>) or a date. A release is NEW when it is newer; releases with no usable version or date are never NEW.</li>
-      <li>Change text is plain text by default. Set <code>markdown</code> to render bold, italic, code, links and lists through the safe renderer (raw HTML stays visible as text, links pass a protocol allowlist). Plain text is the safer choice for text you do not write yourself.</li>
-      <li>The newest <code>collapseAfter</code> releases start open, older ones show a one-line summary. A search or filter opens every match. The URL hash opens and scrolls to a release.</li>
-      <li>Date-only strings such as <code>2026-03-04</code> are shown for that calendar day in every time zone. Copy link copies the page address plus the release id (<code>release-2-4-0</code>, set the prefix with <code>idPrefix</code>).</li>
+      <li [tHtml]="'changelog.notes.sort'"></li>
+      <li [tHtml]="'changelog.notes.lastSeen'"></li>
+      <li [tHtml]="'changelog.notes.markdown'"></li>
+      <li [tHtml]="'changelog.notes.collapse'"></li>
+      <li [tHtml]="'changelog.notes.dates'"></li>
     </ul>
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'changelog.a11y.heading' | t }}</h2>
     <ul>
-      <li>Releases are an ordered list; each heading holds a button with <code>aria-expanded</code> that opens or closes it. Filter chips are toggle buttons with <code>aria-pressed</code>.</li>
-      <li>Change types always have a text label next to the icon, so colour is never the only signal. Result counts and copy results are announced politely.</li>
-      <li>Search: type to filter, Escape clears. Every text is an input.</li>
+      <li [tHtml]="'changelog.a11y.list'"></li>
+      <li>{{ 'changelog.a11y.labels' | t }}</li>
+      <li>{{ 'changelog.a11y.search' | t }}</li>
     </ul>
   `,
   styles: `

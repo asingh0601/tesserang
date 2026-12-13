@@ -1,0 +1,1 @@
+{"title":"선택 버튼","lead":"하나의 값에, 또는 multiple일 때 배열에 바인딩되는 토글 버튼 행.","demos":{"single":"단일","multiple":"다중","custom":"사용자 지정 항목과 비활성 옵션"},"footer":"출력: changed, optionClicked. 템플릿: 옵션을 암시적 값으로, 인덱스를 함께 제공하는 <code>#item</code>."}

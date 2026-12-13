@@ -2,48 +2,48 @@ import { Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TngPermGroup, TngPermImplied, TngPermissionTags, tngPermExpand } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './permission-tags-page.en.json';
+
+registerEn('permission-tags', en);
 
 @Component({
-  imports: [TngPermissionTags, ReactiveFormsModule, DemoBlock],
+  imports: [TngPermissionTags, ReactiveFormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Permission tags</h1>
-    <p class="lead">
-      Edit the permissions of a role as tags. Suggestions come in groups and can be searched; a permission can bring others with it
-      (granting <code>admin</code> shows what it implies as greyed tags), and removing a parent warns about what depends on it.
-      Wildcards such as <code>orders.*</code> work, and the value is a plain <code>string[]</code>.
-    </p>
+    <h1>{{ 'permission-tags.title' | t }}</h1>
+    <p class="lead" [tHtml]="'permission-tags.lead'"></p>
 
-    <web-demo title="Strict mode with groups and implied permissions" [code]="basicCode" [ts]="basicTs">
-      <tng-permission-tags [(value)]="role" [groups]="groups" [implied]="implied" mode="strict" ariaLabel="Role permissions" placeholder="Add a permission" />
-      <p class="muted">Granted explicitly: <code>{{ role().join(', ') || 'none' }}</code></p>
-      <p class="muted">Effective with implied: <code>{{ effective().join(', ') || 'none' }}</code></p>
+    <web-demo [title]="'permission-tags.basic.title' | t" [code]="basicCode" [ts]="basicTs">
+      <tng-permission-tags [(value)]="role" [groups]="groups" [implied]="implied" mode="strict" [ariaLabel]="'permission-tags.basic.label' | t" [placeholder]="'permission-tags.basic.placeholder' | t" />
+      <p class="muted" [tHtml]="'permission-tags.basic.granted'" [tHtmlParams]="{ value: role().join(', ') || ('permission-tags.none' | t) }"></p>
+      <p class="muted" [tHtml]="'permission-tags.basic.effective'" [tHtmlParams]="{ value: effective().join(', ') || ('permission-tags.none' | t) }"></p>
     </web-demo>
 
-    <web-demo title="Free text mode, a limit and a reactive form control" [code]="freeCode" [ts]="freeTs">
-      <tng-permission-tags [formControl]="scopes" [groups]="groups" mode="free" [max]="6" ariaLabel="API scopes" placeholder="Type a scope and press Enter" />
-      <p class="muted">Control value: <code>{{ scopes.value?.join(', ') }}</code></p>
+    <web-demo [title]="'permission-tags.free.title' | t" [code]="freeCode" [ts]="freeTs">
+      <tng-permission-tags [formControl]="scopes" [groups]="groups" mode="free" [max]="6" [ariaLabel]="'permission-tags.free.label' | t" [placeholder]="'permission-tags.free.placeholder' | t" />
+      <p class="muted" [tHtml]="'permission-tags.free.control'" [tHtmlParams]="{ value: scopes.value?.join(', ') ?? '' }"></p>
     </web-demo>
 
-    <web-demo title="Read only and disabled" [code]="readonlyCode">
-      <tng-permission-tags [value]="['orders.read', 'users.*']" [readonly]="true" ariaLabel="Granted" />
+    <web-demo [title]="'permission-tags.readonly.title' | t" [code]="readonlyCode">
+      <tng-permission-tags [value]="['orders.read', 'users.*']" [readonly]="true" [ariaLabel]="'permission-tags.readonly.granted' | t" />
       <br />
-      <tng-permission-tags [value]="['orders.read']" [disabled]="true" ariaLabel="Disabled" />
+      <tng-permission-tags [value]="['orders.read']" [disabled]="true" [ariaLabel]="'permission-tags.readonly.disabled' | t" />
     </web-demo>
 
-    <h2>How permissions resolve</h2>
+    <h2>{{ 'permission-tags.resolve.heading' | t }}</h2>
     <ul>
-      <li>A wildcard is a permission ending in <code>.*</code> (everything under that prefix, at any depth) or a lone <code>*</code>. In strict mode a wildcard is accepted when it covers at least one known permission.</li>
-      <li><code>tngPermExpand(value, implied)</code> returns the explicit permissions followed by the implied ones, plus which permission brought each in. It follows chains, treats a granted wildcard as holding everything under it (so it also triggers what those permissions imply), and ends cleanly on cycles such as <code>a -> b -> a</code>.</li>
-      <li>Implied tags are never part of the value: the control stores only what the user granted, so changing the implied map later changes the result without migrating data.</li>
-      <li>Removing a tag that other granted permissions depend on does not happen silently: a warning lists what would stop being granted, with Keep and Remove anyway.</li>
-      <li>Strict mode accepts only permissions in the groups or the implied map. Text with spaces or odd characters is refused in both modes. Pasting a list splits on commas, spaces and new lines.</li>
+      <li [tHtml]="'permission-tags.resolve.wildcard'"></li>
+      <li [tHtml]="'permission-tags.resolve.expand'"></li>
+      <li [tHtml]="'permission-tags.resolve.implied'"></li>
+      <li [tHtml]="'permission-tags.resolve.removing'"></li>
+      <li [tHtml]="'permission-tags.resolve.strict'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'permission-tags.a11y.heading' | t }}</h2>
     <ul>
-      <li>The text box is a combobox with a grouped listbox. Arrow Down opens it and moves through the options, Enter adds the highlighted option or the typed text, comma also adds, Escape closes the list and Backspace in an empty box removes the last tag (with the same warning).</li>
-      <li>Every tag has its own remove button named "Remove orders.read". Implied tags are marked in text for screen readers ("implied by admin"), refusals appear under the box and are announced, and adds and removals are announced in a polite live region.</li>
-      <li>The suggestion list opens in an overlay so a dialog or a scrolling parent does not clip it. Colours follow the theme tokens, including dark mode.</li>
+      <li [tHtml]="'permission-tags.a11y.combobox'"></li>
+      <li [tHtml]="'permission-tags.a11y.tags'"></li>
+      <li [tHtml]="'permission-tags.a11y.overlay'"></li>
     </ul>
   `,
   styles: `

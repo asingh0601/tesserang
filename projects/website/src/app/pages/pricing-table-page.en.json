@@ -1,0 +1,25 @@
+{
+  "title": "Pricing table",
+  "lead": "Plan cards with a monthly or yearly toggle, a highlighted plan and a feature list with check and cross marks. Plans keep the order you pass in, and the grid collapses to one column on a phone.",
+  "demos": {
+    "basic": {
+      "title": "Plans with a billing toggle",
+      "status": "Billing: <code>{{billing}}</code> · Selected: <code>{{selected}}</code>",
+      "none": "none"
+    },
+    "euro": {
+      "title": "Another currency and locale, no toggle"
+    }
+  },
+  "notes": {
+    "heading": "Notes",
+    "text": "Prices are formatted with <code>Intl.NumberFormat</code> from <code>currency</code> and <code>locale</code>. The monthly price is per month; the yearly price is the total for a year. A price of 0 shows the free label. The call to action of a disabled plan (for example the current one) is disabled."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "cards": "Each card is an <code>article</code> named by its plan name, and its button is described by that name too.",
+    "icons": "Check and cross icons are decorative; every feature carries hidden text \"Included\" or \"Not included\" (translatable inputs).",
+    "toggle": "The billing toggle is a radio group: arrows, Home and End move and select. The saving note is announced politely when yearly is chosen.",
+    "hint": "A feature <code>hint</code> is focusable and exposed as its accessible name and as a tooltip."
+  }
+}

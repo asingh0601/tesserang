@@ -1,0 +1,20 @@
+{
+  "title": "Menubar, tiered, context, mega and panel menus",
+  "lead": "Five ways to present the same <code>TngMenuItem</code> model (label, icon, disabled, separator, command, items). All are keyboard operable: arrows move, Right and Left open and close levels, Escape closes, Home and End jump.",
+  "menubar": "Menubar",
+  "tiered": "Tiered menu",
+  "context": "Context menu",
+  "mega": "Mega menu",
+  "megaVertical": "Mega menu, vertical",
+  "panel": "Panel menu",
+  "last": "Last: {{last}}",
+  "none": "none",
+  "openTiered": "Open tiered menu",
+  "rightClick": "Right-click (or long-press) here",
+  "aria": {
+    "main": "Main",
+    "context": "Context",
+    "products": "Products",
+    "navigation": "Navigation"
+  }
+}

@@ -6,6 +6,10 @@ import { TngCopyButton } from 'tesserang';
 import { importPathOf } from './selectors.generated';
 import { COMPONENTS, EXTRA_API_TAGS } from '../nav';
 import type { ApiEntry } from './api.generated';
+import { SiteTranslatePipe, SiteTranslateOrPipe, SiteHtml, registerEn } from './site-i18n';
+import en from './api-reference.en.json';
+
+registerEn('apiReference', en);
 import { SELECTOR_CLASSES } from './selectors.generated';
 
 interface ClassDoc {
@@ -17,14 +21,11 @@ interface ClassDoc {
 /** Full API reference of every component on the current page, read from the library source. */
 @Component({
   selector: 'web-api',
-  imports: [TngCopyButton],
+  imports: [TngCopyButton, SiteTranslatePipe, SiteTranslateOrPipe, SiteHtml],
   template: `
     @if (docs().length) {
-      <h2 id="api-reference">API reference</h2>
-      <p class="api__intro">
-        Generated from the library source, so it always matches the code. Every input is a signal input; two-way members work with
-        <code>[(name)]</code>.
-      </p>
+      <h2 id="api-reference">{{ 'apiReference.title' | t }}</h2>
+      <p class="api__intro" [tHtml]="'apiReference.intro'"></p>
       @for (d of docs(); track d.name) {
         <details class="api" open [id]="'api-' + d.name">
           <summary>
@@ -33,21 +34,21 @@ interface ClassDoc {
           </summary>
           <div class="api__importrow">
             <pre class="api__import"><code>import {{ '{' }} {{ d.name }} {{ '}' }} from '{{ importFrom(d.name) }}';</code></pre>
-            <tng-copy-button class="api__copy" variant="text" [value]="importLine(d.name)" label="Copy" ariaLabel="Copy import statement" />
+            <tng-copy-button class="api__copy" variant="text" [value]="importLine(d.name)" [label]="'apiReference.copy' | t" [ariaLabel]="'apiReference.copyAria' | t" />
           </div>
 
           @if (d.entry.inputs.length) {
-            <h4>Inputs</h4>
+            <h4>{{ 'apiReference.inputs' | t }}</h4>
             <div class="api__scroll">
               <table>
-                <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+                <thead><tr><th>{{ 'apiReference.th.name' | t }}</th><th>{{ 'apiReference.th.type' | t }}</th><th>{{ 'apiReference.th.default' | t }}</th><th>{{ 'apiReference.th.description' | t }}</th></tr></thead>
                 <tbody>
                   @for (r of d.entry.inputs; track r.name) {
                     <tr>
-                      <td><code>{{ r.name }}</code>@if (r.required) { <span class="api__req">required</span> }</td>
+                      <td><code>{{ r.name }}</code>@if (r.required) { <span class="api__req">{{ 'apiReference.required' | t }}</span> }</td>
                       <td><code class="api__type">{{ r.type }}</code></td>
                       <td>@if (r.default) { <code>{{ r.default }}</code> } @else { <span class="api__dash">-</span> }</td>
-                      <td>{{ r.description }}</td>
+                      <td>{{ r.description | tOr: 'api-' + d.name + '.inputs.' + r.name }}</td>
                     </tr>
                   }
                 </tbody>
@@ -56,17 +57,17 @@ interface ClassDoc {
           }
 
           @if (d.entry.models.length) {
-            <h4>Two-way bindings</h4>
+            <h4>{{ 'apiReference.twoWay' | t }}</h4>
             <div class="api__scroll">
               <table>
-                <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+                <thead><tr><th>{{ 'apiReference.th.name' | t }}</th><th>{{ 'apiReference.th.type' | t }}</th><th>{{ 'apiReference.th.default' | t }}</th><th>{{ 'apiReference.th.description' | t }}</th></tr></thead>
                 <tbody>
                   @for (r of d.entry.models; track r.name) {
                     <tr>
                       <td><code>[({{ r.name }})]</code></td>
                       <td><code class="api__type">{{ r.type }}</code></td>
                       <td>@if (r.default) { <code>{{ r.default }}</code> } @else { <span class="api__dash">-</span> }</td>
-                      <td>{{ r.description }}</td>
+                      <td>{{ r.description | tOr: 'api-' + d.name + '.models.' + r.name }}</td>
                     </tr>
                   }
                 </tbody>
@@ -75,16 +76,16 @@ interface ClassDoc {
           }
 
           @if (d.entry.templates.length) {
-            <h4>Template slots</h4>
+            <h4>{{ 'apiReference.slots' | t }}</h4>
             <div class="api__scroll">
               <table>
-                <thead><tr><th>Slot</th><th>Type</th><th>Description</th></tr></thead>
+                <thead><tr><th>{{ 'apiReference.th.slot' | t }}</th><th>{{ 'apiReference.th.type' | t }}</th><th>{{ 'apiReference.th.description' | t }}</th></tr></thead>
                 <tbody>
                   @for (r of d.entry.templates; track r.name) {
                     <tr>
                       <td><code>{{ r.name }}</code></td>
                       <td><code class="api__type">{{ r.type }}</code></td>
-                      <td>{{ r.description }}</td>
+                      <td>{{ r.description | tOr: 'api-' + d.name + '.templates.' + r.name }}</td>
                     </tr>
                   }
                 </tbody>
@@ -93,16 +94,16 @@ interface ClassDoc {
           }
 
           @if (d.entry.outputs.length) {
-            <h4>Outputs</h4>
+            <h4>{{ 'apiReference.outputs' | t }}</h4>
             <div class="api__scroll">
               <table>
-                <thead><tr><th>Name</th><th>Payload</th><th>Description</th></tr></thead>
+                <thead><tr><th>{{ 'apiReference.th.name' | t }}</th><th>{{ 'apiReference.th.payload' | t }}</th><th>{{ 'apiReference.th.description' | t }}</th></tr></thead>
                 <tbody>
                   @for (r of d.entry.outputs; track r.name) {
                     <tr>
                       <td><code>({{ r.name }})</code></td>
                       <td><code class="api__type">{{ r.type }}</code></td>
-                      <td>{{ r.description }}</td>
+                      <td>{{ r.description | tOr: 'api-' + d.name + '.outputs.' + r.name }}</td>
                     </tr>
                   }
                 </tbody>

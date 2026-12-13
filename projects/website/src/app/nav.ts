@@ -1,4 +1,30 @@
 import { TngNavItem } from 'tesserang';
+import { registerEn } from './shared/site-i18n';
+import en from './nav.en.json';
+
+registerEn('nav', en);
+
+const camelSlug = (s: string): string => {
+  const r = s.replace(/^\//, '').replace(/[-\s]+(.)/g, (_m, c: string) => c.toUpperCase());
+  return r.charAt(0).toLowerCase() + r.slice(1);
+};
+
+/** Translation key of a page's label (`nav.items.<page>.label`); '/' is `home`. */
+export const navLabelKey = (link: string): string => `nav.items.${link === '/' ? 'home' : camelSlug(link)}.label`;
+/** Translation key of a page's card description. */
+export const navDescKey = (link: string): string => `nav.items.${link === '/' ? 'home' : camelSlug(link)}.desc`;
+/** Translation key of a category heading; the English category name stays the id used for grouping and colours. */
+export const categoryKey = (category: string): string => `nav.categories.${camelSlug(category)}`;
+
+/** The sidebar items with label and category heading in the active language (the English label is added to the keywords so English search keeps working). */
+export function translateNav(items: TngNavItem[], t: (key: string) => string): TngNavItem[] {
+  return items.map((i) => ({
+    ...i,
+    label: i.link ? t(navLabelKey(i.link)) : i.label,
+    category: i.category ? t(categoryKey(i.category)) : i.category,
+    keywords: `${i.keywords ?? ''} ${i.label}`.trim(),
+  }));
+}
 
 export interface ComponentDoc {
   label: string;

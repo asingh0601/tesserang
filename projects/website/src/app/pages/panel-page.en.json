@@ -1,0 +1,24 @@
+{
+  "title": "Panel, splitter, scroll panel and toolbar",
+  "lead": "Containers for laying out a screen: a titled section, resizable panes, styled scrollbars and an action bar.",
+  "panel": {
+    "heading": "Panel",
+    "body": "Name, e-mail and billing details live here. Click the title or the arrow to collapse.",
+    "collapsed": "Collapsed: {{value}}"
+  },
+  "splitter": {
+    "heading": "Splitter",
+    "demo": "Horizontal and nested vertical",
+    "sizes": "Sizes after the last resize: {{value}}. Focus a gutter and use the arrow keys.",
+    "noneYet": "none yet"
+  },
+  "scroll": {
+    "heading": "Scroll panel",
+    "label": "Long text",
+    "line": "Line {{n}}: a long line that is wide enough to make this panel scroll sideways as well as down."
+  },
+  "toolbar": {
+    "heading": "Toolbar",
+    "label": "Document actions"
+  }
+}

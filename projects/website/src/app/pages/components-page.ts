@@ -1,38 +1,39 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TngIcon } from 'tesserang';
-import { CATEGORIES, COMPONENTS, CATEGORY_HUE } from '../nav';
+import { CATEGORIES, COMPONENTS, CATEGORY_HUE, categoryKey, navDescKey, navLabelKey } from '../nav';
+import { SiteI18n, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './components-page.en.json';
+
+registerEn('components', en);
 
 @Component({
-  imports: [RouterLink, TngIcon],
+  imports: [RouterLink, TngIcon, SiteTranslatePipe],
   template: `
-    <h1>Components</h1>
-    <p class="lead">
-      {{ total }} pages covering forms, data, overlays, navigation and display. Every component reads the same design tokens,
-      works in light and dark, and is keyboard operable.
-    </p>
+    <h1>{{ 'components.title' | t }}</h1>
+    <p class="lead">{{ 'components.lead' | t: { total: total } }}</p>
 
     <label class="find">
       <tng-icon name="search" />
       <input
         type="search"
-        placeholder="Search components, e.g. date, table, modal"
-        aria-label="Search components"
+        [placeholder]="'components.search.placeholder' | t"
+        [attr.aria-label]="'components.search.label' | t"
         [value]="query()"
         (input)="query.set($any($event.target).value)"
       />
       @if (query()) {
-        <span class="find__count">{{ count() }} found</span>
+        <span class="find__count">{{ 'components.search.found' | t: { count: count() } }}</span>
       }
     </label>
 
     @for (g of groups(); track g.name) {
-      <h2>{{ g.name }} <span class="count">{{ g.items.length }}</span></h2>
+      <h2>{{ categoryKey(g.name) | t }} <span class="count">{{ g.items.length }}</span></h2>
       <div class="cards">
         @for (c of g.items; track c.link) {
           <a class="card" [routerLink]="c.link" [style.--hue]="hue(g.name)">
-            <span class="card__title">{{ c.label }}</span>
-            <span class="card__desc">{{ c.desc }}</span>
+            <span class="card__title">{{ labelKey(c.link) | t }}</span>
+            <span class="card__desc">{{ descKey(c.link) | t }}</span>
             <span class="card__tags">
               @for (t of c.tags; track t) {
                 <code>{{ t }}</code>
@@ -42,7 +43,7 @@ import { CATEGORIES, COMPONENTS, CATEGORY_HUE } from '../nav';
         }
       </div>
     } @empty {
-      <p class="muted empty">No component matches “{{ query() }}”.</p>
+      <p class="muted empty">{{ 'components.search.none' | t: { query: query() } }}</p>
     }
   `,
   styles: `
@@ -75,6 +76,10 @@ import { CATEGORIES, COMPONENTS, CATEGORY_HUE } from '../nav';
   `,
 })
 export class ComponentsPage {
+  private readonly site = inject(SiteI18n);
+  protected readonly categoryKey = categoryKey;
+  protected readonly labelKey = navLabelKey;
+  protected readonly descKey = navDescKey;
   protected readonly total = COMPONENTS.length;
   protected hue(name: string): string {
     return CATEGORY_HUE[name] ?? '#0369a1';
@@ -84,7 +89,10 @@ export class ComponentsPage {
   protected readonly groups = computed(() => {
     const q = this.query().trim().toLowerCase();
     const match = (c: (typeof COMPONENTS)[number]) =>
-      !q || [c.label, c.desc, c.category, ...c.tags].some((s) => s.toLowerCase().includes(q));
+      !q ||
+      [c.label, c.desc, c.category, this.site.t(navLabelKey(c.link)), this.site.t(navDescKey(c.link)), this.site.t(categoryKey(c.category)), ...c.tags].some((s) =>
+        s.toLowerCase().includes(q),
+      );
     return CATEGORIES.map((name) => ({ name, items: COMPONENTS.filter((c) => c.category === name && match(c)) })).filter((g) => g.items.length);
   });
   protected readonly count = computed(() => this.groups().reduce((n, g) => n + g.items.length, 0));

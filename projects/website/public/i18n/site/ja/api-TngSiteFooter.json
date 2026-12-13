@@ -1,0 +1,1 @@
+{"inputs":{"columns":"リンクの列。","social":"ソーシャルネットワークのリンク。アクセシブルなラベル付きのアイコンとして表示されます。","copyright":"著作権表示の行。例: 「2026 Acme Inc. All rights reserved.」","ariaLabel":"フッターランドマークのアクセシブルな名前。","socialLabel":"ソーシャルリンクリストのアクセシブルな名前。","collapseBelow":"これを下回ると列がアコーディオンに折りたたまれる幅（ピクセル）。"}}

@@ -1,0 +1,1 @@
+{"inputs":{"shape":"プレースホルダーの形状: rectangle(既定)または circle。","animation":"読み込みアニメーション: pulse(既定)または none。","width":"任意の CSS 長さ。","height":"高さに指定する任意の CSS 長さ。","size":"円の場合: 直径。幅と高さを上書きします。","borderRadius":"CSS の角丸。形状の既定値を上書きします。"}}

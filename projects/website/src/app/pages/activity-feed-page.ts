@@ -1,38 +1,42 @@
 import { Component, signal } from '@angular/core';
 import { TngActivity, TngActivityFeed } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './activity-feed-page.en.json';
+
+registerEn('activity-feed', en);
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
 
 @Component({
-  imports: [TngActivityFeed, DemoBlock],
+  imports: [TngActivityFeed, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Activity feed</h1>
-    <p class="lead">A vertical history of who did what and when, grouped by day, with collapsible detail and a Show more limit.</p>
+    <h1>{{ 'activity-feed.title' | t }}</h1>
+    <p class="lead">{{ 'activity-feed.lead' | t }}</p>
 
-    <web-demo title="Grouped by day with a limit" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'activity-feed.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
         <div class="box"><tng-activity-feed [items]="items" [limit]="5" [(expanded)]="expanded" locale="en" /></div>
-        <p class="muted">Expanded: <code>{{ expanded() }}</code></p>
+        <p class="muted" [tHtml]="'activity-feed.basic.expanded'" [tHtmlParams]="{ value: expanded() ? 'true' : 'false' }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Flat list without day headings" [code]="flatCode">
+    <web-demo [title]="'activity-feed.flat.title' | t" [code]="flatCode">
       <div class="box"><tng-activity-feed [items]="items.slice(0, 3)" [groupByDay]="false" [limit]="0" label="Recent changes" /></div>
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'activity-feed.notes.heading' | t }}</h2>
     <ul>
-      <li>Each entry reads "actor action target" with a relative time; the tooltip and the <code>datetime</code> attribute carry the full date.</li>
-      <li><code>tone</code> colours the marker and <code>icon</code> sets its icon (a built in name or an icon font class).</li>
-      <li><code>detail</code> is plain text, hidden until Show details is pressed. It is never rendered as HTML.</li>
-      <li><code>limit</code> shows the newest entries first; <code>expanded</code> is two-way so you can control it. <code>limit="0"</code> shows everything.</li>
+      <li [tHtml]="'activity-feed.notes.entry'"></li>
+      <li [tHtml]="'activity-feed.notes.tone'"></li>
+      <li [tHtml]="'activity-feed.notes.detail'"></li>
+      <li [tHtml]="'activity-feed.notes.limit'"></li>
     </ul>
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'activity-feed.a11y.heading' | t }}</h2>
     <ul>
-      <li>Days are headings above ordered lists; markers are decorative, and the tone is never the only cue because the text states the action.</li>
-      <li>Show details and Show more are buttons with <code>aria-expanded</code>; Show details also sets <code>aria-controls</code> while open.</li>
-      <li>All labels (Today, Yesterday, Show more with a count placeholder) are inputs you can translate.</li>
+      <li>{{ 'activity-feed.a11y.days' | t }}</li>
+      <li [tHtml]="'activity-feed.a11y.buttons'"></li>
+      <li>{{ 'activity-feed.a11y.labels' | t }}</li>
     </ul>
   `,
   styles: `

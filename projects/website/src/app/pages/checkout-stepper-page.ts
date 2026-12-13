@@ -2,18 +2,18 @@ import { Component, computed, DestroyRef, inject, signal, viewChild } from '@ang
 import { FormsModule } from '@angular/forms';
 import { TngButton, TngCheckoutStep, TngCheckoutStepper, TngCheckoutSummary, TngQuantityStepper } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './checkout-stepper-page.en.json';
+
+registerEn('checkout-stepper', en);
 
 @Component({
-  imports: [TngCheckoutStepper, TngCheckoutStep, TngCheckoutSummary, TngQuantityStepper, TngButton, FormsModule, DemoBlock],
+  imports: [TngCheckoutStepper, TngCheckoutStep, TngCheckoutSummary, TngQuantityStepper, TngButton, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Checkout stepper</h1>
-    <p class="lead">
-      A multi step checkout (cart, address, shipping, payment, review) with per step validation, back and next buttons, status
-      icons and an order summary that is sticky beside the steps on wide screens and collapses above them on phones. Steps and
-      summary are templates; a step with <code>[valid]="false"</code> cannot be passed.
-    </p>
+    <h1>{{ 'checkout-stepper.title' | t }}</h1>
+    <p class="lead" [tHtml]="'checkout-stepper.lead'"></p>
 
-    <web-demo title="Five steps with gating and a summary" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'checkout-stepper.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
       <tng-checkout-stepper [(step)]="step" [summaryTotal]="total()" (complete)="placed.set(true)">
         <ng-template tngCheckoutStep="cart" label="Cart" description="Review items" [valid]="qty > 0">
@@ -56,17 +56,13 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Validation gating and step events</h2>
-    <p>
-      A step with <code>[valid]="false"</code> blocks Continue and every later header; going back is always allowed. A step the user
-      has left that became invalid again is marked <em>needs attention</em>. <code>(stepChange)</code> fires when the user changes
-      step, and <code>goTo(id)</code> jumps programmatically but still respects the gating.
-    </p>
-    <web-demo title="Gating, invalid state and step events" [code]="gateCode" [ts]="gateTs">
+    <h2>{{ 'checkout-stepper.gating.heading' | t }}</h2>
+    <p [tHtml]="'checkout-stepper.gating.intro'"></p>
+    <web-demo [title]="'checkout-stepper.gating.title' | t" [code]="gateCode" [ts]="gateTs">
       <div class="stack">
         <div class="row">
-          <button tng-button variant="outline" size="sm" (click)="gate()?.goTo('confirm')">Jump to Confirm</button>
-          <button tng-button variant="outline" size="sm" (click)="gate()?.goTo('email')">Jump to Email</button>
+          <button tng-button variant="outline" size="sm" (click)="gate()?.goTo('confirm')">{{ 'checkout-stepper.gating.jumpConfirm' | t }}</button>
+          <button tng-button variant="outline" size="sm" (click)="gate()?.goTo('email')">{{ 'checkout-stepper.gating.jumpEmail' | t }}</button>
         </div>
         <tng-checkout-stepper #g [step]="gateStep()" (stepChange)="onGateStep($event)">
           <ng-template tngCheckoutStep="email" label="Email" description="Where we write to" [valid]="emailOk()">
@@ -88,18 +84,14 @@ import { DemoBlock } from '../shared/demo-block';
             <p>{{ plan() }} plan for {{ email || 'no email yet' }}.</p>
           </ng-template>
         </tng-checkout-stepper>
-        <p class="log" aria-live="polite">stepChange: {{ gateLog() || 'nothing yet' }}</p>
-        <p class="note">Clear the email on the first step, continue is disabled; type one, go to Confirm, return and clear it again: Email shows the warning marker.</p>
+        <p class="log" aria-live="polite">{{ 'checkout-stepper.gating.stepChange' | t: { log: gateLog() || ('checkout-stepper.gating.nothingYet' | t) } }}</p>
+        <p class="note">{{ 'checkout-stepper.gating.note' | t }}</p>
       </div>
     </web-demo>
 
-    <h2>Busy state and a completed order</h2>
-    <p>
-      <code>complete</code> only fires from the last step while every step is valid. Set <code>busy</code> while the order is
-      sent: the buttons and headers are disabled until you clear it. After that the demo swaps the stepper for a read-only
-      confirmation.
-    </p>
-    <web-demo title="Placing the order (busy) and the completed state" [code]="busyCode" [ts]="busyTs">
+    <h2>{{ 'checkout-stepper.busy.heading' | t }}</h2>
+    <p [tHtml]="'checkout-stepper.busy.intro'"></p>
+    <web-demo [title]="'checkout-stepper.busy.title' | t" [code]="busyCode" [ts]="busyTs">
       <div class="stack">
         @if (!ordered()) {
           <tng-checkout-stepper [busy]="busy()" summaryTotal="$48.00" (complete)="place()" [labels]="{ complete: 'Pay $48.00' }">
@@ -120,24 +112,21 @@ import { DemoBlock } from '../shared/demo-block';
             </ng-template>
           </tng-checkout-stepper>
           @if (busy()) {
-            <p class="note" role="status">Sending the order, the stepper is locked for a moment...</p>
+            <p class="note" role="status">{{ 'checkout-stepper.busy.sending' | t }}</p>
           }
         } @else {
           <div class="done" role="status">
             <strong>Order #4821 confirmed</strong>
             <p>A receipt was sent to {{ name }}. Every step is complete and locked.</p>
-            <button tng-button variant="outline" size="sm" (click)="reset()">Start over</button>
+            <button tng-button variant="outline" size="sm" (click)="reset()">{{ 'checkout-stepper.busy.startOver' | t }}</button>
           </div>
         }
       </div>
     </web-demo>
 
-    <h2>Custom labels and an expanded summary</h2>
-    <p>
-      <code>labels</code> takes a partial object, so every text can be translated. <code>summaryExpanded</code> starts the phone
-      summary open; on wide screens the summary is always visible beside the steps. Resize the window below 48rem to see the toggle.
-    </p>
-    <web-demo title="Spanish labels and summaryExpanded" [code]="labelsCode" [ts]="labelsTs">
+    <h2>{{ 'checkout-stepper.labels.heading' | t }}</h2>
+    <p [tHtml]="'checkout-stepper.labels.intro'"></p>
+    <web-demo [title]="'checkout-stepper.labels.title' | t" [code]="labelsCode" [ts]="labelsTs">
       <div class="stack">
         <tng-checkout-stepper [labels]="es" summaryTotal="42,50 EUR" [summaryExpanded]="true">
           <ng-template tngCheckoutStep="envio" label="Envio" description="Direccion">
@@ -160,13 +149,13 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'checkout-stepper.a11y.heading' | t }}</h2>
     <ul>
-      <li>The step headers are buttons in an ordered list inside a <code>nav</code>; the current one has <code>aria-current="step"</code>, and a hidden text says <em>completed</em> or <em>needs attention</em>. Left, Right, Up, Down, Home and End move between enabled headers.</li>
-      <li>The next button is disabled and explained (<code>aria-describedby</code>) while the step is invalid. Later headers stay disabled until every step before them is valid; going back is always allowed.</li>
-      <li>After a step change focus moves to the step's heading and a live region announces <em>Step 2 of 5: Address</em>, so keyboard and screen reader users land in the new content.</li>
-      <li>Visited steps stay in the DOM (hidden), so typed values survive going back and forth.</li>
-      <li>Below 48rem of width the summary becomes a disclosure button (<code>aria-expanded</code>) with the total on it; below 40rem the header shows the current step name only. All texts come from <code>labels</code>.</li>
+      <li [tHtml]="'checkout-stepper.a11y.headers'"></li>
+      <li [tHtml]="'checkout-stepper.a11y.next'"></li>
+      <li [tHtml]="'checkout-stepper.a11y.focus'"></li>
+      <li [tHtml]="'checkout-stepper.a11y.dom'"></li>
+      <li [tHtml]="'checkout-stepper.a11y.responsive'"></li>
     </ul>
   `,
   styles: `

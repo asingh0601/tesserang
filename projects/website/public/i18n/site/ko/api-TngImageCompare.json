@@ -1,0 +1,1 @@
+{"inputs":{"before":"왼쪽(또는 위쪽)에 표시되는 이미지.","after":"슬라이더의 오른쪽 또는 아래쪽에 표시되는 이미지의 URL.","beforeAlt":"이전 이미지의 대체 텍스트.","afterAlt":"이후 이미지의 대체 텍스트.","label":"슬라이더 핸들의 접근성 이름.","orientation":"분할의 방향: horizontal(기본값) 또는 vertical.","step":"화살표 키를 한 번 누를 때 핸들이 이동하는 비율."},"models":{"position":"구분선 위치, 0에서 100까지."}}

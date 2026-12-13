@@ -1,0 +1,1 @@
+{"title":"API リファレンス","intro":"ライブラリのソースから生成されるため、常にコードと一致します。すべての入力はシグナル入力で、双方向のメンバーは <code>[(name)]</code> で動作します。","copy":"コピー","copyAria":"インポート文をコピー","inputs":"入力","twoWay":"双方向バインディング","slots":"テンプレートスロット","outputs":"出力","required":"必須","th":{"name":"名前","type":"タイプ","default":"既定","description":"説明","slot":"スロット","payload":"ペイロード"}}

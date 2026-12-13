@@ -1,0 +1,10 @@
+{
+  "title": "Components",
+  "lead": "{{total}} pages covering forms, data, overlays, navigation and display. Every component reads the same design tokens, works in light and dark, and is keyboard operable.",
+  "search": {
+    "placeholder": "Search components, e.g. date, table, modal",
+    "label": "Search components",
+    "found": "{{count}} found",
+    "none": "No component matches “{{query}}”."
+  }
+}

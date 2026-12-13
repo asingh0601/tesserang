@@ -1,0 +1,18 @@
+{
+  "title": "Input text",
+  "lead": "Styles a native input or textarea and keeps a filled state for floating labels.",
+  "demos": {
+    "basic": {
+      "title": "Basic",
+      "value": "Value: {{value}}",
+      "empty": "empty"
+    },
+    "sizes": "Sizes",
+    "states": "States",
+    "types": {
+      "title": "Field types and validation",
+      "note": "Use the right <code>type</code>, <code>autocomplete</code> and <code>inputmode</code> so phones show the matching keyboard and browsers can autofill. For a masked phone number with a country picker use the phone input."
+    },
+    "textarea": "Textarea"
+  }
+}

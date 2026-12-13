@@ -1,0 +1,1 @@
+{"inputs":{"legend":"Texto da legenda exibida na borda do fieldset.","toggleable":"Permite que o usuário recolha e expanda o conteúdo clicando na legenda."},"models":{"collapsed":"Flag bidirecional que é true enquanto o conteúdo está recolhido."},"outputs":{"toggled":"Dispara depois que o usuário expande ou recolhe a seção."}}

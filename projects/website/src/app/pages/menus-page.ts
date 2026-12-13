@@ -10,52 +10,53 @@ import {
   TngTieredMenu,
 } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './menus-page.en.json';
+
+registerEn('menus', en);
 
 @Component({
-  imports: [TngButton, TngMenubar, TngTieredMenu, TngContextMenu, TngMegaMenu, TngPanelMenu, DemoBlock],
+  imports: [TngButton, TngMenubar, TngTieredMenu, TngContextMenu, TngMegaMenu, TngPanelMenu, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Menubar, tiered, context, mega and panel menus</h1>
-    <p class="lead">
-      Five ways to present the same <code>TngMenuItem</code> model (label, icon, disabled, separator, command, items).
-      All are keyboard operable: arrows move, Right and Left open and close levels, Escape closes, Home and End jump.
-    </p>
+    <h1>{{ 'menus.title' | t }}</h1>
+    <p class="lead" [tHtml]="'menus.lead'"></p>
 
-    <h2>Menubar</h2>
-    <web-demo title="Menubar" [code]="menubarCode">
+    <h2>{{ 'menus.menubar' | t }}</h2>
+    <web-demo [title]="'menus.menubar' | t" [code]="menubarCode">
       <div class="full">
-        <tng-menubar [items]="items" ariaLabel="Main" (itemSelected)="last.set($event.label ?? '')">
+        <tng-menubar [items]="items" [ariaLabel]="'menus.aria.main' | t" (itemSelected)="last.set($event.label ?? '')">
           <strong tngMenubarStart>Acme</strong>
-          <span tngMenubarEnd class="muted">Last: {{ last() || 'none' }}</span>
+          <span tngMenubarEnd class="muted">{{ 'menus.last' | t: { last: last() || ('menus.none' | t) } }}</span>
         </tng-menubar>
       </div>
     </web-demo>
 
-    <h2>Tiered menu</h2>
-    <web-demo title="Tiered menu" [code]="tieredCode">
-      <button tng-button variant="outline" (click)="tm.toggle($event)">Open tiered menu</button>
+    <h2>{{ 'menus.tiered' | t }}</h2>
+    <web-demo [title]="'menus.tiered' | t" [code]="tieredCode">
+      <button tng-button variant="outline" (click)="tm.toggle($event)">{{ 'menus.openTiered' | t }}</button>
       <tng-tiered-menu #tm [popup]="true" [items]="items" />
     </web-demo>
 
-    <h2>Context menu</h2>
-    <web-demo title="Context menu" [code]="contextCode">
+    <h2>{{ 'menus.context' | t }}</h2>
+    <web-demo [title]="'menus.context' | t" [code]="contextCode">
       <div class="area">
-        Right-click (or long-press) here
-        <tng-context-menu [items]="items" ariaLabel="Context" />
+        {{ 'menus.rightClick' | t }}
+        <tng-context-menu [items]="items" [ariaLabel]="'menus.aria.context' | t" />
       </div>
     </web-demo>
 
-    <h2>Mega menu</h2>
-    <web-demo title="Mega menu" [code]="megaCode">
-      <div class="full"><tng-mega-menu [items]="mega" ariaLabel="Products" /></div>
+    <h2>{{ 'menus.mega' | t }}</h2>
+    <web-demo [title]="'menus.mega' | t" [code]="megaCode">
+      <div class="full"><tng-mega-menu [items]="mega" [ariaLabel]="'menus.aria.products' | t" /></div>
     </web-demo>
-    <web-demo title="Mega menu, vertical" [code]="megaVCode">
+    <web-demo [title]="'menus.megaVertical' | t" [code]="megaVCode">
       <div class="vwrap"><tng-mega-menu orientation="vertical" [items]="mega" /></div>
     </web-demo>
 
-    <h2>Panel menu</h2>
-    <web-demo title="Panel menu" [code]="panelCode">
+    <h2>{{ 'menus.panel' | t }}</h2>
+    <web-demo [title]="'menus.panel' | t" [code]="panelCode">
       <div class="narrow">
-        <tng-panel-menu [items]="items" [(expanded)]="open" ariaLabel="Navigation" />
+        <tng-panel-menu [items]="items" [(expanded)]="open" [ariaLabel]="'menus.aria.navigation' | t" />
       </div>
     </web-demo>
 

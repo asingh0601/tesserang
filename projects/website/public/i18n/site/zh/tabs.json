@@ -1,0 +1,1 @@
+{"title":"标签页与手风琴","lead":"两种每次只显示一个区块的方式。","tabs":{"heading":"标签页","basic":"基础"},"accordion":{"heading":"手风琴","single":"单选","multiple":"多选"},"outputs":"输出：tng-tabs 的 changed；tng-accordion 的 toggled。"}

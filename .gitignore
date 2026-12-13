@@ -48,3 +48,7 @@ Thumbs.db
 
 node_modules/
 /.angular
+
+# Working files of the translation passes (tools/rekey-translations.mjs); the result lives in projects/website/public/i18n/site and the *.en.json files
+/tools/i18n/*
+!/tools/i18n/*.md

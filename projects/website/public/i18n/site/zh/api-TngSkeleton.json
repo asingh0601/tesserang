@@ -1,0 +1,1 @@
+{"inputs":{"shape":"占位符的形状：rectangle（矩形，默认）或 circle（圆形）。","animation":"加载动画：pulse（脉冲，默认）或 none（无）。","width":"任意 CSS 长度值。","height":"高度的任意 CSS 长度值。","size":"用于圆形：直径，会覆盖宽度和高度。","borderRadius":"CSS 边框圆角；会覆盖形状的默认值。"}}

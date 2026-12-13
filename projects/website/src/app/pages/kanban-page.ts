@@ -1,6 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TngBadge, TngKanban, TngKanbanColumn, TngKanbanMove } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteI18n, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './kanban-page.en.json';
+
+registerEn('kanban', en);
 
 interface Task {
   id: number;
@@ -10,17 +14,13 @@ interface Task {
 }
 
 @Component({
-  imports: [TngKanban, TngBadge, DemoBlock],
+  imports: [TngKanban, TngBadge, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Kanban board</h1>
-    <p class="lead">
-      Columns of cards you move with the mouse, a finger or a pen, or with the keyboard alone. Bind
-      <code>[(columns)]</code> and render a card with a <code>#card</code> template; the board updates your array and emits
-      <code>cardMoved</code>.
-    </p>
+    <h1>{{ 'kanban.title' | t }}</h1>
+    <p class="lead" [tHtml]="'kanban.lead'"></p>
 
-    <web-demo title="Board with a card template" [code]="basicCode" [ts]="basicTs">
-      <tng-kanban [(columns)]="board" [cardId]="byId" (cardMoved)="log($event)">
+    <web-demo [title]="'kanban.basic.title' | t" [code]="basicCode" [ts]="basicTs">
+      <tng-kanban [(columns)]="board" [cardId]="byId" (cardMoved)="last.set($event)">
         <ng-template #card let-task>
           <div class="task">
             <strong>{{ task.title }}</strong>
@@ -31,16 +31,16 @@ interface Task {
           </div>
         </ng-template>
       </tng-kanban>
-      <p class="muted">Last move: {{ last() }}</p>
+      <p class="muted">{{ 'kanban.basic.lastMove' | t }} {{ lastText() }}</p>
     </web-demo>
 
-    <web-demo title="Work-in-progress limits, empty columns and add buttons" [code]="limitCode" [ts]="limitTs">
+    <web-demo [title]="'kanban.limit.title' | t" [code]="limitCode" [ts]="limitTs">
       <tng-kanban [(columns)]="limited" [cardId]="byId" [showAdd]="true" emptyText="Drop a card here" addLabel="New task" (cardAdd)="add($event.id)">
         <ng-template #card let-task>{{ task.title }}</ng-template>
       </tng-kanban>
     </web-demo>
 
-    <web-demo title="Custom column header and accent colours" [code]="headerCode" [ts]="headerTs">
+    <web-demo [title]="'kanban.header.title' | t" [code]="headerCode" [ts]="headerTs">
       <tng-kanban [(columns)]="coloured" [cardId]="byId">
         <ng-template #columnHeader let-col let-count="count">
           <span class="head"><i class="dot" [style.background]="col.color"></i>{{ col.title }} <small>({{ count }})</small></span>
@@ -48,26 +48,26 @@ interface Task {
         <ng-template #card let-task let-column="column">
           <div class="task">
             <strong>{{ task.title }}</strong>
-            <small>{{ task.who }} · in {{ column.title }}</small>
+            <small>{{ task.who }} · {{ 'kanban.header.in' | t }} {{ column.title }}</small>
           </div>
         </ng-template>
       </tng-kanban>
     </web-demo>
 
-    <web-demo title="Disabled" [code]="disabledCode">
+    <web-demo [title]="'kanban.disabled.title' | t" [code]="disabledCode">
       <tng-kanban [columns]="frozen" [cardId]="byId" [disabled]="true" ariaLabel="Read-only board">
         <ng-template #card let-task>{{ task.title }}</ng-template>
       </tng-kanban>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'kanban.a11y.heading' | t }}</h2>
     <ul>
-      <li>Only one card is a tab stop at a time (roving tabindex): Tab enters the board, the arrow keys move focus between cards (Up and Down inside a column, Left and Right to the neighbouring column).</li>
-      <li>Space or Enter picks a card up. Then Left and Right change column, Up and Down reorder, Space or Enter drops it, Escape or Tab cancels and returns it. The model changes only on drop.</li>
-      <li>A live region announces every step, for example <em>Moved Fix login to In progress, position 2 of 4</em>, and says when a column goes over its limit. Every text is an input, and <code>messages</code> replaces the spoken sentences.</li>
-      <li>Mouse and pen start a drag after 4 px of movement. On touch, press and hold a card for a moment to lift it; a quick swipe scrolls the board instead. The board scrolls by itself when you hold a card near an edge.</li>
-      <li>Buttons, links and form fields inside a card keep working and do not start a drag; add <code>data-tng-no-drag</code> to any other element that must not.</li>
-      <li>Below 40rem of board width the columns stack. Every colour comes from the <code>--tng-*</code> tokens, so dark mode follows the theme.</li>
+      <li>{{ 'kanban.a11y.tabStop' | t }}</li>
+      <li>{{ 'kanban.a11y.pickUp' | t }}</li>
+      <li [tHtml]="'kanban.a11y.liveRegion'"></li>
+      <li>{{ 'kanban.a11y.pointer' | t }}</li>
+      <li [tHtml]="'kanban.a11y.controls'"></li>
+      <li [tHtml]="'kanban.a11y.narrow'"></li>
     </ul>
   `,
   styles: `
@@ -84,7 +84,13 @@ interface Task {
 })
 export class KanbanPage {
   protected readonly byId = (t: Task) => t.id;
-  protected readonly last = signal('none yet');
+  private readonly site = inject(SiteI18n);
+  protected readonly last = signal<TngKanbanMove<Task> | null>(null);
+  protected lastText(): string {
+    const m = this.last();
+    if (!m) return this.site.t('kanban.basic.none');
+    return this.site.t('kanban.basic.moved', { title: m.card.title, from: m.from, fromIndex: m.fromIndex + 1, to: m.to, index: m.index + 1 });
+  }
 
   protected readonly board = signal<TngKanbanColumn<Task>[]>([
     {
@@ -141,10 +147,6 @@ export class KanbanPage {
   ];
 
   private nextId = 100;
-
-  protected log(m: TngKanbanMove<Task>): void {
-    this.last.set(`"${m.card.title}" from ${m.from} (${m.fromIndex + 1}) to ${m.to} (${m.index + 1})`);
-  }
 
   protected add(columnId: string | number): void {
     const id = ++this.nextId;

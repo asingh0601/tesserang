@@ -1,0 +1,25 @@
+{
+  "title": "Image, image compare, carousel and galleria",
+  "lead": "Four ways to show pictures. All are keyboard operable and touch friendly: swipe the carousel and galleria, drag the comparison handle. The demo photographs are real pictures served from the site.",
+  "image": {
+    "heading": "Image",
+    "title": "Image with preview",
+    "note": "The second image opens a viewer: zoom with the buttons, the wheel or + and -, rotate with R, drag to pan, Escape closes."
+  },
+  "compare": {
+    "heading": "Image compare",
+    "title": "Before and after",
+    "note": "Position: <code>{{position}}</code>. Focus the handle and use the arrow keys, Home and End."
+  },
+  "carousel": {
+    "heading": "Carousel",
+    "title": "Responsive items per view",
+    "autoTitle": "Autoplay, one item",
+    "autoNote": "Autoplay pauses on hover and focus and is off when the visitor prefers reduced motion."
+  },
+  "galleria": {
+    "heading": "Galleria",
+    "title": "Thumbnails, captions and full screen",
+    "sideTitle": "Thumbnails on the side"
+  }
+}

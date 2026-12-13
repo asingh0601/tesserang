@@ -1,35 +1,36 @@
 import { Component, signal } from '@angular/core';
 import { TngDock, TngDockItem, TngMenuItem, TngSpeedDial } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './dock-page.en.json';
+
+registerEn('dock', en);
 
 @Component({
-  imports: [TngDock, TngSpeedDial, DemoBlock],
+  imports: [TngDock, TngSpeedDial, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Dock and speed dial</h1>
-    <p class="lead">
-      A dock magnifies icons near the pointer; a speed dial fans a few actions out of one round button. Both take
-      <code>TngMenuItem</code>-style items (label, icon, disabled, command, url).
-    </p>
+    <h1>{{ 'dock.title' | t }}</h1>
+    <p class="lead" [tHtml]="'dock.lead'"></p>
 
-    <h2>Dock</h2>
-    <web-demo title="Dock" [code]="dockCode">
+    <h2>{{ 'dock.dock.heading' | t }}</h2>
+    <web-demo [title]="'dock.dock.demo' | t" [code]="dockCode">
       <div class="stage stage--dock">
         <tng-dock [items]="apps" ariaLabel="Applications" (itemSelected)="last.set($event.label ?? '')" />
-        <span class="muted">Last: {{ last() || 'none' }}</span>
+        <span class="muted">{{ 'dock.dock.last' | t: { value: last() || ('dock.dock.none' | t) } }}</span>
       </div>
     </web-demo>
-    <web-demo title="Dock on the left" [code]="dockLeftCode">
+    <web-demo [title]="'dock.dock.left' | t" [code]="dockLeftCode">
       <div class="stage stage--left"><tng-dock [items]="apps" position="left" [size]="40" [magnification]="1.5" /></div>
     </web-demo>
 
-    <h2>Speed dial</h2>
-    <web-demo title="Directions and types" [code]="dialCode">
+    <h2>{{ 'dock.dial.heading' | t }}</h2>
+    <web-demo [title]="'dock.dial.demo' | t" [code]="dialCode">
       <div class="dials">
-        <figure class="box box--up"><tng-speed-dial [items]="actions" direction="up" label="Up" /><figcaption>Linear, up</figcaption></figure>
-        <figure class="box box--right"><tng-speed-dial [items]="actions" direction="right" label="Right" /><figcaption>Linear, right</figcaption></figure>
-        <figure class="box box--up"><tng-speed-dial [items]="actions" type="semi-circle" direction="up" label="Semi circle" /><figcaption>Semi circle</figcaption></figure>
-        <figure class="box box--corner"><tng-speed-dial [items]="actions" type="quarter-circle" direction="up-right" label="Quarter circle" /><figcaption>Quarter circle</figcaption></figure>
-        <figure class="box box--mid"><tng-speed-dial [items]="actions" type="circle" label="Circle" /><figcaption>Circle</figcaption></figure>
+        <figure class="box box--up"><tng-speed-dial [items]="actions" direction="up" label="Up" /><figcaption>{{ 'dock.dial.linearUp' | t }}</figcaption></figure>
+        <figure class="box box--right"><tng-speed-dial [items]="actions" direction="right" label="Right" /><figcaption>{{ 'dock.dial.linearRight' | t }}</figcaption></figure>
+        <figure class="box box--up"><tng-speed-dial [items]="actions" type="semi-circle" direction="up" label="Semi circle" /><figcaption>{{ 'dock.dial.semiCircle' | t }}</figcaption></figure>
+        <figure class="box box--corner"><tng-speed-dial [items]="actions" type="quarter-circle" direction="up-right" label="Quarter circle" /><figcaption>{{ 'dock.dial.quarterCircle' | t }}</figcaption></figure>
+        <figure class="box box--mid"><tng-speed-dial [items]="actions" type="circle" label="Circle" /><figcaption>{{ 'dock.dial.circle' | t }}</figcaption></figure>
       </div>
     </web-demo>
 

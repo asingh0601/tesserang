@@ -1,58 +1,54 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TngCodeBlock } from 'tesserang';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './installation-page.en.json';
+
+registerEn('installation', en);
 
 @Component({
-  imports: [TngCodeBlock, RouterLink],
+  imports: [TngCodeBlock, RouterLink, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Installation</h1>
-    <p class="lead">Add Tesserang to an Angular 20, 21 or 22 app with one command, or by hand in three steps.</p>
+    <h1>{{ 'installation.title' | t }}</h1>
+    <p class="lead">{{ 'installation.lead' | t }}</p>
 
-    <h2>With ng add</h2>
-    <p>
-      The schematic installs the package, adds the stylesheet to <code>angular.json</code> and registers
-      <code>provideTesserang()</code> in your app config. Running it twice changes nothing.
-    </p>
+    <h2>{{ 'installation.ngAdd.heading' | t }}</h2>
+    <p [tHtml]="'installation.ngAdd.text'"></p>
     <tng-code-block [code]="ngAdd" language="bash" />
 
-    <p>Pass the options on the command line to skip the questions:</p>
+    <p>{{ 'installation.ngAdd.optionsIntro' | t }}</p>
     <tng-code-block [code]="ngAddOptions" language="bash" />
 
     <div class="scroll">
       <table>
-        <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+        <thead><tr><th>{{ 'installation.options.option' | t }}</th><th>{{ 'installation.options.whatItDoes' | t }}</th></tr></thead>
         <tbody>
-          <tr><td><code>--project</code></td><td>The application to set up (default: the first application in the workspace).</td></tr>
-          <tr><td><code>--brand</code></td><td>A hex colour such as <code>#7c3aed</code>, or <code>ocean</code>, <code>navy</code>, <code>slate</code>, <code>teal</code>, <code>forest</code>, <code>claret</code>.</td></tr>
-          <tr><td><code>--mode</code></td><td>Colour mode until the visitor chooses: <code>system</code> (default), <code>light</code> or <code>dark</code>.</td></tr>
-          <tr><td><code>--i18n</code></td><td>Sets up the built-in translation layer with English.</td></tr>
-          <tr><td><code>--font</code></td><td>Installs <code>&#64;fontsource-variable/inter</code> and uses it as the UI font.</td></tr>
-          <tr><td><code>--icons</code></td><td>Installs the separate <code>tesserang-icons</code> package (the optional TesseraNG icon pack, about 160 icons) and registers it with <code>provideTesseraIcons()</code>.</td></tr>
+          <tr><td><code>--project</code></td><td>{{ 'installation.options.project' | t }}</td></tr>
+          <tr><td><code>--brand</code></td><td [tHtml]="'installation.options.brand'"></td></tr>
+          <tr><td><code>--mode</code></td><td [tHtml]="'installation.options.mode'"></td></tr>
+          <tr><td><code>--i18n</code></td><td>{{ 'installation.options.i18n' | t }}</td></tr>
+          <tr><td><code>--font</code></td><td [tHtml]="'installation.options.font'"></td></tr>
+          <tr><td><code>--icons</code></td><td [tHtml]="'installation.options.icons'"></td></tr>
         </tbody>
       </table>
     </div>
 
-    <p>What it writes into your app config:</p>
+    <p>{{ 'installation.ngAdd.writes' | t }}</p>
     <tng-code-block [code]="appConfig" language="ts" />
 
-    <h2>By hand</h2>
+    <h2>{{ 'installation.manual.heading' | t }}</h2>
     <tng-code-block [code]="manualInstall" language="bash" />
-    <p>Add the stylesheet (design tokens and the styles directive-based controls need) to <code>styles</code> in <code>angular.json</code>:</p>
+    <p [tHtml]="'installation.manual.styles'"></p>
     <tng-code-block [code]="manualStyles" language="json" />
-    <p><code>provideTesserang()</code> is optional; without it the library works with the stylesheet defaults.</p>
+    <p [tHtml]="'installation.manual.optional'"></p>
 
-    <h2>provideTesserang options</h2>
-    <p>
-      The same options the schematic writes. A colour mode or brand colour that a visitor saved (with the colour mode switch or the theme
-      changer) always wins over the configured default.
-    </p>
+    <h2>{{ 'installation.provider.heading' | t }}</h2>
+    <p>{{ 'installation.provider.text' | t }}</p>
     <tng-code-block [code]="providerCode" language="ts" />
 
-    <h2>Export the design tokens</h2>
+    <h2>{{ 'installation.tokens.heading' | t }}</h2>
     <p>
-      The <a routerLink="/theming" fragment="export-title">theme designer</a> exports the tokens as W3C Design Tokens JSON, Tokens Studio / Figma
-      Variables JSON, CSS custom properties, SCSS variables or a Tailwind theme extension, for light and dark mode, with a copy and a download
-      button. The same exporter is available in code and from the command line:
+      {{ 'installation.tokens.before' | t }} <a routerLink="/theming" fragment="export-title">{{ 'installation.tokens.link' | t }}</a> {{ 'installation.tokens.after' | t }}
     </p>
     <tng-code-block [code]="tokenCode" language="ts" />
     <tng-code-block [code]="tokenCli" language="bash" />

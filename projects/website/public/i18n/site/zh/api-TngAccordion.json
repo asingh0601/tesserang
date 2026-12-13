@@ -1,0 +1,1 @@
+{"inputs":{"multiple":"允许同时展开多个面板。"},"models":{"value":"已展开面板的键。"},"outputs":{"toggled":"面板被切换时，发出面板键及其新的展开状态。"}}

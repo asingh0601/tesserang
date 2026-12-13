@@ -1,0 +1,31 @@
+{
+  "title": "Copy button",
+  "lead": "<code>tng-copy-button</code> copies text to the clipboard and tells the user it worked: the icon turns into a check mark, the label changes and a live region announces it. It uses <code>navigator.clipboard</code> and a hidden textarea where that is not allowed (plain HTTP pages, older browsers). This site's code listings, install notes and API import lines use it.",
+  "variants": {
+    "heading": "Variants",
+    "demo": "Icon button and text button",
+    "inline": "Next to the text it copies",
+    "copied": "Copied {{count}} characters"
+  },
+  "computed": {
+    "heading": "A value computed when it is pressed",
+    "intro": "Pass a function when the text is only known at click time (the current selection, a shareable URL, data fetched on demand). It may return a promise; if it throws or rejects the button shows the error state and emits <code>failed</code>.",
+    "demo": "Value function and failure",
+    "failed": "failed was emitted"
+  },
+  "i18n": {
+    "heading": "Translating and timing",
+    "demo": "Labels as inputs and a longer confirmation"
+  },
+  "styling": {
+    "heading": "Styling",
+    "intro": "The button reads <code>--tng-copy-fg</code>, <code>--tng-copy-bg</code>, <code>--tng-copy-border</code>, <code>--tng-copy-hover-bg</code>, <code>--tng-copy-hover-fg</code>, <code>--tng-copy-height</code>, <code>--tng-copy-radius</code> and <code>--tng-copy-font-size</code>. Set them on the element or on any parent. Colours follow the light and dark theme."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "button": "A real <code>button</code>: <kbd>Tab</kbd> focuses it with a visible ring, <kbd>Enter</kbd> and <kbd>Space</kbd> press it.",
+    "name": "The icon variant has no visible text, so the current label is its accessible name and tooltip. The text variant uses its visible label; give <code>ariaLabel</code> a longer name when several buttons say \"Copy\" on one page.",
+    "live": "The result is announced through a polite live region (the confirmation label, or the error label) and cleared when the button returns to idle after <code>timeout</code> ms.",
+    "colour": "Colour is not the only signal: the icon and the label change as well."
+  }
+}

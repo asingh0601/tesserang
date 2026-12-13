@@ -1,0 +1,34 @@
+{
+  "title": "Cron builder",
+  "lead": "Edit a cron expression field by field or pick a preset. The builder explains it in plain English, flags mistakes without throwing, and lists the next run times in the time zone you choose. Bind the expression with <code>[(value)]</code>, <code>ngModel</code> or a form control.",
+  "demos": {
+    "basic": "Five fields with presets and next runs",
+    "seconds": "Six fields with seconds, bound with ngModel",
+    "spanish": "Translated texts, no time zone list, no run list",
+    "helpers": "The helpers on their own"
+  },
+  "value": "Value:",
+  "inZone": "in",
+  "model": "Model:",
+  "expression": "Expression",
+  "probe": {
+    "invalid": "Invalid: {{error}}",
+    "result": "{{description}}. Next (UTC): {{runs}}"
+  },
+  "syntax": {
+    "heading": "Syntax",
+    "fields": "Five fields: minute, hour, day of month, month, day of week. With <code>seconds</code>, a sixth field comes first.",
+    "accepts": "Each field accepts <code>*</code>, a value, a list (<code>1,15</code>), a range (<code>9-17</code>), a step (<code>*/5</code>, <code>10-40/10</code>, <code>5/15</code>), and names for months and weekdays (<code>JAN</code>, <code>MON-FRI</code>). Day of week 7 means Sunday.",
+    "shortcuts": "Shortcuts <code>@hourly</code>, <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code> and <code>@yearly</code> expand to the five-field form.",
+    "dayRule": "When both day of month and day of week are restricted, a day matches if either does (the classic cron rule). Names such as <code>L</code>, <code>W</code> and <code>#</code> are not supported and are reported as errors."
+  },
+  "nextRuns": {
+    "heading": "How the next runs are computed",
+    "body": "The search walks the wall clock of the chosen zone and uses only <code>Intl.DateTimeFormat</code> to translate wall time to an instant. A time that does not exist because clocks jump forward is skipped. A time that happens twice when clocks fall back fires once, at its first occurrence. A rule that never fires, such as the 31st of February, gives an empty list."
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "fields": "Every field is a labelled text input with its range as a described-by hint; an invalid field gets <code>aria-invalid</code> and the message appears in a live region with <code>role=\"alert\"</code>.",
+    "description": "The description updates in a polite live region. All inputs are reachable by Tab and the layout folds to two columns at phone width."
+  }
+}

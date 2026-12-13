@@ -1,0 +1,1 @@
+{"inputs":{"scrollTop":"页面滚动超过 `scrollTopThreshold` 后，在外壳的每个页面上显示“回到顶部”按钮。","scrollTopThreshold":"出现“回到顶部”按钮之前滚动的像素数。","scrollTopLabel":"返回顶部按钮的无障碍名称。"}}

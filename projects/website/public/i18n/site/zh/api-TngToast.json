@@ -1,0 +1,1 @@
+{"inputs":{"position":"toast 出现的屏幕角落或边缘。","label":"通知区域的无障碍名称。","closeLabel":"每个 toast 上关闭按钮的无障碍名称。","max":"同时显示的 toast 最大数量（保留最新的）。默认为 6。"}}

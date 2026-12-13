@@ -1,0 +1,1 @@
+{"title":"步骤条","lead":"分步流程。步骤是子元素；当前步骤会显示其内容。","horizontal":"水平","vertical":"垂直，线性","methods":"步骤条方法：next()、prev()。输出：changed。"}

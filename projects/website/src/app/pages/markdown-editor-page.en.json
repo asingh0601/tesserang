@@ -1,0 +1,40 @@
+{
+  "title": "Markdown editor",
+  "lead": "A textarea with a formatting toolbar and a live preview. The preview is built from a parsed tree with <code>createElement</code> and <code>textContent</code>, never <code>innerHTML</code>, so pasted or hostile Markdown cannot run code. The value is the Markdown source and it works with <code>ngModel</code>, reactive forms and Signal Forms.",
+  "demos": {
+    "split": {
+      "title": "Split view with ngModel",
+      "characters": "{{count}} characters of source."
+    },
+    "form": {
+      "title": "Reactive form with a limit",
+      "required": "A comment is required.",
+      "hint": "Required, up to 280 characters."
+    },
+    "readonly": {
+      "title": "Read only and disabled"
+    },
+    "parser": {
+      "title": "The parser on its own",
+      "intro": "<code>tngParseMarkdown('# Hi **there**')</code> returns a typed tree you can render yourself or inspect:"
+    }
+  },
+  "keys": {
+    "heading": "Keys and editing",
+    "format": "<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd> bold, <kbd>I</kbd> italic, <kbd>K</kbd> link. Undo and redo are the textarea's own (<kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd>); every toolbar action goes through the browser's editing command so it can be undone.",
+    "enter": "<kbd>Enter</kbd> inside a list item or quote continues it (numbered lists count up, task items start unchecked); <kbd>Enter</kbd> on an empty item ends the list.",
+    "tab": "<kbd>Tab</kbd> on a list item indents it and <kbd>Shift</kbd>+<kbd>Tab</kbd> outdents it. Anywhere else <kbd>Tab</kbd> moves focus on, so the editor is never a keyboard trap.",
+    "toolbar": "The toolbar is one tab stop; use the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> to move inside it."
+  },
+  "preview": {
+    "heading": "What the preview allows",
+    "blocks": "Headings (ATX and underlined), paragraphs, hard breaks, emphasis, strong, strikethrough, inline code, fenced and indented code (no highlighting), block quotes, nested bullet, numbered and task lists, tables with alignment, horizontal rules.",
+    "links": "Links: <code>http</code>, <code>https</code>, <code>mailto</code>, <code>tel</code> and relative URLs only, with <code>rel=\"noopener noreferrer\"</code>. Images: <code>https</code> and relative only. Anything else (<code>javascript:</code>, <code>data:</code>, <code>//host</code>, hidden characters in the scheme) is shown as plain text.",
+    "html": "Raw HTML is never interpreted; it appears as text."
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "toolbar": "The toolbar has <code>role=\"toolbar\"</code> with a roving tab stop; every button has an accessible name (all texts come from the <code>labels</code> input). The Write, Split and Preview buttons are a group of toggle buttons (<code>aria-pressed</code>).",
+    "layout": "At 600px and below the split view stacks the textarea above the preview. The preview is a focusable region so it can be scrolled by keyboard."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Product tour",
+  "lead": "Dim the page, cut a spotlight around one element at a time and explain it in a small card. Steps point at real elements by CSS selector or element reference.",
+  "basic": {
+    "title": "A tour over a toolbar",
+    "start": "Start the tour",
+    "finished": "Finished the tour",
+    "skipped": "Skipped on step {{n}}"
+  },
+  "steps": {
+    "welcome": {
+      "title": "Welcome",
+      "content": "A short tour of the main controls. Use the arrow keys or the buttons."
+    },
+    "create": {
+      "title": "Create a project",
+      "content": "Start here to add a project to your workspace."
+    },
+    "search": {
+      "title": "Find anything",
+      "content": "Search projects, tasks and people from one place."
+    },
+    "board": {
+      "title": "Your board",
+      "content": "Cards move between columns as work progresses."
+    },
+    "profile": {
+      "title": "Your profile",
+      "content": "Change your name, theme and notifications.",
+      "next": "Got it"
+    }
+  },
+  "options": {
+    "title": "Missing targets, mask click and blocked interaction",
+    "skip": "Skip missing targets",
+    "missing": {
+      "title": "Never shown",
+      "content": "This target is not on the page, so the step is skipped."
+    },
+    "block": {
+      "title": "Look but do not touch",
+      "content": "Clicks on the highlighted button are blocked during this step."
+    },
+    "alsoMissing": {
+      "title": "Skipped too",
+      "content": "Another missing element."
+    },
+    "done": {
+      "title": "All done",
+      "content": "Click the dimmed page to close the tour at any time."
+    }
+  },
+  "stepsDoc": {
+    "heading": "Steps",
+    "text": "Each step has a <code>target</code> (selector or element), a <code>title</code> and <code>content</code>. Leave the target out to show a centred card, for instance for a welcome or a closing message. <code>placement</code> is a preference: the card flips to the opposite side, or is centred, when there is no room."
+  },
+  "a11y": {
+    "heading": "Keyboard and accessibility",
+    "dialog": "The card is a <code>dialog</code> named by its title and described by its text; focus moves into it and goes back to the button that started the tour.",
+    "keys": "Right or Down arrow goes forward, Left or Up arrow goes back (when focus is in the card), Escape closes the tour.",
+    "tab": "Tab stays inside the card. A visually hidden live region announces \"Step n of total\" with the title on every step.",
+    "motion": "The tour repositions on scroll and resize. The spotlight transitions and the card pop-in are turned off when the system asks for reduced motion."
+  }
+}

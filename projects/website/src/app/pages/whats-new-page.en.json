@@ -1,0 +1,32 @@
+{
+  "title": "What's new",
+  "lead": "A changelog popup. It lists release notes, remembers which ones the visitor has seen and puts an unseen count on its trigger button. Demos save under their own <code>docs-demo-*</code> keys.",
+  "trigger": {
+    "heading": "Trigger and popover",
+    "intro": "The trigger shows the number of unseen entries. Closing the popover (or <em>Mark all as read</em>) marks them seen; the choice is kept in <code>localStorage</code>.",
+    "demo": "Trigger with unseen badge",
+    "makeUnseen": "Make all unseen again",
+    "marked": "Marked seen: {{ids}}"
+  },
+  "onlyUnseen": {
+    "heading": "Only unseen entries",
+    "intro": "With <code>onlyUnseen</code> the list holds just what is new to this visitor, and an empty state once everything is read."
+  },
+  "dialog": {
+    "heading": "Without a trigger: open it yourself",
+    "intro": "Set <code>showTrigger</code> to false and bind <code>[(open)]</code>; the list then opens in a dialog, for example from a menu item or after an update.",
+    "demo": "Dialog mode",
+    "button": "Release notes"
+  },
+  "i18n": {
+    "heading": "Translating and formatting",
+    "intro": "Every text is an input (<code>title</code>, <code>markAllLabel</code>, <code>emptyLabel</code>, <code>linkLabel</code>, <code>tagLabels</code> and more), and <code>locale</code> sets the date format. Entry text is rendered as plain text, links are limited to http, https, mailto, tel and relative addresses, and an entry can carry an <code>image</code> with <code>imageAlt</code>."
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "trigger": "The trigger is a button with <code>aria-haspopup=\"dialog\"</code> and <code>aria-expanded</code>; its name includes the unseen count (\"What's new, 2 unread\"), the visible badge is hidden from assistive technology.",
+    "list": "The list is a named, focusable scroll region so keyboard users can scroll it with the arrow keys; unseen entries carry a visually hidden \"Unread\".",
+    "escape": "<kbd>Escape</kbd> closes the popover or dialog and focus returns to the trigger (or whatever opened the dialog). The dialog traps focus.",
+    "narrow": "On narrow screens the trigger shows only the bell and badge, and the popover fits the viewport width."
+  }
+}

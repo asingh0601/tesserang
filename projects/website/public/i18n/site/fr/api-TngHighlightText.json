@@ -1,0 +1,1 @@
+{"inputs":{"text":"Le texte à afficher.","query":"Ce qu'il faut mettre en évidence : une chaîne (découpée en termes aux espaces) ou un tableau de termes.","caseSensitive":"Distingue les majuscules et les minuscules.","diacriticSensitive":"Considère les lettres accentuées comme différentes de la lettre simple."}}

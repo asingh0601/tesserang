@@ -2,45 +2,40 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngButton, TngScrollTop, TngSelectButton } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './scroll-top-page.en.json';
+
+registerEn('scroll-top', en);
 
 type Demo = 'basic' | 'threshold' | 'behavior' | 'position' | 'label';
 
 @Component({
-  imports: [TngScrollTop, TngButton, TngSelectButton, FormsModule, DemoBlock],
+  imports: [TngScrollTop, TngButton, TngSelectButton, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Scroll top</h1>
-    <p class="lead">
-      A round button that appears once the page is scrolled down and returns it to the top. It is fixed to a corner of the
-      window and listens to the window scroll. Scroll this page to see it at the bottom right.
-    </p>
+    <h1>{{ 'scroll-top.title' | t }}</h1>
+    <p class="lead">{{ 'scroll-top.lead' | t }}</p>
 
-    <p class="note">
-      Each demo below turns its own button on and the others off, because every <code>tng-scroll-top</code> sits in the same
-      corner of the window. Scroll down the page after switching a demo on.
-    </p>
+    <p class="note" [tHtml]="'scroll-top.note'"></p>
 
-    <web-demo title="Usage" [code]="code" [ts]="ts">
+    <web-demo [title]="'scroll-top.usage.title' | t" [code]="code" [ts]="ts">
       <div class="bar">
         <button tng-button [variant]="active() === 'basic' ? 'solid' : 'outline'" size="sm" [attr.aria-pressed]="active() === 'basic'" (click)="toggle('basic')">
-          {{ active() === 'basic' ? 'Button on' : 'Turn button on' }}
+          {{ active() === 'basic' ? ('scroll-top.buttonOn' | t) : ('scroll-top.turnOn' | t) }}
         </button>
-        <span class="note">It appears after 300 px of scrolling.</span>
+        <span class="note">{{ 'scroll-top.usage.appears' | t }}</span>
       </div>
       @if (active() === 'basic') {
         <tng-scroll-top [threshold]="300" />
       }
     </web-demo>
 
-    <h2>Threshold</h2>
-    <p>
-      <code>threshold</code> is the scroll distance in pixels before the button shows (default 400). A small value shows it almost
-      at once; a large one only on long pages.
-    </p>
-    <web-demo title="Show after 100, 600 or 1500 px" [code]="thresholdCode" [ts]="thresholdTs">
+    <h2>{{ 'scroll-top.threshold.heading' | t }}</h2>
+    <p [tHtml]="'scroll-top.threshold.intro'"></p>
+    <web-demo [title]="'scroll-top.threshold.title' | t" [code]="thresholdCode" [ts]="thresholdTs">
       <div class="bar">
-        <tng-select-button ariaLabel="Threshold in pixels" [(ngModel)]="limit" [options]="limits" [allowEmpty]="false" />
+        <tng-select-button [ariaLabel]="'scroll-top.threshold.ariaLabel' | t" [(ngModel)]="limit" [options]="limits" [allowEmpty]="false" />
         <button tng-button [variant]="active() === 'threshold' ? 'solid' : 'outline'" size="sm" [attr.aria-pressed]="active() === 'threshold'" (click)="toggle('threshold')">
-          {{ active() === 'threshold' ? 'Button on' : 'Turn button on' }}
+          {{ active() === 'threshold' ? ('scroll-top.buttonOn' | t) : ('scroll-top.turnOn' | t) }}
         </button>
       </div>
       @if (active() === 'threshold') {
@@ -48,16 +43,13 @@ type Demo = 'basic' | 'threshold' | 'behavior' | 'position' | 'label';
       }
     </web-demo>
 
-    <h2>Smooth or instant scrolling</h2>
-    <p>
-      <code>behavior</code> is <code>smooth</code> (default) or <code>auto</code> (instant jump). When the visitor's system asks for
-      reduced motion (<code>prefers-reduced-motion: reduce</code>) the button always jumps instantly, whatever you set.
-    </p>
-    <web-demo title="smooth and auto" [code]="behaviorCode" [ts]="behaviorTs">
+    <h2>{{ 'scroll-top.behavior.heading' | t }}</h2>
+    <p [tHtml]="'scroll-top.behavior.intro'"></p>
+    <web-demo [title]="'scroll-top.behavior.title' | t" [code]="behaviorCode" [ts]="behaviorTs">
       <div class="bar">
-        <tng-select-button ariaLabel="Scroll behavior" [(ngModel)]="behavior" [options]="behaviors" [allowEmpty]="false" />
+        <tng-select-button [ariaLabel]="'scroll-top.behavior.ariaLabel' | t" [(ngModel)]="behavior" [options]="behaviors" [allowEmpty]="false" />
         <button tng-button [variant]="active() === 'behavior' ? 'solid' : 'outline'" size="sm" [attr.aria-pressed]="active() === 'behavior'" (click)="toggle('behavior')">
-          {{ active() === 'behavior' ? 'Button on' : 'Turn button on' }}
+          {{ active() === 'behavior' ? ('scroll-top.buttonOn' | t) : ('scroll-top.turnOn' | t) }}
         </button>
       </div>
       @if (active() === 'behavior') {
@@ -65,13 +57,13 @@ type Demo = 'basic' | 'threshold' | 'behavior' | 'position' | 'label';
       }
     </web-demo>
 
-    <h2>Position</h2>
-    <p><code>position</code> puts the button at the <code>end</code> (right in left-to-right text, the default) or the <code>start</code> of the window.</p>
-    <web-demo title="start and end" [code]="positionCode" [ts]="positionTs">
+    <h2>{{ 'scroll-top.position.heading' | t }}</h2>
+    <p [tHtml]="'scroll-top.position.intro'"></p>
+    <web-demo [title]="'scroll-top.position.title' | t" [code]="positionCode" [ts]="positionTs">
       <div class="bar">
-        <tng-select-button ariaLabel="Position" [(ngModel)]="position" [options]="positions" [allowEmpty]="false" />
+        <tng-select-button [ariaLabel]="'scroll-top.position.ariaLabel' | t" [(ngModel)]="position" [options]="positions" [allowEmpty]="false" />
         <button tng-button [variant]="active() === 'position' ? 'solid' : 'outline'" size="sm" [attr.aria-pressed]="active() === 'position'" (click)="toggle('position')">
-          {{ active() === 'position' ? 'Button on' : 'Turn button on' }}
+          {{ active() === 'position' ? ('scroll-top.buttonOn' | t) : ('scroll-top.turnOn' | t) }}
         </button>
       </div>
       @if (active() === 'position') {
@@ -79,31 +71,28 @@ type Demo = 'basic' | 'threshold' | 'behavior' | 'position' | 'label';
       }
     </web-demo>
 
-    <h2>Translated label</h2>
-    <p>
-      The button shows an arrow icon and has no visible text, so its accessible name comes from <code>ariaLabel</code>
-      (default <em>Scroll to top</em>). Set it to the page language.
-    </p>
-    <web-demo title="Accessible label in another language" [code]="labelCode" [ts]="labelTs">
+    <h2>{{ 'scroll-top.label.heading' | t }}</h2>
+    <p [tHtml]="'scroll-top.label.intro'"></p>
+    <web-demo [title]="'scroll-top.label.title' | t" [code]="labelCode" [ts]="labelTs">
       <div class="bar">
-        <tng-select-button ariaLabel="Label language" [(ngModel)]="lang" [options]="langs" [allowEmpty]="false" />
+        <tng-select-button [ariaLabel]="'scroll-top.label.ariaLabel' | t" [(ngModel)]="lang" [options]="langs" [allowEmpty]="false" />
         <button tng-button [variant]="active() === 'label' ? 'solid' : 'outline'" size="sm" [attr.aria-pressed]="active() === 'label'" (click)="toggle('label')">
-          {{ active() === 'label' ? 'Button on' : 'Turn button on' }}
+          {{ active() === 'label' ? ('scroll-top.buttonOn' | t) : ('scroll-top.turnOn' | t) }}
         </button>
       </div>
       @if (active() === 'label') {
         <tng-scroll-top [threshold]="200" [ariaLabel]="labelFor()" />
       }
-      <p class="note">Current label: {{ labelFor() }}</p>
+      <p class="note">{{ 'scroll-top.label.current' | t: { label: labelFor() } }}</p>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'scroll-top.a11y.heading' | t }}</h2>
     <ul>
-      <li>The control is a native <code>button</code>: Tab reaches it, Enter or Space scrolls to the top, and it has a visible focus ring.</li>
-      <li>It is only in the DOM while the page is scrolled past the threshold, so it never adds a stop at the top of the page.</li>
-      <li>With reduced motion requested the page jumps instead of animating, and the entrance animation is turned off.</li>
+      <li [tHtml]="'scroll-top.a11y.native'"></li>
+      <li>{{ 'scroll-top.a11y.dom' | t }}</li>
+      <li>{{ 'scroll-top.a11y.motion' | t }}</li>
     </ul>
-    <div class="filler" aria-hidden="true">Spacer so this page is long enough to scroll with the demos closed.</div>
+    <div class="filler" aria-hidden="true">{{ 'scroll-top.filler' | t }}</div>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

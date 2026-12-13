@@ -1,0 +1,1 @@
+{"title":"탭과 아코디언","lead":"한 번에 한 섹션씩 보여 주는 두 가지 방법.","tabs":{"heading":"탭","basic":"기본"},"accordion":{"heading":"아코디언","single":"단일","multiple":"다중"},"outputs":"출력: tng-tabs는 changed, tng-accordion은 toggled."}

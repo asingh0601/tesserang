@@ -1,6 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TngScheduler, TngSchedulerEvent, TngSchedulerEventChange, TngSchedulerSlot } from 'tesserang/planning';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './scheduler-page.en.json';
+
+registerEn('scheduler', en);
 
 const at = (dayOffset: number, h: number, m = 0): Date => {
   const d = new Date();
@@ -50,20 +54,17 @@ function busyDay(): TngSchedulerEvent[] {
 }
 
 @Component({
-  imports: [TngScheduler, DemoBlock],
+  imports: [TngScheduler, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Scheduler</h1>
-    <p class="lead">
-      A calendar with month, week, day and agenda views. Events stack, overlap side by side, span days, and can be dragged and resized with
-      mouse, touch or keyboard. All times are local to the browser; there is no time zone conversion.
-    </p>
+    <h1>{{ 'scheduler.title' | t }}</h1>
+    <p class="lead">{{ 'scheduler.lead' | t }}</p>
 
-    <web-demo title="Basic month" [code]="monthCode" [ts]="monthTs">
+    <web-demo [title]="'scheduler.demos.month' | t" [code]="monthCode" [ts]="monthTs">
       <tng-scheduler [events]="events()" [(date)]="monthDate" (eventClick)="clicked.set($event.title)" (slotSelect)="picked.set(describe($event))" />
-      <p class="note" aria-live="polite">Clicked: {{ clicked() || 'nothing yet' }}. Picked: {{ picked() || 'nothing yet' }}</p>
+      <p class="note" aria-live="polite">{{ 'scheduler.status' | t: { clicked: clicked() || ('scheduler.nothingYet' | t), picked: picked() || ('scheduler.nothingYet' | t) } }}</p>
     </web-demo>
 
-    <web-demo title="Week with editable events" [code]="weekCode" [ts]="weekTs">
+    <web-demo [title]="'scheduler.demos.week' | t" [code]="weekCode" [ts]="weekTs">
       <tng-scheduler
         [events]="weekEvents()"
         view="week"
@@ -75,22 +76,22 @@ function busyDay(): TngSchedulerEvent[] {
         (eventChange)="onChange($event)"
         (slotSelect)="onSlot($event)"
       />
-      <p class="note" aria-live="polite">{{ changeText() }}</p>
+      <p class="note" aria-live="polite">{{ changeText() || ('scheduler.dragHint' | t) }}</p>
     </web-demo>
 
-    <web-demo title="Day view" [code]="dayCode" [ts]="dayTs">
+    <web-demo [title]="'scheduler.demos.day' | t" [code]="dayCode" [ts]="dayTs">
       <tng-scheduler [events]="events()" [date]="midweek" view="day" [slotMinutes]="15" [hourStart]="8" [hourEnd]="18" [views]="['day', 'agenda']" />
     </web-demo>
 
-    <web-demo title="Agenda" [code]="agendaCode" [ts]="agendaTs">
+    <web-demo [title]="'scheduler.demos.agenda' | t" [code]="agendaCode" [ts]="agendaTs">
       <tng-scheduler [events]="events()" view="agenda" [agendaDays]="21" [views]="['agenda', 'month']" emptyLabel="Nothing planned" />
     </web-demo>
 
-    <web-demo title="Custom colours and more than fits" [code]="colorCode" [ts]="colorTs">
+    <web-demo [title]="'scheduler.demos.colors' | t" [code]="colorCode" [ts]="colorTs">
       <tng-scheduler [events]="busy()" [date]="tomorrow" [maxEventsPerDay]="2" [resourceColors]="colors" />
     </web-demo>
 
-    <web-demo title="Translated labels and locale" [code]="i18nCode" [ts]="i18nTs">
+    <web-demo [title]="'scheduler.demos.i18n' | t" [code]="i18nCode" [ts]="i18nTs">
       <tng-scheduler
         [events]="events()"
         locale="de"
@@ -108,29 +109,26 @@ function busyDay(): TngSchedulerEvent[] {
       />
     </web-demo>
 
-    <h2>Behaviour</h2>
+    <h2>{{ 'scheduler.behaviour.heading' | t }}</h2>
     <ul>
-      <li>Overlapping timed events in the week and day views share the column width; events that only touch do not.</li>
-      <li>In the month view a multi-day event is one bar per week row. Beyond <code>maxEventsPerDay</code> rows a day shows "+N more", which opens a list of that day.</li>
-      <li>An all-day event ends exclusively when its end is exactly midnight (like iCalendar); an all-day event whose end equals its start covers that one day.</li>
-      <li>Dragging never changes the <code>events</code> array. The <code>eventChange</code> output carries the original event plus the new start and end; apply it by replacing the array.</li>
-      <li>Drags snap to <code>slotMinutes</code>. In the month view an event moves by whole days and keeps its time of day. The week and day views resize by the bottom edge.</li>
-      <li>On touch, press and hold an event or cell for about a third of a second to start a drag; a quick swipe scrolls the page as usual.</li>
-      <li>On a narrow screen the week view shows about three days and scrolls sideways, and the toolbar wraps onto two lines.</li>
+      <li>{{ 'scheduler.behaviour.overlap' | t }}</li>
+      <li [tHtml]="'scheduler.behaviour.month'"></li>
+      <li>{{ 'scheduler.behaviour.allDay' | t }}</li>
+      <li [tHtml]="'scheduler.behaviour.drag'"></li>
+      <li [tHtml]="'scheduler.behaviour.snap'"></li>
+      <li>{{ 'scheduler.behaviour.touch' | t }}</li>
+      <li>{{ 'scheduler.behaviour.narrow' | t }}</li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
-    <p>
-      The calendar is a <code>grid</code> of <code>gridcell</code>s with a single tab stop; every event is a button labelled with its title, time and date. A live region announces the
-      period when it changes.
-    </p>
+    <h2>{{ 'scheduler.a11y.heading' | t }}</h2>
+    <p [tHtml]="'scheduler.a11y.intro'"></p>
     <ul>
-      <li><kbd>Arrow keys</kbd> move between days (month) or days and time slots (week, day); the arrow up from the first slot reaches the all-day row.</li>
-      <li><kbd>Home</kbd> and <kbd>End</kbd> go to the start or end of the week row, or to the first and last slot of the day.</li>
-      <li><kbd>PageUp</kbd> and <kbd>PageDown</kbd> change the month, week, day or agenda period.</li>
-      <li><kbd>Enter</kbd> or <kbd>Space</kbd> on a cell emits <code>slotSelect</code>; <kbd>Enter</kbd> on an event emits <code>eventClick</code>.</li>
-      <li><kbd>Alt</kbd>+arrows move a focused event when <code>editable</code> is on; <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Up</kbd> or <kbd>Down</kbd> change its length.</li>
-      <li><kbd>Esc</kbd> closes the "more" list (focus returns to its button) or cancels a drag.</li>
+      <li [tHtml]="'scheduler.a11y.arrows'"></li>
+      <li [tHtml]="'scheduler.a11y.homeEnd'"></li>
+      <li [tHtml]="'scheduler.a11y.page'"></li>
+      <li [tHtml]="'scheduler.a11y.enter'"></li>
+      <li [tHtml]="'scheduler.a11y.alt'"></li>
+      <li [tHtml]="'scheduler.a11y.esc'"></li>
     </ul>
   `,
   styles: `
@@ -151,21 +149,24 @@ export class SchedulerPage {
   protected readonly tomorrow = at(1, 12);
   protected readonly clicked = signal('');
   protected readonly picked = signal('');
-  protected readonly changeText = signal('Drag an event or its bottom edge, or Tab to an event and press Alt+arrows.');
+  protected readonly changeText = signal('');
   protected readonly colors = { Design: '#8b5cf6', Support: '#16a34a' };
+  private readonly site = inject(SiteI18n);
 
   protected describe(s: TngSchedulerSlot): string {
     const f = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: s.allDay ? undefined : 'short' });
-    return s.allDay ? `${f.format(s.start)} (all day)` : `${f.format(s.start)} to ${f.format(s.end)}`;
+    return s.allDay
+      ? this.site.t('scheduler.describe.allDay', { start: f.format(s.start) })
+      : this.site.t('scheduler.describe.range', { start: f.format(s.start), end: f.format(s.end) });
   }
 
   protected onChange(c: TngSchedulerEventChange): void {
     this.weekEvents.update((list) => list.map((e) => (e.id === c.event.id ? { ...e, start: c.start, end: c.end } : e)));
-    this.changeText.set(`${c.event.title} now ${c.start.toLocaleString()} to ${c.end.toLocaleTimeString()}`);
+    this.changeText.set(this.site.t('scheduler.changed', { title: c.event.title, start: c.start.toLocaleString(), end: c.end.toLocaleTimeString() }));
   }
 
   protected onSlot(s: TngSchedulerSlot): void {
-    this.changeText.set(`Picked ${this.describe(s)}`);
+    this.changeText.set(this.site.t('scheduler.picked', { slot: this.describe(s) }));
   }
 
   protected readonly monthCode = `<tng-scheduler

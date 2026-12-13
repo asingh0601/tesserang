@@ -1,28 +1,29 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { tngCronDescribe, tngCronNext, tngCronParse, TngCronBuilder } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './cron-builder-page.en.json';
+
+registerEn('cron-builder', en);
 
 @Component({
-  imports: [TngCronBuilder, FormsModule, DemoBlock],
+  imports: [TngCronBuilder, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Cron builder</h1>
-    <p class="lead">
-      Edit a cron expression field by field or pick a preset. The builder explains it in plain English, flags mistakes without throwing, and lists the
-      next run times in the time zone you choose. Bind the expression with <code>[(value)]</code>, <code>ngModel</code> or a form control.
-    </p>
+    <h1>{{ 'cron-builder.title' | t }}</h1>
+    <p class="lead" [tHtml]="'cron-builder.lead'"></p>
 
-    <web-demo title="Five fields with presets and next runs" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'cron-builder.demos.basic' | t" [code]="basicCode" [ts]="basicTs">
       <tng-cron-builder [(value)]="expr" [(timeZone)]="zone" [count]="5" />
-      <p class="muted">Value: <code>{{ expr() }}</code> in {{ zone() }}</p>
+      <p class="muted">{{ 'cron-builder.value' | t }} <code>{{ expr() }}</code> {{ 'cron-builder.inZone' | t }} {{ zone() }}</p>
     </web-demo>
 
-    <web-demo title="Six fields with seconds, bound with ngModel" [code]="secondsCode">
+    <web-demo [title]="'cron-builder.demos.seconds' | t" [code]="secondsCode">
       <tng-cron-builder [(ngModel)]="withSeconds" [seconds]="true" timeZone="UTC" [count]="4" />
-      <p class="muted">Model: <code>{{ withSeconds }}</code></p>
+      <p class="muted">{{ 'cron-builder.model' | t }} <code>{{ withSeconds }}</code></p>
     </web-demo>
 
-    <web-demo title="Translated texts, no time zone list, no run list" [code]="spanishCode">
+    <web-demo [title]="'cron-builder.demos.spanish' | t" [code]="spanishCode">
       <tng-cron-builder
         [(value)]="spanish"
         [showTimeZone]="false"
@@ -32,30 +33,26 @@ import { DemoBlock } from '../shared/demo-block';
       />
     </web-demo>
 
-    <web-demo title="The helpers on their own" [code]="helperCode" [ts]="helperTs">
-      <label class="field">Expression <input class="in" [value]="probe()" (input)="probe.set($any($event.target).value)" /></label>
+    <web-demo [title]="'cron-builder.demos.helpers' | t" [code]="helperCode" [ts]="helperTs">
+      <label class="field">{{ 'cron-builder.expression' | t }} <input class="in" [value]="probe()" (input)="probe.set($any($event.target).value)" /></label>
       <p class="muted">{{ probeText() }}</p>
     </web-demo>
 
-    <h2>Syntax</h2>
+    <h2>{{ 'cron-builder.syntax.heading' | t }}</h2>
     <ul>
-      <li>Five fields: minute, hour, day of month, month, day of week. With <code>seconds</code>, a sixth field comes first.</li>
-      <li>Each field accepts <code>*</code>, a value, a list (<code>1,15</code>), a range (<code>9-17</code>), a step (<code>*/5</code>, <code>10-40/10</code>, <code>5/15</code>), and names for months and weekdays (<code>JAN</code>, <code>MON-FRI</code>). Day of week 7 means Sunday.</li>
-      <li>Shortcuts <code>@hourly</code>, <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code> and <code>@yearly</code> expand to the five-field form.</li>
-      <li>When both day of month and day of week are restricted, a day matches if either does (the classic cron rule). Names such as <code>L</code>, <code>W</code> and <code>#</code> are not supported and are reported as errors.</li>
+      <li [tHtml]="'cron-builder.syntax.fields'"></li>
+      <li [tHtml]="'cron-builder.syntax.accepts'"></li>
+      <li [tHtml]="'cron-builder.syntax.shortcuts'"></li>
+      <li [tHtml]="'cron-builder.syntax.dayRule'"></li>
     </ul>
 
-    <h2>How the next runs are computed</h2>
-    <p>
-      The search walks the wall clock of the chosen zone and uses only <code>Intl.DateTimeFormat</code> to translate wall time to an instant. A time that does not exist
-      because clocks jump forward is skipped. A time that happens twice when clocks fall back fires once, at its first occurrence. A rule that never fires, such as the 31st of
-      February, gives an empty list.
-    </p>
+    <h2>{{ 'cron-builder.nextRuns.heading' | t }}</h2>
+    <p [tHtml]="'cron-builder.nextRuns.body'"></p>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'cron-builder.a11y.heading' | t }}</h2>
     <ul>
-      <li>Every field is a labelled text input with its range as a described-by hint; an invalid field gets <code>aria-invalid</code> and the message appears in a live region with <code>role="alert"</code>.</li>
-      <li>The description updates in a polite live region. All inputs are reachable by Tab and the layout folds to two columns at phone width.</li>
+      <li [tHtml]="'cron-builder.a11y.fields'"></li>
+      <li>{{ 'cron-builder.a11y.description' | t }}</li>
     </ul>
   `,
   styles: `
@@ -68,6 +65,7 @@ import { DemoBlock } from '../shared/demo-block';
   `,
 })
 export class CronBuilderPage {
+  private readonly site = inject(SiteI18n);
   protected readonly expr = signal('*/15 9-17 * * MON-FRI');
   protected readonly zone = signal('Europe/Berlin');
   protected withSeconds = '30 0 9 * * *';
@@ -86,9 +84,9 @@ export class CronBuilderPage {
 
   protected probeText(): string {
     const p = tngCronParse(this.probe());
-    if (!p.ok) return 'Invalid: ' + p.error;
+    if (!p.ok) return this.site.t('cron-builder.probe.invalid', { error: p.error });
     const runs = tngCronNext(this.probe(), 3, { timeZone: 'UTC' }).map((d) => d.toISOString().slice(0, 16).replace('T', ' '));
-    return `${tngCronDescribe(this.probe())}. Next (UTC): ${runs.join(', ')}`;
+    return this.site.t('cron-builder.probe.result', { description: tngCronDescribe(this.probe()), runs: runs.join(', ') });
   }
 
   protected readonly basicCode = `<tng-cron-builder [(value)]="expr" [(timeZone)]="zone" [count]="5" />`;

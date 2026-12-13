@@ -1,0 +1,1 @@
+{"title":"스테퍼","lead":"단계별 흐름. 단계는 자식 요소이며, 활성 단계가 콘텐츠를 표시합니다.","horizontal":"가로","vertical":"세로, 선형","methods":"스테퍼 메서드: next(), prev(). 출력: changed."}

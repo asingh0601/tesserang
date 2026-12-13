@@ -1,0 +1,1 @@
+{"title":"Botão de seleção","lead":"Uma fileira de botões de alternância vinculados a um valor, ou a um array com multiple.","demos":{"single":"Único","multiple":"Múltiplo","custom":"Item personalizado e opção desabilitada"},"footer":"Outputs: changed, optionClicked. Template: <code>#item</code> com a opção como implícita e o índice."}

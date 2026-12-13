@@ -1,0 +1,1 @@
+{"title":"选择按钮","lead":"一排切换按钮，绑定到单个值；启用 multiple 时绑定到数组。","demos":{"single":"单选","multiple":"多选","custom":"自定义项与禁用选项"},"footer":"输出项：changed、optionClicked。模板：<code>#item</code>，以选项作为隐式上下文并提供 index。"}

@@ -2,6 +2,10 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngHighlight, TngHighlightText, TngInputText, tngHighlightParts } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './highlight-page.en.json';
+
+registerEn('highlight', en);
 
 interface City {
   name: string;
@@ -26,19 +30,15 @@ const CITIES: City[] = [
 ];
 
 @Component({
-  imports: [TngHighlight, TngHighlightText, TngInputText, FormsModule, DemoBlock],
+  imports: [TngHighlight, TngHighlightText, TngInputText, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Highlight</h1>
-    <p class="lead">
-      Mark the part of a text that matches a search. <code>tngHighlight</code> is a pipe that splits a string into
-      <code>&#123; text, match &#125;</code> parts, and <code>tng-highlight-text</code> renders them with <code>&lt;mark&gt;</code>.
-      Nothing is built from HTML strings, so text from users or an API needs no sanitising.
-    </p>
+    <h1>{{ 'highlight.title' | t }}</h1>
+    <p class="lead" [tHtml]="'highlight.lead'"></p>
 
-    <h2>Filter a list as you type</h2>
-    <web-demo title="tng-highlight-text in a filtered list" [code]="listCode" [ts]="listTs">
+    <h2>{{ 'highlight.list.heading' | t }}</h2>
+    <web-demo [title]="'highlight.list.title' | t" [code]="listCode" [ts]="listTs">
       <div class="box">
-        <input tngInputText placeholder="Search cities, try &quot;sao&quot; or &quot;san&quot;" aria-label="Search cities" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+        <input tngInputText [placeholder]="'highlight.list.placeholder' | t" [attr.aria-label]="'highlight.list.ariaLabel' | t" [ngModel]="query()" (ngModelChange)="query.set($event)" />
         <ul class="list" aria-live="polite">
           @for (c of filtered(); track c.name) {
             <li>
@@ -46,25 +46,21 @@ const CITIES: City[] = [
               <small><tng-highlight-text [text]="c.country" [query]="query()" /></small>
             </li>
           } @empty {
-            <li class="none">No city matches "{{ query() }}".</li>
+            <li class="none">{{ 'highlight.list.none' | t: { query: query() } }}</li>
           }
         </ul>
-        <span class="result">{{ filtered().length }} of {{ cities.length }} cities</span>
+        <span class="result">{{ 'highlight.list.count' | t: { shown: filtered().length, total: cities.length } }}</span>
       </div>
     </web-demo>
 
-    <h2>The pipe and its options</h2>
-    <p>
-      The pipe returns an array, so you decide how to render it. A query with spaces is several terms; an array of terms works too.
-      Matching ignores case and accents by default (<code>cafe</code> finds <code>Café</code>) and treats characters such as
-      <code>.</code>, <code>*</code> and <code>(</code> literally.
-    </p>
-    <web-demo title="Pipe with @for, several terms and options" [code]="pipeCode" [ts]="pipeTs">
+    <h2>{{ 'highlight.pipe.heading' | t }}</h2>
+    <p [tHtml]="'highlight.pipe.intro'"></p>
+    <web-demo [title]="'highlight.pipe.title' | t" [code]="pipeCode" [ts]="pipeTs">
       <div class="box">
-        <input tngInputText placeholder="Terms, for example &quot;red (2) .net&quot;" aria-label="Terms" [ngModel]="terms()" (ngModelChange)="terms.set($event)" />
+        <input tngInputText [placeholder]="'highlight.pipe.placeholder' | t" [attr.aria-label]="'highlight.pipe.ariaLabel' | t" [ngModel]="terms()" (ngModelChange)="terms.set($event)" />
         <div class="opts">
-          <label><input type="checkbox" [checked]="caseSensitive()" (change)="caseSensitive.set(!caseSensitive())" /> Match case</label>
-          <label><input type="checkbox" [checked]="accents()" (change)="accents.set(!accents())" /> Match accents</label>
+          <label><input type="checkbox" [checked]="caseSensitive()" (change)="caseSensitive.set(!caseSensitive())" /> {{ 'highlight.pipe.matchCase' | t }}</label>
+          <label><input type="checkbox" [checked]="accents()" (change)="accents.set(!accents())" /> {{ 'highlight.pipe.matchAccents' | t }}</label>
         </div>
         <p class="sample">
           @for (p of sample | tngHighlight: terms() : options(); track $index) {
@@ -78,22 +74,19 @@ const CITIES: City[] = [
       </div>
     </web-demo>
 
-    <h2>Safe by construction</h2>
-    <web-demo title="Markup in the text stays text" [code]="safeCode" [ts]="safeTs">
+    <h2>{{ 'highlight.safe.heading' | t }}</h2>
+    <web-demo [title]="'highlight.safe.title' | t" [code]="safeCode" [ts]="safeTs">
       <p class="sample"><tng-highlight-text text="Use &lt;b&gt;bold&lt;/b&gt; &amp; &lt;script&gt;alert(1)&lt;/script&gt; carefully" query="bold script" /></p>
     </web-demo>
 
-    <h2>Styling</h2>
-    <p>
-      <code>tng-highlight-text</code> sets <code>--tng-mark-bg</code> and <code>--tng-mark-fg</code> on its marks (a translucent warning
-      colour by default, readable in light and dark). In the pipe pattern the <code>mark</code> is yours to style.
-    </p>
+    <h2>{{ 'highlight.styling.heading' | t }}</h2>
+    <p [tHtml]="'highlight.styling.text'"></p>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'highlight.a11y.heading' | t }}</h2>
     <ul>
-      <li><code>mark</code> is the semantic element for highlighted text; screen readers mostly read the text as it is, so the highlight is a visual aid only. Do not rely on it for meaning.</li>
-      <li>When the highlight comes from filtering, announce the result count (<code>aria-live="polite"</code> on the list or a status line, as above).</li>
-      <li>Marks keep the surrounding text colour, so contrast follows your theme; a window of the matching text is never clipped or reordered.</li>
+      <li [tHtml]="'highlight.a11y.mark'"></li>
+      <li [tHtml]="'highlight.a11y.announce'"></li>
+      <li>{{ 'highlight.a11y.contrast' | t }}</li>
     </ul>
   `,
   styles: `

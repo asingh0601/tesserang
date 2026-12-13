@@ -1,0 +1,52 @@
+{
+  "title": "Form wizard with autosave",
+  "lead": "A multi step form that checks each step before it lets the user go on, shows progress, ends with a review and can keep a draft so nobody loses their answers. Steps are <code>&lt;tng-wizard-step&gt;</code> children (or data with a template); a step is valid when its <code>valid</code> is true, a function that returns true, or a valid Angular <code>FormGroup</code>.",
+  "demos": {
+    "basic": {
+      "title": "Per step validation with form groups, free navigation and a review",
+      "errAccount": "Enter your name and a valid email address.",
+      "errPlan": "Choose a plan to continue.",
+      "optionalNote": "An optional step never blocks the way. Skip it or come back later.",
+      "submitted": "Submitted: {{name}} on the {{plan}} plan."
+    },
+    "draft": {
+      "title": "Draft autosave to localStorage, with a restore prompt",
+      "password": "Password, at least 8 characters (never written to the draft)",
+      "privateNote": "Private note (left out with excludeKeys)",
+      "confirmNote": "Type something, wait a second for \"Saved at\", then reload this page: you are offered your draft back.",
+      "restored": "Draft restored (saved at {{time}}).",
+      "sent": "Profile sent. The draft was cleared.",
+      "deleted": "Draft deleted.",
+      "deleteButton": "Delete saved draft"
+    },
+    "store": {
+      "title": "Your own store, async, with a failing save and Retry",
+      "failSaves": "Make saves fail",
+      "delayNote": "The store waits 700 ms to answer, like a server would."
+    },
+    "data": {
+      "title": "Steps as data",
+      "panel": "This is the panel for <strong>{{label}}</strong> (step {{step}})."
+    },
+    "indicator": {
+      "title": "The saved indicator on its own",
+      "note": "A save under 300 ms never shows \"Saving…\", and once shown it stays for 600 ms, so quick saves do not flicker."
+    }
+  },
+  "draft": {
+    "heading": "What a draft contains, and what it never does",
+    "contents": "The draft is the wizard's <code>value</code> plus the step index and a schema <code>draftVersion</code>. Bump the version when the shape changes and pass <code>migrate(data, fromVersion)</code>; a draft of another version is dropped when there is no migrate function (or it throws).",
+    "secrets": "<strong>Never store secrets.</strong> Keys that look sensitive (anything with password, token, secret, cvv, cvc, ssn, card number, or exactly pin) are stripped at every depth before saving, and so is every name in <code>excludeKeys</code>. Do not rely on the name match alone for data that must never touch the disk.",
+    "debounce": "Saves are debounced (<code>autosaveDelay</code>). A draft bigger than <code>maxDraftSize</code> characters is not stored and the indicator shows an error. A store that throws or rejects shows the error with a Retry button and never breaks the form.",
+    "storage": "Storage access is wrapped in try/catch (private mode, blocked or full storage). On the server nothing is read or written.",
+    "removed": "Drafts are removed when the wizard finishes (<code>clearDraftOnFinish</code>) or when the user chooses to start over."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "header": "The header is a list of buttons inside a navigation landmark; the current one has <code>aria-current=\"step\"</code>, and completed and invalid steps carry a spoken status. Steps the user may not open yet are disabled.",
+    "keys": "Left, Right, Up, Down, Home and End move focus between the step buttons; Enter or Space opens one. After a step change focus lands on the step title so a screen reader starts reading the new panel.",
+    "live": "A polite live region announces each step (\"Step 2 of 3: Plan\"), a blocked Next (\"Step 1 needs attention before you can continue\") and a restored draft. Next stays enabled and explains itself, unless you set <code>disableNextWhenInvalid</code>.",
+    "progress": "The progress bar is a <code>progressbar</code> with text such as \"Step 2 of 3\". In a narrow container the header shrinks to numbered markers and the step name moves under it; dark mode follows the theme tokens.",
+    "messages": "Every text (Back, Next, Finish, the prompts and announcements) can be replaced through <code>messages</code>."
+  }
+}

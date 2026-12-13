@@ -1,15 +1,19 @@
 import { Component, signal } from '@angular/core';
 import { TngAccordion, TngAccordionPanel, TngTab, TngTabs } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './tabs-page.en.json';
+
+registerEn('tabs', en);
 
 @Component({
-  imports: [TngTabs, TngTab, TngAccordion, TngAccordionPanel, DemoBlock],
+  imports: [TngTabs, TngTab, TngAccordion, TngAccordionPanel, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Tabs and accordion</h1>
-    <p class="lead">Two ways to show one section at a time.</p>
+    <h1>{{ 'tabs.title' | t }}</h1>
+    <p class="lead">{{ 'tabs.lead' | t }}</p>
 
-    <h2>Tabs</h2>
-    <web-demo title="Basic" [code]="tabsCode">
+    <h2>{{ 'tabs.tabs.heading' | t }}</h2>
+    <web-demo [title]="'tabs.tabs.basic' | t" [code]="tabsCode">
       <div class="wide">
         <tng-tabs [(value)]="tab">
           <tng-tab value="a" label="Overview"><p>Overview content.</p></tng-tab>
@@ -20,8 +24,8 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Accordion</h2>
-    <web-demo title="Single" [code]="accCode">
+    <h2>{{ 'tabs.accordion.heading' | t }}</h2>
+    <web-demo [title]="'tabs.accordion.single' | t" [code]="accCode">
       <div class="wide">
         <tng-accordion [(value)]="open">
           <tng-accordion-panel value="1" header="What is TesseraNG?"><p>An Angular component library.</p></tng-accordion-panel>
@@ -31,7 +35,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Multiple" [code]="accMulti">
+    <web-demo [title]="'tabs.accordion.multiple' | t" [code]="accMulti">
       <div class="wide">
         <tng-accordion [multiple]="true" [value]="['x']">
           <tng-accordion-panel value="x" header="First"><p>One.</p></tng-accordion-panel>
@@ -41,7 +45,7 @@ import { DemoBlock } from '../shared/demo-block';
     </web-demo>
 
 
-    <p>Outputs: tng-tabs changed; tng-accordion toggled.</p>
+    <p>{{ 'tabs.outputs' | t }}</p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

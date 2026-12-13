@@ -1,0 +1,1 @@
+{"inputs":{"stars":"显示的星星数量（默认 5）。","allowHalf":"点击星星左半部分时给出半星的值。","readonly":"为 true 时，显示评分但不允许更改。","disabled":"为 true 时禁用该控件。","invalid":"为 true 时将控件标记为无效。","showClear":"显示一个将值重置为 0 的按钮。","clearLabel":"清除评分按钮的无障碍标签。","ariaLabel":"评分的无障碍名称。"},"outputs":{"changed":"用户更改评分时发出新的评分。"}}

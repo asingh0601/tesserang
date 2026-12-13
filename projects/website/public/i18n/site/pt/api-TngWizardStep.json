@@ -1,0 +1,1 @@
+{"inputs":{"key":"Identificador único da etapa.","label":"Título exibido no cabeçalho e acima do painel.","description":"Uma segunda linha abaixo do rótulo.","optional":"Uma etapa opcional pode ficar inválida e não impede de avançar.","valid":"Se a etapa é válida: um booleano, uma função que retorna um, ou um FormGroup ou FormControl do Angular."}}

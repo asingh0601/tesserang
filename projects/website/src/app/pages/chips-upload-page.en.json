@@ -1,0 +1,22 @@
+{
+  "title": "Chips and file upload",
+  "lead": "Chips collect free text values; the file upload collects files by drag and drop or the picker. Neither sends anything on its own: you read the model and decide what to do with it.",
+  "chips": {
+    "title": "Chips",
+    "tags": "Tags:",
+    "none": "none",
+    "hint": "Type, press Enter or a comma; paste a comma separated list; Backspace removes the last."
+  },
+  "upload": {
+    "title": "File upload",
+    "selected": "{{count}} file(s) selected",
+    "rejected": "· {{count}} rejected (see the list)"
+  },
+  "handler": {
+    "title": "With an upload handler",
+    "note": "The handler here only waits one second; use it to call your own API.",
+    "uploaded": "Uploaded {{count}} file(s)",
+    "failed": "Upload failed"
+  },
+  "models": "The chips model is a <code>string[]</code> and the file upload model is a <code>File[]</code>. <code>upload()</code> can also be called from code."
+}

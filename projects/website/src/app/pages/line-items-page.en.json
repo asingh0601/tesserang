@@ -1,0 +1,37 @@
+{
+  "title": "Line items",
+  "lead": "An invoice style editable table: description, quantity, unit price, tax rate, discount and line total, with add, remove, duplicate and reorder, and a summary of subtotal, discount, tax by rate, shipping and total. All money is computed in integer minor units, so <code>0.1 + 0.2</code> is exactly <code>0.30</code>. Below 40rem of width each row becomes a card.",
+  "demos": {
+    "invoice": {
+      "title": "Invoice with tax by rate",
+      "total": "Total in minor units: {{total}} (tax {{tax}})"
+    },
+    "inclusive": {
+      "title": "Prices that include tax, in US dollars"
+    },
+    "readonly": {
+      "title": "Read-only"
+    },
+    "limits": {
+      "title": "Limits, validation and credit lines"
+    }
+  },
+  "rounding": {
+    "heading": "Rounding rules",
+    "intro": "The same rules are used by <code>tngLineTotals</code>, which you can call without the component, for example on the server. They are covered by unit tests.",
+    "exact": "Everything is computed on exact decimal digits and integer minor units. Half a cent rounds away from zero (0.005 becomes 0.01, -0.005 becomes -0.01).",
+    "line": "A line is quantity times unit price, exact; the line discount is subtracted exactly and the line is rounded once. Unit prices may have more decimals than the currency (0.0125).",
+    "subtotal": "The subtotal is the sum of the rounded lines. An order discount is rounded once and shared over the tax rates with the largest remainder method, so the parts add up to the cent.",
+    "tax": "Tax is computed once per rate on the sum of that rate, not per line, and rounded once. For prices that include tax the tax is <code>amount x rate / (100 + rate)</code>.",
+    "shipping": "Shipping is added after the order discount and taxed at <code>shippingTaxRate</code>.",
+    "range": "Amounts are exact up to about 9 trillion in major units; values beyond that lose precision when turned into a JavaScript number."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "table": "It is a real table with column headers; every control is named with its column and row (for example <em>Qty, item 2</em>). On phones the headers become labels inside each card.",
+    "keys": "Tab goes through the fields and the row buttons. <kbd>Alt</kbd> + <kbd>Up</kbd> or <kbd>Down</kbd> in a description moves the row; the move, add and remove buttons do the same and keep focus on the moved row.",
+    "focus": "Adding a row focuses its description; removing one focuses its neighbour. A live region announces added, removed and moved rows.",
+    "errors": "Errors are text under the field, linked with <code>aria-describedby</code>, and shown once a row was left (or at once with <code>showErrors=\"always\"</code>). Every text is replaceable through <code>labels</code> and <code>messages</code>.",
+    "numbers": "Numbers accept a comma or a point as the decimal mark. The component also works as a form control, with a <code>lineItems</code> validation error listing the rows that have problems."
+  }
+}

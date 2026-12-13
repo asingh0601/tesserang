@@ -1,0 +1,22 @@
+{
+  "title": "Empty state and result",
+  "lead": "<code>tng-empty-state</code> fills a region that has nothing to show yet; <code>tng-result</code> reports the outcome of an operation or stands in for a status page.",
+  "empty": {
+    "heading": "Empty state",
+    "basic": "With a built-in illustration and an action",
+    "art": "All illustrations",
+    "sizes": "Sizes and a projected icon"
+  },
+  "result": {
+    "heading": "Result",
+    "statuses": "Success, error, warning and info",
+    "pages": "Status pages: 404, 403 and 500"
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "illustrations": "Illustrations and status icons are decorative (<code>aria-hidden</code>); the title and text carry the meaning.",
+    "roles": "A result with status <code>error</code> or <code>500</code> has <code>role=\"alert\"</code> so a failure that appears after an action is announced; success, info and warning use <code>role=\"status\"</code>.",
+    "motion": "The status icon draws itself in; the animation is off when the system asks for reduced motion.",
+    "texts": "Every text has an English default and can be replaced with an input, so it can be translated. When a result's title or subtitle is empty a default for the status is shown."
+  }
+}

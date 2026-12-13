@@ -1,0 +1,32 @@
+{
+  "title": "Notification list",
+  "lead": "A notification centre: items grouped by day, read and unread state, mark all as read, dismiss, an All and Unread filter, an empty state and a Load more button.",
+  "demos": {
+    "centre": {
+      "title": "Notification centre",
+      "simulate": "Simulate a new notification",
+      "status": "{{unread}} unread · {{events}}"
+    },
+    "events": {
+      "none": "no events yet",
+      "clicked": "clicked {{title}}",
+      "dismissed": "dismissed {{title}}",
+      "markedAll": "marked all read"
+    },
+    "bell": "Same data in the header bell",
+    "empty": "Empty state"
+  },
+  "notes": {
+    "heading": "Notes",
+    "types": "<code>TngNotificationItem</code> extends the bell's <code>TngNotification</code> (same <code>id</code>, <code>title</code>, <code>text</code>, <code>link</code>, <code>data</code>); <code>time</code> is a Date, a timestamp or a date string and <code>read</code> is required. <code>tngToBellNotifications</code> converts a list for the bell.",
+    "groups": "Items group under Today, Yesterday and Earlier (the labels are inputs). An item with <code>group</code> set goes under that heading instead.",
+    "click": "Clicking an item marks it read and emits <code>itemClicked</code>; an item with <code>link</code> is an anchor. Items read while the Unread filter is on stay until the filter changes.",
+    "items": "<code>items</code> is replaced immutably; use <code>markedRead</code>, <code>dismissed</code> and <code>unreadCountChange</code> to sync with your server."
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "groups": "Each group is a heading with a list; unread items carry hidden text \"Unread\" and a dot that is not the only cue (bold title).",
+    "liveRegion": "A polite live region announces newly arrived items (\"1 new notifications\", translatable).",
+    "native": "Everything is a native button or link: Tab, Enter and Space. After a dismiss, focus moves to the next item."
+  }
+}

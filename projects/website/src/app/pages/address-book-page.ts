@@ -1,49 +1,49 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { TNG_ADDR_COUNTRIES, tngDemoAddressProvider, TngAddrCountry, TngAddressBook, TngSavedAddress } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './address-book-page.en.json';
+
+registerEn('address-book', en);
 
 @Component({
-  imports: [TngAddressBook, DemoBlock],
+  imports: [TngAddressBook, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Address book</h1>
-    <p class="lead">
-      Saved addresses as cards. Pick one, add, edit and delete through a dialog whose labels follow the country (State and ZIP code,
-      Province and Postal code, County and Postcode), set a default, and get a warning when the same address is saved twice.
-      Bind <code>[(addresses)]</code> and <code>[(selectedId)]</code>.
-    </p>
+    <h1>{{ 'address-book.title' | t }}</h1>
+    <p class="lead" [tHtml]="'address-book.lead'"></p>
 
-    <web-demo title="Choose a delivery address" [code]="basicCode" [ts]="basicTs">
-      <tng-address-book [(addresses)]="saved" [(selectedId)]="chosen" [maxAddresses]="5" (addressRemoved)="log('Deleted ' + $event.label)" (addressAdded)="log('Added ' + $event.label)" (defaultChanged)="log($event.label + ' is the default')" />
-      <p class="muted">Delivering to: <strong>{{ chosenLabel() }}</strong>. {{ last() }}</p>
+    <web-demo [title]="'address-book.basic.title' | t" [code]="basicCode" [ts]="basicTs">
+      <tng-address-book [(addresses)]="saved" [(selectedId)]="chosen" [maxAddresses]="5" (addressRemoved)="log('address-book.log.deleted', $event.label)" (addressAdded)="log('address-book.log.added', $event.label)" (defaultChanged)="log('address-book.log.default', $event.label)" />
+      <p class="muted">{{ 'address-book.basic.deliveringTo' | t }} <strong>{{ chosenLabel() }}</strong>. {{ lastText() }}</p>
     </web-demo>
 
-    <web-demo title="Address search in the form" [code]="lookupCode" [ts]="lookupTs">
+    <web-demo [title]="'address-book.lookup.title' | t" [code]="lookupCode" [ts]="lookupTs">
       <tng-address-book [(addresses)]="searchable" [provider]="provider" />
     </web-demo>
 
-    <web-demo title="Empty state, your own countries and labels" [code]="emptyCode">
+    <web-demo [title]="'address-book.empty.title' | t" [code]="emptyCode">
       <tng-address-book [(addresses)]="empty" [countries]="countries" defaultCountry="CH" [types]="types" [messages]="{ emptyTitle: 'No delivery points yet', add: 'New delivery point' }" />
     </web-demo>
 
-    <web-demo title="Read only and disabled" [code]="readonlyCode">
-      <tng-address-book [addresses]="saved()" [readonly]="true" [selectable]="false" ariaLabel="Billing addresses" />
+    <web-demo [title]="'address-book.readonly.title' | t" [code]="readonlyCode">
+      <tng-address-book [addresses]="saved()" [readonly]="true" [selectable]="false" [ariaLabel]="'address-book.readonly.label' | t" />
       <tng-address-book [addresses]="saved()" [disabled]="true" />
     </web-demo>
 
-    <h2>Behaviour</h2>
+    <h2>{{ 'address-book.behaviour.heading' | t }}</h2>
     <ul>
-      <li>Exactly one address is the default. The first one saved becomes it; deleting the default promotes the first that is left; making another the default clears the flag on the rest. The list is tidied when it is bound: addresses without an id get one.</li>
-      <li>The form checks required fields and the postal code of the chosen country (built in: US, CA, GB, AU, DE, FR, NL, IN). Pass <code>countries</code> to use your own, with a <code>postalPattern</code> per country; a country without one accepts any postal code.</li>
-      <li>An address with the same street, city, postal code and country as a saved one is flagged under the form. It is a warning only; the user may still save.</li>
-      <li>Delete always asks first. <code>maxAddresses</code> turns the Add button off at the limit and says why.</li>
+      <li [tHtml]="'address-book.behaviour.default'"></li>
+      <li [tHtml]="'address-book.behaviour.form'"></li>
+      <li [tHtml]="'address-book.behaviour.duplicate'"></li>
+      <li [tHtml]="'address-book.behaviour.delete'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'address-book.a11y.heading' | t }}</h2>
     <ul>
-      <li>Selecting uses real radio buttons in a radio group named by <code>ariaLabel</code>: Tab enters the group, the arrow keys move and select, and the whole card is the click target. With <code>selectable</code> off the list is a plain list.</li>
-      <li>Edit, Set as default and Delete are buttons whose spoken name includes the address label ("Edit Work"). The dialog traps focus, closes with Escape and returns focus to the button that opened it. After a delete focus moves to the Add button.</li>
-      <li>Errors are tied to their field with <code>aria-describedby</code>; on a failed save focus moves to the first wrong field and a live region says so. Adds, edits, deletes and default changes are announced.</li>
-      <li>Cards sit in a responsive grid and the form drops to one column on a phone; colours come from the theme tokens so dark mode follows.</li>
+      <li [tHtml]="'address-book.a11y.select'"></li>
+      <li [tHtml]="'address-book.a11y.buttons'"></li>
+      <li [tHtml]="'address-book.a11y.errors'"></li>
+      <li [tHtml]="'address-book.a11y.layout'"></li>
     </ul>
   `,
   styles: `
@@ -60,8 +60,13 @@ export class AddressBookPage {
     { id: 'depot', label: 'Warehouse', type: 'shipping', line1: 'Industriestrasse 12', city: 'Munich', region: 'Bavaria', postalCode: '80339', country: 'DE' },
   ]);
   protected readonly chosen = signal<string | null>('home');
-  protected readonly last = signal('');
-  protected readonly chosenLabel = computed(() => this.saved().find((a) => a.id === this.chosen())?.label ?? 'nothing chosen');
+  private readonly i18n = inject(SiteI18n);
+  protected readonly last = signal<{ key: string; label: string } | null>(null);
+  protected readonly lastText = computed(() => {
+    const l = this.last();
+    return l ? this.i18n.t(l.key, { label: l.label }) : '';
+  });
+  protected readonly chosenLabel = computed(() => this.saved().find((a) => a.id === this.chosen())?.label ?? this.i18n.t('address-book.nothingChosen'));
 
   protected readonly searchable = signal<TngSavedAddress[]>([]);
   protected readonly provider = tngDemoAddressProvider;
@@ -73,8 +78,8 @@ export class AddressBookPage {
   ];
   protected readonly types = [{ value: 'door', label: 'Front door' }, { value: 'locker', label: 'Parcel locker' }];
 
-  protected log(text: string): void {
-    this.last.set(text + '.');
+  protected log(key: string, label: string): void {
+    this.last.set({ key, label });
   }
 
   protected readonly basicCode = `<tng-address-book

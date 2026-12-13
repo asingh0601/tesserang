@@ -1,0 +1,1 @@
+{"inputs":{"showBackdrop":"即使没有颜色是透明的，也显示背景字段。","suggestLevel":"建议所针对的对比度级别：`aa`（4.5）、`aaa`（7）、`aa-large`（3）或 `ui`（3）。","maxSuggestions":"列出的最大建议数。","labels":"检查器的文本（用于翻译）；只需提供要更改的那些。"},"models":{"foreground":"文本颜色（任意 CSS 颜色文本）。支持双向绑定。","background":"背景颜色。支持双向绑定。","backdrop":"透明色所叠加的底色。支持双向绑定。"},"outputs":{"changed":"每当颜色组合变化时触发，附带对比度及其达到的等级。"}}

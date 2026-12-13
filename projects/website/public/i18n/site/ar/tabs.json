@@ -1,0 +1,1 @@
+{"title":"علامات التبويب والأكورديون","lead":"طريقتان لعرض قسم واحد في كل مرة.","tabs":{"heading":"علامات التبويب","basic":"أساسي"},"accordion":{"heading":"الأكورديون","single":"مفرد","multiple":"متعدد"},"outputs":"المخرجات: tng-tabs يصدر changed؛ وtng-accordion يصدر toggled."}

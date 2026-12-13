@@ -1,0 +1,1 @@
+{"inputs":{"value":"미터 구간. 각 구간은 레이블, 값, 선택적 색상을 가집니다.","max":"가득 찬 막대를 나타내는 값. 구간 값은 이 값을 기준으로 측정됩니다.","orientation":"막대의 방향: horizontal(기본값) 또는 vertical.","showLegend":"true이면(기본값) 구간 범례를 표시합니다.","legendPosition":"막대를 기준으로 범례가 놓이는 위치: start 또는 end(기본값).","showPercent":"true이면 범례에 각 구간의 퍼센트를 표시합니다.","ariaLabel":"미터 그룹의 접근성 이름."}}

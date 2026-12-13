@@ -1,0 +1,52 @@
+{
+  "title": "Page blocks",
+  "lead": "Six blocks for marketing and documentation sites: hero, feature grid, FAQ, testimonials, footer and a three pane docs layout. All text comes from inputs and projected slots, so nothing is hard coded and every label can be translated.",
+  "hero": {
+    "heading": "Hero",
+    "centered": "Centered with grid pattern",
+    "split": "Split with media, as h2"
+  },
+  "features": {
+    "heading": "Feature grid",
+    "cards": "Cards in three columns, one highlighted",
+    "plain": "Plain, four columns",
+    "iconsLeft": "Icons on the left, two columns"
+  },
+  "faq": {
+    "heading": "FAQ",
+    "intro": "The answers are plain text or templates, never HTML strings. Type in the search box to filter and highlight; open a question and the address gets its <code>#id</code>, so the link can be shared. <code>tngFaqJsonLd(items)</code> returns the schema.org object for the app to put into a <code>script type=\"application/ld+json\"</code> tag.",
+    "searchable": "Searchable accordion",
+    "multiple": "Several open at once, no search",
+    "jsonLd": "JSON-LD of the demo above:"
+  },
+  "testimonials": {
+    "heading": "Testimonials",
+    "grid": "Grid",
+    "carousel": "Carousel with autoplay",
+    "featured": "Featured quote"
+  },
+  "footer": {
+    "heading": "Site footer",
+    "intro": "Below 640 px (<code>collapseBelow</code>) the columns turn into an accordion.",
+    "demo": "Footer with slots"
+  },
+  "docs": {
+    "heading": "Docs layout",
+    "intro": "Left navigation (the library's sidebar), the page in the middle and an \"On this page\" outline built from the headings inside the page (<code>outlineSelector</code>, default <code>h2, h3</code>). The current heading is highlighted while you scroll, clicking an entry scrolls smoothly (instantly with reduced motion) and puts the hash into the address. Below 80rem the outline and below 64rem the navigation move into drawers. Scroll the box below.",
+    "demo": "Three panes"
+  },
+  "landing": {
+    "heading": "Landing page composition",
+    "intro": "Several blocks stacked into one page, with the FAQ structured data ready for the app to inject.",
+    "demo": "Hero, features, testimonials, FAQ and footer"
+  },
+  "a11y": {
+    "heading": "Accessibility notes",
+    "landmarks": "Each block is wrapped in a <code>section</code> named by its heading (or by <code>ariaLabel</code>), the footer is a <code>footer</code> landmark and its link columns are <code>nav</code> elements with names.",
+    "headings": "Hero titles use <code>headingLevel</code> so the page keeps one h1; feature titles sit one level below their section heading.",
+    "faq": "FAQ: the accordion buttons use <code>aria-expanded</code> and <code>aria-controls</code>, the match count is announced through a polite live region and Escape clears the search. Answers are rendered as text or templates, never as HTML strings.",
+    "carousel": "Carousel: <code>aria-roledescription=\"carousel\"</code> and <code>\"slide\"</code>, hidden slides are removed from the tab order and the accessibility tree, arrow keys move between slides, dots and arrows are real buttons. Autoplay stops on hover and focus, has a visible pause button, and never runs with reduced motion. The live region is off while the carousel advances by itself.",
+    "footer": "Footer: social links are named by their label, the icon is decorative.",
+    "docs": "Docs layout: a skip link is the first tab stop, the outline marks the current heading with <code>aria-current=\"location\"</code>, drawers are dialogs with a focus trap, Escape closes them and focus returns to the button that opened them. Use <code>landmark=\"article\"</code> when the app already has a <code>main</code>."
+  }
+}

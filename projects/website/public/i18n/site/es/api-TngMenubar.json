@@ -1,0 +1,1 @@
+{"inputs":{"items":"Entradas de menú de nivel superior, cada una con un submenú opcional.","ariaLabel":"Nombre accesible de la barra de menús.","toggleLabel":"Etiqueta del botón de alternancia que se muestra en pantallas estrechas."},"outputs":{"itemSelected":"Se eligió un elemento hoja."}}

@@ -1,0 +1,1 @@
+{"inputs":{"items":"Éléments de menu de premier niveau avec leurs colonnes.","orientation":"Direction de la barre de menus : horizontale (par défaut) ou verticale.","ariaLabel":"Nom accessible du menu."},"outputs":{"itemSelected":"Un lien dans un panneau (ou un lien de premier niveau) a été choisi."}}

@@ -2,61 +2,52 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngDatepicker } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './datepicker-page.en.json';
+
+registerEn('datepicker', en);
 
 @Component({
-  imports: [TngDatepicker, FormsModule, DemoBlock],
+  imports: [TngDatepicker, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Datepicker</h1>
-    <p class="lead">
-      Pick a date or a range from a popup or inline calendar. Month and year names, week start and date format follow the
-      locale through Intl. Works with <code>ngModel</code> and reactive forms.
-    </p>
+    <h1>{{ 'datepicker.title' | t }}</h1>
+    <p class="lead" [tHtml]="'datepicker.lead'"></p>
 
-    <web-demo title="Single date" [code]="singleCode">
+    <web-demo [title]="'datepicker.demos.single' | t" [code]="singleCode">
       <tng-datepicker [(ngModel)]="date" placeholder="mm/dd/yyyy" ariaLabel="Date" />
-      <span class="out">{{ date ? date.toDateString() : 'No date' }}</span>
+      <span class="out">{{ date ? date.toDateString() : ('datepicker.noDate' | t) }}</span>
     </web-demo>
 
-    <web-demo title="Range" [code]="rangeCode">
+    <web-demo [title]="'datepicker.demos.range' | t" [code]="rangeCode">
       <tng-datepicker selectionMode="range" [(ngModel)]="range" placeholder="Start - end" ariaLabel="Date range" />
     </web-demo>
 
-    <web-demo title="Limits: min, max, no weekends, Monday first" [code]="limitCode">
+    <web-demo [title]="'datepicker.demos.limits' | t" [code]="limitCode">
       <tng-datepicker [(ngModel)]="limited" [min]="min" [max]="max" [disabledDays]="[0, 6]" [weekStart]="1" ariaLabel="Weekday" />
     </web-demo>
 
-    <web-demo title="Inline, German locale" [code]="inlineCode">
+    <web-demo [title]="'datepicker.demos.inline' | t" [code]="inlineCode">
       <tng-datepicker [inline]="true" locale="de-DE" [(ngModel)]="inline" />
     </web-demo>
 
 
-    <h2>Date and time</h2>
-    <p class="muted">
-      <code>showTime</code> adds hour, minute (and with <code>showSeconds</code> second) spinner columns under the calendar;
-      the value is a <code>Date</code> with that time. Picking a day keeps the popup open so the time can be set; Done,
-      Escape or a press outside closes it. <code>timeOnly</code> shows just the spinner. <code>hourFormat</code> is 12 or 24.
-      Time applies to single selection (not ranges), and <code>min</code> and <code>max</code> limit the day, not the time.
-      For a plain time field see the time picker.
-    </p>
+    <h2>{{ 'datepicker.dateTime.heading' | t }}</h2>
+    <p class="muted" [tHtml]="'datepicker.dateTime.intro'"></p>
 
-    <web-demo title="Date and time, 24 hour" [code]="timeCode">
+    <web-demo [title]="'datepicker.demos.time24' | t" [code]="timeCode">
       <tng-datepicker showTime [(ngModel)]="stamp" placeholder="mm/dd/yyyy hh:mm" ariaLabel="Date and time" />
-      <span class="out">{{ stamp ? stamp.toLocaleString() : 'No value' }}</span>
+      <span class="out">{{ stamp ? stamp.toLocaleString() : ('datepicker.noValue' | t) }}</span>
     </web-demo>
 
-    <web-demo title="Date and time, 12 hour with seconds, 5 minute steps" [code]="time12Code">
+    <web-demo [title]="'datepicker.demos.time12' | t" [code]="time12Code">
       <tng-datepicker showTime showSeconds [hourFormat]="12" [stepMinute]="5" [(ngModel)]="stamp12" ariaLabel="Appointment" />
     </web-demo>
 
-    <web-demo title="Time only" [code]="timeOnlyCode">
+    <web-demo [title]="'datepicker.demos.timeOnly' | t" [code]="timeOnlyCode">
       <tng-datepicker timeOnly [hourFormat]="12" [(ngModel)]="clock" placeholder="hh:mm" ariaLabel="Time" />
     </web-demo>
 
-    <p class="muted">
-      Value: a <code>Date</code> (single) or <code>[start, end]</code> (range, written once both ends are picked).
-      Outputs: <code>changed</code>, <code>opened</code>, <code>closed</code>. Keyboard: arrows, Home, End, PageUp,
-      PageDown (Shift for a year), Enter, Escape. Click the month or the year in the header for a quick pick.
-    </p>
+    <p class="muted" [tHtml]="'datepicker.footer'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

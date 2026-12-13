@@ -1,0 +1,46 @@
+{
+  "title": "Media player",
+  "lead": "An audio and video player built on the native media element, with its own accessible controls: seek bar with buffered ranges, volume, speed, captions, chapters, a playlist, full screen, picture in picture and an optional waveform. Every demo below makes its own media in your browser, so the site ships no audio or video files.",
+  "demos": {
+    "audio": "Audio with a waveform",
+    "video": "Video with captions and chapters",
+    "playlist": "Playlist",
+    "errors": "Errors"
+  },
+  "audio": {
+    "preparing": "Preparing the demo audio...",
+    "lastEvent": "Last event: <code>{{event}}</code> at <code>{{time}} s</code> of <code>{{duration}} s</code>",
+    "none": "none"
+  },
+  "video": {
+    "unsupported": "This browser cannot record a demo clip (MediaRecorder or WebM is missing).",
+    "recording": "Recording a 10 second demo clip in your browser...",
+    "hint": "Move the pointer over the video, or press <kbd>C</kbd> for captions, <kbd>F</kbd> for full screen."
+  },
+  "playlistNote": "Playing item <code>{{item}}</code>. The next item starts by itself when one ends; <kbd>Shift</kbd>+<kbd>N</kbd> and <kbd>Shift</kbd>+<kbd>P</kbd> skip.",
+  "failure": {
+    "reported": "Failure reported: <code>{{code}}</code>",
+    "none": "none yet (press play)"
+  },
+  "keyboard": {
+    "heading": "Keyboard",
+    "intro": "Shortcuts work while focus is inside the player, and also while the pointer rests on it (except the vertical arrows, which keep scrolling the page). They are ignored while you type in a field.",
+    "playPause": "<kbd>Space</kbd> or <kbd>K</kbd>: play or pause",
+    "seek": "<kbd>Left</kbd> and <kbd>Right</kbd>: seek 5 seconds, with <kbd>Shift</kbd> 30 seconds; <kbd>J</kbd> and <kbd>L</kbd> seek 10 seconds",
+    "jump": "<kbd>Home</kbd> and <kbd>End</kbd>: start and end; <kbd>0</kbd> to <kbd>9</kbd>: jump to that tenth of the length",
+    "volume": "<kbd>Up</kbd> and <kbd>Down</kbd>: volume (when focused); <kbd>M</kbd>: mute",
+    "view": "<kbd>F</kbd>: full screen (video); <kbd>C</kbd>: captions on or off",
+    "speed": "<kbd>&lt;</kbd> and <kbd>&gt;</kbd>: slower and faster; <kbd>Shift</kbd>+<kbd>N</kbd> and <kbd>Shift</kbd>+<kbd>P</kbd>: next and previous item",
+    "menu": "In a menu: arrows, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Enter</kbd>, <kbd>Esc</kbd> (focus returns to the button)"
+  },
+  "notes": {
+    "heading": "Notes",
+    "autoplay": "<strong>Autoplay</strong> starts muted, because browsers block autoplay with sound; the mute button is the way out.",
+    "controls": "<strong>Video controls</strong> hide after a moment of stillness while playing and always show while a control has keyboard focus or a menu is open.",
+    "captions": "<strong>Captions</strong> are fetched when selected, parsed by <code>tngParseVtt</code> and drawn by the player, so the same overlay serves WebVTT files and inline <code>cues</code>.",
+    "waveform": "<strong>Waveform</strong> downloads and decodes the whole file with Web Audio, so use it for short clips and pass <code>peaks</code> for long ones. A file over 40 MB, a missing CORS header or a failed decode quietly leaves the plain seek bar.",
+    "fullscreen": "<strong>Full screen</strong> uses the Fullscreen API and falls back to filling the page (or the iOS native player) where it is missing.",
+    "mediaSession": "<strong>Media Session</strong>: title, artist and artwork go to the system media controls while playing, when the browser has them.",
+    "phone": "On a phone (390 px) the volume slider is hidden and the controls wrap; the mute button and the volume keys still work."
+  }
+}

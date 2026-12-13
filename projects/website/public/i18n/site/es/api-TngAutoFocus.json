@@ -1,0 +1,1 @@
+{"inputs":{"tngAutoFocus":"`tngAutoFocus=\"false\"` lo desactiva.","tngAutoFocusDelay":"Espera estos milisegundos antes de dar el foco (para elementos dentro de contenedores animados).","preventScroll":"Da foco al elemento sin desplazarlo a la vista."}}

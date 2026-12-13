@@ -1,0 +1,29 @@
+{
+  "title": "Kanban board",
+  "lead": "Columns of cards you move with the mouse, a finger or a pen, or with the keyboard alone. Bind <code>[(columns)]</code> and render a card with a <code>#card</code> template; the board updates your array and emits <code>cardMoved</code>.",
+  "basic": {
+    "title": "Board with a card template",
+    "lastMove": "Last move:",
+    "none": "none yet",
+    "moved": "\"{{title}}\" from {{from}} ({{fromIndex}}) to {{to}} ({{index}})"
+  },
+  "limit": {
+    "title": "Work-in-progress limits, empty columns and add buttons"
+  },
+  "header": {
+    "title": "Custom column header and accent colours",
+    "in": "in"
+  },
+  "disabled": {
+    "title": "Disabled"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "tabStop": "Only one card is a tab stop at a time (roving tabindex): Tab enters the board, the arrow keys move focus between cards (Up and Down inside a column, Left and Right to the neighbouring column).",
+    "pickUp": "Space or Enter picks a card up. Then Left and Right change column, Up and Down reorder, Space or Enter drops it, Escape or Tab cancels and returns it. The model changes only on drop.",
+    "liveRegion": "A live region announces every step, for example <em>Moved Fix login to In progress, position 2 of 4</em>, and says when a column goes over its limit. Every text is an input, and <code>messages</code> replaces the spoken sentences.",
+    "pointer": "Mouse and pen start a drag after 4 px of movement. On touch, press and hold a card for a moment to lift it; a quick swipe scrolls the board instead. The board scrolls by itself when you hold a card near an edge.",
+    "controls": "Buttons, links and form fields inside a card keep working and do not start a drag; add <code>data-tng-no-drag</code> to any other element that must not.",
+    "narrow": "Below 40rem of board width the columns stack. Every colour comes from the <code>--tng-*</code> tokens, so dark mode follows the theme."
+  }
+}

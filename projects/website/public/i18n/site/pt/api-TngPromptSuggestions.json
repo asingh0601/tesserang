@@ -1,0 +1,1 @@
+{"inputs":{"items":"As sugestões: strings simples ou objetos com rótulo, descrição e o prompt a enviar.","layout":"`chips` (pequenas pílulas) ou `cards` (título e descrição).","ariaLabel":"Nome acessível do grupo.","disabled":"Desativa todas as sugestões."},"outputs":{"pick":"Emite a sugestão escolhida; `prompt` já está preenchido (o padrão é o rótulo)."}}

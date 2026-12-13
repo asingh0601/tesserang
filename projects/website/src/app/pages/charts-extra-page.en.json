@@ -1,0 +1,52 @@
+{
+  "title": "Waterfall, candlestick, bullet and radar",
+  "lead": "Four more chart types drawn as plain SVG, with no chart library. They fit their container (check them at phone width), follow the theme and dark mode, show tooltips, can be used with the keyboard, and every one has a text alternative and a hidden data table.",
+  "none": "none",
+  "all": "all",
+  "waterfall": {
+    "heading": "Waterfall",
+    "intro": "A running total built from steps. Increases are solid, decreases hatched, totals grey, and the labels carry an arrow, so colour is not the only cue.",
+    "vertical": "Profit bridge, vertical",
+    "clicked": "Arrow keys move between steps. Clicked: <code>{{value}}</code>",
+    "horizontal": "Horizontal, negative totals"
+  },
+  "candlestick": {
+    "heading": "Candlestick",
+    "intro": "Rising periods are hollow, falling ones filled. Drag to pan, pinch or use the buttons to zoom; the mouse wheel zooms while Ctrl or Cmd is held (<code>wheelZoom=\"always\"</code> removes that need). Zoomed out, neighbouring candles are aggregated into at most one bar per few pixels.",
+    "candles": "Candles with volume and moving averages",
+    "visible": "Visible candles: <code>{{value}}</code>. Focus the chart, then Left and Right move the crosshair, + and - zoom, Page Up and Page Down pan, 0 resets.",
+    "ohlc": "OHLC bars, no volume",
+    "intraday": "Intraday (hourly) and 6,000 candles",
+    "sixThousand": "Six thousand daily candles, aggregated while zoomed out"
+  },
+  "bullet": {
+    "heading": "Bullet",
+    "intro": "A measure as a dark bar over poor, satisfactory and good bands, with a target line. Bands differ by lightness.",
+    "rows": "Single and several rows",
+    "clicked": "Clicked: <code>{{value}}</code>",
+    "vertical": "Vertical, and lower is better"
+  },
+  "radar": {
+    "heading": "Radar",
+    "intro": "Three to twenty axes. Series differ by colour and marker shape. Legend buttons hide and show a series; hovering one highlights it.",
+    "two": "Two series",
+    "highlighted": "Highlighted series index: <code>{{value}}</code>. Focus the chart: Left and Right pick a series, Up and Down walk the axes.",
+    "twelve": "Twelve axes, outline only"
+  },
+  "dashboard": {
+    "heading": "Financial dashboard combination",
+    "title": "Price, bridge, targets and mix on one page",
+    "price": "Price",
+    "bridge": "Profit bridge",
+    "targets": "Targets",
+    "mix": "Portfolio mix"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "waterfall": "<b>Waterfall</b>: the chart is one tab stop with a generated summary as its name (largest increase and decrease, final total). Arrow keys (Up and Down when horizontal) move between steps, Home and End jump, Escape clears; the focused step is announced in a live region. A hidden table lists step, type, amount and running total.",
+    "candlestick": "<b>Candlestick</b>: one tab stop. Left and Right move the crosshair, Home and End jump, Page Up and Page Down pan, + and - zoom, 0 resets, Escape clears; the readout above the chart shows open, high, low, close, change and volume and the focused candle is announced. Pan and zoom buttons are real buttons. The name is a summary (range, open, close, high, low, direction). A hidden table lists the candles in view.",
+    "bullet": "<b>Bullet</b>: Up and Down (Left and Right when vertical) step through rows; each row reads like \"Revenue: 275 against a target of 250, 110% of target, target met, in the good range\".",
+    "radar": "<b>Radar</b>: Left and Right choose a series, Up and Down walk the axes and announce the value; legend chips are toggle buttons (<code>aria-pressed</code>). The summary names the highest and lowest axis of each series; a hidden table has every value.",
+    "colour": "Colour is never the only carrier: hollow and filled candles, hatched decreases, marker shapes, lightness-ranked bands, arrows in labels. Animation stops under <code>prefers-reduced-motion</code>. Every text (words in tooltips, legend, buttons, summaries) is an input with an English default, and <code>describe</code> replaces the summary builder."
+  }
+}

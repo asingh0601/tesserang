@@ -2,6 +2,10 @@ import { Component, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngMention, TngMentionSearch } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './mention-page.en.json';
+
+registerEn('mention', en);
 
 interface Person {
   label: string;
@@ -19,20 +23,17 @@ const PEOPLE: Person[] = [
 const TAGS = ['accessibility', 'angular', 'bug', 'design', 'release', 'testing'];
 
 @Component({
-  imports: [TngMention, FormsModule, DemoBlock],
+  imports: [TngMention, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Mention</h1>
-    <p class="lead">
-      A text area that suggests names after an <code>&#64;</code> or another trigger typed at the start of a word. The
-      value is the plain text. The list sits at the caret, filters as you type and works with the keyboard.
-    </p>
+    <h1>{{ 'mention.title' | t }}</h1>
+    <p class="lead" [tHtml]="'mention.lead'"></p>
 
-    <web-demo title="People with @" [code]="basicCode">
-      <tng-mention fluid [(ngModel)]="text" [suggestions]="people" placeholder="Type @ to mention someone" ariaLabel="Comment" />
+    <web-demo [title]="'mention.demos.basic' | t" [code]="basicCode">
+      <tng-mention fluid [(ngModel)]="text" [suggestions]="people" [placeholder]="'mention.placeholders.basic' | t" ariaLabel="Comment" />
     </web-demo>
 
-    <web-demo title="Two triggers: @ people and # tags, custom row" [code]="triggersCode">
-      <tng-mention fluid #multi [(ngModel)]="note" [triggers]="triggers" ariaLabel="Note" placeholder="Try @gr or #ang" (mentionSelected)="last.set($event.trigger + $event.label)">
+    <web-demo [title]="'mention.demos.triggers' | t" [code]="triggersCode">
+      <tng-mention fluid #multi [(ngModel)]="note" [triggers]="triggers" ariaLabel="Note" [placeholder]="'mention.placeholders.triggers' | t" (mentionSelected)="last.set($event.trigger + $event.label)">
         <ng-template #item let-p let-trigger="trigger">
           @if (trigger === '@') {
             <strong>{{ p.label }}</strong> <span class="role">{{ p.role }}</span>
@@ -41,10 +42,10 @@ const TAGS = ['accessibility', 'angular', 'bug', 'design', 'release', 'testing']
           }
         </ng-template>
       </tng-mention>
-      <p class="muted">Last picked: {{ last() || 'nothing yet' }}. Mentions found: {{ found() }}</p>
+      <p class="muted">{{ 'mention.triggers.summary' | t: { picked: last() || ('mention.triggers.nothingYet' | t), found: found() || ('mention.triggers.none' | t) } }}</p>
     </web-demo>
 
-    <web-demo title="Fetching suggestions: searchChange" [code]="asyncCode" [ts]="asyncTs">
+    <web-demo [title]="'mention.demos.async' | t" [code]="asyncCode" [ts]="asyncTs">
       <tng-mention
         fluid
         [(ngModel)]="remote"
@@ -53,29 +54,25 @@ const TAGS = ['accessibility', 'angular', 'bug', 'design', 'release', 'testing']
         [loading]="searching()"
         [minChars]="1"
         (searchChange)="search($event)"
-        placeholder="Type @ and a letter (a fake server answers after a moment)"
+        [placeholder]="'mention.placeholders.async' | t"
         ariaLabel="Remote mention"
       />
     </web-demo>
 
-    <web-demo title="States" [code]="statesCode">
-      <tng-mention invalid ariaLabel="Invalid" placeholder="Invalid" />
-      <tng-mention disabled ariaLabel="Disabled" placeholder="Disabled" />
+    <web-demo [title]="'mention.demos.states' | t" [code]="statesCode">
+      <tng-mention invalid ariaLabel="Invalid" [placeholder]="'mention.placeholders.invalid' | t" />
+      <tng-mention disabled ariaLabel="Disabled" [placeholder]="'mention.placeholders.disabled' | t" />
     </web-demo>
 
-    <h2>Reading the mentions</h2>
-    <p>
-      <code>mentions()</code> is a signal listing the mentions in the current text, each with its trigger, label, original
-      item and position. Reference the component (<code>#multi</code> above) and read <code>multi.mentions()</code>. A
-      mention is a trigger at a word start followed by the label of a suggestion, so it follows edits to the text.
-    </p>
+    <h2>{{ 'mention.reading.heading' | t }}</h2>
+    <p [tHtml]="'mention.reading.intro'"></p>
 
-    <h2>Keyboard and accessibility</h2>
+    <h2>{{ 'mention.a11y.heading' | t }}</h2>
     <ul>
-      <li>The text area is a combobox and the list a listbox; the highlighted option is announced through <code>aria-activedescendant</code>, and a polite status says how many suggestions there are.</li>
-      <li>Arrow Up and Arrow Down move (wrapping), Enter or Tab insert, Escape closes and keeps the list closed for that word.</li>
-      <li>A trigger only counts at the start of a word, so an e-mail address such as <code>name&#64;example.com</code> does not open the list.</li>
-      <li>The list is placed at the caret by measuring a hidden copy of the text area. For very long text (past 20,000 characters before the caret) it sits at the lower left of the field instead.</li>
+      <li [tHtml]="'mention.a11y.combobox'"></li>
+      <li>{{ 'mention.a11y.keys' | t }}</li>
+      <li [tHtml]="'mention.a11y.wordStart'"></li>
+      <li>{{ 'mention.a11y.caret' | t }}</li>
     </ul>
   `,
   styles: `
@@ -102,7 +99,7 @@ export class MentionPage {
       this.multi()
         ?.mentions()
         .map((m) => m.trigger + m.label)
-        .join(', ') || 'none'
+        .join(', ') ?? ''
     );
   }
 

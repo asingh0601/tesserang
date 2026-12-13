@@ -1,0 +1,1 @@
+{"inputs":{"languages":"Sprachen, aus denen der Benutzer wählen kann. Optional, wenn `provideTngI18n()` verwendet wird.","label":"Zugänglicher Name des Umschalters."},"models":{"value":"Der Schlüssel der gewählten Sprache. Zwei-Wege-bindbar."},"outputs":{"changed":"Gibt den Sprachcode aus, wenn der Benutzer eine Sprache wählt."}}

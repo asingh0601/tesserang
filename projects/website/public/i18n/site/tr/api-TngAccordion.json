@@ -1,0 +1,1 @@
+{"inputs":{"multiple":"Aynı anda birden çok panelin açık olmasına izin verir."},"models":{"value":"Açık panellerin anahtarları."},"outputs":{"toggled":"Bir panel aç/kapatıldığında panel anahtarını ve yeni açık durumunu yayar."}}

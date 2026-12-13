@@ -3,52 +3,52 @@ import { FormsModule } from '@angular/forms';
 import { TngCheckbox } from 'tesserang';
 import { TngCalendarHeatmap, TngCalHeatDay, TngCalHeatItem } from 'tesserang/viz';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './calendar-heatmap-page.en.json';
+
+registerEn('calendar-heatmap', en);
 
 @Component({
-  imports: [TngCalendarHeatmap, TngCheckbox, FormsModule, DemoBlock],
+  imports: [TngCalendarHeatmap, TngCheckbox, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Calendar heatmap</h1>
-    <p class="lead">
-      A year, or any range of up to ten years, of daily values as week columns and weekday rows, like a contribution graph. Pick the
-      colour levels by quantiles or thresholds, tell days without data from days with zero, choose the first weekday and the locale, and
-      select a day with the mouse or the keyboard.
-    </p>
+    <h1>{{ 'calendar-heatmap.title' | t }}</h1>
+    <p class="lead">{{ 'calendar-heatmap.lead' | t }}</p>
 
-    <web-demo title="The last 12 months" [code]="basicCode" [ts]="basicTs">
-      <tng-calendar-heatmap [data]="commits" [(selected)]="day" (dayClick)="clicked.set($event)" label="Commits per day" />
+    <web-demo [title]="'calendar-heatmap.basic.title' | t" [code]="basicCode" [ts]="basicTs">
+      <tng-calendar-heatmap [data]="commits" [(selected)]="day" (dayClick)="clicked.set($event)" [label]="'calendar-heatmap.basic.label' | t" />
       <p class="muted">
-        Selected: {{ day() ? dayText(day()!) : 'none' }}.
-        @if (clicked(); as c) { Last click: {{ c.key }}, {{ c.value === null ? 'no data' : c.value + ' commits' }}, level {{ c.level }}. }
-        The calendar starts scrolled to the newest day on a narrow screen.
+        {{ 'calendar-heatmap.basic.selected' | t: { value: day() ? dayText(day()!) : ('calendar-heatmap.none' | t) } }}
+        @if (clicked(); as c) { {{ 'calendar-heatmap.basic.lastClick' | t: { key: c.key, value: c.value === null ? ('calendar-heatmap.basic.noData' | t) : ('calendar-heatmap.basic.commits' | t: { count: c.value }), level: c.level } }} }
+        {{ 'calendar-heatmap.basic.narrow' | t }}
       </p>
     </web-demo>
 
-    <web-demo title="Monday first, German names and your own colour levels" [code]="levelsCode" [ts]="levelsTs">
+    <web-demo [title]="'calendar-heatmap.levels.title' | t" [code]="levelsCode" [ts]="levelsTs">
       <tng-calendar-heatmap [data]="commits" [weekStart]="1" locale="de-DE" [scale]="[1, 5, 10, 20]" [format]="euro" label="Commits pro Tag" [texts]="de" />
     </web-demo>
 
-    <web-demo title="Several years with a year selector" [code]="yearsCode" [ts]="yearsTs">
-      <tng-calendar-heatmap [data]="long" [showYearSelect]="true" [(year)]="year" label="Visits per day" />
-      <p class="muted">Showing: {{ year() ?? 'the last 12 months' }}. The colour levels are computed from all years, so years compare fairly.</p>
-      <tng-calendar-heatmap [data]="long" start="2023-01-01" end="2025-12-31" [cellSize]="9" [gap]="2" [showLegend]="false" label="Visits per day, three years" />
+    <web-demo [title]="'calendar-heatmap.years.title' | t" [code]="yearsCode" [ts]="yearsTs">
+      <tng-calendar-heatmap [data]="long" [showYearSelect]="true" [(year)]="year" [label]="'calendar-heatmap.years.label' | t" />
+      <p class="muted">{{ 'calendar-heatmap.years.showing' | t: { value: year() ?? ('calendar-heatmap.years.last12' | t) } }}</p>
+      <tng-calendar-heatmap [data]="long" start="2023-01-01" end="2025-12-31" [cellSize]="9" [gap]="2" [showLegend]="false" [label]="'calendar-heatmap.years.labelThree' | t" />
     </web-demo>
 
-    <web-demo title="Days without data and days with zero" [code]="missingCode" [ts]="missingTs">
-      <tng-checkbox [(ngModel)]="asZero">Draw days without data like zero</tng-checkbox>
-      <tng-calendar-heatmap [data]="sparse" start="2026-09-01" end="2026-12-12" [missingAsZero]="asZero" [cellSize]="16" [gap]="4" weekdayLabels="all" label="Check-ins" />
-      <p class="muted">An empty dotted square is a day with no data. A filled pale square is a day with the value 0.</p>
+    <web-demo [title]="'calendar-heatmap.missing.title' | t" [code]="missingCode" [ts]="missingTs">
+      <tng-checkbox [(ngModel)]="asZero">{{ 'calendar-heatmap.missing.asZero' | t }}</tng-checkbox>
+      <tng-calendar-heatmap [data]="sparse" start="2026-09-01" end="2026-12-12" [missingAsZero]="asZero" [cellSize]="16" [gap]="4" weekdayLabels="all" [label]="'calendar-heatmap.missing.label' | t" />
+      <p class="muted">{{ 'calendar-heatmap.missing.note' | t }}</p>
     </web-demo>
 
-    <web-demo title="Custom colours and tooltip" [code]="colorsCode" [ts]="colorsTs">
-      <tng-calendar-heatmap [data]="commits" [colors]="greens" [tooltip]="tip" label="Commits per day, green scale" />
+    <web-demo [title]="'calendar-heatmap.colors.title' | t" [code]="colorsCode" [ts]="colorsTs">
+      <tng-calendar-heatmap [data]="commits" [colors]="greens" [tooltip]="tip" [label]="'calendar-heatmap.colors.label' | t" />
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'calendar-heatmap.a11y.heading' | t }}</h2>
     <ul>
-      <li>The calendar is a grid with one tab stop (the newest day, or the day you last used). Left and Right move a week, Up and Down a day, Page Up and Page Down a month, Home and End to the first and last day of the week, Ctrl with Home or End to the first or last day of the range. Enter or Space selects a day, Escape clears the selection.</li>
-      <li>Every day has a full spoken date and value (<em>Sunday, March 10, 2024: 12</em>, or <em>no data</em>), and a table of monthly totals with the busiest day is available to screen readers. Selecting a day is announced.</li>
-      <li>The levels differ in lightness as well as in colour, and in dark mode higher levels get lighter, so they stay readable without colour vision. A day without data is an empty dotted outline, not another shade. The legend swatches carry the value ranges as a tooltip.</li>
-      <li>The weekday names stay in place while the weeks scroll sideways, and the scroll starts at the newest day. Colours come from <code>--tng-*</code> tokens, so dark mode follows the theme. Every text is replaceable through the <code>texts</code> input.</li>
+      <li>{{ 'calendar-heatmap.a11y.keys' | t }}</li>
+      <li [tHtml]="'calendar-heatmap.a11y.spoken'"></li>
+      <li>{{ 'calendar-heatmap.a11y.levels' | t }}</li>
+      <li [tHtml]="'calendar-heatmap.a11y.weekdays'"></li>
     </ul>
   `,
   styles: `

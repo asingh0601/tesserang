@@ -1,0 +1,47 @@
+{
+  "title": "Contrast checker",
+  "lead": "Type or pick a text colour and a background colour and see the WCAG 2.x contrast ratio at once, with AA and AAA results for normal text, large text and user interface components, a live preview and the closest colours that would pass. Colours can be hex, <code>rgb()</code>, <code>hsl()</code> or CSS names.",
+  "pass": "pass",
+  "fail": "fail",
+  "demos": {
+    "basic": {
+      "title": "Checker with suggestions",
+      "reported": "Reported by <code>(changed)</code>: ratio {{ratio}}, AA {{aa}}."
+    },
+    "alpha": {
+      "title": "Transparent colours are laid on a backdrop"
+    },
+    "labels": {
+      "title": "Aim for AAA and translate the texts"
+    },
+    "functions": {
+      "title": "The pure functions",
+      "caption": "Contrast of sample colour pairs, computed with tngContrastRatio and tngSuggestPassing",
+      "pair": "Pair",
+      "ratio": "Ratio",
+      "aa": "AA",
+      "aaa": "AAA",
+      "closest": "Closest passing text colour",
+      "passes": "Pass",
+      "fails": "Fail",
+      "alreadyPasses": "Already passes",
+      "none": "None"
+    }
+  },
+  "pairs": {
+    "bodyText": "Body text",
+    "placeholderGrey": "Placeholder grey",
+    "brandBlue": "Brand blue on white",
+    "whiteOnAmber": "White on amber",
+    "linkOnDark": "Link on dark"
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "labels": "Every field has a visible label. A value that is not a colour sets <code>aria-invalid</code>, shows a message tied to the field with <code>aria-describedby</code>, and the results show a dash instead of a wrong number.",
+    "table": "Results are a real table with row and column headers. Pass and fail are shown as words and icons, never by colour alone. The ratio and the verdict sit in a polite live region.",
+    "ratio": "The ratio is cut, not rounded, to two decimals (4.499 shows as 4.49), so a pair never looks like it passes when it does not. A pass needs 4.5 for normal text AA, 7 for AAA, 3 for large text AA and for user interface components, 4.5 for large text AAA.",
+    "suggestion": "A suggestion keeps hue and saturation and moves only the lightness, in steps of a quarter point, to the nearest value that passes after rounding to 8-bit colour. Text colour and background are both tried, darker and lighter. Pressing a suggestion applies it.",
+    "alpha": "A colour with alpha is composited: the background over the backdrop, then the text over that. The backdrop field appears when a colour is transparent.",
+    "buttons": "The swap button, the native colour pickers and the suggestions are all buttons or inputs reachable with <kbd>Tab</kbd>. At phone width the fields stack and the swap button turns."
+  }
+}

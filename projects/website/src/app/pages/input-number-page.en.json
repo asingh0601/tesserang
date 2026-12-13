@@ -1,0 +1,23 @@
+{
+  "title": "Input number, mask, one time code and password",
+  "lead": "Form controls for typed values. All four work with ngModel and reactive forms.",
+  "number": {
+    "heading": "Input number",
+    "lead": "Locale aware formatting, min and max, step buttons and arrow key spinning. The model is a number or null.",
+    "basic": "Basic and currency",
+    "buttons": "Buttons"
+  },
+  "mask": {
+    "heading": "Input mask",
+    "lead": "A mask of slots: 9 digit, a letter, * letter or digit; anything else is a literal.",
+    "demo": "Phone and code"
+  },
+  "otp": {
+    "heading": "Input OTP",
+    "demo": "Six digits"
+  },
+  "password": {
+    "heading": "Password",
+    "demo": "Toggle and strength meter"
+  }
+}

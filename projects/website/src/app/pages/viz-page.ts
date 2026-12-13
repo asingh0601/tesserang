@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngFunnel, TngFunnelStage, TngHeatmap, TngHeatmapCell, TngHeatmapDay, TngSankey, TngSankeyLink, TngSankeyNode, TngTreemap, TngTreemapClick, TngTreemapNode } from 'tesserang/viz';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './viz-page.en.json';
+
+registerEn('viz', en);
 
 function calendarDays(): TngHeatmapDay[] {
   // a deterministic pseudo-random year of activity ending on 2026-12-12
@@ -20,30 +24,27 @@ function calendarDays(): TngHeatmapDay[] {
 }
 
 @Component({
-  imports: [TngHeatmap, TngTreemap, TngFunnel, TngSankey, DemoBlock],
+  imports: [TngHeatmap, TngTreemap, TngFunnel, TngSankey, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Heatmap, treemap, funnel and Sankey</h1>
-    <p class="lead">
-      Four more chart types drawn as plain SVG, with no chart library. They fit their container (check them at phone width),
-      follow the theme and dark mode, show tooltips, and can be used with the keyboard.
-    </p>
+    <h1>{{ 'viz.title' | t }}</h1>
+    <p class="lead">{{ 'viz.lead' | t }}</p>
 
-    <h2>Heatmap</h2>
+    <h2>{{ 'viz.heatmap.heading' | t }}</h2>
 
-    <web-demo title="Matrix" [code]="matrixCode" [ts]="matrixTs">
+    <web-demo [title]="'viz.heatmap.matrix.title' | t" [code]="matrixCode" [ts]="matrixTs">
       <div class="full">
-        <tng-heatmap [data]="traffic" [rowLabels]="days" [columnLabels]="hours" label="Support tickets by weekday and hour" [showValues]="true" [cellHeight]="32" (cellClick)="cell.set($event)" />
-        <p class="muted">Arrow keys move between cells, Home and End jump along the row. Clicked: <code>{{ cellText() }}</code></p>
+        <tng-heatmap [data]="traffic" [rowLabels]="days" [columnLabels]="hours" [label]="'viz.heatmap.matrix.label' | t" [showValues]="true" [cellHeight]="32" (cellClick)="cell.set($event)" />
+        <p class="muted" [tHtml]="'viz.heatmap.matrix.hint'" [tHtmlParams]="{ value: cellText() || ('viz.noneYet' | t) }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Calendar (weeks like a contribution graph)" [code]="calCode" [ts]="calTs">
+    <web-demo [title]="'viz.heatmap.calendar.title' | t" [code]="calCode" [ts]="calTs">
       <div class="full">
-        <tng-heatmap type="calendar" [data]="activity" end="2026-12-12" label="Commits per day in the last year" />
+        <tng-heatmap type="calendar" [data]="activity" end="2026-12-12" [label]="'viz.heatmap.calendar.label' | t" />
       </div>
     </web-demo>
 
-    <web-demo title="Custom colours, range and format" [code]="colorCode" [ts]="matrixTs">
+    <web-demo [title]="'viz.heatmap.colors.title' | t" [code]="colorCode" [ts]="matrixTs">
       <div class="full">
         <tng-heatmap
           [data]="traffic"
@@ -53,70 +54,70 @@ function calendarDays(): TngHeatmapDay[] {
           [min]="0"
           [max]="60"
           [format]="tickets"
-          label="Ticket load"
+          [label]="'viz.heatmap.colors.label' | t"
         />
       </div>
     </web-demo>
 
-    <h2>Treemap</h2>
+    <h2>{{ 'viz.treemap.heading' | t }}</h2>
 
-    <web-demo title="Drill down with breadcrumb" [code]="treeCode" [ts]="treeTs">
+    <web-demo [title]="'viz.treemap.drill.title' | t" [code]="treeCode" [ts]="treeTs">
       <div class="full">
-        <tng-treemap [data]="spend" rootLabel="Company spend" [height]="340" [format]="money" label="Annual spend by department" (tileClick)="picked.set($event)" />
-        <p class="muted">Click or press Enter on a tile to open it; Escape or the Back button leaves. Last tile: <code>{{ pickedText() }}</code></p>
+        <tng-treemap [data]="spend" [rootLabel]="'viz.treemap.drill.rootLabel' | t" [height]="340" [format]="money" [label]="'viz.treemap.drill.label' | t" (tileClick)="picked.set($event)" />
+        <p class="muted" [tHtml]="'viz.treemap.drill.hint'" [tHtmlParams]="{ value: pickedText() || ('viz.noneYet' | t) }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Colour by a field" [code]="fieldCode" [ts]="treeTs">
+    <web-demo [title]="'viz.treemap.field.title' | t" [code]="fieldCode" [ts]="treeTs">
       <div class="full">
-        <tng-treemap [data]="files" colorBy="kind" [height]="280" [format]="size" label="Disk usage by file type" />
+        <tng-treemap [data]="files" colorBy="kind" [height]="280" [format]="size" [label]="'viz.treemap.field.label' | t" />
       </div>
     </web-demo>
 
-    <h2>Funnel</h2>
+    <h2>{{ 'viz.funnel.heading' | t }}</h2>
 
-    <web-demo title="Funnel, vertical" [code]="funnelCode" [ts]="funnelTs">
-      <div class="full"><tng-funnel [stages]="stages" label="Sign-up funnel" /></div>
+    <web-demo [title]="'viz.funnel.vertical.title' | t" [code]="funnelCode" [ts]="funnelTs">
+      <div class="full"><tng-funnel [stages]="stages" [label]="'viz.funnel.vertical.label' | t" /></div>
     </web-demo>
 
-    <web-demo title="Horizontal and as bars" [code]="funnelBarsCode" [ts]="funnelTs">
+    <web-demo [title]="'viz.funnel.horizontal.title' | t" [code]="funnelBarsCode" [ts]="funnelTs">
       <div class="full">
-        <tng-funnel [stages]="stages" orientation="horizontal" [height]="260" label="Sign-up funnel, horizontal" />
-        <tng-funnel class="gap" [stages]="stages" variant="bars" label="Sign-up funnel as bars" />
+        <tng-funnel [stages]="stages" orientation="horizontal" [height]="260" [label]="'viz.funnel.horizontal.label' | t" />
+        <tng-funnel class="gap" [stages]="stages" variant="bars" [label]="'viz.funnel.horizontal.barsLabel' | t" />
       </div>
     </web-demo>
 
-    <h2>Sankey</h2>
+    <h2>{{ 'viz.sankey.heading' | t }}</h2>
 
-    <web-demo title="Flow between nodes" [code]="sankeyCode" [ts]="sankeyTs">
-      <div class="full"><tng-sankey [nodes]="skNodes" [links]="skLinks" [height]="340" label="Where visitors go" /></div>
+    <web-demo [title]="'viz.sankey.flow.title' | t" [code]="sankeyCode" [ts]="sankeyTs">
+      <div class="full"><tng-sankey [nodes]="skNodes" [links]="skLinks" [height]="340" [label]="'viz.sankey.flow.label' | t" /></div>
     </web-demo>
 
-    <web-demo title="Cycles are ignored" [code]="cycleCode" [ts]="sankeyTs">
+    <web-demo [title]="'viz.sankey.cycles.title' | t" [code]="cycleCode" [ts]="sankeyTs">
       <div class="full">
-        <p class="muted">The links from <code>Review</code> back to <code>Doing</code> and from <code>Done</code> back to <code>Todo</code> would close cycles, so they are dropped and the chart stays valid.</p>
-        <tng-sankey [nodes]="[]" [links]="cyc" [height]="200" linkColor="source" label="Workflow with a loop" />
+        <p class="muted" [tHtml]="'viz.sankey.cycles.text'"></p>
+        <tng-sankey [nodes]="[]" [links]="cyc" [height]="200" linkColor="source" [label]="'viz.sankey.cycles.label' | t" />
       </div>
     </web-demo>
 
-    <h2>Dashboard combination</h2>
+    <h2>{{ 'viz.dashboard.heading' | t }}</h2>
 
-    <web-demo title="Four charts on one page" [code]="dashCode" [ts]="funnelTs">
+    <web-demo [title]="'viz.dashboard.title' | t" [code]="dashCode" [ts]="funnelTs">
       <div class="dash">
-        <section><h3>Funnel</h3><tng-funnel [stages]="stages" [stageHeight]="40" [showConversion]="false" label="Funnel" /></section>
-        <section><h3>Spend</h3><tng-treemap [data]="spend" rootLabel="Spend" [height]="230" [format]="money" label="Spend treemap" /></section>
-        <section><h3>Activity</h3><tng-heatmap type="calendar" [data]="activity" end="2026-12-12" [showLegend]="false" label="Activity calendar" /></section>
-        <section><h3>Traffic flow</h3><tng-sankey [nodes]="skNodes" [links]="skLinks" [height]="230" linkColor="source" label="Traffic sankey" /></section>
+        <section><h3>{{ 'viz.dashboard.funnel' | t }}</h3><tng-funnel [stages]="stages" [stageHeight]="40" [showConversion]="false" [label]="'viz.dashboard.funnel' | t" /></section>
+        <section><h3>{{ 'viz.dashboard.spend' | t }}</h3><tng-treemap [data]="spend" [rootLabel]="'viz.dashboard.spend' | t" [height]="230" [format]="money" [label]="'viz.dashboard.spendLabel' | t" /></section>
+        <section><h3>{{ 'viz.dashboard.activity' | t }}</h3><tng-heatmap type="calendar" [data]="activity" end="2026-12-12" [showLegend]="false" [label]="'viz.dashboard.activityLabel' | t" /></section>
+        <section><h3>{{ 'viz.dashboard.traffic' | t }}</h3><tng-sankey [nodes]="skNodes" [links]="skLinks" [height]="230" linkColor="source" [label]="'viz.dashboard.trafficLabel' | t" /></section>
       </div>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'viz.a11y.heading' | t }}</h2>
     <ul class="notes">
-      <li><b>Heatmap</b>: an ARIA grid. One cell is in the tab order; arrows move between cells, Home and End jump along a row, Ctrl+Home and Ctrl+End go to the first and last cell, Enter or Space emits <code>cellClick</code>. Every cell has a name such as "Tue, 14: 42".</li>
-      <li><b>Treemap</b>: tiles are buttons in one tab stop. Arrows, Home and End move, Enter or Space opens a tile or reports a click, Escape and Backspace go back. The breadcrumb is a real <code>nav</code>, and a status region announces the new path. Labels that do not fit are hidden, but the name stays available.</li>
-      <li><b>Funnel</b>: the picture is hidden from assistive technology and replaced by a text list with value, share of the first stage and conversion from the previous stage.</li>
-      <li><b>Sankey</b>: nodes are focusable (one tab stop); Up and Down move within a column, Left and Right follow the largest flow. Focus highlights connected links like hover does, and each node's name lists what flows in and out.</li>
-      <li>Colour is never the only carrier of information: values are in tooltips, cell names and labels. Animation stops under <code>prefers-reduced-motion</code>. Every text (empty message, hints, words in the tooltips) is an input.</li>
+      <li [tHtml]="'viz.a11y.heatmap'"></li>
+      <li [tHtml]="'viz.a11y.treemap'"></li>
+      <li [tHtml]="'viz.a11y.funnel'"></li>
+      <li [tHtml]="'viz.a11y.sankey'"></li>
+      <li [tHtml]="'viz.a11y.colour'"></li>
     </ul>
   `,
   styles: `
@@ -139,12 +140,12 @@ export class VizPage {
 
   protected cellText(): string {
     const c = this.cell();
-    return c ? `${c.rowLabel} ${c.columnLabel} = ${c.value}` : 'none yet';
+    return c ? `${c.rowLabel} ${c.columnLabel} = ${c.value}` : '';
   }
 
   protected pickedText(): string {
     const p = this.picked();
-    return p ? `${p.path.join(' / ')} = ${p.value}` : 'none yet';
+    return p ? `${p.path.join(' / ')} = ${p.value}` : '';
   }
 
   protected readonly days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

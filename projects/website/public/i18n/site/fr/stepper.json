@@ -1,0 +1,1 @@
+{"title":"Assistant par étapes","lead":"Un parcours pas à pas. Les étapes sont des enfants ; l'étape active affiche son contenu.","horizontal":"Horizontal","vertical":"Vertical, linéaire","methods":"Méthodes de l'assistant : next(), prev(). Sortie : changed."}

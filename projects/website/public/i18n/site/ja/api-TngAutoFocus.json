@@ -1,0 +1,1 @@
+{"inputs":{"tngAutoFocus":"`tngAutoFocus=\"false\"` でオフにします。","tngAutoFocusDelay":"フォーカスするまでに待機するミリ秒数（アニメーションするコンテナ内の要素向け）。","preventScroll":"要素をスクロールで表示領域に入れずにフォーカスします。"}}

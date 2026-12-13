@@ -1,0 +1,1 @@
+{"inputs":{"orientation":"ステップヘッダーのレイアウト: horizontal(既定)または vertical。","linear":"linear モードでは、ヘッダーのボタンは戻ることしかできません。進むには next() を使用します。"},"models":{"value":"アクティブなステップの `value`。既定は最初のステップです。"},"outputs":{"changed":"ユーザーがステップを変更したとき、新しいアクティブなステップの値を出力します。"}}

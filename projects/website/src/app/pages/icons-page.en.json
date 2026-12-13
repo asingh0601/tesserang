@@ -1,0 +1,55 @@
+{
+  "title": "Icons",
+  "lead": "One list of icons, used one way. Install the optional package tesserang-icons and every icon works by its plain name in the tng-icon component: a name the TesseraNG pack has uses the TesseraNG icon, and any other name is looked up in Lucide, Tabler, Heroicons, Bootstrap Icons, Material, Phosphor and the other sets. Write the prefix first (lucide:home) to choose a set. Nothing to register per set.",
+  "browser": {
+    "ariaLabel": "Icon browser",
+    "search": "Search",
+    "searchPlaceholder": "Search icons, for example arrow or user",
+    "summary": "<b>{{total}}</b> icons from {{ready}} of {{sets}} sets in one list. The TesseraNG pack comes first; the others are marked with their set and keep their own licence.",
+    "loading": "Loading more sets...",
+    "failed": "Some sets could not be loaded ({{sets}}). Run <code>npm run gen</code> to stage the icon sets, then reload.",
+    "countOne": "{{count}} icon",
+    "countOther": "{{count}} icons",
+    "matching": "matching \"{{query}}\"",
+    "empty": "No icon matches. Try a shorter word.",
+    "showMore": "Show {{count}} more"
+  },
+  "detail": {
+    "by": "{{name}} by {{author}}, licence {{license}}",
+    "attribution": "Attribution required: keep the credit \"{{name}} by {{author}}, CC BY 4.0\".",
+    "size": "Size {{size}}px",
+    "copied": "Copied",
+    "copyName": "Copy name",
+    "copyClass": "Copy class"
+  },
+  "install": {
+    "heading": "Install",
+    "steps": "<code>ng add tesserang --icons</code> installs the package, registers it and serves its <code>sets/</code> folder at <code>/tng-icons</code>. Or by hand: <code>npm install tesserang-icons</code>, the provider below, and the assets entry <code>{ glob: '**&#47;*', input: 'node_modules/tesserang-icons/sets', output: '/tng-icons' }</code> in <code>angular.json</code>.",
+    "loading": "The big sets are plain JSON files, not part of your bundle: a set is fetched the first time one of its icons is drawn, and a small name index (fetched once) tells <code>name=\"home\"</code> which set has it. A name that exists in the TesseraNG pack always uses the TesseraNG icon."
+  },
+  "names": {
+    "heading": "Plain names",
+    "intro": "The first icon is in the TesseraNG pack; the others are found in other sets by the same plain name.",
+    "demo": "Names from the pack and from other sets"
+  },
+  "size": {
+    "heading": "Size, colour and accessible name",
+    "intro": "Icons take the text colour and any size. Without <code>label</code> an icon is decorative and hidden from screen readers.",
+    "demo": "Size, colour and label"
+  },
+  "classes": {
+    "heading": "As a class",
+    "intro": "The TesseraNG icons are also CSS classes, for places where a component is awkward (a pseudo-element, plain HTML).",
+    "demo": "The tng-i class",
+    "outro": "Icons are drawn in the current text colour, at the size you give, and only drawing elements are kept: scripts, styles and external links inside a set are removed. The TesseraNG icons are also available as classes, <code>&lt;i class=\"tng-i tng-i-user\"&gt;&lt;/i&gt;</code> (the <code>icons.css</code> file of the package)."
+  },
+  "licences": "<b>Licences.</b> The sets are other projects' work, redistributed under their own licences (MIT, ISC, Apache 2.0, CC0 and, for Font Awesome, CC BY 4.0, which asks you to keep a credit). The package carries a <code>sets/NOTICE.md</code> with the credits; keep it with the files you ship.",
+  "own": {
+    "heading": "Your own icons",
+    "intro": "Register a set of your own with the same shape, or add icons to the registry at run time."
+  },
+  "pack": {
+    "heading": "The TesseraNG pack",
+    "body": "{{count}} line icons on a 24 by 24 grid with 2 px round strokes, all drawn for this library and released with it under the MIT licence. The pack is a separate, optional package: the library itself ships only the few icons its own components use."
+  }
+}

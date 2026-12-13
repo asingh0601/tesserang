@@ -1,0 +1,1 @@
+{"inputs":{"scrollTop":"Menampilkan tombol kembali ke atas di setiap halaman shell, setelah halaman digulir melewati `scrollTopThreshold`.","scrollTopThreshold":"Piksel yang digulir sebelum tombol kembali ke atas muncul.","scrollTopLabel":"Nama aksesibel tombol kembali ke atas."}}

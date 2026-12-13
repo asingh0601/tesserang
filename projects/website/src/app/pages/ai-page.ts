@@ -1,96 +1,75 @@
 import { Component } from '@angular/core';
 import { TngCodeBlock, TngCopyButton } from 'tesserang';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
 import { AI_PROMPTS } from './ai-prompts';
+import en from './ai-page.en.json';
+
+registerEn('ai', en);
 
 interface Resource {
-  name: string;
+  nameKey: string;
   url: string;
-  text: string;
+  textKey: string;
 }
 
 @Component({
-  imports: [TngCodeBlock, TngCopyButton],
+  imports: [TngCodeBlock, TngCopyButton, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>AI agents</h1>
-    <p class="lead">
-      TesseraNG is built to be found and used correctly by AI coding agents (Claude Code, Cursor, Copilot, ChatGPT and others) in any Angular project,
-      without reading the library source. Everything below is generated from the same code and docs you are reading, so it stays in step with the library.
-    </p>
+    <h1>{{ 'ai.title' | t }}</h1>
+    <p class="lead">{{ 'ai.lead' | t }}</p>
 
-    <h2>What is available</h2>
+    <h2>{{ 'ai.available.heading' | t }}</h2>
     <div class="res">
-      @for (r of resources; track r.name) {
+      @for (r of resources; track r.url) {
         <div class="res__row">
           <div class="res__main">
-            <strong>{{ r.name }}</strong>
-            <span>{{ r.text }}</span>
+            <strong>{{ r.nameKey | t }}</strong>
+            <span>{{ r.textKey | t }}</span>
             <code>{{ r.url }}</code>
           </div>
-          <tng-copy-button class="res__copy" variant="text" [value]="r.url" label="Copy link" copiedLabel="Copied" [ariaLabel]="'Copy link to ' + r.name" [showIcon]="false" />
+          <tng-copy-button class="res__copy" variant="text" [value]="r.url" [label]="'ai.available.copyLink' | t" [copiedLabel]="'ai.available.copied' | t" [ariaLabel]="'ai.available.copyLinkTo' | t: { name: (r.nameKey | t) }" [showIcon]="false" />
         </div>
       }
     </div>
-    <p>
-      The same files ship inside the npm package (<code>node_modules/tesserang/ai/</code> and <code>node_modules/tesserang/AGENTS.md</code>), so an agent
-      always reads the documentation of the version that is installed.
-    </p>
+    <p [tHtml]="'ai.available.package'"></p>
 
-    <h2>On every docs page</h2>
-    <p>
-      Each page has a "For AI agents" bar under the breadcrumb. <strong>Copy page as Markdown</strong> puts the page's Markdown on your clipboard,
-      <strong>View Markdown</strong> opens the file, and <strong>Open in ChatGPT</strong> and <strong>Open in Claude</strong> open that assistant with a prefilled prompt that
-      contains the Markdown link. They are plain links: nothing is tracked and no data is sent by this site.
-    </p>
+    <h2>{{ 'ai.pages.heading' | t }}</h2>
+    <p [tHtml]="'ai.pages.intro'"></p>
 
-    <h2>How an agent should work</h2>
+    <h2>{{ 'ai.how.heading' | t }}</h2>
     <ol>
-      <li>Read <code>AGENTS.md</code> once: setup, conventions, forms, theming, overlays and the pitfalls.</li>
-      <li>Find the component in <code>llms.txt</code> or search the manifest by name, selector or synonym.</li>
-      <li>Fetch that component's Markdown page and copy its example: it has the import line, the full API and the gotchas.</li>
-      <li>Use the exact selector and class from the page; never import from deep paths or create an NgModule.</li>
+      <li [tHtml]="'ai.how.read'"></li>
+      <li [tHtml]="'ai.how.find'"></li>
+      <li [tHtml]="'ai.how.fetch'"></li>
+      <li [tHtml]="'ai.how.use'"></li>
     </ol>
 
-    <h2>Copy-ready prompts</h2>
-    <p>Paste one into your agent. They point it at the files above so it uses the real API.</p>
+    <h2>{{ 'ai.prompts.heading' | t }}</h2>
+    <p>{{ 'ai.prompts.intro' | t }}</p>
     <div class="prompts">
       @for (p of prompts; track p.title) {
         <article class="prompt">
           <header>
             <h3>{{ p.title }}</h3>
-            <tng-copy-button variant="text" [value]="p.text" label="Copy" copiedLabel="Copied" [ariaLabel]="'Copy prompt: ' + p.title" [showIcon]="false" />
+            <tng-copy-button variant="text" [value]="p.text" [label]="'ai.prompts.copy' | t" [copiedLabel]="'ai.prompts.copied' | t" [ariaLabel]="'ai.prompts.copyPrompt' | t: { title: p.title }" [showIcon]="false" />
           </header>
           <p>{{ p.text }}</p>
         </article>
       }
     </div>
 
-    <h2>MCP server</h2>
-    <p>
-      A dependency-free MCP server ships in the package. It reads the bundled <code>ai/</code> folder, so it needs no network and always matches the installed
-      version. Add it to an MCP client (Claude Code, Cursor, VS Code and others):
-    </p>
+    <h2>{{ 'ai.mcp.heading' | t }}</h2>
+    <p [tHtml]="'ai.mcp.intro'"></p>
     <tng-code-block [code]="mcpConfig" language="json" />
-    <p>
-      Tools: <code>list_components</code> (optional <code>category</code>), <code>search_components</code> (<code>query</code>), <code>get_component</code>
-      (slug, class name or selector; returns the Markdown page), <code>get_manifest</code> and <code>get_setup_guide</code>.
-      Inside a project that has <code>tesserang</code> installed you can also run it directly:
-    </p>
+    <p [tHtml]="'ai.mcp.tools'"></p>
     <tng-code-block [code]="mcpDirect" language="bash" />
 
-    <h2>Manifest</h2>
-    <p>
-      <code>tesserang.manifest.json</code> lists every component with its selectors, import path (<code>tesserang</code>, <code>tesserang/chart</code> or
-      <code>tesserang/captcha</code>), category, synonyms, inputs, two-way models, outputs, template slots, methods, examples, whether it is a form control and which extra npm
-      packages it needs, plus the setup steps, theming tokens, dark mode attribute and i18n approach. A JSON Schema is published next to it.
-    </p>
+    <h2>{{ 'ai.manifest.heading' | t }}</h2>
+    <p [tHtml]="'ai.manifest.intro'"></p>
     <tng-code-block [code]="manifestSample" language="json" />
 
-    <h2>Regenerating the files</h2>
-    <p>
-      In the repository, <code>npm run gen</code> rewrites the API reference, the search index and all AI files from the library source and the docs pages, and
-      <code>npm run test:ai</code> checks them (manifest against its schema, every page has Markdown, every link in llms.txt resolves, the MCP server answers).
-      <code>AGENTS.md</code> is the only hand-written file; its copy in the package is made by the same command.
-    </p>
+    <h2>{{ 'ai.regen.heading' | t }}</h2>
+    <p [tHtml]="'ai.regen.intro'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }
@@ -117,11 +96,11 @@ interface Resource {
 export class AiPage {
   protected readonly prompts = AI_PROMPTS;
   protected readonly resources: Resource[] = [
-    { name: 'llms.txt', url: 'https://tesserang.dev/llms.txt', text: 'Index of every page with a one-line description (the llms.txt convention).' },
-    { name: 'llms-full.txt', url: 'https://tesserang.dev/llms-full.txt', text: 'AGENTS.md and every component page in one file.' },
-    { name: 'AGENTS.md', url: 'https://tesserang.dev/AGENTS.md', text: 'The rules: setup, conventions, forms, theming, overlays, pitfalls and an "I need X, use Y" table.' },
-    { name: 'Component manifest', url: 'https://tesserang.dev/tesserang.manifest.json', text: 'Machine-readable catalogue of every component (JSON Schema next to it).' },
-    { name: 'Per-page Markdown', url: 'https://tesserang.dev/components/select.md', text: 'One file per docs page at /components/<slug>.md: example, full API, forms, accessibility, gotchas.' },
+    { nameKey: 'ai.resources.llms.name', url: 'https://tesserang.dev/llms.txt', textKey: 'ai.resources.llms.text' },
+    { nameKey: 'ai.resources.llmsFull.name', url: 'https://tesserang.dev/llms-full.txt', textKey: 'ai.resources.llmsFull.text' },
+    { nameKey: 'ai.resources.agents.name', url: 'https://tesserang.dev/AGENTS.md', textKey: 'ai.resources.agents.text' },
+    { nameKey: 'ai.resources.manifest.name', url: 'https://tesserang.dev/tesserang.manifest.json', textKey: 'ai.resources.manifest.text' },
+    { nameKey: 'ai.resources.markdown.name', url: 'https://tesserang.dev/components/select.md', textKey: 'ai.resources.markdown.text' },
   ];
 
   protected readonly mcpConfig = `{ "mcpServers": { "tesserang": { "command": "npx", "args": ["-y", "tesserang", "mcp"] } } }`;

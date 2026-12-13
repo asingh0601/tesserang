@@ -1,0 +1,1 @@
+{"inputs":{"options":"Segments à afficher, chacun avec une valeur, un libellé et une icône facultative.","label":"Nom accessible du contrôle segmenté."},"models":{"value":"Valeur bidirectionnelle du segment sélectionné."}}

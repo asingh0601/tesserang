@@ -1,0 +1,45 @@
+{
+  "title": "Filter builder",
+  "lead": "An and/or rule editor that builds a query tree for a grid or an API. The model is plain JSON, and the helpers <code>tngEvaluateFilter</code> and <code>tngFilterToString</code> test rows against it and describe it in words.",
+  "live": {
+    "title": "Filter a list live",
+    "matches": "of {{total}} people match:",
+    "everything": "everything",
+    "empty": "No one matches."
+  },
+  "json": {
+    "title": "The query is plain JSON"
+  },
+  "ops": {
+    "title": "Custom operators, labels and no nesting",
+    "none": "no conditions"
+  },
+  "form": {
+    "title": "Reactive forms and disabled",
+    "unlock": "Unlock the filter",
+    "lock": "Lock the filter",
+    "status": "The control holds {{count}} top level entries and is {{state}}.",
+    "disabled": "disabled",
+    "enabled": "enabled"
+  },
+  "operators": {
+    "heading": "Operators and values",
+    "intro": "Each field type has its own operators. The value editor is the matching control.",
+    "text": "<strong>text</strong>: contains, does not contain, equals, does not equal, starts with, ends with, any of (a list of words), empty, not empty. Comparison ignores case.",
+    "number": "<strong>number</strong>: equals, does not equal, greater, at least, less, at most, between, any of, empty, not empty.",
+    "boolean": "<strong>boolean</strong>: equals, does not equal, with a checkbox.",
+    "date": "<strong>date</strong>: equals, does not equal, before, after, between, empty, not empty. Values are <code>YYYY-MM-DD</code> strings and are compared by day.",
+    "select": "<strong>select</strong>: equals, does not equal, any of, none of, empty, not empty, using the field's <code>options</code>.",
+    "incomplete": "A rule whose value is not filled in yet is skipped by <code>tngEvaluateFilter</code>, so a half-built query never hides every row. Pass <code>ignoreIncomplete: false</code> to test it as it stands."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "intro": "The query is an ARIA tree: groups and rules are tree items with level, position and size, and a group's rules are in a group. One item is in the tab order; Tab then walks the controls in the row.",
+    "vertical": "<kbd>Arrow Down</kbd> and <kbd>Arrow Up</kbd> move between items, <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last.",
+    "horizontal": "<kbd>Arrow Right</kbd> goes into a group, <kbd>Arrow Left</kbd> to the parent group.",
+    "enter": "<kbd>Enter</kbd> or <kbd>F2</kbd> moves into the controls of the focused row, <kbd>Escape</kbd> returns to the row.",
+    "reorder": "<kbd>Alt</kbd> + <kbd>Arrow Up</kbd> or <kbd>Arrow Down</kbd> reorders the focused item, <kbd>Delete</kbd> removes it. The Up, Down and Remove buttons do the same.",
+    "live": "Adding, removing and moving are announced in a polite live region; all texts are inputs.",
+    "responsive": "Below 640px of the component's own width the rules stack, and below 440px each control takes a full row."
+  }
+}

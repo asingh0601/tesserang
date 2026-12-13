@@ -1,0 +1,1 @@
+{"inputs":{"items":"Item menu tingkat atas beserta kolomnya.","orientation":"Arah bilah menu: horizontal (default) atau vertical.","ariaLabel":"Nama aksesibel menu."},"outputs":{"itemSelected":"Sebuah tautan di dalam panel (atau tautan tingkat atas) dipilih."}}

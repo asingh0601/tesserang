@@ -1,56 +1,53 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngCodeBlock, TngWhatsNew, TngWhatsNewEntry } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './whats-new-page.en.json';
+
+registerEn('whats-new', en);
 
 @Component({
-  imports: [TngWhatsNew, TngButton, TngCodeBlock, DemoBlock],
+  imports: [TngWhatsNew, TngButton, TngCodeBlock, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>What's new</h1>
-    <p class="lead">
-      A changelog popup. It lists release notes, remembers which ones the visitor has seen and puts an unseen count on its trigger button. Demos
-      save under their own <code>docs-demo-*</code> keys.
-    </p>
+    <h1>{{ 'whats-new.title' | t }}</h1>
+    <p class="lead" [tHtml]="'whats-new.lead'"></p>
 
-    <h2>Trigger and popover</h2>
-    <p>The trigger shows the number of unseen entries. Closing the popover (or <em>Mark all as read</em>) marks them seen; the choice is kept in <code>localStorage</code>.</p>
-    <web-demo title="Trigger with unseen badge" [code]="triggerCode" [ts]="entriesTs">
+    <h2>{{ 'whats-new.trigger.heading' | t }}</h2>
+    <p [tHtml]="'whats-new.trigger.intro'"></p>
+    <web-demo [title]="'whats-new.trigger.demo' | t" [code]="triggerCode" [ts]="entriesTs">
       <div class="row">
-        <tng-whats-new #wn [entries]="entries" storageKey="docs-demo-whatsnew" (seen)="log.set('Marked seen: ' + $event.join(', '))" />
-        <button tng-button variant="outline" size="sm" (click)="wn.resetSeen()">Make all unseen again</button>
+        <tng-whats-new #wn [entries]="entries" storageKey="docs-demo-whatsnew" (seen)="log.set($event.join(', '))" />
+        <button tng-button variant="outline" size="sm" (click)="wn.resetSeen()">{{ 'whats-new.trigger.makeUnseen' | t }}</button>
       </div>
-      <p class="muted">{{ log() }}</p>
+      <p class="muted">@if (log() !== null) { {{ 'whats-new.trigger.marked' | t: { ids: log() ?? '' } }} }</p>
     </web-demo>
 
-    <h2>Only unseen entries</h2>
-    <p>With <code>onlyUnseen</code> the list holds just what is new to this visitor, and an empty state once everything is read.</p>
+    <h2>{{ 'whats-new.onlyUnseen.heading' | t }}</h2>
+    <p [tHtml]="'whats-new.onlyUnseen.intro'"></p>
     <web-demo title="onlyUnseen" [code]="onlyCode">
       <div class="row">
         <tng-whats-new #wn2 [entries]="entries" storageKey="docs-demo-whatsnew-unseen" [onlyUnseen]="true" triggerLabel="New for you" />
-        <button tng-button variant="outline" size="sm" (click)="wn2.resetSeen()">Make all unseen again</button>
+        <button tng-button variant="outline" size="sm" (click)="wn2.resetSeen()">{{ 'whats-new.trigger.makeUnseen' | t }}</button>
       </div>
     </web-demo>
 
-    <h2>Without a trigger: open it yourself</h2>
-    <p>Set <code>showTrigger</code> to false and bind <code>[(open)]</code>; the list then opens in a dialog, for example from a menu item or after an update.</p>
-    <web-demo title="Dialog mode" [code]="dialogCode">
-      <button tng-button (click)="open.set(true)">Release notes</button>
+    <h2>{{ 'whats-new.dialog.heading' | t }}</h2>
+    <p [tHtml]="'whats-new.dialog.intro'"></p>
+    <web-demo [title]="'whats-new.dialog.demo' | t" [code]="dialogCode">
+      <button tng-button (click)="open.set(true)">{{ 'whats-new.dialog.button' | t }}</button>
       <tng-whats-new [entries]="entries" storageKey="docs-demo-whatsnew-dialog" [showTrigger]="false" [(open)]="open" />
     </web-demo>
 
-    <h2>Translating and formatting</h2>
-    <p>
-      Every text is an input (<code>title</code>, <code>markAllLabel</code>, <code>emptyLabel</code>, <code>linkLabel</code>, <code>tagLabels</code> and more),
-      and <code>locale</code> sets the date format. Entry text is rendered as plain text, links are limited to http, https, mailto, tel and relative
-      addresses, and an entry can carry an <code>image</code> with <code>imageAlt</code>.
-    </p>
+    <h2>{{ 'whats-new.i18n.heading' | t }}</h2>
+    <p [tHtml]="'whats-new.i18n.intro'"></p>
     <tng-code-block language="html" [code]="i18nCode" />
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'whats-new.accessibility.heading' | t }}</h2>
     <ul>
-      <li>The trigger is a button with <code>aria-haspopup="dialog"</code> and <code>aria-expanded</code>; its name includes the unseen count ("What's new, 2 unread"), the visible badge is hidden from assistive technology.</li>
-      <li>The list is a named, focusable scroll region so keyboard users can scroll it with the arrow keys; unseen entries carry a visually hidden "Unread".</li>
-      <li><kbd>Escape</kbd> closes the popover or dialog and focus returns to the trigger (or whatever opened the dialog). The dialog traps focus.</li>
-      <li>On narrow screens the trigger shows only the bell and badge, and the popover fits the viewport width.</li>
+      <li [tHtml]="'whats-new.accessibility.trigger'"></li>
+      <li>{{ 'whats-new.accessibility.list' | t }}</li>
+      <li [tHtml]="'whats-new.accessibility.escape'"></li>
+      <li>{{ 'whats-new.accessibility.narrow' | t }}</li>
     </ul>
   `,
   styles: `
@@ -62,7 +59,7 @@ import { DemoBlock } from '../shared/demo-block';
 })
 export class WhatsNewPage {
   protected readonly open = signal(false);
-  protected readonly log = signal('');
+  protected readonly log = signal<string | null>(null);
   protected readonly entries: TngWhatsNewEntry[] = [
     {
       id: 'dark-mode',

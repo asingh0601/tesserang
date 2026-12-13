@@ -1,0 +1,28 @@
+{
+  "title": "Messages, confirm popup and block UI",
+  "lead": "Inline notices, a confirmation anchored to its button, and a cover that blocks a region while it loads.",
+  "message": {
+    "heading": "Message",
+    "severities": "Severities",
+    "auto": "Auto dismiss and state",
+    "show": "Show a 4 second message"
+  },
+  "inline": {
+    "heading": "Inline message",
+    "title": "Inline message"
+  },
+  "confirm": {
+    "heading": "Confirm popup",
+    "title": "Confirm popup",
+    "deleted": "Deleted",
+    "kept": "Kept",
+    "renamed": "Renamed",
+    "notRenamed": "Not renamed"
+  },
+  "block": {
+    "heading": "Block UI",
+    "title": "Block UI",
+    "save": "Save (blocks for 2 seconds)",
+    "text": "While blocked, nothing in here can be clicked or tabbed to."
+  }
+}

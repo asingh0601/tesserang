@@ -1,55 +1,55 @@
 import { Component, signal } from '@angular/core';
 import { TngDonutChart, TngDonutSlice, TngDonutSliceEvent } from 'tesserang/viz';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './donut-chart-page.en.json';
+
+registerEn('donut-chart', en);
 
 @Component({
-  imports: [TngDonutChart, DemoBlock],
+  imports: [TngDonutChart, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Drillable donut chart</h1>
-    <p class="lead">
-      A donut chart with a legend that switches slices on and off, a total in the centre and drill-down: click a slice with
-      <code>children</code> to see its parts, then use the breadcrumb or Back to return. Small slices are grouped into
-      "Other", and a negative value is rejected with a clear message.
-    </p>
+    <h1>{{ 'donut-chart.title' | t }}</h1>
+    <p class="lead" [tHtml]="'donut-chart.lead'"></p>
 
-    <web-demo title="Drill from region to country to city" [code]="drillCode" [ts]="drillTs">
-      <tng-donut-chart [data]="regions" (sliceClick)="last.set($event.path.join(' / '))" ariaLabel="Sales by region" />
-      <p class="muted">Last click: {{ last() }}</p>
+    <web-demo [title]="'donut-chart.demos.drill.title' | t" [code]="drillCode" [ts]="drillTs">
+      <tng-donut-chart [data]="regions" (sliceClick)="last.set($event.path.join(' / '))" [ariaLabel]="'donut-chart.demos.drill.ariaLabel' | t" />
+      <p class="muted">{{ 'donut-chart.demos.drill.lastClick' | t: { path: last() || ('donut-chart.noneYet' | t) } }}</p>
     </web-demo>
 
-    <web-demo title="Patterns, a custom centre and a value formatter" [code]="patternCode" [ts]="patternTs">
-      <tng-donut-chart [data]="browsers" [patterns]="true" [thickness]="0.3" [valueFormat]="money" ariaLabel="Browser share">
+    <web-demo [title]="'donut-chart.demos.pattern.title' | t" [code]="patternCode" [ts]="patternTs">
+      <tng-donut-chart [data]="browsers" [patterns]="true" [thickness]="0.3" [valueFormat]="money" [ariaLabel]="'donut-chart.demos.pattern.ariaLabel' | t">
         <ng-template #center let-total="text" let-depth="depth">
           <strong class="c__v">{{ total }}</strong>
-          <span class="c__l">{{ depth ? 'in this group' : 'revenue' }}</span>
+          <span class="c__l">{{ (depth ? 'donut-chart.demos.pattern.inGroup' : 'donut-chart.demos.pattern.revenue') | t }}</span>
         </ng-template>
       </tng-donut-chart>
     </web-demo>
 
-    <web-demo title="Minimum slice angle: tiny slices become Other" [code]="otherCode" [ts]="otherTs">
-      <tng-donut-chart [data]="tail" [minAngle]="8" [compact]="true" ariaLabel="Traffic sources" />
+    <web-demo [title]="'donut-chart.demos.minAngle.title' | t" [code]="otherCode" [ts]="otherTs">
+      <tng-donut-chart [data]="tail" [minAngle]="8" [compact]="true" [ariaLabel]="'donut-chart.demos.minAngle.ariaLabel' | t" />
     </web-demo>
 
-    <web-demo title="Empty, all zero and invalid data" [code]="edgeCode" [ts]="edgeTs">
+    <web-demo [title]="'donut-chart.demos.edge.title' | t" [code]="edgeCode" [ts]="edgeTs">
       <div class="trio">
         <tng-donut-chart [data]="[]" [showLegend]="false" [size]="180" />
         <tng-donut-chart [data]="zeros" [size]="180" />
         <tng-donut-chart [data]="negative" [size]="180" (invalid)="err.set($event)" />
       </div>
-      <p class="muted">invalid event: {{ err() }}</p>
+      <p class="muted">{{ 'donut-chart.demos.edge.invalidEvent' | t: { message: err() || ('donut-chart.none' | t) } }}</p>
     </web-demo>
 
-    <web-demo title="200 slices" [code]="manyCode" [ts]="manyTs">
+    <web-demo [title]="'donut-chart.demos.many.title' | t" [code]="manyCode" [ts]="manyTs">
       <tng-donut-chart [data]="many" [minAngle]="0" [patterns]="true" />
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'donut-chart.a11y.heading' | t }}</h2>
     <ul>
-      <li>Tab enters the chart (one stop, roving tabindex). Left, Up, Right and Down move between slices, Home and End jump to the ends, Enter or Space opens a slice that has parts, Backspace goes up one level. Focus returns to the slice you came from.</li>
-      <li>Every slice has a text name with its value and share, and the same figures are in a hidden data table. Opening a level, hiding or showing a slice is announced in a live region.</li>
-      <li>Colour is never the only cue: the legend markers have a different shape for each of the eight palette slots, and <code>patterns</code> overlays the slices with matching patterns. Hovering or focusing a slice or its legend row pops the slice out and dims the others.</li>
-      <li>Switching a slice off keeps its legend row (struck through, marked hidden) and the centre shows the total of what is left. Level changes animate unless the visitor prefers reduced motion. Every text can be replaced through <code>texts</code>.</li>
-      <li>NaN and infinite values count as zero. Negative values stop the chart and raise <code>invalid</code>, since they cannot be drawn as a share.</li>
+      <li>{{ 'donut-chart.a11y.keyboard' | t }}</li>
+      <li>{{ 'donut-chart.a11y.announce' | t }}</li>
+      <li [tHtml]="'donut-chart.a11y.colour'"></li>
+      <li [tHtml]="'donut-chart.a11y.hiding'"></li>
+      <li [tHtml]="'donut-chart.a11y.invalid'"></li>
     </ul>
   `,
   styles: `
@@ -64,8 +64,8 @@ import { DemoBlock } from '../shared/demo-block';
   `,
 })
 export class DonutChartPage {
-  protected readonly last = signal('none yet');
-  protected readonly err = signal('none');
+  protected readonly last = signal('');
+  protected readonly err = signal('');
   protected readonly money = (v: number): string => '$' + v.toLocaleString('en-US');
 
   protected readonly regions: TngDonutSlice[] = [

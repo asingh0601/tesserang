@@ -1,0 +1,10 @@
+{
+  "title": "Colour picker",
+  "lead": "Pick a colour from a saturation and brightness area, a hue slider, or by typing hex or RGB values. The model is a hex string (<code>#rrggbb</code>), so it works with <code>ngModel</code> and reactive forms.",
+  "demos": {
+    "popup": "Popup",
+    "inline": "Inline",
+    "value": "Value: <code>{{value}}</code>"
+  },
+  "keyboard": "Keyboard: arrows move the thumb in the area (Shift for bigger steps); arrows, Home and End move the hue slider; Escape closes the popup."
+}

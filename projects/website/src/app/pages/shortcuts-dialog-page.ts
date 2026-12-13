@@ -1,49 +1,47 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { TngButton, TngHotkeyService, TngShortcutEntry, TngShortcutsDialog } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './shortcuts-dialog-page.en.json';
+
+registerEn('shortcuts-dialog', en);
 
 @Component({
-  imports: [TngShortcutsDialog, TngButton, DemoBlock],
+  imports: [TngShortcutsDialog, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Shortcuts dialog</h1>
-    <p class="lead">
-      A cheat sheet of keyboard shortcuts in a dialog. It opens on a key, never while you type in a field, lists shortcuts in groups, can be
-      searched, and draws key caps for the platform you are on. This site has one too: press <kbd>?</kbd> anywhere on this page.
-    </p>
+    <h1>{{ 'shortcuts-dialog.title' | t }}</h1>
+    <p class="lead" [tHtml]="'shortcuts-dialog.lead'"></p>
 
-    <web-demo title="Your own list, opened with a key or a button" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'shortcuts-dialog.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="row">
-        <button tng-button (click)="open.set(true)">Show shortcuts</button>
-        <span class="muted">or press <kbd>Ctrl</kbd> + <kbd>/</kbd> (<kbd>Cmd</kbd> + <kbd>/</kbd> on a Mac)</span>
+        <button tng-button (click)="open.set(true)">{{ 'shortcuts-dialog.demos.basic.show' | t }}</button>
+        <span class="muted" [tHtml]="'shortcuts-dialog.demos.basic.orPress'"></span>
       </div>
       <tng-shortcuts-dialog [(open)]="open" [shortcuts]="entries" trigger="mod+/" header="Keyboard shortcuts of the mail demo" />
-      <p class="muted">The dialog is {{ open() ? 'open' : 'closed' }} (the <code>open</code> model is two-way bound).</p>
+      <p class="muted" [tHtml]="open() ? 'shortcuts-dialog.demos.basic.isOpen' : 'shortcuts-dialog.demos.basic.isClosed'"></p>
     </web-demo>
 
-    <web-demo title="Read the shortcuts registered with tngHotkey" [code]="registryCode" [ts]="registryTs">
-      <p class="muted">
-        This page registered three shortcuts with <code>TngHotkeyService</code>. With <code>fromRegistry</code> the dialog lists every registered
-        shortcut that has a description, here together with the entries above.
-      </p>
-      <button tng-button variant="outline" (click)="registryOpen.set(true)">Show registered shortcuts</button>
+    <web-demo [title]="'shortcuts-dialog.demos.registry.title' | t" [code]="registryCode" [ts]="registryTs">
+      <p class="muted" [tHtml]="'shortcuts-dialog.demos.registry.text'"></p>
+      <button tng-button variant="outline" (click)="registryOpen.set(true)">{{ 'shortcuts-dialog.demos.registry.show' | t }}</button>
       <tng-shortcuts-dialog [(open)]="registryOpen" [shortcuts]="[]" [fromRegistry]="true" trigger="" header="Registered on this page" />
     </web-demo>
 
-    <web-demo title="Show the keys of another platform" [code]="platformCode">
+    <web-demo [title]="'shortcuts-dialog.demos.platform.title' | t" [code]="platformCode">
       <div class="row">
-        <button tng-button variant="outline" (click)="show('mac')">Show for macOS</button>
-        <button tng-button variant="outline" (click)="show('windows')">Show for Windows and Linux</button>
+        <button tng-button variant="outline" (click)="show('mac')">{{ 'shortcuts-dialog.demos.platform.mac' | t }}</button>
+        <button tng-button variant="outline" (click)="show('windows')">{{ 'shortcuts-dialog.demos.platform.windows' | t }}</button>
       </div>
       <tng-shortcuts-dialog [(open)]="platformOpen" [shortcuts]="entries" [platform]="platform()" trigger="" [showTrigger]="false" [header]="'Shortcuts, ' + platform()" />
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'shortcuts-dialog.a11y.heading' | t }}</h2>
     <ul>
-      <li>The trigger key (<kbd>?</kbd> by default) is ignored while an input, textarea, select or editable element has focus, while an IME is composing, and when another handler already used the key. Set <code>trigger</code> to <code>mod+/</code> or any combo, or to an empty string to open it by button only.</li>
-      <li>The dialog is a modal <code>role="dialog"</code> with a name: focus moves to the search box, <kbd>Tab</kbd> stays inside, <kbd>Escape</kbd> or the close button closes it and focus returns to where it was.</li>
-      <li>The search matches every word you type against the description, the group and the keys (try <em>ctrl save</em>). A polite status line says how many shortcuts are shown.</li>
-      <li>Keys are real <code>kbd</code> elements. <code>mod</code> is drawn as Cmd on Apple platforms and Ctrl elsewhere, and a sequence such as <code>g then h</code> shows its steps with the word between them. Text that is not a key (<code>Click</code>) is shown as written.</li>
-      <li>Every text (title, search label, empty text, group names, the word "then") is an input, so the dialog can be translated.</li>
+      <li [tHtml]="'shortcuts-dialog.a11y.trigger'"></li>
+      <li [tHtml]="'shortcuts-dialog.a11y.dialog'"></li>
+      <li [tHtml]="'shortcuts-dialog.a11y.search'"></li>
+      <li [tHtml]="'shortcuts-dialog.a11y.keys'"></li>
+      <li>{{ 'shortcuts-dialog.a11y.texts' | t }}</li>
     </ul>
   `,
   styles: `

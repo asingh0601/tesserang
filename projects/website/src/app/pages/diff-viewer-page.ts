@@ -2,6 +2,10 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngButton, TngDiffViewer, tngDiffLines, tngDiffStats, tngDiffWords } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './diff-viewer-page.en.json';
+
+registerEn('diff-viewer', en);
 
 const BEFORE = `import { Component } from '@angular/core';
 
@@ -55,54 +59,48 @@ export class Greeting {
 `;
 
 @Component({
-  imports: [TngDiffViewer, TngButton, FormsModule, DemoBlock],
+  imports: [TngDiffViewer, TngButton, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Diff viewer</h1>
-    <p class="lead">
-      Compare two texts side by side or inline, with line numbers, word level highlights inside changed lines and long
-      unchanged regions folded away. The diff engine is exported too, so you can compute a diff without drawing it.
-    </p>
+    <h1>{{ 'diff-viewer.title' | t }}</h1>
+    <p class="lead">{{ 'diff-viewer.lead' | t }}</p>
 
-    <web-demo title="Side by side" [code]="sideCode" [ts]="sideTs">
+    <web-demo [title]="'diff-viewer.demos.side' | t" [code]="sideCode" [ts]="sideTs">
       <tng-diff-viewer [original]="before" [modified]="after" originalLabel="greeting.ts (before)" modifiedLabel="greeting.ts (after)" />
     </web-demo>
 
-    <web-demo title="Inline, one line of context" [code]="inlineCode" [ts]="sideTs">
+    <web-demo [title]="'diff-viewer.demos.inline' | t" [code]="inlineCode" [ts]="sideTs">
       <tng-diff-viewer [original]="before" [modified]="after" mode="inline" [contextLines]="1" />
     </web-demo>
 
-    <web-demo title="Compare what you type" [code]="liveCode" [ts]="liveTs">
+    <web-demo [title]="'diff-viewer.demos.live.title' | t" [code]="liveCode" [ts]="liveTs">
       <div class="two">
-        <label>Original <textarea class="field" rows="4" [ngModel]="a()" (ngModelChange)="a.set($event)"></textarea></label>
-        <label>Modified <textarea class="field" rows="4" [ngModel]="b()" (ngModelChange)="b.set($event)"></textarea></label>
+        <label>{{ 'diff-viewer.demos.live.original' | t }} <textarea class="field" rows="4" [ngModel]="a()" (ngModelChange)="a.set($event)"></textarea></label>
+        <label>{{ 'diff-viewer.demos.live.modified' | t }} <textarea class="field" rows="4" [ngModel]="b()" (ngModelChange)="b.set($event)"></textarea></label>
       </div>
       <div class="row">
-        <button tng-button size="sm" variant="outline" (click)="mode.set(mode() === 'inline' ? 'side-by-side' : 'inline')">Mode: {{ mode() }}</button>
+        <button tng-button size="sm" variant="outline" (click)="mode.set(mode() === 'inline' ? 'side-by-side' : 'inline')">{{ 'diff-viewer.demos.live.mode' | t: { mode: mode() } }}</button>
       </div>
       <tng-diff-viewer [original]="a()" [modified]="b()" [mode]="mode()" [collapseUnchanged]="false" />
     </web-demo>
 
-    <web-demo title="The engine on its own" [code]="engineCode" [ts]="engineCode">
-      <p class="muted">
-        <code>tngDiffLines</code> on the two inputs above gives {{ stats().added }} added, {{ stats().removed }} removed and {{ stats().unchanged }} unchanged lines;
-        <code>tngDiffWords('the quick brown fox', 'the quick red fox')</code> gives:
-      </p>
+    <web-demo [title]="'diff-viewer.demos.engine.title' | t" [code]="engineCode" [ts]="engineCode">
+      <p class="muted" [tHtml]="'diff-viewer.demos.engine.text'" [tHtmlParams]="{ added: stats().added, removed: stats().removed, unchanged: stats().unchanged }"></p>
       <pre class="out">{{ words }}</pre>
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'diff-viewer.notes.title' | t }}</h2>
     <ul>
-      <li><strong>Algorithm.</strong> Myers' O(ND) difference on interned lines after trimming the common head and tail. Two 20,000 line files with a few edits compare in milliseconds. When the texts differ by more than 3,000 edits the exact search stops and the changed region is shown as one replacement, with a notice (<code>approximateText</code>). Above <code>maxLines</code> (20,000) per side nothing is compared and a message is shown.</li>
-      <li><strong>Large results.</strong> At most <code>pageSize</code> rows are drawn; a button reveals more.</li>
-      <li><strong>Narrow screens.</strong> A side-by-side viewer switches to inline at 600px and below (<code>responsive</code>). Long lines scroll horizontally inside the viewer.</li>
-      <li><strong>Selection.</strong> Line numbers and markers cannot be selected, so copying a range of lines copies only the code.</li>
+      <li [tHtml]="'diff-viewer.notes.algorithm'"></li>
+      <li [tHtml]="'diff-viewer.notes.large'"></li>
+      <li [tHtml]="'diff-viewer.notes.narrow'"></li>
+      <li [tHtml]="'diff-viewer.notes.selection'"></li>
     </ul>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'diff-viewer.a11y.title' | t }}</h2>
     <ul>
-      <li>Changes never rely on colour: added lines carry a <code>+</code> marker and removed lines a <code>-</code>; changed words are also underlined (added) or struck through (removed).</li>
-      <li>Each marker has an accessible name (<code>added</code> / <code>removed</code>, both inputs) and the summary is a live <code>status</code> region.</li>
-      <li>The scrollable area is focusable, so a keyboard user can scroll long lines with the arrow keys; the collapse buttons are ordinary buttons.</li>
+      <li [tHtml]="'diff-viewer.a11y.colour'"></li>
+      <li [tHtml]="'diff-viewer.a11y.names'"></li>
+      <li>{{ 'diff-viewer.a11y.scroll' | t }}</li>
     </ul>
   `,
   styles: `

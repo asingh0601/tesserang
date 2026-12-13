@@ -1,28 +1,29 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngMenu, TngMenuItem } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './menu-page.en.json';
+
+registerEn('menu', en);
 
 @Component({
-  imports: [TngButton, TngMenu, DemoBlock],
+  imports: [TngButton, TngMenu, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Menu</h1>
-    <p class="lead">
-      A list of actions with icons, separators, disabled items and nested sub menus. Inline in the page, as a dropdown
-      from a button, or as a context menu. Arrow keys, Home, End, typing a letter, Right and Left for sub menus.
-    </p>
+    <h1>{{ 'menu.title' | t }}</h1>
+    <p class="lead">{{ 'menu.lead' | t }}</p>
 
-    <web-demo title="Dropdown" [code]="popupCode">
+    <web-demo [title]="'menu.demos.dropdown' | t" [code]="popupCode">
       <button tng-button variant="outline" aria-haspopup="menu" (click)="menu.toggle($event)">Actions</button>
       <tng-menu #menu [popup]="true" [items]="items" ariaLabel="Actions" (itemSelected)="last.set($event.label ?? '')" />
-      <span class="out">Last: {{ last() || 'none' }}</span>
+      <span class="out">{{ 'menu.demos.last' | t: { value: last() || ('menu.demos.none' | t) } }}</span>
     </web-demo>
 
-    <web-demo title="Context menu" [code]="contextCode">
-      <div class="area" (contextmenu)="ctx.onContextMenu($event)">Right-click here</div>
+    <web-demo [title]="'menu.demos.context' | t" [code]="contextCode">
+      <div class="area" (contextmenu)="ctx.onContextMenu($event)">{{ 'menu.demos.rightClick' | t }}</div>
       <tng-menu #ctx [popup]="true" [items]="items" />
     </web-demo>
 
-    <web-demo title="Inline" [code]="inlineCode">
+    <web-demo [title]="'menu.demos.inline' | t" [code]="inlineCode">
       <tng-menu [items]="items" ariaLabel="Inline actions" />
     </web-demo>
 

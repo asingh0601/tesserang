@@ -1,0 +1,28 @@
+{
+  "title": "Order list, pick list, chip, progress spinner and avatar group",
+  "lead": "Two list editors, a few small display components and a spinner. The list editors work with the mouse (drag), the keyboard and touch (buttons).",
+  "order": {
+    "heading": "Order list",
+    "reorder": "Reorder with buttons, drag and Alt + arrows",
+    "order": "Order:",
+    "template": "Custom item template"
+  },
+  "pick": {
+    "heading": "Pick list",
+    "move": "Move items between two lists",
+    "selected": "{{count}} selected. Double-click or press Enter on an item to move it, or drag it across."
+  },
+  "chip": {
+    "heading": "Chip",
+    "demo": "Chips with icon, image and remove",
+    "note": "Focus a removable chip and press Delete or Backspace."
+  },
+  "spinner": {
+    "heading": "Progress spinner",
+    "demo": "Indeterminate and determinate"
+  },
+  "avatars": {
+    "heading": "Avatar group",
+    "demo": "Stacked avatars with a counter"
+  }
+}

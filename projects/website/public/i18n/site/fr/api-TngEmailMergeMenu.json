@@ -1,0 +1,1 @@
+{"inputs":{"tags":"Balises de fusion proposées dans le menu.","label":"Nom accessible du bouton et du menu.","emptyLabel":"Texte affiché lorsqu'il n'y a aucun tag.","disabled":"Désactive le bouton."},"outputs":{"picked":"Émet le texte de substitution du tag choisi."}}

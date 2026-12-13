@@ -1,17 +1,18 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { TngButton, TngTour, TngTourStep } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteI18n, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './tour-page.en.json';
+
+registerEn('tour', en);
 
 @Component({
-  imports: [TngButton, TngTour, DemoBlock],
+  imports: [TngButton, TngTour, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1 id="tour-heading">Product tour</h1>
-    <p class="lead">
-      Dim the page, cut a spotlight around one element at a time and explain it in a small card. Steps point at real elements by CSS
-      selector or element reference.
-    </p>
+    <h1 id="tour-heading">{{ 'tour.title' | t }}</h1>
+    <p class="lead">{{ 'tour.lead' | t }}</p>
 
-    <web-demo title="A tour over a toolbar" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'tour.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="app">
         <div class="app__bar">
           <button tng-button id="tour-new" size="sm">New project</button>
@@ -26,25 +27,25 @@ import { DemoBlock } from '../shared/demo-block';
         </div>
       </div>
       <p class="row">
-        <button tng-button id="tour-start" (click)="restart()">Start the tour</button>
-        <span class="muted">{{ status() }}</span>
+        <button tng-button id="tour-start" (click)="restart()">{{ 'tour.basic.start' | t }}</button>
+        <span class="muted">{{ status() ? (status() | t: { n: skippedAt() + 1 }) : '' }}</span>
       </p>
       <tng-tour
-        [steps]="steps"
+        [steps]="steps()"
         [(open)]="open"
         [(step)]="step"
-        (finished)="status.set('Finished the tour')"
-        (skipped)="status.set('Skipped on step ' + (\$event + 1))"
+        (finished)="status.set('tour.basic.finished')"
+        (skipped)="status.set('tour.basic.skipped'); skippedAt.set(\$event)"
       />
     </web-demo>
 
-    <web-demo title="Missing targets, mask click and blocked interaction" [code]="optionsCode" [ts]="optionsTs">
+    <web-demo [title]="'tour.options.title' | t" [code]="optionsCode" [ts]="optionsTs">
       <div class="row">
-        <button tng-button variant="outline" (click)="restartSkip()">Skip missing targets</button>
+        <button tng-button variant="outline" (click)="restartSkip()">{{ 'tour.options.skip' | t }}</button>
         <button tng-button id="tour-block" variant="outline">Try clicking me</button>
       </div>
       <tng-tour
-        [steps]="skipSteps"
+        [steps]="skipSteps()"
         [(open)]="openSkip"
         missingTarget="skip"
         closeOnMaskClick
@@ -54,19 +55,15 @@ import { DemoBlock } from '../shared/demo-block';
       />
     </web-demo>
 
-    <h2>Steps</h2>
-    <p>
-      Each step has a <code>target</code> (selector or element), a <code>title</code> and <code>content</code>. Leave the target out to
-      show a centred card, for instance for a welcome or a closing message. <code>placement</code> is a preference: the card flips to
-      the opposite side, or is centred, when there is no room.
-    </p>
+    <h2>{{ 'tour.stepsDoc.heading' | t }}</h2>
+    <p [tHtml]="'tour.stepsDoc.text'"></p>
 
-    <h2>Keyboard and accessibility</h2>
+    <h2>{{ 'tour.a11y.heading' | t }}</h2>
     <ul>
-      <li>The card is a <code>dialog</code> named by its title and described by its text; focus moves into it and goes back to the button that started the tour.</li>
-      <li>Right or Down arrow goes forward, Left or Up arrow goes back (when focus is in the card), Escape closes the tour.</li>
-      <li>Tab stays inside the card. A visually hidden live region announces "Step n of total" with the title on every step.</li>
-      <li>The tour repositions on scroll and resize. The spotlight transitions and the card pop-in are turned off when the system asks for reduced motion.</li>
+      <li [tHtml]="'tour.a11y.dialog'"></li>
+      <li>{{ 'tour.a11y.keys' | t }}</li>
+      <li>{{ 'tour.a11y.tab' | t }}</li>
+      <li>{{ 'tour.a11y.motion' | t }}</li>
     </ul>
   `,
   styles: `
@@ -84,23 +81,33 @@ import { DemoBlock } from '../shared/demo-block';
 export class TourPage {
   protected readonly open = signal(false);
   protected readonly step = signal(0);
+  /** The key of the status text ('' for none); the step the visitor skipped on is in `skippedAt`. */
   protected readonly status = signal('');
+  protected readonly skippedAt = signal(0);
   protected readonly openSkip = signal(false);
 
-  protected readonly steps: TngTourStep[] = [
-    { title: 'Welcome', content: 'A short tour of the main controls. Use the arrow keys or the buttons.' },
-    { target: '#tour-new', title: 'Create a project', content: 'Start here to add a project to your workspace.', placement: 'bottom' },
-    { target: '#tour-search', title: 'Find anything', content: 'Search projects, tasks and people from one place.', placement: 'bottom' },
-    { target: '#tour-board', title: 'Your board', content: 'Cards move between columns as work progresses.', placement: 'top' },
-    { target: '#tour-profile', title: 'Your profile', content: 'Change your name, theme and notifications.', placement: 'left', nextLabel: 'Got it' },
-  ];
+  private readonly site = inject(SiteI18n);
 
-  protected readonly skipSteps: TngTourStep[] = [
-    { target: '#does-not-exist', title: 'Never shown', content: 'This target is not on the page, so the step is skipped.' },
-    { target: '#tour-block', title: 'Look but do not touch', content: 'Clicks on the highlighted button are blocked during this step.', disableInteraction: true },
-    { target: '#also-missing', title: 'Skipped too', content: 'Another missing element.' },
-    { title: 'All done', content: 'Click the dimmed page to close the tour at any time.' },
-  ];
+  protected readonly steps = computed<TngTourStep[]>(() => {
+    const t = (key: string) => this.site.t(key);
+    return [
+      { title: t('tour.steps.welcome.title'), content: t('tour.steps.welcome.content') },
+      { target: '#tour-new', title: t('tour.steps.create.title'), content: t('tour.steps.create.content'), placement: 'bottom' },
+      { target: '#tour-search', title: t('tour.steps.search.title'), content: t('tour.steps.search.content'), placement: 'bottom' },
+      { target: '#tour-board', title: t('tour.steps.board.title'), content: t('tour.steps.board.content'), placement: 'top' },
+      { target: '#tour-profile', title: t('tour.steps.profile.title'), content: t('tour.steps.profile.content'), placement: 'left', nextLabel: t('tour.steps.profile.next') },
+    ];
+  });
+
+  protected readonly skipSteps = computed<TngTourStep[]>(() => {
+    const t = (key: string) => this.site.t(key);
+    return [
+      { target: '#does-not-exist', title: t('tour.options.missing.title'), content: t('tour.options.missing.content') },
+      { target: '#tour-block', title: t('tour.options.block.title'), content: t('tour.options.block.content'), disableInteraction: true },
+      { target: '#also-missing', title: t('tour.options.alsoMissing.title'), content: t('tour.options.alsoMissing.content') },
+      { title: t('tour.options.done.title'), content: t('tour.options.done.content') },
+    ];
+  });
 
   protected restart(): void {
     this.status.set('');

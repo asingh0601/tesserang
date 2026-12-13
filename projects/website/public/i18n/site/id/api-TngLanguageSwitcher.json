@@ -1,0 +1,1 @@
+{"inputs":{"languages":"Bahasa yang dapat dipilih pengguna. Opsional jika `provideTngI18n()` digunakan.","label":"Nama aksesibel pengganti."},"models":{"value":"Key bahasa terpilih. Dapat di-bind dua arah."},"outputs":{"changed":"Memancarkan kode bahasa saat pengguna memilih bahasa."}}

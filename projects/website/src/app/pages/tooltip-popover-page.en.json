@@ -1,0 +1,27 @@
+{
+  "title": "Tooltip and popover",
+  "lead": "A tooltip is a short hint shown on hover or keyboard focus. A popover is a panel with any content, anchored to the element you pass in.",
+  "positions": {
+    "title": "Tooltip positions"
+  },
+  "popover": {
+    "title": "Popover",
+    "body": "Any content goes here: text, forms, lists. Press Escape or click outside to close.",
+    "above": "A popover placed above its button."
+  },
+  "tooltipApi": {
+    "heading": "tngTooltip API",
+    "input": "Input",
+    "type": "Type",
+    "default": "Default",
+    "positionType": "'top' | 'bottom' | 'left' | 'right' (flips when short of room)"
+  },
+  "popoverApi": {
+    "heading": "tng-popover API",
+    "member": "Member",
+    "description": "Description",
+    "toggle": "Open at the anchor, close. Passing the click event anchors to the clicked element.",
+    "options": "Panel width, label, close on outside press (true), gap (8px).",
+    "outputs": "Outputs. <code>isOpen()</code> is a signal."
+  }
+}

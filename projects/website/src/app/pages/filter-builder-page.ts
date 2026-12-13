@@ -3,6 +3,10 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TngButton } from 'tesserang';
 import { TngFilterBuilder, TngFilterField, TngFilterGroup, tngEvaluateFilter, tngFilterToString } from 'tesserang/forms';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './filter-builder-page.en.json';
+
+registerEn('filter-builder', en);
 
 interface Person {
   name: string;
@@ -27,17 +31,14 @@ const PEOPLE: Person[] = [
 ];
 
 @Component({
-  imports: [TngFilterBuilder, TngButton, ReactiveFormsModule, DemoBlock],
+  imports: [TngFilterBuilder, TngButton, ReactiveFormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Filter builder</h1>
-    <p class="lead">
-      An and/or rule editor that builds a query tree for a grid or an API. The model is plain JSON, and the helpers
-      <code>tngEvaluateFilter</code> and <code>tngFilterToString</code> test rows against it and describe it in words.
-    </p>
+    <h1>{{ 'filter-builder.title' | t }}</h1>
+    <p class="lead" [tHtml]="'filter-builder.lead'"></p>
 
-    <web-demo title="Filter a list live" [code]="liveCode" [ts]="liveTs">
+    <web-demo [title]="'filter-builder.live.title' | t" [code]="liveCode" [ts]="liveTs">
       <tng-filter-builder [fields]="fields" [(value)]="query" ariaLabel="Employee filter" />
-      <p class="muted"><strong>{{ matched().length }}</strong> of {{ people.length }} people match: <code>{{ summary() || 'everything' }}</code></p>
+      <p class="muted"><strong>{{ matched().length }}</strong> {{ 'filter-builder.live.matches' | t: { total: people.length } }} <code>{{ summary() || ('filter-builder.live.everything' | t) }}</code></p>
       <div class="tbl-scroll">
         <table>
           <thead><tr><th>Name</th><th>Department</th><th>Age</th><th>Salary</th><th>Active</th><th>Hired</th></tr></thead>
@@ -45,18 +46,18 @@ const PEOPLE: Person[] = [
             @for (p of matched(); track p.name) {
               <tr><td>{{ p.name }}</td><td>{{ p.department }}</td><td>{{ p.age }}</td><td>{{ p.salary }}</td><td>{{ p.active ? 'Yes' : 'No' }}</td><td>{{ p.hired }}</td></tr>
             } @empty {
-              <tr><td colspan="6">No one matches.</td></tr>
+              <tr><td colspan="6">{{ 'filter-builder.live.empty' | t }}</td></tr>
             }
           </tbody>
         </table>
       </div>
     </web-demo>
 
-    <web-demo title="The query is plain JSON" [code]="jsonCode" [ts]="jsonTs">
+    <web-demo [title]="'filter-builder.json.title' | t" [code]="jsonCode" [ts]="jsonTs">
       <pre class="json">{{ json() }}</pre>
     </web-demo>
 
-    <web-demo title="Custom operators, labels and no nesting" [code]="opsCode" [ts]="opsTs">
+    <web-demo [title]="'filter-builder.ops.title' | t" [code]="opsCode" [ts]="opsTs">
       <tng-filter-builder
         [fields]="fields"
         [(value)]="simple"
@@ -67,42 +68,36 @@ const PEOPLE: Person[] = [
         emptyMessage="No conditions: everyone is included."
         ariaLabel="Simple filter"
       />
-      <p class="muted">{{ simpleSummary() || 'no conditions' }}</p>
+      <p class="muted">{{ simpleSummary() || ('filter-builder.ops.none' | t) }}</p>
     </web-demo>
 
-    <web-demo title="Reactive forms and disabled" [code]="formCode" [ts]="formTs">
-      <p><button tng-button variant="outline" size="sm" (click)="toggleLock()">{{ locked() ? 'Unlock the filter' : 'Lock the filter' }}</button></p>
+    <web-demo [title]="'filter-builder.form.title' | t" [code]="formCode" [ts]="formTs">
+      <p><button tng-button variant="outline" size="sm" (click)="toggleLock()">{{ locked() ? ('filter-builder.form.unlock' | t) : ('filter-builder.form.lock' | t) }}</button></p>
       <tng-filter-builder [fields]="fields" [formControl]="control" ariaLabel="Saved filter" />
-      <p class="muted">The control holds {{ control.value.rules.length }} top level entries and is {{ locked() ? 'disabled' : 'enabled' }}.</p>
+      <p class="muted">{{ 'filter-builder.form.status' | t: { count: control.value.rules.length, state: locked() ? ('filter-builder.form.disabled' | t) : ('filter-builder.form.enabled' | t) } }}</p>
     </web-demo>
 
-    <h2>Operators and values</h2>
-    <p>Each field type has its own operators. The value editor is the matching control.</p>
+    <h2>{{ 'filter-builder.operators.heading' | t }}</h2>
+    <p>{{ 'filter-builder.operators.intro' | t }}</p>
     <ul>
-      <li><strong>text</strong>: contains, does not contain, equals, does not equal, starts with, ends with, any of (a list of words), empty, not empty. Comparison ignores case.</li>
-      <li><strong>number</strong>: equals, does not equal, greater, at least, less, at most, between, any of, empty, not empty.</li>
-      <li><strong>boolean</strong>: equals, does not equal, with a checkbox.</li>
-      <li><strong>date</strong>: equals, does not equal, before, after, between, empty, not empty. Values are <code>YYYY-MM-DD</code> strings and are compared by day.</li>
-      <li><strong>select</strong>: equals, does not equal, any of, none of, empty, not empty, using the field's <code>options</code>.</li>
+      <li [tHtml]="'filter-builder.operators.text'"></li>
+      <li [tHtml]="'filter-builder.operators.number'"></li>
+      <li [tHtml]="'filter-builder.operators.boolean'"></li>
+      <li [tHtml]="'filter-builder.operators.date'"></li>
+      <li [tHtml]="'filter-builder.operators.select'"></li>
     </ul>
-    <p>
-      A rule whose value is not filled in yet is skipped by <code>tngEvaluateFilter</code>, so a half-built query never hides every row.
-      Pass <code>ignoreIncomplete: false</code> to test it as it stands.
-    </p>
+    <p [tHtml]="'filter-builder.operators.incomplete'"></p>
 
-    <h2>Accessibility and keyboard</h2>
-    <p>
-      The query is an ARIA tree: groups and rules are tree items with level, position and size, and a group's rules are
-      in a group. One item is in the tab order; Tab then walks the controls in the row.
-    </p>
+    <h2>{{ 'filter-builder.a11y.heading' | t }}</h2>
+    <p>{{ 'filter-builder.a11y.intro' | t }}</p>
     <ul>
-      <li><kbd>Arrow Down</kbd> and <kbd>Arrow Up</kbd> move between items, <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last.</li>
-      <li><kbd>Arrow Right</kbd> goes into a group, <kbd>Arrow Left</kbd> to the parent group.</li>
-      <li><kbd>Enter</kbd> or <kbd>F2</kbd> moves into the controls of the focused row, <kbd>Escape</kbd> returns to the row.</li>
-      <li><kbd>Alt</kbd> + <kbd>Arrow Up</kbd> or <kbd>Arrow Down</kbd> reorders the focused item, <kbd>Delete</kbd> removes it. The Up, Down and Remove buttons do the same.</li>
-      <li>Adding, removing and moving are announced in a polite live region; all texts are inputs.</li>
+      <li [tHtml]="'filter-builder.a11y.vertical'"></li>
+      <li [tHtml]="'filter-builder.a11y.horizontal'"></li>
+      <li [tHtml]="'filter-builder.a11y.enter'"></li>
+      <li [tHtml]="'filter-builder.a11y.reorder'"></li>
+      <li>{{ 'filter-builder.a11y.live' | t }}</li>
     </ul>
-    <p>Below 640px of the component's own width the rules stack, and below 440px each control takes a full row.</p>
+    <p>{{ 'filter-builder.a11y.responsive' | t }}</p>
   `,
   styles: `
     .tbl-scroll {

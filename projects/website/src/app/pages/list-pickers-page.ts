@@ -2,6 +2,10 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngCascadeSelect, TngListbox, TngTreeNode, TngTreeSelect } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './list-pickers-page.en.json';
+
+registerEn('list-pickers', en);
 
 interface City {
   name: string;
@@ -28,31 +32,30 @@ function files(): TngTreeNode[] {
 }
 
 @Component({
-  imports: [TngListbox, TngTreeSelect, TngCascadeSelect, FormsModule, DemoBlock],
+  imports: [TngListbox, TngTreeSelect, TngCascadeSelect, FormsModule, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Listbox, tree select and cascade select</h1>
+    <h1>{{ 'list-pickers.title' | t }}</h1>
     <p class="lead">
-      Three more ways to choose from structured data. The dropdowns open a panel attached to the page body and are
-      fully keyboard operable.
+      {{ 'list-pickers.lead' | t }}
     </p>
 
-    <web-demo title="Listbox" [code]="listboxCode">
+    <web-demo [title]="'list-pickers.listbox.title' | t" [code]="listboxCode">
       <div style="display: flex; gap: 1.5rem; flex-wrap: wrap">
         <tng-listbox [options]="cities" optionLabel="name" optionValue="code" [(ngModel)]="one" ariaLabel="City" scrollHeight="12rem" />
         <tng-listbox [options]="cities" optionLabel="name" optionValue="code" [multiple]="true" [checkbox]="true" [filter]="true" [(ngModel)]="many" ariaLabel="Cities" scrollHeight="12rem" />
       </div>
-      <p class="muted">Single: <code>{{ one() ?? 'none' }}</code> · multiple: <code>{{ many().join(', ') || 'none' }}</code> (Ctrl+A selects all)</p>
+      <p class="muted">{{ 'list-pickers.listbox.single' | t }} <code>{{ one() ?? ('list-pickers.listbox.none' | t) }}</code> · {{ 'list-pickers.listbox.multiple' | t }} <code>{{ many().join(', ') || ('list-pickers.listbox.none' | t) }}</code> {{ 'list-pickers.listbox.selectAll' | t }}</p>
     </web-demo>
 
-    <web-demo title="Tree select" [code]="treeSelectCode">
+    <web-demo [title]="'list-pickers.treeSelect.title' | t" [code]="treeSelectCode">
       <tng-tree-select [nodes]="nodes" [(ngModel)]="node" placeholder="Pick a file" [showClear]="true" />
       <tng-tree-select [nodes]="nodes2" selectionMode="checkbox" [(ngModel)]="checked" placeholder="Check files" display="chip" [expandAll]="true" />
-      <p class="muted">The model is the node object (or an array of them).</p>
+      <p class="muted">{{ 'list-pickers.treeSelect.note' | t }}</p>
     </web-demo>
 
-    <web-demo title="Cascade select" [code]="cascadeCode">
+    <web-demo [title]="'list-pickers.cascade.title' | t" [code]="cascadeCode">
       <tng-cascade-select [options]="countries" optionLabel="name" optionValue="code" [(ngModel)]="place" placeholder="Pick a city" [showClear]="true" />
-      <p class="muted">Selected: <code>{{ place() ?? 'none' }}</code></p>
+      <p class="muted">{{ 'list-pickers.cascade.selected' | t }} <code>{{ place() ?? ('list-pickers.listbox.none' | t) }}</code></p>
     </web-demo>
 
 

@@ -1,0 +1,48 @@
+{
+  "title": "Card, IBAN and VAT inputs",
+  "lead": "Three form controls that format as you type and validate the shape of what was typed. They work with <code>ngModel</code>, reactive forms and Signal Forms, and the validators are exported as plain functions (<code>tngLuhn</code>, <code>tngIbanValid</code>, <code>tngVatValid</code> and more).",
+  "note": "<strong>Format validity is not registry validity.</strong> A card number that passes the Luhn check can still be unissued, an IBAN with correct check digits can belong to no account, and a VAT id with a valid format can be unregistered. The inputs never contact a service, and the card input never logs, stores or sends what is typed. Confirm a business customer with the tax authority (VIES for the EU) and let your payment provider validate cards. Everything on this page uses published test numbers.",
+  "card": {
+    "heading": "Card input",
+    "demo": "Card number, expiry and security code",
+    "detected": "Detected brand:",
+    "fill": "Fill with a published test number:",
+    "accepted": {
+      "title": "Accepted brands",
+      "hint": "Try the Discover test number: it is detected and rejected with a message."
+    },
+    "marks": {
+      "heading": "The brand marks",
+      "text": "The marks are drawn for this library as inline SVG. The Mastercard and Maestro marks (two overlapping circles) are simplified stand-ins, and the others are plain wordmarks in a coloured tile; none is official artwork. A generic card is shown while the brand is unknown or the field is empty. The mark is decorative: the detected brand is also written in a visually hidden live region (<code>brandDetected</code> text) and is available as the <code>brand</code> signal and the <code>brandChange</code> output."
+    }
+  },
+  "iban": {
+    "heading": "IBAN input",
+    "demo": "IBAN with grouping and mod 97 check",
+    "model": "Model:",
+    "empty": "empty",
+    "valid": "· valid: {{value}}",
+    "gb": "GB example",
+    "de": "DE example",
+    "deTypo": "DE with a typo",
+    "countries": "Only some countries"
+  },
+  "vat": {
+    "heading": "VAT and tax id input",
+    "demo": "EU VAT id with country detection",
+    "fixed": "Fixed country: India GSTIN and Australian ABN"
+  },
+  "checked": {
+    "heading": "What is checked",
+    "cards": "<strong>Cards:</strong> number length by brand, the Luhn check digit, expiry as MM/YY that is not in the past (a card is good through the end of its month) and the security code length (4 for American Express, else 3). Brands: Visa, Mastercard, American Express, Discover, JCB, Diners Club, UnionPay, RuPay and Maestro, recognised from the public number ranges.",
+    "iban": "<strong>IBAN:</strong> the country's length from the SWIFT registry table (<code>TNG_IBAN_LENGTHS</code>, with the French and British territories), the mod 97 check digits and digits in positions 3 and 4. Bank specific national checks are not done.",
+    "vat": "<strong>VAT:</strong> the format of every EU member state, Northern Ireland, the UK, Norway and Switzerland, plus the check digit where the rule is short (Austria, Belgium, Germany, Denmark, Finland, France, Italy, Luxembourg, Poland, Portugal, Sweden, and the India GSTIN and Australia ABN examples). Other countries are checked by format only."
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "labels": "Every field has a visible label (or an accessible name when <code>showLabels</code> is off), and the browser autofill hints <code>cc-number</code>, <code>cc-exp</code> and <code>cc-csc</code> are set.",
+    "errors": "Errors appear under the field in a live region, are linked with <code>aria-describedby</code> and set <code>aria-invalid</code>. A complete number with a bad check digit is reported at once; incomplete input is reported when the field is left.",
+    "paste": "Pasting with spaces or dashes works, the caret stays where you typed, and the brand or the valid check mark is never the only signal: the text says it.",
+    "messages": "All texts are replaceable through the <code>messages</code> input and the label inputs."
+  }
+}

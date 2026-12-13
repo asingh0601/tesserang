@@ -1,0 +1,11 @@
+{
+  "aria": "Required package",
+  "title": "Requires an extra package",
+  "needs": "needs this package installed in your app. Every other TesseraNG component works without it.",
+  "copy": "Copy",
+  "copyAria": "Copy install command",
+  "importFrom": "Import from",
+  "package": "Package",
+  "angular": "Angular",
+  "angularDefault": "Angular 21 or newer"
+}

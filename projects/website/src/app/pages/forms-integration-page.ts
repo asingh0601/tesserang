@@ -4,37 +4,38 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angul
 import { form, FormField } from '@angular/forms/signals';
 import { TngCheckbox, TngRating, TngSelectButton, TngSlider, TngToggleSwitch } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './forms-integration-page.en.json';
+
+registerEn('forms', en);
 
 /** The same controls bound three ways: ngModel, reactive forms and Signal Forms. */
 @Component({
-  imports: [JsonPipe, FormsModule, ReactiveFormsModule, FormField, TngCheckbox, TngRating, TngSelectButton, TngSlider, TngToggleSwitch, DemoBlock],
+  imports: [JsonPipe, FormsModule, ReactiveFormsModule, FormField, TngCheckbox, TngRating, TngSelectButton, TngSlider, TngToggleSwitch, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Forms integration</h1>
-    <p class="lead">
-      Every value control works with template-driven forms, reactive forms and Angular's Signal Forms. Inside, the value is a signal, so
-      the controls update under <code>OnPush</code> with no manual change detection.
-    </p>
+    <h1>{{ 'forms.title' | t }}</h1>
+    <p class="lead" [tHtml]="'forms.lead'"></p>
 
-    <h2>Signal Forms</h2>
+    <h2>{{ 'forms.signalForms' | t }}</h2>
     <web-demo title="formField" [code]="signalCode" [ts]="signalTs">
       <div class="stack">
-        <label class="item"><tng-checkbox [binary]="true" [formField]="sf.agree" /> I agree</label>
-        <label class="item"><tng-toggle-switch [formField]="sf.alerts" /> Alerts</label>
-        <tng-slider [formField]="sf.volume" ariaLabel="Volume" [fluid]="true" />
+        <label class="item"><tng-checkbox [binary]="true" [formField]="sf.agree" /> {{ 'forms.agree' | t }}</label>
+        <label class="item"><tng-toggle-switch [formField]="sf.alerts" /> {{ 'forms.alerts' | t }}</label>
+        <tng-slider [formField]="sf.volume" [ariaLabel]="'forms.volume' | t" [fluid]="true" />
         <tng-rating [formField]="sf.stars" />
-        <tng-select-button ariaLabel="Size" [formField]="sf.size" [options]="sizes" />
+        <tng-select-button [ariaLabel]="'forms.size' | t" [formField]="sf.size" [options]="sizes" />
       </div>
       <pre class="muted" id="sf-out">{{ sfModel() | json }}</pre>
     </web-demo>
 
-    <h2>Reactive forms</h2>
+    <h2>{{ 'forms.reactiveForms' | t }}</h2>
     <web-demo title="formControl" [code]="reactiveCode">
       <div class="stack" [formGroup]="rf">
-        <label class="item"><tng-checkbox [binary]="true" formControlName="agree" /> I agree</label>
-        <label class="item"><tng-toggle-switch formControlName="alerts" /> Alerts</label>
-        <tng-slider formControlName="volume" ariaLabel="Volume" [fluid]="true" />
+        <label class="item"><tng-checkbox [binary]="true" formControlName="agree" /> {{ 'forms.agree' | t }}</label>
+        <label class="item"><tng-toggle-switch formControlName="alerts" /> {{ 'forms.alerts' | t }}</label>
+        <tng-slider formControlName="volume" [ariaLabel]="'forms.volume' | t" [fluid]="true" />
         <tng-rating formControlName="stars" />
-        <tng-select-button ariaLabel="Size" formControlName="size" [options]="sizes" />
+        <tng-select-button [ariaLabel]="'forms.size' | t" formControlName="size" [options]="sizes" />
       </div>
       <pre class="muted" id="rf-out">{{ rf.value | json }}</pre>
     </web-demo>
@@ -42,11 +43,11 @@ import { DemoBlock } from '../shared/demo-block';
     <h2>ngModel</h2>
     <web-demo title="ngModel" [code]="modelCode">
       <div class="stack">
-        <label class="item"><tng-checkbox [binary]="true" [(ngModel)]="m.agree" /> I agree</label>
-        <label class="item"><tng-toggle-switch [(ngModel)]="m.alerts" /> Alerts</label>
-        <tng-slider [(ngModel)]="m.volume" ariaLabel="Volume" [fluid]="true" />
+        <label class="item"><tng-checkbox [binary]="true" [(ngModel)]="m.agree" /> {{ 'forms.agree' | t }}</label>
+        <label class="item"><tng-toggle-switch [(ngModel)]="m.alerts" /> {{ 'forms.alerts' | t }}</label>
+        <tng-slider [(ngModel)]="m.volume" [ariaLabel]="'forms.volume' | t" [fluid]="true" />
         <tng-rating [(ngModel)]="m.stars" />
-        <tng-select-button ariaLabel="Size" [(ngModel)]="m.size" [options]="sizes" />
+        <tng-select-button [ariaLabel]="'forms.size' | t" [(ngModel)]="m.size" [options]="sizes" />
       </div>
       <pre class="muted" id="m-out">{{ m | json }}</pre>
     </web-demo>

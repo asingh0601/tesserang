@@ -1,0 +1,28 @@
+{
+  "title": "Split button",
+  "lead": "A primary action joined to a trigger that opens a menu of related actions. The menu uses the same item model as <code>tng-menu</code>, so separators, icons, links, disabled and destructive items all work.",
+  "basic": {
+    "title": "Basic",
+    "lastAction": "Last action:"
+  },
+  "variants": {
+    "title": "Variants"
+  },
+  "sizes": {
+    "title": "Sizes"
+  },
+  "placement": {
+    "title": "Menu position"
+  },
+  "state": {
+    "title": "Loading and disabled"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "trigger": "The trigger is a button with <code>aria-haspopup=\"menu\"</code>, <code>aria-expanded</code> and an accessible name (<code>menuLabel</code>, default \"More actions\").",
+    "open": "Enter, Space, click or ArrowDown on the trigger opens the menu and focuses the first item.",
+    "menu": "Arrow keys, Home, End and typing a letter move inside the menu; Escape closes it and focus returns to the trigger.",
+    "stops": "The primary button and the trigger are two tab stops. While <code>loading</code> the primary button is blocked and announced busy.",
+    "translate": "Provide a translated <code>menuLabel</code> for non English apps."
+  }
+}

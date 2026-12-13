@@ -1,0 +1,1 @@
+{"inputs":{"position":"Esquina o borde de la pantalla donde aparecen los toasts.","label":"Nombre accesible de la región de notificaciones.","closeLabel":"Nombre accesible del botón de cierre de cada toast.","max":"Máximo de toasts mostrados a la vez (se conservan los más nuevos). Por defecto 6."}}

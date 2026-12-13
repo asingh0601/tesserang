@@ -1,0 +1,1 @@
+{"inputs":{"scrollTop":"Muestra un botón de volver arriba en cada página del shell, cuando la página se ha desplazado más allá de `scrollTopThreshold`.","scrollTopThreshold":"Píxeles de desplazamiento antes de que aparezca el botón de volver arriba.","scrollTopLabel":"Nombre accesible del botón de volver arriba."}}

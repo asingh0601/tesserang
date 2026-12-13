@@ -1,0 +1,37 @@
+{
+  "title": "Permission tags",
+  "lead": "Edit the permissions of a role as tags. Suggestions come in groups and can be searched; a permission can bring others with it (granting <code>admin</code> shows what it implies as greyed tags), and removing a parent warns about what depends on it. Wildcards such as <code>orders.*</code> work, and the value is a plain <code>string[]</code>.",
+  "none": "none",
+  "basic": {
+    "title": "Strict mode with groups and implied permissions",
+    "label": "Role permissions",
+    "placeholder": "Add a permission",
+    "granted": "Granted explicitly: <code>{{value}}</code>",
+    "effective": "Effective with implied: <code>{{value}}</code>"
+  },
+  "free": {
+    "title": "Free text mode, a limit and a reactive form control",
+    "label": "API scopes",
+    "placeholder": "Type a scope and press Enter",
+    "control": "Control value: <code>{{value}}</code>"
+  },
+  "readonly": {
+    "title": "Read only and disabled",
+    "granted": "Granted",
+    "disabled": "Disabled"
+  },
+  "resolve": {
+    "heading": "How permissions resolve",
+    "wildcard": "A wildcard is a permission ending in <code>.*</code> (everything under that prefix, at any depth) or a lone <code>*</code>. In strict mode a wildcard is accepted when it covers at least one known permission.",
+    "expand": "<code>tngPermExpand(value, implied)</code> returns the explicit permissions followed by the implied ones, plus which permission brought each in. It follows chains, treats a granted wildcard as holding everything under it (so it also triggers what those permissions imply), and ends cleanly on cycles such as <code>a -> b -> a</code>.",
+    "implied": "Implied tags are never part of the value: the control stores only what the user granted, so changing the implied map later changes the result without migrating data.",
+    "removing": "Removing a tag that other granted permissions depend on does not happen silently: a warning lists what would stop being granted, with Keep and Remove anyway.",
+    "strict": "Strict mode accepts only permissions in the groups or the implied map. Text with spaces or odd characters is refused in both modes. Pasting a list splits on commas, spaces and new lines."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "combobox": "The text box is a combobox with a grouped listbox. Arrow Down opens it and moves through the options, Enter adds the highlighted option or the typed text, comma also adds, Escape closes the list and Backspace in an empty box removes the last tag (with the same warning).",
+    "tags": "Every tag has its own remove button named \"Remove orders.read\". Implied tags are marked in text for screen readers (\"implied by admin\"), refusals appear under the box and are announced, and adds and removals are announced in a polite live region.",
+    "overlay": "The suggestion list opens in an overlay so a dialog or a scrolling parent does not clip it. Colours follow the theme tokens, including dark mode."
+  }
+}

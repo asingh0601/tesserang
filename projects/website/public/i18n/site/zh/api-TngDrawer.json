@@ -1,0 +1,1 @@
+{"inputs":{"header":"页头中显示的标题文字。","position":"抽屉滑入的边缘；默认为右侧。","width":"CSS 宽度（左/右）或高度（上/下）。默认为 `24rem` / `40dvh`。","modal":"显示背景遮罩，并阻止与后方页面的交互。","closable":"显示关闭按钮，允许用户将其关闭。","closeOnEscape":"用户按下 Escape 时关闭。","dismissableMask":"用户点击背景遮罩时关闭抽屉。","closeLabel":"关闭按钮的无障碍标签。"},"models":{"visible":"控制抽屉显示或隐藏的双向标志。"},"outputs":{"opened":"打开后触发。","closed":"关闭后触发。"}}

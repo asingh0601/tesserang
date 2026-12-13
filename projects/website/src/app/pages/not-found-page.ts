@@ -2,22 +2,26 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TngButton } from 'tesserang';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './not-found-page.en.json';
+
+registerEn('notFound', en);
 
 /** Shown for any address that is not a docs page. */
 @Component({
   selector: 'web-not-found-page',
-  imports: [RouterLink, TngButton],
+  imports: [RouterLink, TngButton, SiteTranslatePipe, SiteHtml],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="nf" aria-labelledby="nf-title">
       <p class="nf__code" aria-hidden="true">404</p>
-      <h1 id="nf-title">Page not found</h1>
-      <p class="nf__text">This address is not part of the TesseraNG docs. It may have moved, or the link may have a typo.</p>
+      <h1 id="nf-title">{{ 'notFound.title' | t }}</h1>
+      <p class="nf__text">{{ 'notFound.text' | t }}</p>
       <div class="nf__actions">
-        <a tng-button routerLink="/components">Browse components</a>
-        <a tng-button variant="outline" routerLink="/">Back to home</a>
+        <a tng-button routerLink="/components">{{ 'notFound.browse' | t }}</a>
+        <a tng-button variant="outline" routerLink="/">{{ 'notFound.home' | t }}</a>
       </div>
-      <p class="nf__hint">Tip: press <kbd>/</kbd> to search the docs.</p>
+      <p class="nf__hint" [tHtml]="'notFound.hint'"></p>
     </section>
   `,
   styles: `

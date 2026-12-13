@@ -3,55 +3,52 @@ import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TngPhoneInput, TngPhoneValue, tngParsePhone } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './phone-input-page.en.json';
+
+registerEn('phone-input', en);
 
 @Component({
-  imports: [TngPhoneInput, FormsModule, ReactiveFormsModule, JsonPipe, DemoBlock],
+  imports: [TngPhoneInput, FormsModule, ReactiveFormsModule, JsonPipe, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Phone input</h1>
-    <p class="lead">
-      A country picker with flag and calling code, a searchable list of about 240 countries, and a national number box that groups digits as you type. The value is the number in E.164 form
-      (<code>+14155552671</code>) or an object. It works with <code>ngModel</code>, reactive forms and Signal Forms.
-    </p>
-    <p class="note">
-      <strong>Validation is a plausibility check, not verification.</strong> It compares the number of digits with the usual range for the country. It does not know which numbers are assigned,
-      whether a line is active, or whether it is mobile or fixed, and the length table is rounded. To confirm ownership, send a code by SMS or a call. The library does not include or import
-      libphonenumber; use that (or a lookup service) on your server if you need carrier-grade checks.
-    </p>
+    <h1>{{ 'phone-input.title' | t }}</h1>
+    <p class="lead" [tHtml]="'phone-input.lead'"></p>
+    <p class="note" [tHtml]="'phone-input.note'"></p>
 
-    <web-demo title="ngModel, E.164 value, preferred countries" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'phone-input.demos.basic' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
         <tng-phone-input [(ngModel)]="phone" [(country)]="country" [preferredCountries]="['US', 'GB', 'IN']" autoDetect ariaLabel="Mobile number" />
-        <p class="muted">Value: <code>{{ phone | json }}</code> · country: <code>{{ country() }}</code></p>
-        <p class="muted">Paste <code>+44 7911 123456</code> or type a leading <code>+</code> or <code>00</code> to switch the country. A leading trunk zero is dropped (<code>07911 123456</code> in the UK).</p>
+        <p class="muted">{{ 'phone-input.value' | t }} <code>{{ phone | json }}</code> · {{ 'phone-input.country' | t }} <code>{{ country() }}</code></p>
+        <p class="muted" [tHtml]="'phone-input.basic.paste'"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Reactive form with object value and validation" [code]="reactiveCode" [ts]="reactiveTs">
+    <web-demo [title]="'phone-input.demos.reactive' | t" [code]="reactiveCode" [ts]="reactiveTs">
       <form class="stack" [formGroup]="profile" (ngSubmit)="submitted.set(true)">
         <tng-phone-input formControlName="mobile" valueType="object" country="GB" ariaLabel="Mobile number" [invalid]="submitted() && profile.controls.mobile.invalid" />
         @if (profile.controls.mobile.errors; as e) {
           <p class="err">
-            @if (e['required']) { A number is required. }
-            @if (e['tngPhone']) { That number does not look complete for its country ({{ e['tngPhone'].reason }}). }
+            @if (e['required']) { {{ 'phone-input.reactive.required' | t }} }
+            @if (e['tngPhone']) { {{ 'phone-input.reactive.incomplete' | t: { reason: e['tngPhone'].reason } }} }
           </p>
         }
-        <p class="muted">Value: <code>{{ profile.controls.mobile.value | json }}</code></p>
-        <button type="submit" class="mini">Submit</button>
+        <p class="muted">{{ 'phone-input.value' | t }} <code>{{ profile.controls.mobile.value | json }}</code></p>
+        <button type="submit" class="mini">{{ 'phone-input.reactive.submit' | t }}</button>
         @if (submitted() && profile.valid) {
-          <p class="muted">Looks plausible. Verify it with an SMS code before you trust it.</p>
+          <p class="muted">{{ 'phone-input.reactive.plausible' | t }}</p>
         }
       </form>
     </web-demo>
 
-    <web-demo title="tngParsePhone playground" [code]="parseCode">
+    <web-demo [title]="'phone-input.demos.parse' | t" [code]="parseCode">
       <div class="stack">
-        <label class="field">Text <input class="plain" [ngModel]="raw()" (ngModelChange)="raw.set($event)" /></label>
-        <label class="field">Default country <input class="plain short" [ngModel]="def()" (ngModelChange)="def.set($event)" maxlength="2" /></label>
+        <label class="field">{{ 'phone-input.parse.text' | t }} <input class="plain" [ngModel]="raw()" (ngModelChange)="raw.set($event)" /></label>
+        <label class="field">{{ 'phone-input.parse.defaultCountry' | t }} <input class="plain short" [ngModel]="def()" (ngModelChange)="def.set($event)" maxlength="2" /></label>
         <pre class="out">{{ parsed() | json }}</pre>
       </div>
     </web-demo>
 
-    <web-demo title="States, sizes and text codes" [code]="stateCode">
+    <web-demo [title]="'phone-input.demos.states' | t" [code]="stateCode">
       <div class="stack">
         <tng-phone-input tngSize="small" country="IN" ariaLabel="Small" />
         <tng-phone-input country="DE" ariaLabel="Default" />
@@ -64,19 +61,19 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'phone-input.notes.heading' | t }}</h2>
     <ul>
-      <li><code>countries</code> replaces the built-in list (a <code>TngCountry[]</code> with name, ISO2, calling code, pattern and the minimum and maximum national digits); <code>preferredCountries</code> lists ISO2 codes shown first.</li>
-      <li>Countries that share a calling code (US and Canada, UK and Jersey) are told apart by the selected country; a pasted <code>+1</code> number keeps the country already chosen when it shares the code, otherwise it picks the main one (US).</li>
-      <li><code>autoDetect</code> reads <code>navigator.language</code> after the first render, so it never runs during server rendering and never overrides a country you set.</li>
-      <li>The model is <code>null</code> while the box is empty. With <code>valueType="object"</code> it is <code>{{ '{' }} e164, country, callingCode, nationalNumber, valid {{ '}' }}</code>. The component also adds the <code>tngPhone</code> validator error, and exposes <code>valid</code> and <code>parsed</code> signals.</li>
+      <li [tHtml]="'phone-input.notes.countries'"></li>
+      <li [tHtml]="'phone-input.notes.shared'"></li>
+      <li [tHtml]="'phone-input.notes.autoDetect'"></li>
+      <li [tHtml]="'phone-input.notes.model'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'phone-input.a11y.heading' | t }}</h2>
     <ul>
-      <li>The country button announces the country and code and opens a list with a search box (a combobox over a listbox). <kbd>↓</kbd> opens it from the button; <kbd>↓</kbd> <kbd>↑</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> choose, <kbd>Enter</kbd> picks, <kbd>Esc</kbd> closes and returns focus to the button. Search matches name, ISO code or calling code.</li>
-      <li>Flags are emoji and hidden from assistive technology; the name and calling code are always in text. Some systems draw flag emoji as two letters; switch them off with <code>showFlags</code>.</li>
-      <li>Once the field has been left, an implausible length turns the border red, sets <code>aria-invalid</code> and is announced in a live region. All texts (<code>countryLabel</code>, <code>searchLabel</code>, <code>emptyMessage</code>, <code>messages</code>) are inputs.</li>
+      <li [tHtml]="'phone-input.a11y.picker'"></li>
+      <li [tHtml]="'phone-input.a11y.flags'"></li>
+      <li [tHtml]="'phone-input.a11y.invalid'"></li>
     </ul>
   `,
   styles: `

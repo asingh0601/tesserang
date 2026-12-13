@@ -1,57 +1,56 @@
 import { Component, signal } from '@angular/core';
 import { TngSlot, TngSlotGenerator, TngSlotPicker, TngSlotSelection, tngSlotDayKey } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './slot-picker-page.en.json';
+
+registerEn('slot-picker', en);
 
 @Component({
-  imports: [TngSlotPicker, DemoBlock],
+  imports: [TngSlotPicker, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Time slot picker</h1>
-    <p class="lead">
-      Choose a day, then a free time slot. Slots are listed by you or generated from working hours, shown in the time zone you
-      pick (only <code>Intl</code>, no date library) and the choice is a plain ISO string you can bind with
-      <code>[(value)]</code>, <code>ngModel</code> or a reactive form.
-    </p>
+    <h1>{{ 'slot-picker.title' | t }}</h1>
+    <p class="lead" [tHtml]="'slot-picker.lead'"></p>
 
-    <web-demo title="Generated slots in a week strip" [code]="genCode" [ts]="genTs">
+    <web-demo [title]="'slot-picker.gen.title' | t" [code]="genCode" [ts]="genTs">
       <tng-slot-picker [generator]="generator" [timeZone]="zone" [(value)]="chosen" (slotSelect)="picked.set($event)" />
-      <p class="muted">Value: <code>{{ chosen() ?? 'none' }}</code>@if (picked(); as p) { · ends {{ p.end }} }</p>
+      <p class="muted">{{ 'slot-picker.value' | t }} <code>{{ chosen() ?? ('slot-picker.none' | t) }}</code>@if (picked(); as p) { · {{ 'slot-picker.ends' | t }} {{ p.end }} }</p>
     </web-demo>
 
-    <web-demo title="Month calendar with taken, full and blocked slots" [code]="monthCode" [ts]="monthTs">
+    <web-demo [title]="'slot-picker.month.title' | t" [code]="monthCode" [ts]="monthTs">
       <tng-slot-picker view="month" [slots]="slots" [disabledDates]="blocked" [disabledSlots]="held" [showEnd]="true" [hourFormat]="24" />
     </web-demo>
 
-    <web-demo title="Time zone selector, 12 or 24 hours" [code]="zoneCode" [ts]="zoneTs">
+    <web-demo [title]="'slot-picker.zone.title' | t" [code]="zoneCode" [ts]="zoneTs">
       <tng-slot-picker [generator]="generator" [(timeZone)]="zoneChoice" [timeZoneOptions]="zones" [hourFormat]="24" />
     </web-demo>
 
-    <web-demo title="Across a daylight saving change (New York, 14 March 2027)" [code]="dstCode" [ts]="dstTs">
+    <web-demo [title]="'slot-picker.dst.title' | t" [code]="dstCode" [ts]="dstTs">
       <tng-slot-picker [generator]="dstGenerator" timeZone="America/New_York" now="2027-03-10T00:00:00Z" [(value)]="dstValue" />
       <p class="muted">
-        Pick a slot on Saturday 13 and on Sunday 14 March: the clocks jump from 2:00 to 3:00, so Sunday has no 2 AM slot and the
-        offset changes from GMT-5 to GMT-4. Value: <code>{{ dstValue() ?? 'none' }}</code>
+        {{ 'slot-picker.dst.note' | t }} {{ 'slot-picker.value' | t }} <code>{{ dstValue() ?? ('slot-picker.none' | t) }}</code>
       </p>
     </web-demo>
 
-    <web-demo title="Disabled" [code]="disabledCode">
+    <web-demo [title]="'slot-picker.disabled.title' | t" [code]="disabledCode">
       <tng-slot-picker [generator]="generator" [disabled]="true" />
     </web-demo>
 
-    <h2>Time zones and daylight saving</h2>
+    <h2>{{ 'slot-picker.zones.heading' | t }}</h2>
     <ul>
-      <li><code>timeZone</code> is an IANA name such as <code>Europe/Berlin</code>. An unknown name falls back to the browser's zone. Days, week strips and slot labels all follow it, so a slot at 23:30 in Tokyo lands on the right day for a visitor in Los Angeles.</li>
-      <li>The model value is always UTC (<code>toISOString()</code>), so the chosen instant is the same whatever zone is shown.</li>
-      <li>The generator walks <em>real</em> time inside each working window: a 9 to 17 window on a spring-forward day still has 8 hours of slots, and a window that crosses the change (for example 0 to 6) is one hour shorter. A wall-clock time that does not exist is moved forward by the length of the gap.</li>
-      <li>When clocks go back the repeated hour shows two slots with the same clock time; the picker then adds the zone offset to both labels so they can be told apart. A wall-clock time that happens twice resolves to its first occurrence.</li>
-      <li>Working hours are written in the generator's <code>timeZone</code> (default: the displayed zone). Set it to the provider's zone and show visitors their own.</li>
+      <li [tHtml]="'slot-picker.zones.iana'"></li>
+      <li [tHtml]="'slot-picker.zones.utc'"></li>
+      <li [tHtml]="'slot-picker.zones.generator'"></li>
+      <li [tHtml]="'slot-picker.zones.fallBack'"></li>
+      <li [tHtml]="'slot-picker.zones.workingHours'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'slot-picker.a11y.heading' | t }}</h2>
     <ul>
-      <li>Days are a group of toggle buttons with a roving tab stop: Left and Right (and Up and Down) move by a day or a week, Home and End go to the start or end of the week, Page Up and Page Down change the week or month. Enter or Space picks.</li>
-      <li>Times are a listbox of options (also a roving tab stop); the arrow keys follow the visible grid, Home and End jump to the first or last time. Unavailable times stay focusable, are marked <code>aria-disabled</code> and read their reason.</li>
-      <li>Picking a day announces how many times it has. Days without times and blocked days show a message in place of the list.</li>
-      <li>On a narrow container the day list sits above the times; on a wide one they sit side by side. Every text is an input, so the picker can be translated.</li>
+      <li>{{ 'slot-picker.a11y.days' | t }}</li>
+      <li [tHtml]="'slot-picker.a11y.times'"></li>
+      <li>{{ 'slot-picker.a11y.announce' | t }}</li>
+      <li>{{ 'slot-picker.a11y.layout' | t }}</li>
     </ul>
   `,
   styles: `

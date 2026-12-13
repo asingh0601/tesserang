@@ -1,0 +1,10 @@
+{
+  "title": "Forms integration",
+  "lead": "Every value control works with template-driven forms, reactive forms and Angular's Signal Forms. Inside, the value is a signal, so the controls update under <code>OnPush</code> with no manual change detection.",
+  "signalForms": "Signal Forms",
+  "reactiveForms": "Reactive forms",
+  "agree": "I agree",
+  "alerts": "Alerts",
+  "volume": "Volume",
+  "size": "Size"
+}

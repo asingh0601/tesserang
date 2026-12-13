@@ -1,0 +1,1 @@
+{"title":"浮动标签、图标字段与输入组","lead":"用于装饰文本框的包装器。","floatLabel":{"heading":"浮动标签","intro":"控件获得焦点或有值时，标签会上浮。控件需要 tng-filled 类，tngInputText、tngTextarea 和表单组件会自动添加该类。","variants":"变体"},"iconField":{"heading":"图标字段","startEnd":"起始与末尾图标"},"inputGroup":{"heading":"输入组","addons":"附加项与按钮"}}

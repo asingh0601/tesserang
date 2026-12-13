@@ -1,0 +1,1 @@
+{"inputs":{"scrollTop":"ページが `scrollTopThreshold` を超えてスクロールされた後、シェルのすべてのページにページ上部へ戻るボタンを表示します。","scrollTopThreshold":"ページ上部へ戻るボタンが表示されるまでにスクロールするピクセル数。","scrollTopLabel":"ページ先頭へ戻るボタンのアクセシブルな名前。"}}

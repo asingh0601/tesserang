@@ -1,0 +1,1 @@
+{"inputs":{"legend":"Text der Legende am Rand des Fieldsets.","toggleable":"Lässt den Benutzer den Inhalt per Klick auf die Legende ein- und ausklappen."},"models":{"collapsed":"Zwei-Wege-Flag, das true ist, solange der Inhalt eingeklappt ist."},"outputs":{"toggled":"Wird ausgelöst, nachdem der Benutzer den Abschnitt auf- oder zuklappt."}}

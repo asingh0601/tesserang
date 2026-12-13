@@ -1,0 +1,54 @@
+{
+  "title": "Code editor",
+  "lead": "A light editor with line numbers, a current-line highlight, indent and outdent with Tab, auto-closing brackets, undo and redo, and built-in highlighting for JSON, HTML, CSS, JavaScript, TypeScript, SQL and Markdown. No dependency; it follows the <code>--tng-*</code> tokens, dark mode included.",
+  "pick": {
+    "title": "Pick a language",
+    "language": "Language",
+    "caret": "Line {{line}}, column {{column}}",
+    "caretSelected": "Line {{line}}, column {{column}} ({{selected}} selected)"
+  },
+  "readOnly": {
+    "title": "Read-only"
+  },
+  "form": {
+    "title": "Inside a reactive form",
+    "valid": "Valid JSON",
+    "invalid": "Not valid JSON yet"
+  },
+  "big": {
+    "title": "Ten thousand lines",
+    "note": "Only the lines in view are drawn, so typing and scrolling stay smooth."
+  },
+  "complete": {
+    "title": "Autocomplete",
+    "hint": "Type <code>sel</code>, <code>this.</code> or <code>Math.</code>, or press Ctrl+Space. Arrow keys choose, Enter or Tab accept, Escape closes.",
+    "accepted": "Last accepted: {{value}}",
+    "none": "Nothing accepted yet"
+  },
+  "autocomplete": {
+    "heading": "Autocomplete",
+    "intro": "Set <code>autoComplete</code> to show a suggestion list under the caret. Give it a fixed list with <code>completions</code>, or a function with <code>completionProvider</code> that looks at the text before the caret and returns the right list (after <code>this.</code>, inside a tag, and so on). When both are set the provider wins; return <code>null</code> for no suggestions. Suggestions are filtered by what is typed and ranked: a prefix beats the start of a word (<code>cS</code> for <code>myCoolSignal</code>), which beats letters found in order; ties go to what you accepted before, then alphabetical order. An item's <code>insert</code> may contain <code>$0</code> to mark where the caret ends up, and new lines in it keep the line's indent.",
+    "opens": "The list opens as you type letters and the characters in <code>completionTriggers</code> (default <code>.&lt;[(*#@|:</code>), and by hand with Ctrl+Space.",
+    "never": "It never opens while an input method is composing, in a read-only or disabled editor, or with a range selected, and it closes when the editor loses focus, the caret moves sideways or you click in the text.",
+    "fast": "Only the caret's line is read to find the word, so it stays fast in a 10,000 line text. A provider that throws is ignored.",
+    "a11y": "Accessibility: the text area becomes a <code>combobox</code> (<code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code>), the list is a <code>listbox</code> of <code>option</code>s, and a polite live region announces how many suggestions there are. Escape closes the list first; the next Escape then Tab leaves the editor as before. The list does not animate with reduced motion and is kept inside the editor, also on a phone."
+  },
+  "why": {
+    "heading": "Why a textarea with a highlighted layer",
+    "body": "The text you type lives in a real <code>textarea</code> whose own text is transparent; the coloured text is drawn behind it, line by line, and moved with its scroll position. That keeps what native controls do best: the caret, selection, drag and drop, spell and IME composition, mobile keyboards, accessibility names and form integration. A <code>contenteditable</code> would need all of that rebuilt. The price is that lines do not wrap and every line has the same fixed height (<code>lineHeight</code>), which is also what lets the editor draw only the visible lines."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "label": "The editor is a labelled textarea (<code>ariaLabel</code>) described by a hint. The gutter and the highlight layer are hidden from assistive technology.",
+    "tab": "<strong>Tab inserts an indent, so it would trap keyboard users: press Escape, then Tab, to move focus on.</strong> This is announced once. In read-only mode Tab always moves focus.",
+    "outdent": "Shift+Tab outdents. With several lines selected, Tab and Shift+Tab indent and outdent every selected line.",
+    "undo": "Ctrl or Cmd with Z undoes, with Y or Shift+Z redoes. Quick typing is one undo step. Mobile undo gestures are routed to the same history.",
+    "enter": "Enter keeps the current indent and adds one level after an opening bracket. Typing <kbd>(</kbd> <kbd>[</kbd> <kbd>{</kbd> <kbd>\"</kbd> <kbd>'</kbd> or a backtick adds the closing character, typing the closer steps over it, Backspace between a pair removes both, and a selection is wrapped.",
+    "contrast": "Colours have at least 4.5:1 contrast against the background in both light and dark."
+  },
+  "limits": {
+    "heading": "Limits",
+    "long": "Lines longer than 2000 characters are shown without colours so a minified file cannot stall the page.",
+    "lexical": "Highlighting is lexical (it colours tokens, it does not parse), which is right for an editor in a form and not meant to replace a language server."
+  }
+}

@@ -2,34 +2,30 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngSmsAnalysis, TngSmsBuilder, TngSmsMergeField, TngSmsOptions, tngSmsAnalyze } from 'tesserang/messaging';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './sms-builder-page.en.json';
+
+registerEn('sms-builder', en);
 
 @Component({
-  imports: [TngSmsBuilder, FormsModule, DemoBlock],
+  imports: [TngSmsBuilder, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>SMS composer</h1>
-    <p class="lead">
-      Write a text message and see what it will cost in segments before anything is sent. The composer detects GSM-7 and Unicode, counts
-      segments, highlights merge fields, warns about common compliance and spam problems and shows a phone-style preview. It is UI
-      only: it never sends a message and makes no network calls. The form value is the template text.
-    </p>
+    <h1>{{ 'sms-builder.title' | t }}</h1>
+    <p class="lead">{{ 'sms-builder.lead' | t }}</p>
 
-    <web-demo title="Basic, with a live counter" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'sms-builder.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-sms-builder label="Message" placeholder="Type your message" [(ngModel)]="basic" (analysisChange)="basicInfo.set($event)" />
       <p class="muted">
-        <code>{{ basicInfo()?.encoding }}</code> · {{ basicInfo()?.units }} units · {{ basicInfo()?.segments }} segment(s) ·
-        {{ basicInfo()?.remaining }} left
+        <code>{{ basicInfo()?.encoding }}</code> · {{ 'sms-builder.demos.basic.counts' | t: { units: basicInfo()?.units ?? '', segments: basicInfo()?.segments ?? '', remaining: basicInfo()?.remaining ?? '' } }}
       </p>
     </web-demo>
 
-    <web-demo title="Merge fields with minimum and maximum segments" [code]="mergeCode" [ts]="mergeTs">
+    <web-demo [title]="'sms-builder.demos.merge.title' | t" [code]="mergeCode" [ts]="mergeTs">
       <tng-sms-builder label="Reminder" [mergeFields]="fields" [(ngModel)]="merge" />
-      <p class="muted">
-        Merged values change the length, so the composer counts the sample, an empty value and the longest allowed value. A token that
-        is not in <code>mergeFields</code> is outlined in red and listed.
-      </p>
+      <p class="muted" [tHtml]="'sms-builder.demos.merge.note'"></p>
     </web-demo>
 
-    <web-demo title="Opt-out text, sender prefix, links and spam hints" [code]="complianceCode" [ts]="complianceTs">
+    <web-demo [title]="'sms-builder.demos.compliance.title' | t"[code]="complianceCode" [ts]="complianceTs">
       <tng-sms-builder
         label="Promotion"
         optOutText="Reply STOP to opt out"
@@ -41,18 +37,15 @@ import { DemoBlock } from '../shared/demo-block';
         [(options)]="options"
         [(ngModel)]="promo"
       />
-      <p class="muted">Options now: <code>{{ optionsJson() }}</code></p>
+      <p class="muted">{{ 'sms-builder.demos.compliance.options' | t }} <code>{{ optionsJson() }}</code></p>
     </web-demo>
 
-    <web-demo title="Unicode and the fix-it buttons" [code]="unicodeCode" [ts]="unicodeTs">
+    <web-demo [title]="'sms-builder.demos.unicode.title' | t" [code]="unicodeCode" [ts]="unicodeTs">
       <tng-sms-builder label="Message" [(ngModel)]="unicode" />
-      <p class="muted">
-        This starts with curly quotes, an en dash and an emoji. Use the buttons under the warning to swap smart punctuation for plain
-        equivalents or to drop every character GSM-7 cannot carry.
-      </p>
+      <p class="muted">{{ 'sms-builder.demos.unicode.note' | t }}</p>
     </web-demo>
 
-    <web-demo title="Cost estimate" [code]="costCode" [ts]="costTs">
+    <web-demo [title]="'sms-builder.demos.cost.title' | t"[code]="costCode" [ts]="costTs">
       <tng-sms-builder
         label="Broadcast"
         [mergeFields]="fields"
@@ -64,34 +57,22 @@ import { DemoBlock } from '../shared/demo-block';
       />
     </web-demo>
 
-    <h2>Pure analysis function</h2>
-    <p>
-      <code>tngSmsAnalyze(text, options)</code> is exported on its own, with <code>tngSmsSplit</code> and the fix-it helpers, so the same
-      maths can run in a form validator or on the server.
-    </p>
-    <web-demo title="tngSmsAnalyze" [code]="pureCode" [ts]="pureCode">
+    <h2>{{ 'sms-builder.demos.pure.heading' | t }}</h2>
+    <p [tHtml]="'sms-builder.demos.pure.text'"></p>
+    <web-demo [title]="'sms-builder.demos.pure.title' | t" [code]="pureCode" [ts]="pureCode">
       <pre class="muted" style="overflow-x: auto; max-width: 100%">{{ pureResult }}</pre>
     </web-demo>
 
-    <h2>Accuracy note</h2>
-    <p>
-      Segment counting follows the GSM 03.38 rules as implemented here: the basic table and the extension table (the characters
-      <code>^ &#123; &#125; \\ [ ~ ] | €</code> and form feed cost two septets), 160 or 70 units for a single segment and 153 or 67 when
-      a message is joined, and a character is never split across two segments. Carriers and aggregators may differ, for example in how
-      they transliterate accented letters or treat your sender id, so treat the numbers and the cost as an estimate and confirm with your
-      provider.
-    </p>
+    <h2>{{ 'sms-builder.accuracy.heading' | t }}</h2>
+    <p [tHtml]="'sms-builder.accuracy.text'"></p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'sms-builder.a11y.heading' | t }}</h2>
     <ul>
-      <li>The text area is a real <code>textarea</code> with a visible label; the highlight is a hidden mirror behind it.</li>
-      <li>
-        The insert menu is a button with <code>aria-haspopup="menu"</code>: Enter, Space or the Down arrow opens it, the arrows, Home
-        and End move, Enter inserts at the caret, Escape closes and returns focus to the button.
-      </li>
-      <li>A polite live region announces changes of segment count and encoding, throttled so typing is not read out letter by letter.</li>
-      <li>Over-limit and warning messages are tied to the text area with <code>aria-describedby</code>; the invalid state sets <code>aria-invalid</code>.</li>
-      <li>Pasted text is normalised (line endings, control and zero-width characters) and the control says how many characters it removed.</li>
+      <li [tHtml]="'sms-builder.a11y.textarea'"></li>
+      <li [tHtml]="'sms-builder.a11y.menu'"></li>
+      <li>{{ 'sms-builder.a11y.live' | t }}</li>
+      <li [tHtml]="'sms-builder.a11y.describedby'"></li>
+      <li>{{ 'sms-builder.a11y.paste' | t }}</li>
     </ul>
   `,
 })

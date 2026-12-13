@@ -1,0 +1,1 @@
+{"inputs":{"text":"Der anzuzeigende Text.","query":"Was hervorgehoben werden soll: ein String (an Leerzeichen in Begriffe geteilt) oder ein Array von Begriffen.","caseSensitive":"Unterscheidet zwischen Groß- und Kleinbuchstaben.","diacriticSensitive":"Behandelt Buchstaben mit Akzenten als verschieden vom einfachen Buchstaben."}}

@@ -1,0 +1,42 @@
+{
+  "title": "Countdown",
+  "lead": "Count down to a date or run a timer. The time left is always computed from the clock, so the display never drifts, and rendering stops while the tab is hidden. Show it as boxes, as text or as a progress ring.",
+  "demos": {
+    "segments": "Segments to a date",
+    "labels": {
+      "title": "Labels and plurals in another language",
+      "note": "Labels pick their form with <code>Intl.PluralRules</code>: provide <code>one</code>, <code>few</code>, <code>many</code> and <code>other</code> as the language needs."
+    },
+    "inline": {
+      "title": "Inline text and format",
+      "saleBefore": "Sale ends in",
+      "saleAfter": "(automatic format).",
+      "offer": "Offer:",
+      "session": "Session length:",
+      "notStarted": "(not started)",
+      "tokens": "Tokens: {{tokens}}. A doubled letter pads to two digits. Units that the format leaves out are folded into the next one."
+    },
+    "circle": "Circle",
+    "timer": {
+      "title": "Timer with controls",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset",
+      "restart": "Restart",
+      "status": "Last tick: <code>{{last}}</code> ms · finished <code>{{done}}</code> time(s)"
+    },
+    "finished": {
+      "title": "Finished state, finished template and count up",
+      "since": "Since the event:",
+      "note": "A target in the past shows zeros (or the finished text) and fires <code>finished</code> once. With <code>countUp</code> it keeps counting the time since the target, shown with a plus sign."
+    }
+  },
+  "accessibility": {
+    "heading": "Accessibility",
+    "timerRole": "The host has <code>role=\"timer\"</code> and <code>aria-live=\"off\"</code>, so the changing digits are never announced second by second.",
+    "liveRegion": "A separate polite live region speaks only at key moments: every minute during the last ten minutes (\"5 minutes remaining\") and when the countdown finishes. Both texts are inputs (<code>remainingLabel</code>, <code>finishedAnnouncement</code>) for translation.",
+    "name": "Give the timer a name with <code>ariaLabel</code>. The ring's progress animation is switched off when the user prefers reduced motion.",
+    "server": "On the server the first value is rendered statically; ticking starts in the browser."
+  }
+}

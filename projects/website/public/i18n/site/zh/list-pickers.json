@@ -1,0 +1,1 @@
+{"title":"列表框、树选择与级联选择","lead":"另外三种从结构化数据中选择的方式。下拉框会打开挂载到页面 body 上的面板，并完全支持键盘操作。","listbox":{"title":"列表框","single":"单选：","multiple":"多选：","none":"无","selectAll":"（Ctrl+A 全选）"},"treeSelect":{"title":"树选择","note":"模型是节点对象（或节点对象数组）。"},"cascade":{"title":"级联选择","selected":"已选择："}}

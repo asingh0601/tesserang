@@ -1,0 +1,1 @@
+{"inputs":{"layout":"Richtung, in der die Panels geteilt werden: horizontal (Standard) oder vertikal.","keyStep":"Prozent, um die pro Pfeiltastendruck bewegt wird.","gutterLabel":"Beschriftung der Trennstege, für Screenreader."},"outputs":{"resized":"Größen in Prozent, nachdem eine Größenänderung per Ziehen oder Tastatur abgeschlossen ist."}}

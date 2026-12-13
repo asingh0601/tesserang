@@ -1,0 +1,1 @@
+{"inputs":{"items":"建议：普通字符串，或带有标签、描述和要发送的提示词的对象。","layout":"`chips`（小胶囊）或 `cards`（标题和描述）。","ariaLabel":"分组的无障碍名称。","disabled":"禁用每条建议。"},"outputs":{"pick":"触发所选建议；`prompt` 已填入（默认为标签）。"}}

@@ -1,0 +1,1 @@
+{"inputs":{"shape":"Form des Platzhalters: rectangle (Standard) oder circle.","animation":"Ladeanimation: pulse (Standard) oder none.","width":"Beliebige CSS-Länge.","height":"Beliebige CSS-Länge für die Höhe.","size":"Für einen Kreis: Durchmesser, überschreibt Breite und Höhe.","borderRadius":"CSS-Eckenradius; überschreibt den Standard der Form."}}

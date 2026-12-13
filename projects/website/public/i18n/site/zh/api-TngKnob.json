@@ -1,0 +1,1 @@
+{"inputs":{"min":"旋钮的最小值。","max":"旋钮的最大值。","step":"每次键盘操作时数值的变化量。","size":"直径，单位为 px。","strokeWidth":"弧线的宽度，单位为 px。","showValue":"在中心显示数值文本。","valueTemplate":"中心显示的文本；`{value}` 会被替换为数值。","valueColor":"数值弧线的 CSS 颜色；默认为主色。","readonly":"将控件设为只读：值可显示但无法修改。","disabled":"禁用该控件，使其无法获得焦点或被修改。","invalid":"将控件标记为无效并显示错误样式。","ariaLabel":"屏幕阅读器播报的无障碍名称。"},"outputs":{"changed":"用户更改值时发出新值。"}}

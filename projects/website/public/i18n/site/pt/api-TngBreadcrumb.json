@@ -1,0 +1,1 @@
+{"inputs":{"items":"A trilha de itens de navegação, da raiz até a página atual.","maxItems":"Maior número de itens exibidos de uma vez (pelo menos 2); o primeiro e o último ficam, os do meio são recolhidos em um menu de reticências. Ilimitado por padrão.","moreLabel":"Nome acessível do botão de reticências e do menu de itens ocultos."}}

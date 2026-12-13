@@ -1,0 +1,45 @@
+{
+  "title": "Chart",
+  "lead": "Seven chart types built on <code>&#64;angx/ngx-chart-kit</code>: bar, horizontal bar, line, area, pie, doughnut and radar. Colours, text and grid come from the TesseraNG tokens, so a chart follows the brand colour and light or dark mode. Every chart also renders a hidden data table for screen readers.",
+  "types": {
+    "heading": "Chart types",
+    "intro": "Pick the type with <code>type</code>. All seven take the same <code>data</code> shape.",
+    "bar": "Compare values across categories.",
+    "hbar": "Ranked lists and long labels.",
+    "line": "Trends over time.",
+    "area": "Trends where volume matters.",
+    "pie": "Parts of a whole, few slices.",
+    "doughnut": "Parts of a whole, with room for a total.",
+    "radar": "Compare several measures at once."
+  },
+  "demos": {
+    "bar": "Bar",
+    "hbar": "Horizontal bar",
+    "stacked": "Stacked bar",
+    "line": "Line",
+    "area": "Area",
+    "pie": "Pie",
+    "doughnut": "Doughnut",
+    "radar": "Radar",
+    "combo": "Mixed bars and line, two axes",
+    "format": "Value and axis formats",
+    "gaps": "Gaps in the data",
+    "colours": "Series colours",
+    "mini": "Compact, no axes",
+    "table": "Visible data table",
+    "select": "Selectable points"
+  },
+  "combining": {
+    "heading": "Combining and formatting"
+  },
+  "layout": {
+    "heading": "Layout and accessibility"
+  },
+  "select": {
+    "picked": "Selected <code>{{label}}</code> in {{series}}: {{value}}.",
+    "hint": "Click a bar, or use the table cells (Tab, Enter), to select a point."
+  },
+  "requires": {
+    "packages": "@angx/ngx-chart-kit 1.0.1 or newer, chart.js 4.4 or newer (loads lazily on the first drawn chart)"
+  }
+}

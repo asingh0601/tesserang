@@ -1,0 +1,35 @@
+{
+  "title": "KPI grid",
+  "lead": "A responsive grid of KPI cards: title, value, change with good or bad colouring, trend chart, link, loading and error states. Users reorder the cards by dragging them or with the keyboard, and the order is a two-way <code>[(order)]</code> model you can save.",
+  "default": "default",
+  "noneYet": "none yet",
+  "order": "Order:",
+  "lastMove": "Last move:",
+  "moved": "{{title}} from {{from}} to {{to}}",
+  "retryRequested": "Retry requested for {{title}}",
+  "demos": {
+    "basic": {
+      "title": "Cards from an items array, reorder by drag or keyboard"
+    },
+    "compact": {
+      "title": "Compact numbers, a fixed locale and a card template"
+    },
+    "states": {
+      "title": "Loading, error and empty states",
+      "skeleton": "Skeleton cards while nothing has arrived",
+      "empty": "Empty"
+    },
+    "many": {
+      "title": "200 cards"
+    }
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "roving": "One card is a tab stop at a time (roving tabindex). With nothing picked up the arrow keys move focus between cards; Home and End jump to the first and last.",
+    "pickUp": "Space picks the focused card up. The arrow keys then move it (Left and Right by one, Up and Down by a whole row), Space or Enter drops it, Escape or Tab cancels. The order changes only on drop.",
+    "live": "A live region announces every step, for example <em>Revenue, position 3 of 8</em>. All sentences are overridable through <code>messages</code>, and every other text through <code>texts</code>.",
+    "change": "Each change is written as text as well as colour and an arrow: <em>up 12.4 vs last month, good</em>. Whether a rise is good is set per card with <code>goodWhen</code>.",
+    "drag": "With a mouse or pen a card is dragged from anywhere except links and buttons; with touch drag the grip in the corner, so a swipe still scrolls the page. A dragged card leaves a dashed placeholder and the grid shows the new order as you move.",
+    "columns": "The column count follows the width and <code>minCardWidth</code> (two columns on a phone); <code>columns</code> fixes it. Dark mode follows the theme tokens, and animations stop with reduced motion."
+  }
+}

@@ -1,0 +1,1 @@
+{"inputs":{"text":"El texto de ayuda. Un texto vacío no muestra nada.","position":"Lado del activador en el que se coloca el tooltip: top (predeterminado), bottom, left o right.","showDelay":"Milisegundos antes de mostrarse. Por defecto, 250.","hideDelay":"Milisegundos de espera antes de ocultarse. Por defecto, 0.","disabled":"Desactiva el tooltip para que nunca se muestre."}}

@@ -1,0 +1,40 @@
+{
+  "title": "Dashboard grid",
+  "lead": "A grid of widgets you drag and resize. Bind <code>[(layout)]</code> to a list of <code>{ id, x, y, w, h }</code> cells, give each widget a template with <code>tngDashboardWidget</code> and switch <code>[(editing)]</code> on to rearrange. Widgets snap to cells, push each other down or float up, and the whole thing works from the keyboard. The layout maths is a set of pure functions you can use without the component.",
+  "demos": {
+    "basic": {
+      "title": "Editable dashboard with add, remove and save",
+      "done": "Done",
+      "edit": "Edit layout",
+      "add": "Add widget",
+      "save": "Save",
+      "restore": "Restore",
+      "layoutNow": "Layout now:",
+      "removed": " · removed {{id}}"
+    },
+    "locked": {
+      "title": "Locked widget, no compaction and size limits"
+    },
+    "restore": {
+      "title": "Restoring bad saved data",
+      "note": "The saved text below has a duplicate id, a zero size, a negative position, a widget wider than the grid and an overlap."
+    },
+    "engine": {
+      "title": "The pure layout engine",
+      "text": "<code>tngGridMove</code> puts <em>revenue</em> at column 3: <code>{{result}}</code>"
+    }
+  },
+  "why": {
+    "heading": "Why a new component, not the splitter or masonry",
+    "text": "The splitter divides one box into resizable panes and masonry packs items by content height. A dashboard needs free two-dimensional placement with collisions, locking and size limits, which neither does, so the grid has its own engine."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "edit": "In edit mode every unlocked widget is a tab stop. Press Space or Enter to pick it up, the arrow keys move it one cell, Shift with the arrows resizes it, Space or Enter drops it and Escape cancels. Leaving the widget cancels too. The model changes only on drop.",
+    "live": "A live region announces each step (for example \"Revenue at column 3, row 1\") and says when a key press can go no further. With compaction on, Up and Down jump past a neighbour when a single row would be undone at once. Every sentence is overridable through <code>texts</code>.",
+    "touch": "Drag by the grip, resize from any edge or corner. The grip and handles use <code>touch-action: none</code> so touch drags never scroll the page, while the widget bodies scroll normally. Handles grow on coarse pointers.",
+    "breakpoint": "Below the <code>breakpoint</code> width (container, not window) the grid becomes one column in reading order and edit mode is off, because a drag grid is not usable there. Use <code>[breakpoint]=\"0\"</code> to never stack.",
+    "locked": "Locked widgets cannot be dragged or resized and nothing can be dropped onto them. The grid is read-only until <code>editing</code> is on. The layout is mirrored in right-to-left pages.",
+    "notIncluded": "Not included: auto-scroll of the page while dragging near an edge, and keyboard reordering while stacked."
+  }
+}

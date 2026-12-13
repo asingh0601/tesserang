@@ -1,0 +1,38 @@
+{
+  "title": "Drillable donut chart",
+  "lead": "A donut chart with a legend that switches slices on and off, a total in the centre and drill-down: click a slice with <code>children</code> to see its parts, then use the breadcrumb or Back to return. Small slices are grouped into \"Other\", and a negative value is rejected with a clear message.",
+  "none": "none",
+  "noneYet": "none yet",
+  "demos": {
+    "drill": {
+      "title": "Drill from region to country to city",
+      "ariaLabel": "Sales by region",
+      "lastClick": "Last click: {{path}}"
+    },
+    "pattern": {
+      "title": "Patterns, a custom centre and a value formatter",
+      "ariaLabel": "Browser share",
+      "inGroup": "in this group",
+      "revenue": "revenue"
+    },
+    "minAngle": {
+      "title": "Minimum slice angle: tiny slices become Other",
+      "ariaLabel": "Traffic sources"
+    },
+    "edge": {
+      "title": "Empty, all zero and invalid data",
+      "invalidEvent": "invalid event: {{message}}"
+    },
+    "many": {
+      "title": "200 slices"
+    }
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "keyboard": "Tab enters the chart (one stop, roving tabindex). Left, Up, Right and Down move between slices, Home and End jump to the ends, Enter or Space opens a slice that has parts, Backspace goes up one level. Focus returns to the slice you came from.",
+    "announce": "Every slice has a text name with its value and share, and the same figures are in a hidden data table. Opening a level, hiding or showing a slice is announced in a live region.",
+    "colour": "Colour is never the only cue: the legend markers have a different shape for each of the eight palette slots, and <code>patterns</code> overlays the slices with matching patterns. Hovering or focusing a slice or its legend row pops the slice out and dims the others.",
+    "hiding": "Switching a slice off keeps its legend row (struck through, marked hidden) and the centre shows the total of what is left. Level changes animate unless the visitor prefers reduced motion. Every text can be replaced through <code>texts</code>.",
+    "invalid": "NaN and infinite values count as zero. Negative values stop the chart and raise <code>invalid</code>, since they cannot be drawn as a share."
+  }
+}

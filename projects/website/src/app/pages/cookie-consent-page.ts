@@ -1,31 +1,25 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import { TngButton, TngCodeBlock, TngConsent, TngConsentPosition, TngConsentRecord, TngCookieConsent, TngSegmentOption, TngSegmented } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './cookie-consent-page.en.json';
+
+registerEn('cookie-consent', en);
 
 @Component({
-  imports: [TngCookieConsent, TngButton, TngSegmented, TngCodeBlock, JsonPipe, DemoBlock],
+  imports: [TngCookieConsent, TngButton, TngSegmented, TngCodeBlock, JsonPipe, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Cookie consent</h1>
-    <p class="lead">
-      A consent banner with a preferences dialog. The choice is saved in <code>localStorage</code> (and optionally a cookie), a root service tells
-      the rest of the app what was allowed, and a new <code>version</code> asks again.
-    </p>
+    <h1>{{ 'cookie-consent.title' | t }}</h1>
+    <p class="lead" [tHtml]="'cookie-consent.lead'"></p>
 
-    <p class="note">
-      <strong>Fair by design.</strong> <em>Reject non-essential</em> and <em>Accept all</em> are the same size, weight and colour, side by side. The
-      banner never blocks the page, nothing is switched on unless you set <code>defaultOn</code>, and closing the preferences dialog without saving
-      counts as no choice. This is a technical aid, not legal advice: the wording and the categories must match what your site really does.
-    </p>
+    <p class="note" [tHtml]="'cookie-consent.note'"></p>
 
-    <h2>Banner and preferences</h2>
-    <p>
-      These demos render the banner <strong>inline</strong> (<code>inline</code>) so it does not stick to the bottom of this page; in your app leave
-      it off and the banner is fixed to the viewport. The demo saves under its own key, <code>docs-demo-consent</code>.
-    </p>
-    <web-demo title="Banner, Customise and Save choices" [code]="bannerCode" [ts]="bannerTs">
+    <h2>{{ 'cookie-consent.banner.heading' | t }}</h2>
+    <p [tHtml]="'cookie-consent.banner.intro'"></p>
+    <web-demo [title]="'cookie-consent.banner.demo' | t" [code]="bannerCode" [ts]="bannerTs">
       <div class="stack">
-        <tng-segmented [options]="positions" [(value)]="position" label="Position" />
+        <tng-segmented [options]="positions()" [(value)]="position" [label]="'cookie-consent.banner.position' | t" />
         <tng-cookie-consent
           inline
           storageKey="docs-demo-consent"
@@ -34,63 +28,53 @@ import { DemoBlock } from '../shared/demo-block';
           (consentChange)="last.set($event)"
         />
         <div class="row">
-          <button tng-button variant="outline" size="sm" (click)="consent.reset()">Reset (ask again)</button>
-          <button tng-button variant="outline" size="sm" (click)="consent.openPreferences()">Open preferences</button>
+          <button tng-button variant="outline" size="sm" (click)="consent.reset()">{{ 'cookie-consent.banner.reset' | t }}</button>
+          <button tng-button variant="outline" size="sm" (click)="consent.openPreferences()">{{ 'cookie-consent.banner.openPreferences' | t }}</button>
         </div>
       </div>
     </web-demo>
 
-    <h2>Gate scripts on the choice</h2>
-    <p>
-      <code>TngConsent.has('analytics')</code> returns a signal. Load a script, or start a tracker, only while it is true. It is always false before
-      a choice. Accept or reject above and watch these lines.
-    </p>
-    <web-demo title="TngConsent.has()" [code]="gateCode" [ts]="gateTs">
+    <h2>{{ 'cookie-consent.gate.heading' | t }}</h2>
+    <p [tHtml]="'cookie-consent.gate.intro'"></p>
+    <web-demo [title]="'cookie-consent.gate.demo' | t" [code]="gateCode" [ts]="gateTs">
       <ul class="status">
-        <li>Analytics script: <strong>{{ analytics() ? 'allowed, would load' : 'not allowed' }}</strong></li>
-        <li>Marketing pixel: <strong>{{ marketing() ? 'allowed, would load' : 'not allowed' }}</strong></li>
-        <li>Has the visitor decided? <strong>{{ consent.decided() ? 'yes' : 'no' }}</strong></li>
+        <li>{{ 'cookie-consent.gate.analytics' | t }} <strong>{{ (analytics() ? 'cookie-consent.gate.allowed' : 'cookie-consent.gate.notAllowed') | t }}</strong></li>
+        <li>{{ 'cookie-consent.gate.marketing' | t }} <strong>{{ (marketing() ? 'cookie-consent.gate.allowed' : 'cookie-consent.gate.notAllowed') | t }}</strong></li>
+        <li>{{ 'cookie-consent.gate.decided' | t }} <strong>{{ (consent.decided() ? 'cookie-consent.gate.yes' : 'cookie-consent.gate.no') | t }}</strong></li>
       </ul>
     </web-demo>
 
-    <h2>What is saved</h2>
-    <web-demo title="consentChange and the stored record" [code]="recordCode">
+    <h2>{{ 'cookie-consent.saved.heading' | t }}</h2>
+    <web-demo [title]="'cookie-consent.saved.demo' | t" [code]="recordCode">
       <div class="stack">
         <pre class="json">{{ consent.record() | json }}</pre>
-        <p class="muted">Last <code>consentChange</code> event: {{ last() ? last()!.date : 'none yet' }}</p>
+        <p class="muted" [tHtml]="'cookie-consent.saved.last'" [tHtmlParams]="{ date: last() ? last()!.date : ('cookie-consent.saved.noneYet' | t) }"></p>
       </div>
     </web-demo>
 
-    <h2>Your own categories and text</h2>
-    <p>
-      Every visible string is an input with an English default, so translating is a matter of binding. Mark strictly necessary categories
-      <code>required</code>; they are shown switched on and locked.
-    </p>
+    <h2>{{ 'cookie-consent.custom.heading' | t }}</h2>
+    <p [tHtml]="'cookie-consent.custom.intro'"></p>
     <tng-code-block language="html" [code]="customCode" />
 
-    <h2>Asking again</h2>
-    <p>
-      Raise <code>version</code> whenever you add a category or change what you do with data. A choice made under an older version is ignored, the
-      banner opens again and <code>TngConsent.has()</code> stays false until the visitor chooses. <code>TngConsent.reset()</code> does the same on
-      demand, and <code>TngConsent.openPreferences()</code> opens the dialog from a footer link such as "Cookie settings".
-    </p>
+    <h2>{{ 'cookie-consent.again.heading' | t }}</h2>
+    <p [tHtml]="'cookie-consent.again.intro'"></p>
     <tng-code-block language="html" [code]="versionCode" />
 
-    <h2>Cookie, SSR and storage notes</h2>
+    <h2>{{ 'cookie-consent.notes.heading' | t }}</h2>
     <ul>
-      <li>Set <code>cookieName</code> to also write the choice to a cookie (path <code>/</code>, <code>SameSite=Lax</code>, <code>Secure</code> on https) for servers that need to read it. <code>cookieDays</code> sets its lifetime.</li>
-      <li>Storage is read in a <code>try/catch</code>: if <code>localStorage</code> is blocked, the choice still applies for the visit and the cookie, if any, is the fallback source.</li>
-      <li>On the server nothing is read or written, so the banner is not in the server-rendered HTML; it appears after hydration only for visitors who have not chosen.</li>
-      <li>The policy link accepts only http, https, mailto, tel and relative addresses.</li>
+      <li [tHtml]="'cookie-consent.notes.cookie'"></li>
+      <li [tHtml]="'cookie-consent.notes.storage'"></li>
+      <li>{{ 'cookie-consent.notes.server' | t }}</li>
+      <li>{{ 'cookie-consent.notes.policy' | t }}</li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'cookie-consent.accessibility.heading' | t }}</h2>
     <ul>
-      <li>The banner is a <code>region</code> named by its title. It is <strong>non-modal</strong> and does not take focus, so it never traps a keyboard or screen reader user.</li>
-      <li>The preferences dialog is modal: focus moves inside, <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> stay inside, <kbd>Escape</kbd> closes it without saving and focus returns to the <em>Customise</em> button.</li>
-      <li>Each category is a labelled switch; a required category is announced as disabled and on.</li>
-      <li>After a choice a polite live region says that it was saved, and focus returns to where it was before the banner appeared.</li>
-      <li>On screens up to 640px wide the buttons stack and stretch to the full width. Entrance animation is off under <code>prefers-reduced-motion</code>.</li>
+      <li [tHtml]="'cookie-consent.accessibility.banner'"></li>
+      <li [tHtml]="'cookie-consent.accessibility.dialog'"></li>
+      <li>{{ 'cookie-consent.accessibility.switch' | t }}</li>
+      <li>{{ 'cookie-consent.accessibility.liveRegion' | t }}</li>
+      <li [tHtml]="'cookie-consent.accessibility.small'"></li>
     </ul>
   `,
   styles: `
@@ -110,11 +94,12 @@ export class CookieConsentPage {
   protected readonly marketing = this.consent.has('marketing');
   protected readonly position = signal<TngConsentPosition>('bar');
   protected readonly last = signal<TngConsentRecord | null>(null);
-  protected readonly positions: TngSegmentOption[] = [
-    { label: 'Bar', value: 'bar' },
-    { label: 'Card', value: 'card' },
-    { label: 'Centre', value: 'center' },
-  ];
+  private readonly site = inject(SiteI18n);
+  protected readonly positions = computed<TngSegmentOption[]>(() => [
+    { label: this.site.t('cookie-consent.banner.positions.bar'), value: 'bar' },
+    { label: this.site.t('cookie-consent.banner.positions.card'), value: 'card' },
+    { label: this.site.t('cookie-consent.banner.positions.center'), value: 'center' },
+  ]);
 
   protected readonly bannerCode = `<tng-cookie-consent
   storageKey="my-app-consent"

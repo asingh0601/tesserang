@@ -1,0 +1,19 @@
+{
+  "title": "Listbox, tree select and cascade select",
+  "lead": "Three more ways to choose from structured data. The dropdowns open a panel attached to the page body and are fully keyboard operable.",
+  "listbox": {
+    "title": "Listbox",
+    "single": "Single:",
+    "multiple": "multiple:",
+    "none": "none",
+    "selectAll": "(Ctrl+A selects all)"
+  },
+  "treeSelect": {
+    "title": "Tree select",
+    "note": "The model is the node object (or an array of them)."
+  },
+  "cascade": {
+    "title": "Cascade select",
+    "selected": "Selected:"
+  }
+}

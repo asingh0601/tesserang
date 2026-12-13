@@ -1,0 +1,1 @@
+{"inputs":{"orientation":"步骤标题的布局：horizontal（默认）或 vertical。","linear":"在线性模式下，标题按钮只能后退；前进请使用 next()。"},"models":{"value":"当前步骤的 `value`。默认为第一个步骤。"},"outputs":{"changed":"用户切换步骤时发出新的当前步骤值。"}}

@@ -1,0 +1,1 @@
+{"title":"文本输入框","lead":"为原生输入框或文本域设置样式，并为浮动标签保留已填写状态。","demos":{"basic":{"title":"基础","value":"值：{{value}}","empty":"empty"},"sizes":"尺寸","states":"状态","types":{"title":"字段类型和验证","note":"请使用正确的 <code>type</code>、<code>autocomplete</code> 和 <code>inputmode</code>，以便手机显示匹配的键盘，浏览器也能自动填充。需要带国家选择器的掩码电话号码时，请使用电话输入框。"},"textarea":"文本域"}}

@@ -2,40 +2,39 @@ import { Component, computed, signal } from '@angular/core';
 import { TngCodeBlock } from 'tesserang';
 import { TngGatewayAdapter, TngGatewayConfig, TngInstantCheckout, TngLineItem, TngLineItems, TngLineTotalsResult, TngPayMockBehavior, TngPayOrderRequest, tngPayMockAdapter } from 'tesserang/payments';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './instant-checkout-page.en.json';
+
+registerEn('instant-checkout', en);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 @Component({
-  imports: [TngInstantCheckout, TngLineItems, TngCodeBlock, DemoBlock],
+  imports: [TngInstantCheckout, TngLineItems, TngCodeBlock, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Instant checkout</h1>
-    <p class="lead">
-      Pay buttons for Razorpay, PayPal, Stripe, Google Pay, Apple Pay and UPI behind one component. Your server creates the order,
-      the gateway's own window or button takes the payment, and the component reports <code>paid</code>, <code>failed</code> or
-      <code>cancelled</code>. The library never sees a card number or a secret and has no dependencies. Other gateways plug in as
-      adapters.
-    </p>
+    <h1>{{ 'instant-checkout.title' | t }}</h1>
+    <p class="lead" [tHtml]="'instant-checkout.lead'"></p>
 
-    <aside class="warn" role="note" aria-label="Security">
-      <strong>Read this before you ship</strong>
+    <aside class="warn" role="note" [attr.aria-label]="'instant-checkout.security.label' | t">
+      <strong>{{ 'instant-checkout.security.heading' | t }}</strong>
       <ul>
-        <li><strong>The <code>paid</code> event is NOT proof of payment.</strong> It only says the gateway's browser code reported success, and anyone can fake that in the console. Verify the signature, the capture or the webhook on your server before you fulfil the order.</li>
-        <li><strong>The amount you show is display only.</strong> Your server decides the amount when it creates the order; never trust the amount the browser sends.</li>
-        <li><strong>Never put a secret key in the browser</strong> (not in <code>config</code>, not in the bundle). Only public keys and client ids belong there.</li>
-        <li>Scripts load only from an allowlist of official https origins, once, with a timeout. There is no way to load a script from a URL a user supplied.</li>
-        <li>The library does not log payloads, because they can hold personal data or wallet tokens. Please do not either.</li>
-        <li>These demos run against a <strong>mock gateway</strong>. Real gateways need your own keys and a Content Security Policy that allows them (see below), so the real flows were not exercised on this page.</li>
+        <li [tHtml]="'instant-checkout.security.paidEvent'"></li>
+        <li [tHtml]="'instant-checkout.security.amount'"></li>
+        <li [tHtml]="'instant-checkout.security.secret'"></li>
+        <li>{{ 'instant-checkout.security.scripts' | t }}</li>
+        <li>{{ 'instant-checkout.security.logging' | t }}</li>
+        <li [tHtml]="'instant-checkout.security.mock'"></li>
       </ul>
     </aside>
 
-    <web-demo title="The full flow against a mock gateway" [code]="flowCode" [ts]="flowTs">
+    <web-demo [title]="'instant-checkout.flow.title' | t" [code]="flowCode" [ts]="flowTs">
       <div class="col">
-      <div class="force" role="group" aria-label="Outcome the mock gateway will produce">
-        <span class="force__label">Next payment ends in:</span>
+      <div class="force" role="group" [attr.aria-label]="'instant-checkout.flow.outcomeGroup' | t">
+        <span class="force__label">{{ 'instant-checkout.flow.nextEnds' | t }}</span>
         @for (o of outcomes; track o.id) {
           <label class="force__opt">
             <input type="radio" name="outcome" [value]="o.id" [checked]="behavior() === o.id" (change)="behavior.set(o.id)" />
-            <span>{{ o.label }}</span>
+            <span>{{ o.label | t }}</span>
           </label>
         }
       </div>
@@ -52,41 +51,37 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
         (cancelled)="log('cancelled', $event.gateway)"
         (stateChange)="log('state', $event.previous + ' to ' + $event.state)"
       />
-      <ol class="events" aria-label="Event log">
+      <ol class="events" [attr.aria-label]="'instant-checkout.flow.eventLog' | t">
         @for (e of events(); track e.n) {
           <li><b>{{ e.kind }}</b> {{ e.text }}</li>
         } @empty {
-          <li class="muted">Click a button. Try a second click while it works: nothing happens and the order is created once.</li>
+          <li class="muted">{{ 'instant-checkout.flow.clickHint' | t }}</li>
         }
       </ol>
-      <p class="muted">Orders created by the fake server: {{ orders() }}. Press a button twice quickly and this still goes up by one.</p>
+      <p class="muted">{{ 'instant-checkout.flow.orders' | t: { count: orders() } }}</p>
       </div>
     </web-demo>
 
-    <h2>Try the real gateway with your own test keys</h2>
-    <p>
-      This demo opens the actual Razorpay or PayPal checkout page, in test mode only. Nothing is stored or sent anywhere except to the
-      gateway's own script. You need your own <b>Razorpay test key id</b> (starts with <code>rzp_test_</code>) or your own
-      <b>PayPal sandbox client id</b>. Live keys are refused. Use the gateway's test cards or the sandbox buyer account; never a real card.
-    </p>
-    <web-demo title="Real Razorpay test or PayPal sandbox checkout" [code]="liveCode" [ts]="liveTs">
+    <h2>{{ 'instant-checkout.live.heading' | t }}</h2>
+    <p [tHtml]="'instant-checkout.live.intro'"></p>
+    <web-demo [title]="'instant-checkout.live.title' | t" [code]="liveCode" [ts]="liveTs">
       <div class="col">
-        <div class="live__pick" role="radiogroup" aria-label="Gateway">
+        <div class="live__pick" role="radiogroup" [attr.aria-label]="'instant-checkout.live.gateway' | t">
           @for (g of liveGateways; track g.id) {
             <label class="force__opt">
               <input type="radio" name="livegw" [value]="g.id" [checked]="liveGw() === g.id" (change)="pickLive(g.id)" />
-              <span>{{ g.label }}</span>
+              <span>{{ g.label | t }}</span>
             </label>
           }
         </div>
         <label class="live__field">
-          <span>{{ liveGw() === 'razorpay' ? 'Razorpay test key id' : 'PayPal sandbox client id' }}</span>
+          <span>{{ (liveGw() === 'razorpay' ? 'instant-checkout.live.razorpayField' : 'instant-checkout.live.paypalField') | t }}</span>
           <input
             class="live__input"
             type="text"
             autocomplete="off"
             spellcheck="false"
-            [placeholder]="liveGw() === 'razorpay' ? 'rzp_test_...' : 'Client id of a sandbox app'"
+            [placeholder]="liveGw() === 'razorpay' ? 'rzp_test_...' : ('instant-checkout.live.paypalPlaceholder' | t)"
             [value]="liveKey()"
             (input)="liveKey.set($any($event.target).value.trim())"
             [attr.aria-invalid]="liveError() ? 'true' : null"
@@ -95,11 +90,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
         @if (liveGw() === 'paypal') {
           <label class="live__ok">
             <input type="checkbox" [checked]="sandboxOk()" (change)="sandboxOk.set($any($event.target).checked)" />
-            <span>This is a <b>sandbox</b> client id (from developer.paypal.com, Sandbox tab), not a live one.</span>
+            <span [tHtml]="'instant-checkout.live.sandboxOk'"></span>
           </label>
         }
         @if (liveError()) {
-          <p class="bad" role="alert">{{ liveError() }}</p>
+          <p class="bad" role="alert">{{ liveError() | t }}</p>
         }
         @if (liveReady()) {
           @for (k of [liveKey() + liveGw()]; track k) {
@@ -116,28 +111,24 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
             />
           }
         } @else if (!liveError()) {
-          <p class="muted">Enter a key above to load the gateway.</p>
+          <p class="muted">{{ 'instant-checkout.live.enter' | t }}</p>
         }
-        <p class="muted">
-          Razorpay opens in test mode without a server order, using the amount shown. PayPal creates the sandbox order in the page. Both
-          shortcuts exist only for demos: in a shop your server creates the order and verifies the payment, and the page never decides
-          the amount.
-        </p>
-        <ol class="events" aria-label="Live event log">
+        <p class="muted">{{ 'instant-checkout.live.note' | t }}</p>
+        <ol class="events" [attr.aria-label]="'instant-checkout.live.eventLog' | t">
           @for (e of events(); track e.n) {
             <li><b>{{ e.kind }}</b> {{ e.text }}</li>
           } @empty {
-            <li class="muted">Events from the checkout appear here.</li>
+            <li class="muted">{{ 'instant-checkout.live.events' | t }}</li>
           }
         </ol>
       </div>
     </web-demo>
 
-    <web-demo title="A line-item summary feeding the checkout" [code]="formCode" [ts]="formTs">
+    <web-demo [title]="'instant-checkout.invoice.title' | t" [code]="formCode" [ts]="formTs">
       <div class="col">
       <tng-line-items [(items)]="invoice" currency="EUR" locale="en-IE" [taxRates]="[0, 9, 23]" [showShipping]="false" [showOrderDiscount]="false" (totalsChange)="totals.set($event)" />
       <div class="pay">
-        <p class="pay__total">Amount due (display only): <strong>{{ dueText() }}</strong></p>
+        <p class="pay__total" [tHtml]="'instant-checkout.invoice.due'" [tHtmlParams]="{ value: dueText() }"></p>
         <tng-instant-checkout
           [gateways]="['razorpay', 'paypal']"
           [amount]="totals()?.total ?? 0"
@@ -146,18 +137,18 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
           layout="inline"
           [adapters]="mocks"
           [createOrder]="createOrder"
-          (paid)="paidNote.set('Reported paid through ' + $event.gateway + '. Waiting for the server to verify it.')"
+          (paid)="paidGateway.set($event.gateway)"
         />
-        @if (paidNote()) {
-          <p class="muted">{{ paidNote() }}</p>
+        @if (paidGateway()) {
+          <p class="muted">{{ 'instant-checkout.invoice.paid' | t: { gateway: paidGateway() } }}</p>
         }
       </div>
       </div>
     </web-demo>
 
-    <web-demo title="UPI for India: link, QR code and phone button" [code]="upiCode" [ts]="upiTs">
+    <web-demo [title]="'instant-checkout.upi.title' | t" [code]="upiCode" [ts]="upiTs">
       <div class="col">
-      <p class="muted">This one is the real UPI adapter (it only builds a link and a QR code, it contacts nobody). The "I have paid" button asks a fake server to confirm.</p>
+      <p class="muted">{{ 'instant-checkout.upi.note' | t }}</p>
       <tng-instant-checkout
         [gateways]="['upi']"
         [amount]="129900"
@@ -165,23 +156,23 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
         description="Order 1043"
         [config]="{ upi: { vpa: 'coffeeco@examplebank', payeeName: 'Coffee and Co', confirm: confirmUpi } }"
         [createOrder]="createOrder"
-        (paid)="upiNote.set('Server confirmed: ' + $event.reference)"
-        (cancelled)="upiNote.set('Cancelled')"
-        (failed)="upiNote.set('Failed: ' + $event.code)"
+        (paid)="upiNote.set({ key: 'instant-checkout.upi.confirmed', value: $event.reference })"
+        (cancelled)="upiNote.set({ key: 'instant-checkout.upi.cancelled', value: '' })"
+        (failed)="upiNote.set({ key: 'instant-checkout.upi.failed', value: $event.code })"
       />
-      @if (upiNote()) {
-        <p class="muted">{{ upiNote() }}</p>
+      @if (upiNote(); as note) {
+        <p class="muted">{{ note.key | t: { value: note.value } }}</p>
       }
       </div>
     </web-demo>
 
-    <web-demo title="Layouts, button style and states" [code]="styleCode">
+    <web-demo [title]="'instant-checkout.styles.title' | t" [code]="styleCode">
       <div class="col">
-      <h3 class="sub">Stacked (default)</h3>
+      <h3 class="sub">{{ 'instant-checkout.styles.stacked' | t }}</h3>
       <tng-instant-checkout [gateways]="['razorpay', 'paypal', 'googlepay']" [amount]="1999" currency="USD" [adapters]="mocks" [createOrder]="createOrder" />
-      <h3 class="sub">Inline</h3>
+      <h3 class="sub">{{ 'instant-checkout.styles.inline' | t }}</h3>
       <tng-instant-checkout layout="inline" [gateways]="['razorpay', 'paypal', 'googlepay']" [amount]="1999" currency="USD" [adapters]="mocks" [createOrder]="createOrder" />
-      <h3 class="sub">Disabled and translated texts</h3>
+      <h3 class="sub">{{ 'instant-checkout.styles.disabled' | t }}</h3>
       <tng-instant-checkout
         [gateways]="['razorpay']"
         [amount]="1999"
@@ -191,65 +182,61 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
         [labels]="{ payWith: 'Pagar con {gateway}', group: 'Pago' }"
         [createOrder]="createOrder"
       />
-      <h3 class="sub">A listed gateway nobody registered</h3>
+      <h3 class="sub">{{ 'instant-checkout.styles.unregistered' | t }}</h3>
       <tng-instant-checkout [gateways]="['razorpay', 'cashfree']" [amount]="1999" currency="USD" [adapters]="mocks" [createOrder]="createOrder" />
       </div>
     </web-demo>
-    <p>
-      The buttons are neutral and labelled with text on purpose. They do not use any gateway's artwork. In production follow each
-      gateway's branding guidelines or use the gateway's own rendered button: the PayPal and Google Pay adapters already do that, they
-      draw the official button into the page for you.
-    </p>
+    <p>{{ 'instant-checkout.styles.note' | t }}</p>
 
-    <h2>Real gateway wiring</h2>
-    <p>Code only: this site's security headers do not allow third-party gateway scripts, and a real flow needs your keys.</p>
+    <h2>{{ 'instant-checkout.wiring.heading' | t }}</h2>
+    <p>{{ 'instant-checkout.wiring.note' | t }}</p>
     <tng-code-block [code]="wiringCode" language="ts" />
 
-    <h2>Server-side verification (examples)</h2>
-    <p>Pseudo-code for Node and Express, to show what must happen on your server. Replace the helper calls with your own, keep keys in environment variables, and treat every browser value as untrusted.</p>
-    <h3>Create the order (all gateways): decide the amount here</h3>
+    <h2>{{ 'instant-checkout.server.heading' | t }}</h2>
+    <p>{{ 'instant-checkout.server.intro' | t }}</p>
+    <h3>{{ 'instant-checkout.server.create' | t }}</h3>
     <tng-code-block [code]="serverOrderCode" language="ts" />
-    <h3>Razorpay: verify the signature</h3>
+    <h3>{{ 'instant-checkout.server.razorpay' | t }}</h3>
     <tng-code-block [code]="serverRazorpay" language="ts" />
-    <h3>PayPal: capture or check the order on the server</h3>
+    <h3>{{ 'instant-checkout.server.paypal' | t }}</h3>
     <tng-code-block [code]="serverPaypal" language="ts" />
-    <h3>Stripe: trust the webhook, not the redirect</h3>
+    <h3>{{ 'instant-checkout.server.stripe' | t }}</h3>
     <tng-code-block [code]="serverStripe" language="ts" />
-    <h3>Google Pay and Apple Pay: charge the token on the server</h3>
+    <h3>{{ 'instant-checkout.server.wallet' | t }}</h3>
     <tng-code-block [code]="serverWallet" language="ts" />
-    <h3>UPI: confirm from the bank callback or status API</h3>
+    <h3>{{ 'instant-checkout.server.upi' | t }}</h3>
     <tng-code-block [code]="serverUpi" language="ts" />
 
-    <h2>Content Security Policy entries</h2>
-    <p>Add only the gateways you use. A strict policy blocks their scripts, frames and connections otherwise, and the component then shows a "could not be loaded" note with a retry link.</p>
+    <h2>{{ 'instant-checkout.csp.heading' | t }}</h2>
+    <p>{{ 'instant-checkout.csp.intro' | t }}</p>
     <ul>
-      <li><strong>Razorpay:</strong> <code>script-src https://checkout.razorpay.com</code>, <code>frame-src https://api.razorpay.com https://checkout.razorpay.com</code>, <code>connect-src https://api.razorpay.com https://lumberjack.razorpay.com</code>.</li>
-      <li><strong>PayPal:</strong> <code>script-src https://www.paypal.com https://*.paypalobjects.com</code>, <code>frame-src https://www.paypal.com</code>, <code>connect-src https://www.paypal.com https://*.paypal.com</code>, <code>img-src https://*.paypalobjects.com</code>.</li>
-      <li><strong>Stripe (Checkout redirect):</strong> no script runs on your page, so no <code>script-src</code> entry. It is a full-page redirect to <code>https://checkout.stripe.com</code>; if you set <code>navigate-to</code>, allow that host, and keep the success and cancel URLs on your own origin.</li>
-      <li><strong>Google Pay:</strong> <code>script-src https://pay.google.com</code>, <code>frame-src https://pay.google.com</code>, <code>connect-src https://pay.google.com https://google.com/pay</code>, <code>img-src https://www.gstatic.com</code>.</li>
-      <li><strong>Apple Pay:</strong> no script is loaded by the adapter; merchant validation happens on your server. Serve the domain verification file Apple asks for under <code>/.well-known/</code>.</li>
-      <li><strong>UPI:</strong> nothing external. The QR code is drawn locally and the intent link opens the customer's UPI app.</li>
+      <li [tHtml]="'instant-checkout.csp.razorpay'"></li>
+      <li [tHtml]="'instant-checkout.csp.paypal'"></li>
+      <li [tHtml]="'instant-checkout.csp.stripe'"></li>
+      <li [tHtml]="'instant-checkout.csp.google'"></li>
+      <li [tHtml]="'instant-checkout.csp.apple'"></li>
+      <li [tHtml]="'instant-checkout.csp.upi'"></li>
     </ul>
 
-    <h2>Write your own adapter</h2>
-    <p>An adapter is an object with an id, a label and either <code>open</code> (the component draws the button) or <code>render</code> (the gateway draws its own). Register it once at start-up, and allow the gateway's script origin if it needs a script.</p>
+    <h2>{{ 'instant-checkout.adapter.heading' | t }}</h2>
+    <p [tHtml]="'instant-checkout.adapter.intro'"></p>
     <tng-code-block [code]="adapterCode" language="ts" />
 
-    <h2>States, errors and timeouts</h2>
+    <h2>{{ 'instant-checkout.states.heading' | t }}</h2>
     <ul>
-      <li><code>idle</code>, then <code>creating-order</code> (your <code>createOrder</code> runs), <code>awaiting-user</code> (the gateway window is open), <code>processing</code>, then <code>paid</code>, <code>failed</code> or <code>cancelled</code>. <code>stateChange</code> reports each step.</li>
-      <li>A second click while busy does nothing and the same order is never created twice. <code>createOrder</code> receives an <code>idempotencyKey</code> that stays the same for one amount, currency and gateway until the payment is reported paid; pass it on to your gateway or save it with the order so a repeat cannot create a second one.</li>
-      <li>If <code>createOrder</code> rejects, the payment fails with <code>order-failed</code>; if it takes longer than <code>orderTimeout</code> it fails with <code>order-timeout</code>. The server's own error text is never shown to the customer.</li>
-      <li>Blocked, timed-out or missing scripts show a plain note with a "Retry loading" link, and a method the device cannot use (Apple Pay on Chrome, say) is hidden.</li>
-      <li>Callbacks that arrive after the component is destroyed are ignored.</li>
+      <li [tHtml]="'instant-checkout.states.flow'"></li>
+      <li [tHtml]="'instant-checkout.states.second'"></li>
+      <li [tHtml]="'instant-checkout.states.reject'"></li>
+      <li>{{ 'instant-checkout.states.blocked' | t }}</li>
+      <li>{{ 'instant-checkout.states.destroyed' | t }}</li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'instant-checkout.a11y.heading' | t }}</h2>
     <ul>
-      <li>The group has an accessible name and <code>aria-busy</code> while a payment runs. A polite live region announces every step and the failure reason.</li>
-      <li>Buttons are real buttons: Tab to reach them, Enter or Space to press. While busy they stay focusable and say <code>aria-disabled</code> instead of vanishing. Focus returns to the pressed button when the flow ends.</li>
-      <li>The UPI panel moves focus to "I have paid", and its QR code has a text name. Gateway-drawn buttons (PayPal, Google Pay) follow those gateways' own accessibility.</li>
-      <li>Targets are at least 44 px high, and the layout works at 390 px width. Colours come from the <code>--tng-*</code> tokens, so dark mode follows the theme.</li>
+      <li [tHtml]="'instant-checkout.a11y.group'"></li>
+      <li [tHtml]="'instant-checkout.a11y.buttons'"></li>
+      <li>{{ 'instant-checkout.a11y.upi' | t }}</li>
+      <li [tHtml]="'instant-checkout.a11y.targets'"></li>
     </ul>
   `,
   styles: `
@@ -286,17 +273,17 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 })
 export class InstantCheckoutPage {
   protected readonly outcomes: { id: TngPayMockBehavior; label: string }[] = [
-    { id: 'success', label: 'Success' },
-    { id: 'decline', label: 'Decline' },
-    { id: 'cancel', label: 'Cancel' },
-    { id: 'error', label: 'Network error' },
-    { id: 'slow', label: 'Slow (6 s)' },
+    { id: 'success', label: 'instant-checkout.flow.outcomes.success' },
+    { id: 'decline', label: 'instant-checkout.flow.outcomes.decline' },
+    { id: 'cancel', label: 'instant-checkout.flow.outcomes.cancel' },
+    { id: 'error', label: 'instant-checkout.flow.outcomes.error' },
+    { id: 'slow', label: 'instant-checkout.flow.outcomes.slow' },
   ];
   protected readonly behavior = signal<TngPayMockBehavior>('success');
   protected readonly events = signal<{ n: number; kind: string; text: string }[]>([]);
   protected readonly orders = signal(0);
-  protected readonly upiNote = signal('');
-  protected readonly paidNote = signal('');
+  protected readonly upiNote = signal<{ key: string; value: string } | null>(null);
+  protected readonly paidGateway = signal('');
   protected readonly totals = signal<TngLineTotalsResult | null>(null);
   protected readonly invoice = signal<TngLineItem[]>([
     { description: 'Design review', quantity: 3, unitPrice: 95, taxRate: 23, discount: null },
@@ -317,8 +304,8 @@ export class InstantCheckoutPage {
 
   /** Stands in for your server: it would create the order with the gateway and return its payload. */
   protected readonly liveGateways = [
-    { id: 'razorpay', label: 'Razorpay (test)' },
-    { id: 'paypal', label: 'PayPal (sandbox)' },
+    { id: 'razorpay', label: 'instant-checkout.live.gateways.razorpay' },
+    { id: 'paypal', label: 'instant-checkout.live.gateways.paypal' },
   ];
   protected readonly liveGw = signal<'razorpay' | 'paypal'>('razorpay');
   protected readonly liveKey = signal('');
@@ -328,11 +315,11 @@ export class InstantCheckoutPage {
     const k = this.liveKey();
     if (!k) return '';
     if (this.liveGw() === 'razorpay') {
-      if (k.startsWith('rzp_live_')) return 'That is a live key. This demo accepts test keys only (rzp_test_...).';
-      if (!/^rzp_test_[A-Za-z0-9]{6,}$/.test(k)) return 'A Razorpay test key id looks like rzp_test_ followed by letters and digits.';
+      if (k.startsWith('rzp_live_')) return 'instant-checkout.live.errors.liveKey';
+      if (!/^rzp_test_[A-Za-z0-9]{6,}$/.test(k)) return 'instant-checkout.live.errors.razorpayFormat';
       return '';
     }
-    return /^[A-Za-z0-9_-]{20,120}$/.test(k) ? '' : 'A PayPal client id is a long string of letters, digits, dashes and underscores.';
+    return /^[A-Za-z0-9_-]{20,120}$/.test(k) ? '' : 'instant-checkout.live.errors.paypalFormat';
   });
 
   protected readonly liveReady = computed(() => !!this.liveKey() && !this.liveError() && (this.liveGw() === 'razorpay' || this.sandboxOk()));

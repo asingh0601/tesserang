@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngGantt, TngGanttChange, TngGanttTask } from 'tesserang/planning';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './gantt-page.en.json';
+
+registerEn('gantt', en);
 
 /** Dates relative to today so the demo always shows the today line. */
 function day(offset: number): string {
@@ -10,45 +14,42 @@ function day(offset: number): string {
 }
 
 @Component({
-  imports: [TngGantt, DemoBlock],
+  imports: [TngGantt, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Gantt chart</h1>
-    <p class="lead">
-      A task tree and a day, week or month timeline with progress, milestones, dependency arrows and a today line.
-      Drag a bar to move it, drag its ends to resize it, or use the arrow keys on a focused bar.
-    </p>
+    <h1>{{ 'gantt.title' | t }}</h1>
+    <p class="lead">{{ 'gantt.lead' | t }}</p>
 
-    <web-demo title="Project plan" [code]="basic">
+    <web-demo [title]="'gantt.demos.basic.title' | t" [code]="basic">
       <div class="full">
         <tng-gantt [(tasks)]="tasks" (taskChange)="last.set($event)" height="26rem" />
         <p class="muted note">
           @if (last(); as c) {
-            Moved <code>{{ c.task.name }}</code> to {{ c.start }} &ndash; {{ c.end }}.
+            <span [tHtml]="'gantt.demos.basic.moved'" [tHtmlParams]="{ name: c.task.name, start: c.start, end: c.end }"></span>
           } @else {
-            Drag a bar, or focus one and press the arrow keys.
+            {{ 'gantt.demos.basic.hint' | t }}
           }
         </p>
       </div>
     </web-demo>
 
-    <web-demo title="Read only, month scale" [code]="readonly">
+    <web-demo [title]="'gantt.demos.readonly.title' | t" [code]="readonly">
       <div class="full">
         <tng-gantt [tasks]="tasks()" scale="month" [readonly]="true" [toolbar]="false" />
       </div>
     </web-demo>
 
-    <h2>Task shape</h2>
+    <h2>{{ 'gantt.shape.heading' | t }}</h2>
     <table>
-      <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+      <thead><tr><th>{{ 'gantt.shape.field' | t }}</th><th>{{ 'gantt.shape.type' | t }}</th><th>{{ 'gantt.shape.notes' | t }}</th></tr></thead>
       <tbody>
-        <tr><td>id</td><td>string | number</td><td>Unique.</td></tr>
-        <tr><td>name</td><td>string</td><td>Shown in the list and on the bar.</td></tr>
-        <tr><td>start, end</td><td>Date | string</td><td>First and last day. ISO strings (YYYY-MM-DD) stay strings when edited.</td></tr>
-        <tr><td>progress</td><td>number</td><td>0 to 100.</td></tr>
-        <tr><td>parent</td><td>id</td><td>Makes this a child of a summary task. A summary takes its span and progress from its children.</td></tr>
-        <tr><td>dependsOn</td><td>id[]</td><td>Finish-to-start arrows from those tasks.</td></tr>
-        <tr><td>milestone</td><td>boolean</td><td>A diamond on the start day.</td></tr>
-        <tr><td>color</td><td>string</td><td>Any CSS colour.</td></tr>
+        <tr><td>id</td><td>string | number</td><td>{{ 'gantt.shape.id' | t }}</td></tr>
+        <tr><td>name</td><td>string</td><td>{{ 'gantt.shape.name' | t }}</td></tr>
+        <tr><td>start, end</td><td>Date | string</td><td>{{ 'gantt.shape.dates' | t }}</td></tr>
+        <tr><td>progress</td><td>number</td><td>{{ 'gantt.shape.progress' | t }}</td></tr>
+        <tr><td>parent</td><td>id</td><td>{{ 'gantt.shape.parent' | t }}</td></tr>
+        <tr><td>dependsOn</td><td>id[]</td><td>{{ 'gantt.shape.dependsOn' | t }}</td></tr>
+        <tr><td>milestone</td><td>boolean</td><td>{{ 'gantt.shape.milestone' | t }}</td></tr>
+        <tr><td>color</td><td>string</td><td>{{ 'gantt.shape.color' | t }}</td></tr>
       </tbody>
     </table>
 

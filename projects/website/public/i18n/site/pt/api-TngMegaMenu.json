@@ -1,0 +1,1 @@
+{"inputs":{"items":"Itens de menu de nível superior com suas colunas.","orientation":"Direção da barra de menus: horizontal (padrão) ou vertical.","ariaLabel":"Nome acessível do menu."},"outputs":{"itemSelected":"Um link dentro de um painel (ou um link de nível superior) foi escolhido."}}

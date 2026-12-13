@@ -1,0 +1,38 @@
+{
+  "title": "Status banner",
+  "lead": "A site-wide banner for incidents, maintenance and news. Five severities, optional action, dismissal that is remembered per announcement and a live countdown. The demos are drawn <strong>inline</strong> (<code>inline</code>) so nothing sticks to this page.",
+  "severities": {
+    "heading": "Severities",
+    "text": "Danger and warning use <code>role=\"alert\"</code>, which interrupts a screen reader; info, success and maintenance use <code>role=\"status\"</code>, which waits politely. Colour is never the only signal: each severity has its own icon.",
+    "demo": "Info, success, warning, danger, maintenance"
+  },
+  "action": {
+    "heading": "Action",
+    "text": "Project a link or button with the <code>tngAction</code> attribute. On narrow screens it drops below the message.",
+    "demo": "Action slot"
+  },
+  "dismiss": {
+    "heading": "Dismissible",
+    "text": "With <code>dismissible</code> the close button remembers the dismissal in <code>localStorage</code> for this <code>id</code> and <code>version</code>. Publish a new announcement under a new <code>id</code>, or raise <code>version</code> to show the same banner again.",
+    "demo": "Remembered per id and version",
+    "showAgain": "Show again (new version)",
+    "dismissed": "Dismissed version {{version}}"
+  },
+  "countdown": {
+    "heading": "Countdown",
+    "text": "<code>until</code> takes a date; <code>countdownText</code> is the sentence with <code>&#123;time&#125;</code> where the remaining time goes, formatted with <code>Intl</code> in the visitor's language. It ticks every second in the last hour and every 15 seconds before that, stops at zero (showing <code>endedText</code>) and cleans up its timer when the banner goes away.",
+    "demo": "Countdown to a date",
+    "note": "The countdown has <code>role=\"timer\"</code>, which is not announced on every tick; only the banner itself is."
+  },
+  "sticky": {
+    "heading": "Sticky",
+    "text": "<code>sticky</code> keeps the banner at the top of the viewport while the page scrolls (<code>position: sticky</code>, so it pushes the content down instead of covering it). Place it as the first element of your layout."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "roles": "<code>role=\"alert\"</code> for danger and warning, <code>role=\"status\"</code> otherwise; icons are decorative.",
+    "close": "The close button has an accessible name (<code>dismissLabel</code>). After dismissing, keyboard focus stays at the banner's place in the page rather than jumping to the start.",
+    "colours": "Colours come from the theme tokens, so contrast follows the light and dark themes; the maintenance banner uses a dashed edge as well as grey.",
+    "wrap": "Text wraps on small screens and the action moves under the message."
+  }
+}

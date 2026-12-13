@@ -1,0 +1,35 @@
+{
+  "title": "Highlight",
+  "lead": "Mark the part of a text that matches a search. <code>tngHighlight</code> is a pipe that splits a string into <code>&#123; text, match &#125;</code> parts, and <code>tng-highlight-text</code> renders them with <code>&lt;mark&gt;</code>. Nothing is built from HTML strings, so text from users or an API needs no sanitising.",
+  "list": {
+    "heading": "Filter a list as you type",
+    "title": "tng-highlight-text in a filtered list",
+    "placeholder": "Search cities, try \"sao\" or \"san\"",
+    "ariaLabel": "Search cities",
+    "none": "No city matches \"{{query}}\".",
+    "count": "{{shown}} of {{total}} cities"
+  },
+  "pipe": {
+    "heading": "The pipe and its options",
+    "intro": "The pipe returns an array, so you decide how to render it. A query with spaces is several terms; an array of terms works too. Matching ignores case and accents by default (<code>cafe</code> finds <code>Café</code>) and treats characters such as <code>.</code>, <code>*</code> and <code>(</code> literally.",
+    "title": "Pipe with @for, several terms and options",
+    "placeholder": "Terms, for example \"red (2) .net\"",
+    "ariaLabel": "Terms",
+    "matchCase": "Match case",
+    "matchAccents": "Match accents"
+  },
+  "safe": {
+    "heading": "Safe by construction",
+    "title": "Markup in the text stays text"
+  },
+  "styling": {
+    "heading": "Styling",
+    "text": "<code>tng-highlight-text</code> sets <code>--tng-mark-bg</code> and <code>--tng-mark-fg</code> on its marks (a translucent warning colour by default, readable in light and dark). In the pipe pattern the <code>mark</code> is yours to style."
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "mark": "<code>mark</code> is the semantic element for highlighted text; screen readers mostly read the text as it is, so the highlight is a visual aid only. Do not rely on it for meaning.",
+    "announce": "When the highlight comes from filtering, announce the result count (<code>aria-live=\"polite\"</code> on the list or a status line, as above).",
+    "contrast": "Marks keep the surrounding text colour, so contrast follows your theme; a window of the matching text is never clipped or reordered."
+  }
+}

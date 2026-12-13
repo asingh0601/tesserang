@@ -1,0 +1,1 @@
+{"inputs":{"legend":"Texte de la légende affichée sur la bordure du fieldset.","toggleable":"Permet à l'utilisateur de réduire et développer le contenu en cliquant sur la légende."},"models":{"collapsed":"Indicateur bidirectionnel true tant que le contenu est réduit."},"outputs":{"toggled":"Se déclenche après que l'utilisateur a développé ou réduit la section."}}

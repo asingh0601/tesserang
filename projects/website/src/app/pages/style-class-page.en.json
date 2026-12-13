@@ -1,0 +1,38 @@
+{
+  "title": "Style class",
+  "lead": "A declarative class toggle. On a click (or another event) a directive adds, removes or toggles CSS classes on a target element, with optional enter and leave classes and animation hooks. No component code needed.",
+  "demos": {
+    "toggle": {
+      "title": "Toggle a class on the next element",
+      "button": "Toggle highlight",
+      "box": "This box gains and loses <code>sc-highlight</code>."
+    },
+    "animation": {
+      "title": "Enter and leave with animation",
+      "button": "Show or hide",
+      "box": "Fades in and out. With reduced motion preferred it switches instantly."
+    },
+    "outside": {
+      "title": "Hide on outside click",
+      "button": "Open panel",
+      "panel": "Click anywhere outside this panel and its button to close it."
+    },
+    "targets": {
+      "title": "Other targets",
+      "selector": "CSS selector",
+      "byId": "Target with id <code>sc-by-id</code>"
+    }
+  },
+  "selectors": {
+    "heading": "Selector values",
+    "relative": "<code>@next</code> (default), <code>@prev</code>, <code>@parent</code>, <code>@grandparent</code> and <code>@self</code> are resolved relative to the element carrying the directive.",
+    "css": "Anything else is a CSS selector looked up in the document. An invalid selector does nothing instead of throwing.",
+    "target": "Set <code>[target]</code> to an element or <code>ElementRef</code> to skip the lookup."
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "classes": "The directive only changes classes. When the target shows or hides content, also set <code>aria-expanded</code> and <code>aria-controls</code> on the trigger yourself, or prefer a real disclosure component such as accordion.",
+    "button": "Use a native <code>&lt;button&gt;</code> as the trigger so Enter and Space work. A link or submit button used as trigger has its default action prevented.",
+    "motion": "Animation classes are skipped when <code>prefers-reduced-motion: reduce</code> is set."
+  }
+}

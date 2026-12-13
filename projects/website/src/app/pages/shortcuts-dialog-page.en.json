@@ -1,0 +1,31 @@
+{
+  "title": "Shortcuts dialog",
+  "lead": "A cheat sheet of keyboard shortcuts in a dialog. It opens on a key, never while you type in a field, lists shortcuts in groups, can be searched, and draws key caps for the platform you are on. This site has one too: press <kbd>?</kbd> anywhere on this page.",
+  "demos": {
+    "basic": {
+      "title": "Your own list, opened with a key or a button",
+      "show": "Show shortcuts",
+      "orPress": "or press <kbd>Ctrl</kbd> + <kbd>/</kbd> (<kbd>Cmd</kbd> + <kbd>/</kbd> on a Mac)",
+      "isOpen": "The dialog is open (the <code>open</code> model is two-way bound).",
+      "isClosed": "The dialog is closed (the <code>open</code> model is two-way bound)."
+    },
+    "registry": {
+      "title": "Read the shortcuts registered with tngHotkey",
+      "text": "This page registered three shortcuts with <code>TngHotkeyService</code>. With <code>fromRegistry</code> the dialog lists every registered shortcut that has a description, here together with the entries above.",
+      "show": "Show registered shortcuts"
+    },
+    "platform": {
+      "title": "Show the keys of another platform",
+      "mac": "Show for macOS",
+      "windows": "Show for Windows and Linux"
+    }
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "trigger": "The trigger key (<kbd>?</kbd> by default) is ignored while an input, textarea, select or editable element has focus, while an IME is composing, and when another handler already used the key. Set <code>trigger</code> to <code>mod+/</code> or any combo, or to an empty string to open it by button only.",
+    "dialog": "The dialog is a modal <code>role=\"dialog\"</code> with a name: focus moves to the search box, <kbd>Tab</kbd> stays inside, <kbd>Escape</kbd> or the close button closes it and focus returns to where it was.",
+    "search": "The search matches every word you type against the description, the group and the keys (try <em>ctrl save</em>). A polite status line says how many shortcuts are shown.",
+    "keys": "Keys are real <code>kbd</code> elements. <code>mod</code> is drawn as Cmd on Apple platforms and Ctrl elsewhere, and a sequence such as <code>g then h</code> shows its steps with the word between them. Text that is not a key (<code>Click</code>) is shown as written.",
+    "texts": "Every text (title, search label, empty text, group names, the word \"then\") is an input, so the dialog can be translated."
+  }
+}

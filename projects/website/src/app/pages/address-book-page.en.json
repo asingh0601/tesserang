@@ -1,0 +1,38 @@
+{
+  "title": "Address book",
+  "lead": "Saved addresses as cards. Pick one, add, edit and delete through a dialog whose labels follow the country (State and ZIP code, Province and Postal code, County and Postcode), set a default, and get a warning when the same address is saved twice. Bind <code>[(addresses)]</code> and <code>[(selectedId)]</code>.",
+  "nothingChosen": "nothing chosen",
+  "basic": {
+    "title": "Choose a delivery address",
+    "deliveringTo": "Delivering to:"
+  },
+  "log": {
+    "deleted": "Deleted {{label}}.",
+    "added": "Added {{label}}.",
+    "default": "{{label}} is the default."
+  },
+  "lookup": {
+    "title": "Address search in the form"
+  },
+  "empty": {
+    "title": "Empty state, your own countries and labels"
+  },
+  "readonly": {
+    "title": "Read only and disabled",
+    "label": "Billing addresses"
+  },
+  "behaviour": {
+    "heading": "Behaviour",
+    "default": "Exactly one address is the default. The first one saved becomes it; deleting the default promotes the first that is left; making another the default clears the flag on the rest. The list is tidied when it is bound: addresses without an id get one.",
+    "form": "The form checks required fields and the postal code of the chosen country (built in: US, CA, GB, AU, DE, FR, NL, IN). Pass <code>countries</code> to use your own, with a <code>postalPattern</code> per country; a country without one accepts any postal code.",
+    "duplicate": "An address with the same street, city, postal code and country as a saved one is flagged under the form. It is a warning only; the user may still save.",
+    "delete": "Delete always asks first. <code>maxAddresses</code> turns the Add button off at the limit and says why."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "select": "Selecting uses real radio buttons in a radio group named by <code>ariaLabel</code>: Tab enters the group, the arrow keys move and select, and the whole card is the click target. With <code>selectable</code> off the list is a plain list.",
+    "buttons": "Edit, Set as default and Delete are buttons whose spoken name includes the address label (\"Edit Work\"). The dialog traps focus, closes with Escape and returns focus to the button that opened it. After a delete focus moves to the Add button.",
+    "errors": "Errors are tied to their field with <code>aria-describedby</code>; on a failed save focus moves to the first wrong field and a live region says so. Adds, edits, deletes and default changes are announced.",
+    "layout": "Cards sit in a responsive grid and the form drops to one column on a phone; colours come from the theme tokens so dark mode follows."
+  }
+}

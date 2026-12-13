@@ -1,0 +1,1 @@
+{"title":"フロートラベル、アイコン付きフィールド、入力グループ","lead":"テキストボックスを装飾するラッパー。","floatLabel":{"heading":"フロートラベル","intro":"コントロールにフォーカスがある、または値があるとき、ラベルが浮き上がります。コントロールには tng-filled クラスが必要で、tngInputText、tngTextarea、フォームコンポーネントが自動で追加します。","variants":"バリアント"},"iconField":{"heading":"アイコン付きフィールド","startEnd":"先頭と末尾のアイコン"},"inputGroup":{"heading":"入力グループ","addons":"アドオンとボタン"}}

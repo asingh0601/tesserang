@@ -1,0 +1,1 @@
+{"title":"토스트","lead":"구석에 쌓였다가 저절로 사라지는 짧은 메시지. 토스트에 마우스를 올리거나 포커스를 두면 타이머가 일시 정지됩니다. 오류와 경고 토스트는 알림(alert)으로, 나머지는 정중하게(polite) 안내됩니다.","severities":{"title":"심각도","info":"정보","success":"성공","warn":"경고","error":"오류","sticky":"고정","clearAll":"모두 지우기"},"position":{"title":"위치"}}

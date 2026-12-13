@@ -1,0 +1,1 @@
+{"inputs":{"text":"提示文本。文本为空时不显示任何内容。","panelId":"tooltip 元素的 id，触发器为无障碍而引用它。","placement":"tooltip 放置在触发器的哪一侧。","position":"工具提示相对触发器的位置：top（上方，默认）、bottom、left 或 right。","showDelay":"显示前的等待毫秒数。默认 250。","hideDelay":"隐藏前的等待毫秒数。默认 0。","disabled":"禁用工具提示，使其永不显示。"}}

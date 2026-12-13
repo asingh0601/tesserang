@@ -1,0 +1,1 @@
+{"title":"সিলেক্ট বোতাম","lead":"একটি মানের সঙ্গে, বা multiple সহ অ্যারের সঙ্গে বাঁধা টগল বোতামের সারি।","demos":{"single":"একক","multiple":"একাধিক","custom":"কাস্টম আইটেম ও নিষ্ক্রিয় বিকল্প"},"footer":"আউটপুট: changed, optionClicked। টেমপ্লেট: <code>#item</code>, অপশনটি implicit হিসেবে এবং index সহ।"}

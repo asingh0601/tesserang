@@ -1,0 +1,1 @@
+{"inputs":{"text":"Teks petunjuk. Teks kosong tidak menampilkan apa pun.","position":"Sisi pemicu tempat tooltip diletakkan: top (default), bottom, left, atau right.","showDelay":"Milidetik sebelum ditampilkan. Default 250.","hideDelay":"Milidetik menunggu sebelum disembunyikan. Default 0.","disabled":"Menonaktifkan tooltip sehingga tidak pernah muncul."}}

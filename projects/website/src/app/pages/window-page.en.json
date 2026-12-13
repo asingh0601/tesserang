@@ -1,0 +1,53 @@
+{
+  "title": "Window",
+  "lead": "A floating, non-modal window: drag it by the title bar, resize it from any edge or corner, minimise it to a chip, maximise it, and stack several of them. The page behind stays usable. On a phone it opens maximised.",
+  "stack": {
+    "title": "Two windows that stack",
+    "openBoth": "Open two windows",
+    "notesOnly": "Notes only",
+    "inspectorOnly": "Inspector only",
+    "hint": "Click a window to bring it in front of the other one. Drag the title bar, double click it to maximise.",
+    "notesHeader": "Notes",
+    "notesLabel": "Meeting notes",
+    "agenda": "Agenda for Thursday",
+    "item1": "Review the release checklist",
+    "item2": "Decide on the pricing page copy",
+    "item3": "Plan the accessibility audit",
+    "done": "Done",
+    "inspectorHeader": "Inspector",
+    "selected": "Selected: <code>order-4821</code>",
+    "escape": "Press Escape while this window has focus to close it. The other window stays open.",
+    "quickNote": "Quick note",
+    "typeHere": "Type here"
+  },
+  "model": {
+    "title": "Position and size as models",
+    "open": "Open the panel",
+    "numbers": "Position <code>{{x}}, {{y}}</code> · size <code>{{width}} × {{height}}</code> (move or resize it and watch the numbers).",
+    "header": "Live panel",
+    "body": "This window is between 260 × 160 and 640 × 480 and cannot leave the screen."
+  },
+  "fixed": {
+    "title": "Fixed window with a header slot",
+    "open": "Open the fixed window",
+    "header": "Export",
+    "files": "3 files",
+    "body": "Not resizable, minimisable or maximisable; it can still be dragged and closed.",
+    "cancel": "Cancel",
+    "export": "Export"
+  },
+  "behaviour": {
+    "heading": "Behaviour",
+    "stacking": "<strong>Stacking.</strong> Opening or pressing inside a window brings it to the front. <code>TngWindowManager</code> keeps the order; inject it to read <code>topId()</code> or call <code>bringToFront(id)</code>.",
+    "viewport": "<strong>Inside the viewport.</strong> Dragging, resizing and keyboard moves stop at the screen edges, and a browser resize pulls the window back in. The maths are exported as <code>tngWindowMove</code>, <code>tngWindowResize</code>, <code>tngWindowClamp</code> and <code>tngWindowKeyboard</code>.",
+    "minimise": "<strong>Minimise.</strong> The window hides and a chip with its title appears at the bottom of the screen; the chip restores it and returns focus into the window.",
+    "phones": "<strong>Phones.</strong> At 480px and narrower the window opens maximised (<code>maximizeOnMobile</code>, <code>mobileBreakpoint</code>); the restore button returns it to a floating window. Touch dragging and resizing use pointer events, with larger handles on touch screens."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "role": "The window is <code>role=\"dialog\"</code> with <code>aria-modal=\"false\"</code> and is named by <code>ariaLabel</code> or its header.",
+    "focus": "Focus moves into the window when it opens (the first control, not the title bar buttons) and returns to the element that opened it when it closes.",
+    "keys": "<kbd>Alt</kbd> + arrow keys move the window; <kbd>Alt</kbd> + <kbd>Shift</kbd> + arrow keys resize it from the bottom right corner (<code>keyboardStep</code> pixels at a time).",
+    "escape": "<kbd>Esc</kbd> closes the window that has focus when <code>closeOnEscape</code> is set; other windows stay open. Every button label is an input."
+  }
+}

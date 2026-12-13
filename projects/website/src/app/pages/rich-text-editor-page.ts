@@ -2,6 +2,10 @@ import { Component, computed, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TngRichTextEditor, TngRteImageHandler, TngRteItem, tngSanitizeHtml } from 'tesserang/editors';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './rich-text-editor-page.en.json';
+
+registerEn('rich-text-editor', en);
 
 const SAMPLE = `<h2>Quarterly update</h2>
 <p>Revenue grew <strong>12%</strong> and support tickets fell by <em>a third</em>. Read the <a href="https://example.com/report" target="_blank">full report</a>.</p>
@@ -28,124 +32,100 @@ const HOSTILE = `<p onclick="alert(1)">Hello <b>world</b></p>
 <p style="color:#dc2626;position:fixed;background:url(javascript:alert(1))">Red text</p>`;
 
 @Component({
-  imports: [TngRichTextEditor, FormsModule, ReactiveFormsModule, DemoBlock],
+  imports: [TngRichTextEditor, FormsModule, ReactiveFormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Rich text editor</h1>
-    <p class="lead">
-      A WYSIWYG editor whose value is an HTML string. Whatever is typed, pasted, dropped, loaded or edited in the source tab goes through an
-      allow-list sanitiser, so the value is safe to store and to render. It works with <code>ngModel</code>, reactive forms and Signal Forms
-      (<code>[formField]</code>), has a collapsing toolbar, tables, task lists, links, images (with your own upload), clean paste from Word and Google
-      Docs, an HTML source tab and a character limit.
-    </p>
+    <h1>{{ 'rich-text-editor.title' | t }}</h1>
+    <p class="lead" [tHtml]="'rich-text-editor.lead'"></p>
 
-    <web-demo title="Basic, with ngModel" [code]="basicCode" [ts]="basicTs">
-      <tng-rich-text-editor [(ngModel)]="html" placeholder="Start writing..." minHeight="16rem" />
+    <web-demo [title]="'rich-text-editor.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
+      <tng-rich-text-editor [(ngModel)]="html" [placeholder]="'rich-text-editor.demos.basic.placeholder' | t" minHeight="16rem" />
       <details class="out">
-        <summary>The value ({{ html().length }} characters of HTML)</summary>
+        <summary>{{ 'rich-text-editor.demos.basic.value' | t: { count: html().length } }}</summary>
         <pre>{{ html() }}</pre>
       </details>
     </web-demo>
 
-    <web-demo title="Reactive form with required and a limit" [code]="formCode" [ts]="formTs">
-      <tng-rich-text-editor [formControl]="body" [maxLength]="400" [invalid]="body.invalid && body.touched" placeholder="Describe the problem" minHeight="9rem" />
-      <p class="muted">{{ body.invalid && body.touched ? 'A description is required.' : 'Required, up to 400 characters.' }}</p>
-      <p class="muted">Status: <code>{{ body.status }}</code>, touched: <code>{{ body.touched }}</code></p>
+    <web-demo [title]="'rich-text-editor.demos.form.title' | t" [code]="formCode" [ts]="formTs">
+      <tng-rich-text-editor [formControl]="body" [maxLength]="400" [invalid]="body.invalid && body.touched" [placeholder]="'rich-text-editor.demos.form.placeholder' | t" minHeight="9rem" />
+      <p class="muted">{{ (body.invalid && body.touched ? 'rich-text-editor.demos.form.required' : 'rich-text-editor.demos.form.limit') | t }}</p>
+      <p class="muted" [tHtml]="'rich-text-editor.demos.form.status'" [tHtmlParams]="{ status: body.status, touched: '' + body.touched }"></p>
     </web-demo>
 
-    <web-demo title="Images through your own upload" [code]="imageCode" [ts]="imageTs">
+    <web-demo [title]="'rich-text-editor.demos.images.title' | t" [code]="imageCode" [ts]="imageTs">
       <tng-rich-text-editor
         [(ngModel)]="withImages"
         [imageHandler]="upload"
         (imageUpload)="uploads.update((l) => [...l, $event.name])"
         (imageError)="uploadError.set($event)"
-        placeholder="Paste or drop an image, or use the Image button"
+        [placeholder]="'rich-text-editor.demos.images.placeholder' | t"
         minHeight="10rem"
         [toolbar]="imageToolbar"
       />
-      <p class="muted">Paste, drop or pick an image file: <code>imageUpload</code> fires with the file, <code>imageHandler</code> stores it and returns the URL (here a fake upload that takes 800 ms and returns a placeholder picture).</p>
-      <p class="muted">Uploaded so far: {{ uploads().length ? uploads().join(', ') : 'nothing' }} @if (uploadError()) { <span class="err">{{ uploadError() }}</span> }</p>
+      <p class="muted" [tHtml]="'rich-text-editor.demos.images.text'"></p>
+      <p class="muted">{{ 'rich-text-editor.demos.images.uploaded' | t: { list: uploads().length ? uploads().join(', ') : ('rich-text-editor.demos.images.nothing' | t) } }} @if (uploadError()) { <span class="err">{{ uploadError() }}</span> }</p>
     </web-demo>
 
-    <web-demo title="Custom toolbar" [code]="toolbarCode" [ts]="toolbarTs">
-      <tng-rich-text-editor [(ngModel)]="short" [toolbar]="simpleToolbar" [showSource]="false" [showCounter]="false" placeholder="A minimal editor for comments" minHeight="6rem" />
+    <web-demo [title]="'rich-text-editor.demos.toolbar.title' | t" [code]="toolbarCode" [ts]="toolbarTs">
+      <tng-rich-text-editor [(ngModel)]="short" [toolbar]="simpleToolbar" [showSource]="false" [showCounter]="false" [placeholder]="'rich-text-editor.demos.toolbar.placeholder' | t" minHeight="6rem" />
     </web-demo>
 
-    <web-demo title="Markdown shortcuts and paste options" [code]="mdCode" [ts]="mdTs">
-      <tng-rich-text-editor [(ngModel)]="notes" [markdownShortcuts]="true" placeholder="Try typing # Title, - item, 1. step or > quote" minHeight="10rem" />
-      <p class="muted">
-        Type <code># </code> for a heading, <code>- </code> for a list, <code>1. </code> for a numbered list, <code>[] </code> for a task list,
-        <code>&gt; </code> for a quote, a word between backticks for inline code, or three backticks and Enter for a code block.
-        Paste cleans Word and Google Docs markup; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> pastes plain text.
-      </p>
+    <web-demo [title]="'rich-text-editor.demos.markdown.title' | t" [code]="mdCode" [ts]="mdTs">
+      <tng-rich-text-editor [(ngModel)]="notes" [markdownShortcuts]="true" [placeholder]="'rich-text-editor.demos.markdown.placeholder' | t" minHeight="10rem" />
+      <p class="muted" [tHtml]="'rich-text-editor.demos.markdown.text'"></p>
     </web-demo>
 
-    <web-demo title="Read only" [code]="roCode" [ts]="roTs">
+    <web-demo [title]="'rich-text-editor.demos.readonly.title' | t" [code]="roCode" [ts]="roTs">
       <tng-rich-text-editor [ngModel]="sample" [readonly]="true" minHeight="6rem" [showSource]="false" />
     </web-demo>
 
-    <web-demo title="Disabled and invalid" [code]="stateCode" [ts]="stateTs">
+    <web-demo [title]="'rich-text-editor.demos.states.title' | t" [code]="stateCode" [ts]="stateTs">
       <tng-rich-text-editor [ngModel]="'<p>Nothing can be changed here.</p>'" [disabled]="true" minHeight="4rem" [showSource]="false" />
       <br />
       <tng-rich-text-editor [ngModel]="'<p>Please fix this field.</p>'" [invalid]="true" minHeight="4rem" [showSource]="false" />
     </web-demo>
 
-    <web-demo title="The sanitiser on its own" [code]="sanitizeCode" [ts]="sanitizeCode">
-      <p class="muted">
-        <code>tngSanitizeHtml(html, options)</code> parses in a detached document and rebuilds the tree from an allow-list. Edit the input; the output
-        is what the editor would store.
-      </p>
+    <web-demo [title]="'rich-text-editor.demos.sanitiser.title' | t" [code]="sanitizeCode" [ts]="sanitizeCode">
+      <p class="muted" [tHtml]="'rich-text-editor.demos.sanitiser.text'"></p>
       <div class="cols">
         <label>
-          <span class="muted">Untrusted input</span>
-          <textarea class="ta" rows="9" [value]="hostile()" (input)="hostile.set($any($event.target).value)" aria-label="Untrusted HTML"></textarea>
+          <span class="muted">{{ 'rich-text-editor.demos.sanitiser.input' | t }}</span>
+          <textarea class="ta" rows="9" [value]="hostile()" (input)="hostile.set($any($event.target).value)" [attr.aria-label]="'rich-text-editor.demos.sanitiser.inputAria' | t"></textarea>
         </label>
         <div>
-          <span class="muted">Sanitised output</span>
+          <span class="muted">{{ 'rich-text-editor.demos.sanitiser.output' | t }}</span>
           <pre class="out">{{ cleaned() }}</pre>
         </div>
       </div>
     </web-demo>
 
-    <h2>How it edits</h2>
+    <h2>{{ 'rich-text-editor.edits.title' | t }}</h2>
     <ul>
-      <li>
-        The editing surface is a <code>contenteditable</code> element, but <strong>formatting does not use <code>document.execCommand</code></strong>.
-        Bold, lists, headings, links, tables, colours and the rest are implemented with <code>Selection</code>, <code>Range</code> and plain DOM
-        operations, and undo and redo are the editor's own history of sanitised snapshots (about 200 steps, typing is grouped).
-        The browser still does typing, caret movement, spell-check, IME composition, copy and cut. Enter, Backspace at the start of a block, Tab in
-        lists and tables, paste and drop are handled by the editor so every browser behaves the same.
-      </li>
-      <li>Blocks are <code>p</code>, <code>h1</code> to <code>h6</code>, <code>pre</code>, lists, <code>blockquote</code>, tables and <code>hr</code>. A list item holds its text directly; a table cell holds paragraphs.</li>
-      <li>Limits: merged table cells (<code>colspan</code>, <code>rowspan</code>) are kept but not created, and the row and column commands assume a plain grid. Indent and outdent act on list items only.</li>
+      <li [tHtml]="'rich-text-editor.edits.surface'"></li>
+      <li [tHtml]="'rich-text-editor.edits.blocks'"></li>
+      <li [tHtml]="'rich-text-editor.edits.limits'"></li>
     </ul>
 
-    <h2>Safety</h2>
+    <h2>{{ 'rich-text-editor.safety.title' | t }}</h2>
     <ul>
-      <li>
-        Every value in and out passes <code>tngSanitizeHtml</code>: scripts, styles, frames, forms, svg, math and event handlers are dropped; only the style
-        properties colour, background colour, font size and text alignment survive, with validated values; links keep <code>http</code>,
-        <code>https</code>, <code>mailto</code>, <code>tel</code> and relative addresses (whitespace hidden in the scheme and <code>//host</code> are refused) and get
-        <code>rel="noopener noreferrer"</code>; images keep <code>http</code>, <code>https</code> and relative sources, plus <code>data:image/png|jpeg|gif|webp|avif</code> only with
-        <code>allowDataImages</code>.
-      </li>
-      <li>Without a DOM (server rendering that has no <code>DOMParser</code>) the sanitiser escapes everything, so the result is text, never markup.</li>
-      <li>The editing area is filled with <code>innerHTML</code> only from sanitiser output. Still sanitise on the server too: a client check is never your only defence.</li>
+      <li [tHtml]="'rich-text-editor.safety.allowList'"></li>
+      <li [tHtml]="'rich-text-editor.safety.noDom'"></li>
+      <li [tHtml]="'rich-text-editor.safety.innerHtml'"></li>
     </ul>
 
-    <h2>Keyboard</h2>
+    <h2>{{ 'rich-text-editor.keyboard.title' | t }}</h2>
     <ul>
-      <li><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd> bold, <kbd>I</kbd> italic, <kbd>U</kbd> underline, <kbd>Shift</kbd>+<kbd>X</kbd> strikethrough, <kbd>K</kbd> link, <kbd>Z</kbd> undo, <kbd>Y</kbd> or <kbd>Shift</kbd>+<kbd>Z</kbd> redo, <kbd>Shift</kbd>+<kbd>V</kbd> paste as plain text.</li>
-      <li>The toolbar is one tab stop with a roving tabindex: arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move inside it, <kbd>Esc</kbd> returns to the text, and <kbd>Alt</kbd>+<kbd>F10</kbd> jumps from the text to the toolbar.</li>
-      <li>On a menu button <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>Down</kbd> opens the menu; arrows, <kbd>Home</kbd> and <kbd>End</kbd> move, <kbd>Esc</kbd> closes and returns to the button.</li>
-      <li><kbd>Tab</kbd> in a list indents, <kbd>Shift</kbd>+<kbd>Tab</kbd> outdents; in a table it moves between cells (and adds a row after the last one). Elsewhere <kbd>Tab</kbd> leaves the editor, so it is never a keyboard trap.</li>
-      <li><kbd>Enter</kbd> on an empty list item or empty quote line steps out; <kbd>Backspace</kbd> at the start of a heading, code block or item turns it back into a paragraph.</li>
+      <li [tHtml]="'rich-text-editor.keyboard.shortcuts'"></li>
+      <li [tHtml]="'rich-text-editor.keyboard.toolbar'"></li>
+      <li [tHtml]="'rich-text-editor.keyboard.menu'"></li>
+      <li [tHtml]="'rich-text-editor.keyboard.tab'"></li>
+      <li [tHtml]="'rich-text-editor.keyboard.enter'"></li>
     </ul>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'rich-text-editor.a11y.title' | t }}</h2>
     <ul>
-      <li>The surface is <code>role="textbox"</code> with <code>aria-multiline</code>, <code>aria-readonly</code> and <code>aria-invalid</code>; the counter is its description. Tool buttons have names and <code>aria-pressed</code> for toggles; menus use <code>role="menu"</code> with radio items.</li>
-      <li>The link and image dialogs are labelled, validate with an <code>aria-invalid</code> field and a <code>role="alert"</code> message, close with <kbd>Esc</kbd> and return the focus to the button that opened them.</li>
-      <li>Uploading, a reached character limit and image errors are announced in a polite live region. All texts come from the <code>labels</code> input.</li>
+      <li [tHtml]="'rich-text-editor.a11y.roles'"></li>
+      <li [tHtml]="'rich-text-editor.a11y.dialogs'"></li>
+      <li [tHtml]="'rich-text-editor.a11y.live'"></li>
     </ul>
   `,
   styles: `

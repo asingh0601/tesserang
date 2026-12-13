@@ -1,0 +1,1 @@
+{"title":"フォームとの連携","lead":"すべての値コントロールは、テンプレート駆動フォーム、リアクティブフォーム、Angular の Signal Forms で動作します。内部では値はシグナルなので、手動の変更検知なしに <code>OnPush</code> のもとでコントロールが更新されます。","signalForms":"Signal Forms","reactiveForms":"リアクティブフォーム","agree":"同意します","alerts":"アラート","volume":"ボリューム","size":"サイズ"}

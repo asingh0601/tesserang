@@ -1,0 +1,1 @@
+{"inputs":{"shape":"플레이스홀더의 모양: rectangle(기본값) 또는 circle.","animation":"로딩 애니메이션: pulse(기본값) 또는 none.","width":"모든 CSS 길이.","height":"높이에 쓸 수 있는 모든 CSS 길이.","size":"원형의 경우: 지름이며 너비와 높이를 덮어씁니다.","borderRadius":"CSS 테두리 반경. 모양 기본값을 덮어씁니다."}}

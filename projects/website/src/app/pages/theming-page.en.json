@@ -1,0 +1,46 @@
+{
+  "title": "Theme designer",
+  "lead": "Change the tokens and watch the whole site follow. Copy the result into your own styles.",
+  "brand": {
+    "heading": "Brand",
+    "custom": "Custom colour"
+  },
+  "presets": {
+    "ocean": "Ocean",
+    "navy": "Navy",
+    "slate": "Slate",
+    "teal": "Teal",
+    "forest": "Forest",
+    "claret": "Claret"
+  },
+  "shape": {
+    "heading": "Shape",
+    "radius": "Radius: {{value}}px"
+  },
+  "mode": {
+    "heading": "Mode",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "reset": "Reset"
+  },
+  "preview": {
+    "heading": "Preview",
+    "css": "CSS",
+    "cssLabel": "The theme as CSS"
+  },
+  "export": {
+    "heading": "Export tokens",
+    "hint": "Hand the theme to designers or another toolchain. The export follows the brand colour and radius above.",
+    "format": "Format",
+    "colourModes": "Colour modes",
+    "both": "Light and dark",
+    "characters": "{{count}} characters",
+    "previewLabel": "Export preview",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "clipboard": "Copied to the clipboard",
+    "cli": "Or write every format to <code>dist/tesserang/tokens</code> with <code>node tools/export-tokens.mjs --brand #7c3aed</code>."
+  }
+}

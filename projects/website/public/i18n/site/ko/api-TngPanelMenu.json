@@ -1,0 +1,1 @@
+{"inputs":{"items":"메뉴 항목. 각 항목은 선택적으로 중첩 항목 목록을 가질 수 있습니다.","multiple":"같은 수준에서 여러 가지를 동시에 열 수 있게 합니다. 기본값은 true입니다.","ariaLabel":"메뉴의 접근성 이름."},"models":{"expanded":"열려 있는 항목."},"outputs":{"itemSelected":"말단 항목이 선택되었습니다."}}

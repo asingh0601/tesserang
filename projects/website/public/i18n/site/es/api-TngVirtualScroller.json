@@ -1,0 +1,1 @@
+{"inputs":{"items":"La lista completa de elementos; solo se renderizan las filas visibles.","itemSize":"Altura de cada fila en píxeles.","height":"Altura CSS del área de desplazamiento.","buffer":"Filas adicionales que se renderizan por encima y por debajo de las visibles.","ariaLabel":"Nombre accesible de la lista con desplazamiento."}}

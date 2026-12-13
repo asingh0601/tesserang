@@ -1,0 +1,1 @@
+{"inputs":{"inputId":"O id aplicado ao campo interno para que um rótulo externo possa apontar para ele.","ariaLabel":"Nome acessível anunciado por leitores de tela.","disabled":"Desabilita o controle e bloqueia a interação do usuário."},"outputs":{"changed":"Emite o novo estado quando o usuário aciona o interruptor."}}

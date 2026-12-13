@@ -1,0 +1,50 @@
+{
+  "title": "Select, multi-select and autocomplete",
+  "lead": "Three ways to choose from a list. All of them work with <code>ngModel</code> and reactive forms, open a panel attached to the page body (so a scrolling card never clips it) and are fully keyboard operable.",
+  "none": "none",
+  "demos": {
+    "select": {
+      "title": "Select",
+      "pickCity": "Pick a city",
+      "withSearch": "With search",
+      "disabled": "Disabled",
+      "status": "Selected: <code>{{city}}</code> · <code>{{code}}</code>"
+    },
+    "grouped": {
+      "title": "Grouped and custom options",
+      "grouped": "Grouped",
+      "custom": "Custom item"
+    },
+    "multi": {
+      "title": "Multi-select",
+      "placeholder": "Pick cities",
+      "selected": "{{count}} selected"
+    },
+    "autocomplete": {
+      "title": "Autocomplete",
+      "placeholder": "Search a city",
+      "model": "Model: <code>{{name}}</code>"
+    }
+  },
+  "large": {
+    "heading": "Large lists",
+    "lead": "With <code>virtualScroll</code> the select and multi-select draw only the options in view (a fixed row height, <code>itemSize</code>, 36px by default), so a list of 100,000 options opens instantly. Arrow keys, Home, End and type-ahead work over the whole list, and each rendered option carries <code>aria-setsize</code> and <code>aria-posinset</code> so screen readers still hear \"option 5,000 of 100,000\".",
+    "title": "100,000 options",
+    "pickOne": "Pick one of 100,000",
+    "oneOf": "One of 100,000 options",
+    "pickSeveral": "Pick several",
+    "severalOf": "Several of 100,000 options",
+    "status": "Selected: <code>{{id}}</code> · {{count}} in the multi-select. Try End, Home, or typing \"Item 05\"."
+  },
+  "server": {
+    "heading": "Server side filtering",
+    "lead": "Turn <code>[filterLocal]=\"false\"</code> off the built-in matching and listen to <code>(filterChange)</code> to load the options that match the text yourself. The chosen option stays visible in the field even when a new result no longer contains it.",
+    "title": "Search a pretend server",
+    "placeholder": "Search 100,000 customers",
+    "ariaLabel": "Customer",
+    "emptyFilter": "No customer matches",
+    "hint": "Type in the search box to ask the server.",
+    "searching": "Searching...",
+    "matches": "{{total}} matches, showing {{shown}}."
+  }
+}

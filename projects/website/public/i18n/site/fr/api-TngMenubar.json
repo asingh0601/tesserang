@@ -1,0 +1,1 @@
+{"inputs":{"items":"Entrées de menu de premier niveau, chacune avec un sous-menu facultatif.","ariaLabel":"Nom accessible de la barre de menus.","toggleLabel":"Libellé du bouton de bascule affiché sur les écrans étroits."},"outputs":{"itemSelected":"Un élément terminal a été choisi."}}

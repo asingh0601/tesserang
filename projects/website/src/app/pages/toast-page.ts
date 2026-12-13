@@ -1,26 +1,27 @@
 import { Component, inject, signal } from '@angular/core';
 import { TngButton, TngToast, TngToastHost, TngToastPosition } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './toast-page.en.json';
+
+registerEn('toast', en);
 
 @Component({
-  imports: [TngButton, TngToastHost, DemoBlock],
+  imports: [TngButton, TngToastHost, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Toast</h1>
-    <p class="lead">
-      Short messages that stack in a corner and disappear on their own. Hovering or focusing a toast pauses its timer.
-      Error and warning toasts are announced as alerts, the rest politely.
-    </p>
+    <h1>{{ 'toast.title' | t }}</h1>
+    <p class="lead">{{ 'toast.lead' | t }}</p>
 
-    <web-demo title="Severities" [code]="severityCode">
-      <button tng-button variant="outline" (click)="add('info')">Info</button>
-      <button tng-button variant="outline" (click)="add('success')">Success</button>
-      <button tng-button variant="outline" (click)="add('warn')">Warn</button>
-      <button tng-button variant="danger" (click)="add('error')">Error</button>
-      <button tng-button variant="text" (click)="sticky()">Sticky</button>
-      <button tng-button variant="text" (click)="toast.clear()">Clear all</button>
+    <web-demo [title]="'toast.severities.title' | t" [code]="severityCode">
+      <button tng-button variant="outline" (click)="add('info')">{{ 'toast.severities.info' | t }}</button>
+      <button tng-button variant="outline" (click)="add('success')">{{ 'toast.severities.success' | t }}</button>
+      <button tng-button variant="outline" (click)="add('warn')">{{ 'toast.severities.warn' | t }}</button>
+      <button tng-button variant="danger" (click)="add('error')">{{ 'toast.severities.error' | t }}</button>
+      <button tng-button variant="text" (click)="sticky()">{{ 'toast.severities.sticky' | t }}</button>
+      <button tng-button variant="text" (click)="toast.clear()">{{ 'toast.severities.clearAll' | t }}</button>
     </web-demo>
 
-    <web-demo title="Position" [code]="positionCode">
+    <web-demo [title]="'toast.position.title' | t" [code]="positionCode">
       @for (p of positions; track p) {
         <button tng-button size="sm" [variant]="position() === p ? 'solid' : 'outline'" (click)="position.set(p)">{{ p }}</button>
       }

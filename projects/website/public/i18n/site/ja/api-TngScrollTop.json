@@ -1,0 +1,1 @@
+{"inputs":{"threshold":"ボタンが表示されるまでのスクロール距離(px)。","behavior":"先頭へ戻るときのスクロールアニメーション: smooth(既定)または auto。","position":"ボタンを配置する画面の側: start または end(既定)。","ariaLabel":"ボタンのアクセシブルなラベル。"}}

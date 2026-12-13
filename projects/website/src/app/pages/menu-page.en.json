@@ -1,0 +1,12 @@
+{
+  "title": "Menu",
+  "lead": "A list of actions with icons, separators, disabled items and nested sub menus. Inline in the page, as a dropdown from a button, or as a context menu. Arrow keys, Home, End, typing a letter, Right and Left for sub menus.",
+  "demos": {
+    "dropdown": "Dropdown",
+    "last": "Last: {{value}}",
+    "none": "none",
+    "context": "Context menu",
+    "rightClick": "Right-click here",
+    "inline": "Inline"
+  }
+}

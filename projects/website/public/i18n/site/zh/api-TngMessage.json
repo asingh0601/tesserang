@@ -1,0 +1,1 @@
+{"inputs":{"severity":"内联消息的色调：error（默认）、info、success 或 warn。","text":"内联消息的文本。","closable":"为 true 时显示关闭按钮。","showIcon":"为 true（默认）时，显示严重级别图标。","life":"自动关闭前的毫秒数；0 表示不自动关闭。","closeLabel":"关闭按钮的无障碍标签。"},"models":{"visible":"消息的可见性（双向）；关闭后变为 false。"},"outputs":{"closed":"用户关闭消息时触发。"}}

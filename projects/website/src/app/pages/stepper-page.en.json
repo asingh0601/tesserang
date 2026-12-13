@@ -1,0 +1,7 @@
+{
+  "title": "Stepper",
+  "lead": "A step by step flow. Steps are children; the active one shows its content.",
+  "horizontal": "Horizontal",
+  "vertical": "Vertical, linear",
+  "methods": "Stepper methods: next(), prev(). Output: changed."
+}

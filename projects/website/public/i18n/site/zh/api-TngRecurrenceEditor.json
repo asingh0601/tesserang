@@ -1,0 +1,1 @@
+{"inputs":{"start":"规则起始生效的第一天，格式为 `YYYY-MM-DD`。默认为今天。","count":"预览的后续日期数量。","showPreview":"显示后续日期列表。","locale":"用于格式化日期和月份名称的区域设置。","disabled":"禁用该控件。","texts":"覆盖编辑器的文本（标签和消息）。","summaryTexts":"覆盖摘要句子的措辞（用于翻译）。"},"models":{"value":"规则，以 RRULE 字符串表示，例如 `FREQ=WEEKLY;BYDAY=MO,WE`。双向绑定。"}}

@@ -1,0 +1,1 @@
+{"inputs":{"before":"显示在左侧（或顶部）的图片。","after":"显示在滑块右侧或底部的图片的 URL。","beforeAlt":"“之前”图片的替代文本。","afterAlt":"“之后”图片的替代文本。","label":"滑块手柄的无障碍名称。","orientation":"分割的方向：horizontal（默认）或 vertical。","step":"每次按方向键时手柄移动的百分比。"},"models":{"position":"分隔条的位置，0 到 100。"}}

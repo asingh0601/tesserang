@@ -2,6 +2,15 @@ import { Component, computed, signal } from '@angular/core';
 import { TngButton, TngSavedViews, TngSelectionToolbar } from 'tesserang';
 import { TngDataGrid, TngGridAggregate, TngGridCell, TngGridCellEdit, TngGridColumn, TngGridColumnState, TngGridFilters, TngGridLazyEvent, TngGridPivot, TngGridSort, TngGridState } from 'tesserang/data';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './grid-page.en.json';
+
+registerEn('grid', en);
+
+interface Msg {
+  key: string;
+  params?: Record<string, string | number>;
+}
 
 interface Person {
   id: number;
@@ -33,12 +42,12 @@ function makePeople(n: number): Person[] {
 }
 
 @Component({
-  imports: [TngDataGrid, TngGridCell, TngButton, TngSavedViews, TngSelectionToolbar, DemoBlock],
+  imports: [TngDataGrid, TngGridCell, TngButton, TngSavedViews, TngSelectionToolbar, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Data grid</h1>
-    <p class="lead">Sorting, filters, paging, selection, column chooser, grouping with aggregates, inline editing, row expansion, a pivot view, CSV export, virtual scroll and server side mode.</p>
+    <h1>{{ 'grid.title' | t }}</h1>
+    <p class="lead">{{ 'grid.lead' | t }}</p>
 
-    <web-demo title="Full featured" [code]="fullCode">
+    <web-demo [title]="'grid.demos.full.title' | t"[code]="fullCode">
       <div class="wide">
         <tng-data-grid
           label="People"
@@ -59,17 +68,17 @@ function makePeople(n: number): Person[] {
             <span class="pill" [class.pill--off]="!value">{{ value ? 'Active' : 'Inactive' }}</span>
           </ng-template>
         </tng-data-grid>
-        <p class="muted">Selected: {{ selected().length }}. Shift click a header to sort by several columns.</p>
+        <p class="muted">{{ 'grid.demos.full.selected' | t: { count: selected().length } }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Virtual scroll, 10,000 rows" [code]="virtualCode">
+    <web-demo [title]="'grid.demos.virtual.title' | t"[code]="virtualCode">
       <div class="wide">
         <tng-data-grid label="Large list" [data]="big" [columns]="smallColumns" virtual height="320px" density="compact" />
       </div>
     </web-demo>
 
-    <web-demo title="Server side (lazy)" [code]="lazyCode">
+    <web-demo [title]="'grid.demos.lazy.title' | t"[code]="lazyCode">
       <div class="wide">
         <tng-data-grid
           label="Server data"
@@ -86,39 +95,39 @@ function makePeople(n: number): Person[] {
       </div>
     </web-demo>
 
-    <h2>Column chooser</h2>
-    <p class="lead">Add <code>columnChooser</code> for a menu with a checkbox per column, drag handles and Up / Down buttons to reorder, and a reset link. With a <code>stateKey</code> the order and visibility are stored in localStorage (a failing or missing storage is ignored). Try it, then reload the page.</p>
-    <web-demo title="Show, hide and reorder columns" [code]="chooserCode" [ts]="chooserTs">
+    <h2>{{ 'grid.demos.chooser.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'grid.demos.chooser.text'"></p>
+    <web-demo [title]="'grid.demos.chooser.title' | t"[code]="chooserCode" [ts]="chooserTs">
       <div class="wide">
         <tng-data-grid label="People with a column chooser" [data]="people" [columns]="columns" columnChooser stateKey="tng-demo-grid-columns" [rows]="5" [rowsPerPageOptions]="[5, 10]" />
       </div>
     </web-demo>
 
-    <h2>Row grouping and aggregates</h2>
-    <p class="lead">Set <code>groupBy</code> to one or more fields for collapsible group header rows. A column <code>aggregate</code> (sum, avg, min, max or count) shows in each group header and, with <code>footer</code>, in a footer row over all filtered rows. Group aggregates cover the whole group even when it spans pages.</p>
-    <web-demo title="Group by role and city" [code]="groupCode" [ts]="groupTs">
+    <h2>{{ 'grid.demos.group.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'grid.demos.group.text'"></p>
+    <web-demo [title]="'grid.demos.group.title' | t" [code]="groupCode" [ts]="groupTs">
       <div class="wide">
-        <div class="bar" role="group" aria-label="Group by">
-          <button type="button" class="chip" [class.is-on]="groupBy().length === 0" (click)="groupBy.set([])">None</button>
-          <button type="button" class="chip" [class.is-on]="groupBy().length === 1" (click)="groupBy.set(['role'])">Role</button>
-          <button type="button" class="chip" [class.is-on]="groupBy().length === 2" (click)="groupBy.set(['role', 'city'])">Role, then city</button>
+        <div class="bar" role="group" [attr.aria-label]="'grid.demos.group.label' | t">
+          <button type="button" class="chip" [class.is-on]="groupBy().length === 0" (click)="groupBy.set([])">{{ 'grid.demos.group.none' | t }}</button>
+          <button type="button" class="chip" [class.is-on]="groupBy().length === 1" (click)="groupBy.set(['role'])">{{ 'grid.demos.group.role' | t }}</button>
+          <button type="button" class="chip" [class.is-on]="groupBy().length === 2" (click)="groupBy.set(['role', 'city'])">{{ 'grid.demos.group.roleCity' | t }}</button>
         </div>
         <tng-data-grid label="Grouped people" [data]="people" [columns]="groupColumns" [groupBy]="groupBy()" [(collapsedGroups)]="collapsed" footer density="compact" [rows]="40" [paginator]="false" height="420px" />
       </div>
     </web-demo>
 
-    <h2>Editable cells</h2>
-    <p class="lead">A column with an <code>editor</code> (text, number, select, boolean or date) is editable: double click a cell, or focus it with the arrow keys and press Enter or F2. Enter saves, Escape cancels, Tab saves and moves to the next editable cell, and a column <code>validate</code> function can reject a value with a message. The grid never changes your rows: apply <code>(cellEdit)</code> to your own data.</p>
-    <web-demo title="Edit in place with validation" [code]="editCode" [ts]="editTs">
+    <h2>{{ 'grid.demos.edit.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'grid.demos.edit.text'"></p>
+    <web-demo [title]="'grid.demos.edit.title' | t"[code]="editCode" [ts]="editTs">
       <div class="wide">
         <tng-data-grid label="Editable people" [data]="editRows()" [columns]="editColumns" dataKey="id" (cellEdit)="applyEdit($event)" [rows]="6" [rowsPerPageOptions]="[6, 12]" />
-        <p class="muted" aria-live="polite">{{ lastEdit() }}</p>
+        <p class="muted" aria-live="polite">{{ lastEdit().key | t: lastEdit().params }}</p>
       </div>
     </web-demo>
 
-    <h2>Row expansion</h2>
-    <p class="lead">Put an <code>&lt;ng-template #rowDetail let-row&gt;</code> inside the grid and every row gets a chevron button (<code>aria-expanded</code>) that opens the detail below it. <code>expandedRows</code> is a two-way model.</p>
-    <web-demo title="Expandable rows" [code]="expandCode" [ts]="expandTs">
+    <h2>{{ 'grid.demos.expand.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'grid.demos.expand.text'"></p>
+    <web-demo [title]="'grid.demos.expand.title' | t"[code]="expandCode" [ts]="expandTs">
       <div class="wide">
         <tng-data-grid label="People with details" [data]="people" [columns]="smallColumns" dataKey="id" [(expandedRows)]="expanded" [rows]="5" [rowsPerPageOptions]="[5, 10]">
           <ng-template #rowDetail let-row>
@@ -127,15 +136,15 @@ function makePeople(n: number): Person[] {
             </div>
           </ng-template>
         </tng-data-grid>
-        <p class="muted">Expanded: {{ expanded().length }}</p>
+        <p class="muted">{{ 'grid.demos.expand.count' | t: { count: expanded().length } }}</p>
       </div>
     </web-demo>
 
-    <h2>Pivot view</h2>
-    <p class="lead">The <code>pivot</code> input turns the data into a read-only cross-tab: row fields, the field whose values become columns, the field to aggregate, and totals for every row and column. Search and filters still apply.</p>
-    <web-demo title="Salary by role and city" [code]="pivotCode" [ts]="pivotTs">
+    <h2>{{ 'grid.demos.pivot.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'grid.demos.pivot.text'"></p>
+    <web-demo [title]="'grid.demos.pivot.title' | t" [code]="pivotCode" [ts]="pivotTs">
       <div class="wide">
-        <div class="bar" role="group" aria-label="Aggregate">
+        <div class="bar" role="group" [attr.aria-label]="'grid.demos.pivot.label' | t">
           @for (a of aggregates; track a) {
             <button type="button" class="chip" [class.is-on]="pivotAgg() === a" (click)="pivotAgg.set(a)">{{ a }}</button>
           }
@@ -144,22 +153,22 @@ function makePeople(n: number): Person[] {
       </div>
     </web-demo>
 
-    <h2>Bulk actions with a selection toolbar</h2>
-    <p class="lead">A <code>tng-selection-toolbar</code> next to the grid turns row selection into bulk actions. Bind its <code>count</code> to the length of the grid's two-way <code>selection</code>, project the action buttons, and answer <code>(selectAll)</code> and <code>(clear)</code> by changing that selection. The grid itself stays unchanged.</p>
-    <web-demo title="Export or delete the selected rows" [code]="bulkCode" [ts]="bulkTs">
+    <h2>{{ 'grid.demos.bulk.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'grid.demos.bulk.text'"></p>
+    <web-demo [title]="'grid.demos.bulk.title' | t"[code]="bulkCode" [ts]="bulkTs">
       <div class="wide">
         <tng-data-grid label="Team members" [data]="bulkRows()" [columns]="smallColumns" dataKey="id" selectionMode="multiple" [(selection)]="bulkSelection" [rows]="5" [rowsPerPageOptions]="[5, 10]" />
         <tng-selection-toolbar [count]="bulkSelection().length" [total]="bulkRows().length" (selectAll)="bulkSelection.set(bulkRows())" (clear)="bulkSelection.set([])">
-          <button tng-button size="sm" variant="outline" type="button" (click)="exportSelected()">Export CSV</button>
-          <button tng-button size="sm" variant="danger" type="button" (click)="deleteSelected()">Delete</button>
+          <button tng-button size="sm" variant="outline" type="button" (click)="exportSelected()">{{ 'grid.demos.bulk.export' | t }}</button>
+          <button tng-button size="sm" variant="danger" type="button" (click)="deleteSelected()">{{ 'grid.demos.bulk.delete' | t }}</button>
         </tng-selection-toolbar>
-        <p class="muted" aria-live="polite">{{ bulkMessage() }}</p>
+        <p class="muted" aria-live="polite">{{ bulkMessage().key | t: bulkMessage().params }}</p>
       </div>
     </web-demo>
 
-    <h2>Saved views</h2>
-    <p class="lead">A <code>tng-saved-views</code> menu keeps named snapshots of the grid: filters, sort, column order and visibility, grouping and search. The grid's <code>getState()</code> and <code>setState()</code> read and apply that snapshot, and <code>sort</code>, <code>filters</code>, <code>search</code> and <code>groupBy</code> are two-way, so the menu always knows the current state and shows a dot when it differs from the applied view. Change a filter, sort a column or hide one, then save a view; reload the page and it is still there.</p>
-    <web-demo title="Save, apply and reset grid views" [code]="viewsCode" [ts]="viewsTs">
+    <h2>{{ 'grid.demos.views.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'grid.demos.views.text'"></p>
+    <web-demo [title]="'grid.demos.views.title' | t"[code]="viewsCode" [ts]="viewsTs">
       <div class="wide">
         <div class="bar">
           <tng-saved-views
@@ -190,14 +199,14 @@ function makePeople(n: number): Person[] {
       </div>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'grid.a11y.heading' | t }}</h2>
     <ul class="notes">
-      <li>The chevron buttons carry <code>aria-expanded</code> (and <code>aria-controls</code> while open); group headers have <code>aria-level</code> and an expand button named after the group.</li>
-      <li>A grid with editable columns gets <code>role="grid"</code> and a roving tab stop: arrow keys, Home and End move between cells, Enter or F2 edits, Escape and Tab as above.</li>
-      <li>Editors are named after their column; an invalid value sets <code>aria-invalid</code> and shows the message as an alert. A polite live region announces edit mode, saved values, cancellations and column moves.</li>
-      <li>The selection toolbar announces the count in a polite live region and clears the selection on Escape while focus is inside it; the saved views menu is a keyboard operable menu with a naming dialog.</li>
-      <li><code>aria-rowcount</code> reports the number of rows (rows of the pivot with its heading row).</li>
-      <li>Every text, including the announcements, is part of the <code>labels</code> input for translation.</li>
+      <li [tHtml]="'grid.a11y.chevron'"></li>
+      <li [tHtml]="'grid.a11y.grid'"></li>
+      <li [tHtml]="'grid.a11y.editors'"></li>
+      <li>{{ 'grid.a11y.toolbar' | t }}</li>
+      <li [tHtml]="'grid.a11y.rowcount'"></li>
+      <li [tHtml]="'grid.a11y.labels'"></li>
     </ul>
   `,
   styles: `
@@ -229,7 +238,7 @@ export class GridPage {
   // bulk actions
   protected readonly bulkRows = signal<Person[]>(makePeople(23));
   protected readonly bulkSelection = signal<Person[]>([]);
-  protected readonly bulkMessage = signal('Select rows to see the toolbar.');
+  protected readonly bulkMessage = signal<Msg>({ key: 'grid.demos.bulk.hint' });
   protected exportSelected(): void {
     const rows = this.bulkSelection();
     const csv = ['id,name,role,city', ...rows.map((r) => [r.id, r.name, r.role, r.city].join(','))].join('\n');
@@ -239,12 +248,12 @@ export class GridPage {
     a.download = 'selected-members.csv';
     a.click();
     URL.revokeObjectURL(url);
-    this.bulkMessage.set(`Exported ${rows.length} rows.`);
+    this.bulkMessage.set({ key: 'grid.demos.bulk.exported', params: { count: rows.length } });
   }
   protected deleteSelected(): void {
     const gone = new Set(this.bulkSelection().map((r) => r.id));
     this.bulkRows.update((rows) => rows.filter((r) => !gone.has(r.id)));
-    this.bulkMessage.set(`Deleted ${gone.size} rows, ${this.bulkRows().length} left.`);
+    this.bulkMessage.set({ key: 'grid.demos.bulk.deleted', params: { count: gone.size, left: this.bulkRows().length } });
     this.bulkSelection.set([]);
   }
 
@@ -272,7 +281,7 @@ export class GridPage {
   protected readonly collapsed = signal<string[]>([]);
   protected readonly expanded = signal<Person[]>([]);
   protected readonly editRows = signal<Person[]>(makePeople(12));
-  protected readonly lastEdit = signal('Edit a cell to see the event here.');
+  protected readonly lastEdit = signal<Msg>({ key: 'grid.demos.edit.hint' });
   protected readonly aggregates: TngGridAggregate[] = ['sum', 'avg', 'min', 'max', 'count'];
   protected readonly pivotAgg = signal<TngGridAggregate>('sum');
   protected readonly pivot = computed<TngGridPivot>(() => ({ rows: ['role'], columns: 'city', value: 'salary', aggregate: this.pivotAgg() }));
@@ -296,7 +305,7 @@ export class GridPage {
   protected applyEdit(e: TngGridCellEdit<Person>): void {
     // never change the row you were given: replace it with a copy
     this.editRows.update((rows) => rows.map((r) => (r === e.row ? { ...r, [e.field]: e.value } : r)));
-    this.lastEdit.set(`${e.row.name}: ${e.field} changed from ${String(e.oldValue)} to ${String(e.value)}.`);
+    this.lastEdit.set({ key: 'grid.demos.edit.changed', params: { name: e.row.name, field: String(e.field), from: String(e.oldValue), to: String(e.value) } });
   }
 
   protected readonly columns: TngGridColumn<Person>[] = [

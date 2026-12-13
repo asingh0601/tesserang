@@ -2,74 +2,65 @@ import { Component, signal } from '@angular/core';
 import { TngButton } from 'tesserang';
 import { TngFormBuilder, TngFormSchema } from 'tesserang/forms';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './form-builder-page.en.json';
+
+registerEn('form-builder', en);
 
 @Component({
-  imports: [TngFormBuilder, TngButton, DemoBlock],
+  imports: [TngFormBuilder, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Form builder</h1>
-    <p class="lead">
-      Render a whole form from a JSON schema. The component builds a real Angular reactive <code>FormGroup</code>
-      from it (read it as <code>form()</code>), shows validation messages after a field is touched or the form is
-      submitted, and hides fields whose <code>showIf</code> condition fails.
-    </p>
+    <h1>{{ 'form-builder.title' | t }}</h1>
+    <p class="lead" [tHtml]="'form-builder.lead'"></p>
 
-    <web-demo title="A form from JSON, with sections and a live value" [code]="signupCode" [ts]="signupTs">
+    <web-demo [title]="'form-builder.demos.signup' | t" [code]="signupCode" [ts]="signupTs">
       <tng-form-builder #signup [schema]="signupSchema" [(value)]="signupValue" (submitted)="saved.set($event)" submitLabel="Create account" />
-      <p class="muted">Valid: <code>{{ signup.valid() }}</code>. Value of the visible fields:</p>
+      <p class="muted" [tHtml]="'form-builder.signup.valid'" [tHtmlParams]="{ valid: signup.valid() + '' }"></p>
       <pre class="json">{{ json(signupValue()) }}</pre>
       @if (saved(); as s) {
-        <p class="muted">Last submitted:</p>
+        <p class="muted">{{ 'form-builder.signup.lastSubmitted' | t }}</p>
         <pre class="json">{{ json(s) }}</pre>
       }
     </web-demo>
 
-    <web-demo title="Conditional fields with showIf" [code]="condCode" [ts]="condTs">
+    <web-demo [title]="'form-builder.demos.conditional' | t" [code]="condCode" [ts]="condTs">
       <tng-form-builder [schema]="condSchema" [(value)]="condValue" [showReset]="false" submitLabel="Send" />
       <pre class="json">{{ json(condValue()) }}</pre>
     </web-demo>
 
-    <web-demo title="Validation messages you can translate" [code]="msgCode" [ts]="msgTs">
+    <web-demo [title]="'form-builder.demos.messages' | t" [code]="msgCode" [ts]="msgTs">
       <tng-form-builder [schema]="msgSchema" [messages]="spanish" submitLabel="Enviar" resetLabel="Borrar" invalidMessage="Corrige los campos marcados." requiredLabel="obligatorio" />
     </web-demo>
 
-    <web-demo title="Every field type" [code]="allCode" [ts]="allTs">
+    <web-demo [title]="'form-builder.demos.allTypes' | t" [code]="allCode" [ts]="allTs">
       <tng-form-builder [schema]="allSchema" [(value)]="allValue" [showActions]="false" ariaLabel="All field types" />
       <pre class="json">{{ json(allValue()) }}</pre>
     </web-demo>
 
-    <web-demo title="Read-only and disabled" [code]="roCode" [ts]="roTs">
+    <web-demo [title]="'form-builder.demos.readonly' | t" [code]="roCode" [ts]="roTs">
       <p class="actions">
-        <button tng-button variant="outline" size="sm" (click)="readonly.set(!readonly())">{{ readonly() ? 'Make editable' : 'Make read-only' }}</button>
-        <button tng-button variant="outline" size="sm" (click)="off.set(!off())">{{ off() ? 'Enable' : 'Disable' }}</button>
+        <button tng-button variant="outline" size="sm" (click)="readonly.set(!readonly())">{{ (readonly() ? 'form-builder.readonly.makeEditable' : 'form-builder.readonly.makeReadonly') | t }}</button>
+        <button tng-button variant="outline" size="sm" (click)="off.set(!off())">{{ (off() ? 'form-builder.readonly.enable' : 'form-builder.readonly.disable') | t }}</button>
       </p>
       <tng-form-builder [schema]="roSchema" [readonly]="readonly()" [disabled]="off()" />
     </web-demo>
 
-    <h2>Schema</h2>
-    <p>
-      <code>schema.fields</code> lists fields and sections in order. A section is <code>{{ '{' }} title, description, columns, showIf, fields {{ '}' }}</code>.
-      Sections only group things visually; every field belongs to one flat form value keyed by <code>name</code>.
-      A field has <code>type</code>, <code>label</code>, <code>placeholder</code>, <code>help</code>, <code>options</code>,
-      <code>default</code>, <code>required</code>, <code>min</code>, <code>max</code>, <code>minLength</code>,
-      <code>maxLength</code>, <code>pattern</code>, <code>showIf</code> and <code>columns</code>.
-    </p>
+    <h2>{{ 'form-builder.schema.heading' | t }}</h2>
+    <p [tHtml]="'form-builder.schema.intro'"></p>
     <ul>
-      <li><strong>Types:</strong> text, textarea, number, email, password, tel, url, select, multiselect, radio, checkbox, switch, date, time, slider, rating, tags and file.</li>
-      <li><strong>Lists:</strong> for multiselect, tags, file and checkbox groups (a checkbox with <code>options</code>), <code>minLength</code> and <code>maxLength</code> count items.</li>
-      <li><strong>Grid:</strong> a four column grid. <code>columns</code> is how many columns a field spans (default 4, the full row). Below 560px of the form's own width every field takes a full row.</li>
-      <li><strong>showIf:</strong> a filter-builder rule such as <code>{{ '{' }} field: 'type', operator: 'equals', value: 'company' {{ '}' }}</code>, a group of rules, or an array of rules that must all hold. A hidden field is disabled, so it is neither validated nor part of the value.</li>
-      <li><strong>Validation:</strong> messages appear after a field is touched or the form is submitted. Override texts with the <code>messages</code> input (or <code>messages</code> on a field) using <code>{{ '{requiredLength}' }}</code>, <code>{{ '{min}' }}</code>, <code>{{ '{max}' }}</code> and <code>{{ '{label}' }}</code>.</li>
+      <li [tHtml]="'form-builder.schema.types'"></li>
+      <li [tHtml]="'form-builder.schema.lists'"></li>
+      <li [tHtml]="'form-builder.schema.grid'"></li>
+      <li [tHtml]="'form-builder.schema.showIf'"></li>
+      <li [tHtml]="'form-builder.schema.validation'"></li>
     </ul>
-    <p>
-      <code>tngBuildFormGroup(schema)</code> builds the same group without the component, for server side checks or tests.
-      <code>tngVisibleFieldNames</code>, <code>tngFormDefaults</code> and <code>tngFormErrorMessage</code> are exported too.
-    </p>
+    <p [tHtml]="'form-builder.schema.helpers'"></p>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'form-builder.a11y.heading' | t }}</h2>
     <ul>
-      <li>Every control has a label (a real <code>label</code> or a group with a legend-style heading), required fields say so to screen readers, and help text and error text are linked with <code>aria-describedby</code>.</li>
-      <li>A refused submit shows an alert, marks the controls invalid and moves focus to the first invalid one.</li>
-      <li>In read-only mode text, number and rating controls stay readable and focusable; the other controls are disabled.</li>
+      <li [tHtml]="'form-builder.a11y.labels'"></li>
+      <li>{{ 'form-builder.a11y.refused' | t }}</li>
+      <li>{{ 'form-builder.a11y.readonly' | t }}</li>
     </ul>
   `,
   styles: `

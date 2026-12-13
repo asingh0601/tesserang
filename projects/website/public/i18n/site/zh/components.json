@@ -1,0 +1,1 @@
+{"title":"组件","lead":"共 {{total}} 个页面，涵盖表单、数据、叠加层、导航和展示。每个组件都读取同一套设计令牌，支持浅色和深色，并可用键盘操作。","search":{"placeholder":"搜索组件，例如 date、table、modal","label":"搜索组件","found":"找到 {{count}} 个","none":"没有与“{{query}}”匹配的组件。"}}

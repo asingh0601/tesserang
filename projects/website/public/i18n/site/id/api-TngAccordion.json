@@ -1,0 +1,1 @@
+{"inputs":{"multiple":"Izinkan beberapa panel terbuka sekaligus."},"models":{"value":"Key panel yang terbuka."},"outputs":{"toggled":"Memancarkan key panel dan status buka barunya saat panel di-toggle."}}

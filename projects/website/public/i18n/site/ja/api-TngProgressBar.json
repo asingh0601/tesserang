@@ -1,0 +1,1 @@
+{"inputs":{"value":"現在の進捗(0 から max まで)。","max":"バーが満タンになる値(既定は 100)。","indeterminate":"true の場合、値が不明なアニメーション付きバーを表示します。","showValue":"バーの内側にパーセンテージを表示します。","severity":"バーの色調: primary(既定)、success、warning、danger。","height":"任意の CSS 長さ。","ariaLabel":"プログレスバーのアクセシブルな名前。"}}

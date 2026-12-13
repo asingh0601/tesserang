@@ -1,0 +1,1 @@
+{"inputs":{"items":"列を持つトップレベルのメニュー項目。","orientation":"メニューバーの向き: horizontal(既定)または vertical。","ariaLabel":"メニューのアクセシブルな名前。"},"outputs":{"itemSelected":"パネル内のリンク(またはトップレベルのリンク)が選択されました。"}}

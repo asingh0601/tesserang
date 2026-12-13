@@ -1,0 +1,1 @@
+{"inputs":{"multiple":"Autorise plusieurs panneaux ouverts à la fois."},"models":{"value":"Clés des panneaux ouverts."},"outputs":{"toggled":"Émet la clé du panneau et son nouvel état d'ouverture lorsqu'un panneau est basculé."}}

@@ -1,0 +1,1 @@
+{"inputs":{"threshold":"按钮显示前所需的滚动距离，单位为 px。","behavior":"返回顶部时使用的滚动动画：smooth（平滑，默认）或 auto。","position":"按钮在屏幕上的位置：start（起始侧）或 end（末尾侧，默认）。","ariaLabel":"按钮的无障碍标签。"}}

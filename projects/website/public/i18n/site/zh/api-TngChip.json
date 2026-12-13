@@ -1,0 +1,1 @@
+{"inputs":{"label":"标签中显示的文本。","icon":"一个 `tng-icon` 名称。","image":"显示在标签开头的图片的 URL。","imageAlt":"标签图片的替代文本。","removable":"显示一个移除该标签的按钮。","disabled":"禁用该标签及其移除按钮。","removeLabel":"移除按钮的无障碍文本。"},"outputs":{"removed":"用户点击移除按钮时触发。"}}

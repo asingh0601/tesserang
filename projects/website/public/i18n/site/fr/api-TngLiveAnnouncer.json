@@ -1,0 +1,1 @@
+{"inputs":{"message":"Le texte à annoncer. Chaque modification d'une valeur non vide est annoncée.","politeness":"`polite` (par défaut) ou `assertive`.","announceInitial":"Annonce aussi la valeur initiale de la directive."}}

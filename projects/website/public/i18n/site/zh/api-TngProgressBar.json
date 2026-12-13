@@ -1,0 +1,1 @@
+{"inputs":{"value":"当前进度，从 0 到 max。","max":"代表进度条满格的值（默认 100）。","indeterminate":"为 true 时，显示一个没有具体数值的动画进度条。","showValue":"在进度条内显示百分比。","severity":"进度条的色调：primary（默认）、success、warning 或 danger。","height":"任意 CSS 长度值。","ariaLabel":"进度条的无障碍名称。"}}

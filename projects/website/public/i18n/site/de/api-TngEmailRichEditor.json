@@ -1,0 +1,1 @@
+{"inputs":{"rich":"Die zu bearbeitende Rich-Text-Struktur.","mergeTags":"Platzhalter-Tags, die das Einfügen-Menü anbietet.","labels":"Texte des Editors (Schaltflächennamen); fehlende Schlüssel fallen auf Englisch zurück."},"outputs":{"richChange":"Gibt nach jeder Bearbeitung die neue Struktur aus."}}

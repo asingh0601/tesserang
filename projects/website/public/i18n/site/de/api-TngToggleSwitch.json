@@ -1,0 +1,1 @@
+{"inputs":{"inputId":"Die Id, die auf das innere Eingabefeld angewendet wird, damit eine externe Beschriftung darauf verweisen kann.","ariaLabel":"Zugänglicher Name, den Screenreader ansagen.","disabled":"Deaktiviert das Steuerelement und blockiert Benutzerinteraktion."},"outputs":{"changed":"Gibt den neuen Zustand aus, wenn der Benutzer den Schalter umlegt."}}

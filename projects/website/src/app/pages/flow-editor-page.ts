@@ -2,6 +2,10 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TngButton } from 'tesserang';
 import { TngFlowConnection, TngFlowEdge, TngFlowEditor, TngFlowNode, TngFlowSelection, tngLayoutFlow } from 'tesserang/diagrams';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './flow-editor-page.en.json';
+
+registerEn('flow-editor', en);
 
 interface StepData {
   kind: 'text' | 'number';
@@ -9,16 +13,12 @@ interface StepData {
 }
 
 @Component({
-  imports: [TngFlowEditor, TngButton, DemoBlock],
+  imports: [TngFlowEditor, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Flow editor</h1>
-    <p class="lead">
-      Nodes and edges you can arrange and wire up: workflows, pipelines, state machines. Nodes are HTML, edges are SVG, and there is nothing
-      to install besides the library. Drag the background to pan, hold <kbd>Ctrl</kbd> and scroll or pinch to zoom, drag from a dot on the
-      right of a node to a dot on the left of another to connect them.
-    </p>
+    <h1>{{ 'flow-editor.title' | t }}</h1>
+    <p class="lead" [tHtml]="'flow-editor.lead'"></p>
 
-    <web-demo title="Approval workflow" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'flow-editor.demos.approval.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-flow-editor
         class="demo"
         [(nodes)]="nodes"
@@ -31,12 +31,11 @@ interface StepData {
         (selectionChange)="selection.set($event)"
       />
       <p class="status" aria-live="polite">
-        {{ nodes().length }} nodes, {{ edges().length }} edges. Selected: {{ selection().nodes.length }} nodes, {{ selection().edges.length }} edges.
-        Last event: {{ log() }}
+        {{ 'flow-editor.demos.approval.status' | t: { nodes: nodes().length, edges: edges().length, selNodes: selection().nodes.length, selEdges: selection().edges.length, last: log() || ('flow-editor.demos.approval.none' | t) } }}
       </p>
     </web-demo>
 
-    <web-demo title="Custom node template" [code]="customCode" [ts]="customTs">
+    <web-demo [title]="'flow-editor.demos.custom.title' | t" [code]="customCode" [ts]="customTs">
       <tng-flow-editor class="demo" [(nodes)]="steps" [(edges)]="stepEdges" defaultEdgeType="step" background="grid">
         <ng-template #node let-node let-selected="selected">
           <div class="step" [class.step--on]="selected">
@@ -48,53 +47,38 @@ interface StepData {
       </tng-flow-editor>
     </web-demo>
 
-    <web-demo title="Read only with automatic layout" [code]="layoutCode" [ts]="layoutTs">
+    <web-demo [title]="'flow-editor.demos.layout.title' | t" [code]="layoutCode" [ts]="layoutTs">
       <div class="bar">
-        <button tng-button variant="outline" size="sm" (click)="arrange('LR')">Left to right</button>
-        <button tng-button variant="outline" size="sm" (click)="arrange('TB')">Top to bottom</button>
-        <button tng-button variant="outline" size="sm" (click)="shuffle()">Scramble</button>
+        <button tng-button variant="outline" size="sm" (click)="arrange('LR')">{{ 'flow-editor.demos.layout.leftToRight' | t }}</button>
+        <button tng-button variant="outline" size="sm" (click)="arrange('TB')">{{ 'flow-editor.demos.layout.topToBottom' | t }}</button>
+        <button tng-button variant="outline" size="sm" (click)="shuffle()">{{ 'flow-editor.demos.layout.scramble' | t }}</button>
       </div>
       <tng-flow-editor #ro class="demo" [(nodes)]="pipeline" [edges]="pipelineEdges" [readonly]="true" [minimap]="true" ariaLabel="Build pipeline" />
     </web-demo>
 
-    <web-demo title="Validating connections" [code]="validCode" [ts]="validTs">
-      <tng-flow-editor class="demo" [(nodes)]="typed" [(edges)]="typedEdges" [isValidConnection]="rule" ariaLabel="Typed connections" (connect)="note.set('Connected.')" />
-      <p class="status" aria-live="polite">Rule: text goes to text, numbers to numbers, and an input takes one edge. {{ note() }}</p>
+    <web-demo [title]="'flow-editor.demos.valid.title' | t" [code]="validCode" [ts]="validTs">
+      <tng-flow-editor class="demo" [(nodes)]="typed" [(edges)]="typedEdges" [isValidConnection]="rule" ariaLabel="Typed connections" (connect)="note.set('flow-editor.demos.valid.connected')" />
+      <p class="status" aria-live="polite">{{ 'flow-editor.demos.valid.rule' | t }} {{ note() ? (note() | t) : '' }}</p>
     </web-demo>
 
-    <h2>Interaction</h2>
+    <h2>{{ 'flow-editor.interaction.heading' | t }}</h2>
     <ul>
-      <li><strong>Pan:</strong> drag the background, hold <kbd>Space</kbd> and drag anywhere, or use two fingers on a touch screen.</li>
-      <li><strong>Zoom:</strong> <kbd>Ctrl</kbd> and the wheel (around the pointer), pinch, the plus and minus buttons, or <kbd>+</kbd> and <kbd>-</kbd>. <code>minZoom</code> and <code>maxZoom</code> set the limits.</li>
-      <li><strong>Select:</strong> click a node or an edge. <kbd>Ctrl</kbd> or <kbd>Shift</kbd> click adds to the selection; <kbd>Shift</kbd> and drag on the background selects with a box. <kbd>Ctrl</kbd>+<kbd>A</kbd> selects all.</li>
-      <li><strong>Move:</strong> drag a node (the whole selection moves). <code>grid</code> snaps to a size.</li>
-      <li><strong>Connect:</strong> drag from a port to a port. Dropping on the body of a node uses its first port that accepts the connection. Invalid targets turn red.</li>
-      <li><strong>Edit:</strong> <kbd>Delete</kbd> removes the selection, <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> undo and redo (<code>historyLimit</code> steps), <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicates, <kbd>Ctrl</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>V</kbd> copy and paste.</li>
+      <li [tHtml]="'flow-editor.interaction.pan'"></li>
+      <li [tHtml]="'flow-editor.interaction.zoom'"></li>
+      <li [tHtml]="'flow-editor.interaction.select'"></li>
+      <li [tHtml]="'flow-editor.interaction.move'"></li>
+      <li [tHtml]="'flow-editor.interaction.connect'"></li>
+      <li [tHtml]="'flow-editor.interaction.edit'"></li>
     </ul>
 
-    <h2>Keyboard and screen readers</h2>
-    <p>
-      Every node is a tab stop with a name. With a node focused, the arrow keys move it by the grid step (10 without a grid; hold <kbd>Shift</kbd> for five times
-      that) and <kbd>Space</kbd> toggles its selection. <kbd>Enter</kbd> starts a connection: <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> walk through the nodes that
-      accept it (the target is outlined and a preview line is drawn), <kbd>Enter</kbd> connects and <kbd>Escape</kbd> cancels. <kbd>E</kbd> selects the next edge of the node so that
-      <kbd>Delete</kbd> can remove it. On the canvas itself the arrows pan. Every action is announced in a polite live region, and all texts can be replaced with the
-      <code>labels</code> input. With <code>readonly</code> or after locking from the controls, editing keys do nothing but panning, zooming and selecting remain.
-    </p>
+    <h2>{{ 'flow-editor.keyboard.heading' | t }}</h2>
+    <p [tHtml]="'flow-editor.keyboard.body'"></p>
 
-    <h2>Layout helper</h2>
-    <p>
-      <code>tngLayoutFlow(nodes, edges, options)</code> returns the nodes with new positions: a layered layout, left to right by default (also
-      <code>RL</code>, <code>TB</code> and <code>BT</code>). Cycles are broken by reversing the edges that close them (the pipeline above has one), each layer is ordered to
-      reduce crossings, and the input is not changed. The editor also has <code>autoLayout(direction)</code>. The helpers <code>tngFlowEdgePath</code>,
-      <code>tngFlowValidateConnection</code> and <code>tngFlowBoxSelect</code> are exported too.
-    </p>
+    <h2>{{ 'flow-editor.layoutHelper.heading' | t }}</h2>
+    <p [tHtml]="'flow-editor.layoutHelper.body'"></p>
 
-    <h2>Large diagrams</h2>
-    <p>
-      The canvas moves with a single CSS transform, nodes are positioned with transforms, and dragging recomputes only the edges whose end points moved. 500 nodes
-      and 800 edges stay smooth. Edge ends come from the declared node size (the width and height, or the default), so node templates should fill their box
-      rather than size themselves.
-    </p>
+    <h2>{{ 'flow-editor.large.heading' | t }}</h2>
+    <p [tHtml]="'flow-editor.large.body'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }
@@ -113,7 +97,7 @@ interface StepData {
 })
 export class FlowEditorPage {
   protected readonly ro = viewChild<TngFlowEditor>('ro');
-  protected readonly log = signal('none yet');
+  protected readonly log = signal('');
   protected readonly note = signal('');
   protected readonly selection = signal<TngFlowSelection>({ nodes: [], edges: [] });
 

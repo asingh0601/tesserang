@@ -1,0 +1,1 @@
+{"inputs":{"items":"Entrées de menu, chacune avec une liste facultative d'éléments imbriqués.","multiple":"Autorise plusieurs branches ouvertes au même niveau. Par défaut true.","ariaLabel":"Nom accessible du menu."},"models":{"expanded":"Les éléments ouverts."},"outputs":{"itemSelected":"Un élément terminal a été choisi."}}

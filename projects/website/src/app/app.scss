@@ -22,6 +22,10 @@
 .topnav {
   display: flex;
   gap: 0.15rem;
+  // longer translations must not push the header tools off the screen: the links shrink the row, the lowest ones are clipped
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 
   a {
     padding: 0.4rem 0.75rem;
@@ -351,4 +355,10 @@
     outline: 3px solid var(--tng-focus-ring);
     outline-offset: 2px;
   }
+}
+
+// The brand and links may shrink so the tools on the right stay on screen with long translations (the library gives the start slot a fixed width).
+:host ::ng-deep .tng-header__start {
+  flex: 0 1 auto;
+  min-width: 0;
 }

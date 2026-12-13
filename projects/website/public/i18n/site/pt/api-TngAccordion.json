@@ -1,0 +1,1 @@
+{"inputs":{"multiple":"Permite vários painéis abertos ao mesmo tempo."},"models":{"value":"Chaves dos painéis abertos."},"outputs":{"toggled":"Emite a chave do painel e seu novo estado de abertura quando um painel é alternado."}}

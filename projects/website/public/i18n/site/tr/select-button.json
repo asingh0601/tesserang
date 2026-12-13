@@ -1,0 +1,1 @@
+{"title":"Seçim düğmesi","lead":"Tek bir değere, ya da multiple ile bir diziye bağlı bir açma/kapama düğmeleri sırası.","demos":{"single":"Tekli","multiple":"Çoklu","custom":"Özel öğe ve devre dışı seçenek"},"footer":"Çıktılar: changed, optionClicked. Şablon: seçeneği örtük değer ve dizin olarak alan <code>#item</code>."}

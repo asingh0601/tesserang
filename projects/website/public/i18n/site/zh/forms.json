@@ -1,0 +1,1 @@
+{"title":"表单集成","lead":"每个取值控件都可配合模板驱动表单、响应式表单和 Angular 的 Signal Forms 使用。内部的值是一个信号，因此控件在 <code>OnPush</code> 下无需手动变更检测即可更新。","signalForms":"Signal Forms","reactiveForms":"响应式表单","agree":"我同意","alerts":"警告","volume":"音量","size":"大小"}

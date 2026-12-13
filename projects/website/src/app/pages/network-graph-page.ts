@@ -2,34 +2,37 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TngButton } from 'tesserang';
 import { TngGraphLink, TngGraphNode, TngNetworkGraph, TngNetworkGraphMove, TngNetworkGraphNodeEvent } from 'tesserang/viz';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './network-graph-page.en.json';
+
+registerEn('network-graph', en);
 
 @Component({
-  imports: [TngNetworkGraph, TngButton, DemoBlock],
+  imports: [TngNetworkGraph, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Network graph</h1>
-    <p class="lead">
-      Nodes and links laid out by a force simulation, or by the <code>x</code> and <code>y</code> you give. Groups get a colour <em>and</em> a
-      shape, links can be directed and weighted, and the graph pans, zooms, drags, selects and searches. Small graphs are drawn as SVG, large
-      ones on a canvas, with the same inputs.
-    </p>
+    <h1>{{ 'network-graph.title' | t }}</h1>
+    <p class="lead" [tHtml]="'network-graph.lead'"></p>
 
-    <web-demo title="Teams, groups and directed links" [code]="basicCode" [ts]="basicTs">
-      <tng-network-graph [nodes]="people" [links]="mentoring" [directed]="true" [(selected)]="picked" ariaLabel="Who mentors whom" (nodeClick)="clicked.set($event)" />
+    <web-demo [title]="'network-graph.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
+      <tng-network-graph [nodes]="people" [links]="mentoring" [directed]="true" [(selected)]="picked" [ariaLabel]="'network-graph.demos.basic.ariaLabel' | t" (nodeClick)="clicked.set($event)" />
       <p class="muted">
-        Selected: {{ picked().length ? picked().join(', ') : 'none' }}. Last click:
-        {{ clicked() ? clicked()!.node.id + (clicked()!.selected ? ' (selected)' : ' (unselected)') : 'none yet' }}. Hover a node to highlight its
-        neighbours, drag it to pin it (double click unpins), Ctrl and scroll zooms.
+        {{
+          'network-graph.demos.basic.status' | t: {
+            selected: picked().length ? picked().join(', ') : ('network-graph.demos.basic.none' | t),
+            click: clicked() ? ((clicked()!.selected ? 'network-graph.demos.basic.clickSelected' : 'network-graph.demos.basic.clickUnselected') | t: { id: clicked()!.node.id }) : ('network-graph.demos.basic.noneYet' | t)
+          }
+        }}
       </p>
     </web-demo>
 
-    <web-demo title="Static layout with your own positions and link labels" [code]="staticCode" [ts]="staticTs">
-      <tng-network-graph [nodes]="servers" [links]="traffic" layout="static" [directed]="true" [height]="300" ariaLabel="Network topology" />
+    <web-demo [title]="'network-graph.demos.static.title' | t" [code]="staticCode" [ts]="staticTs">
+      <tng-network-graph [nodes]="servers" [links]="traffic" layout="static" [directed]="true" [height]="300" [ariaLabel]="'network-graph.demos.static.ariaLabel' | t" />
     </web-demo>
 
-    <web-demo title="Two thousand nodes on a canvas" [code]="bigCode" [ts]="bigTs">
+    <web-demo [title]="'network-graph.demos.big.title' | t" [code]="bigCode" [ts]="bigTs">
       <div class="row">
-        <button tng-button size="sm" variant="outline" type="button" (click)="regenerate()">Generate again</button>
-        <span class="muted">{{ big().nodes.length }} nodes, {{ big().links.length }} links. Layout {{ layoutDone() ? 'finished' : 'running' }}.</span>
+        <button tng-button size="sm" variant="outline" type="button" (click)="regenerate()">{{ 'network-graph.demos.big.regenerate' | t }}</button>
+        <span class="muted">{{ 'network-graph.demos.big.status' | t: { nodes: big().nodes.length, links: big().links.length, state: (layoutDone() ? 'network-graph.demos.big.finished' : 'network-graph.demos.big.running') | t } }}</span>
       </div>
       <tng-network-graph
         [nodes]="big().nodes"
@@ -37,17 +40,17 @@ import { DemoBlock } from '../shared/demo-block';
         [showMinimap]="true"
         [height]="460"
         wheelZoom="ctrl"
-        ariaLabel="Random graph with two thousand nodes"
+        [ariaLabel]="'network-graph.demos.big.ariaLabel' | t"
         (layoutEnd)="layoutDone.set(true)"
       />
     </web-demo>
 
-    <web-demo title="Several selections, pinned nodes and the methods" [code]="methodsCode" [ts]="methodsTs">
+    <web-demo [title]="'network-graph.demos.methods.title' | t" [code]="methodsCode" [ts]="methodsTs">
       <div class="row">
-        <button tng-button size="sm" variant="outline" type="button" (click)="graph().fit()">Fit</button>
-        <button tng-button size="sm" variant="outline" type="button" (click)="graph().reheat()">Shake layout</button>
-        <button tng-button size="sm" variant="outline" type="button" (click)="graph().focusNode('Rae')">Go to Rae</button>
-        <button tng-button size="sm" variant="outline" type="button" (click)="many.set([])">Clear selection</button>
+        <button tng-button size="sm" variant="outline" type="button" (click)="graph().fit()">{{ 'network-graph.demos.methods.fit' | t }}</button>
+        <button tng-button size="sm" variant="outline" type="button" (click)="graph().reheat()">{{ 'network-graph.demos.methods.shake' | t }}</button>
+        <button tng-button size="sm" variant="outline" type="button" (click)="graph().focusNode('Rae')">{{ 'network-graph.demos.methods.goTo' | t }}</button>
+        <button tng-button size="sm" variant="outline" type="button" (click)="many.set([])">{{ 'network-graph.demos.methods.clear' | t }}</button>
       </div>
       <tng-network-graph
         #g
@@ -58,25 +61,25 @@ import { DemoBlock } from '../shared/demo-block';
         [showLegend]="false"
         [searchable]="false"
         (nodeMove)="moved.set($event)"
-        ariaLabel="Mentoring, multiple selection"
+        [ariaLabel]="'network-graph.demos.methods.ariaLabel' | t"
       />
-      <p class="muted">{{ many().length }} selected. Last pinned: {{ moved() ? moved()!.node.id + ' at ' + round(moved()!.x) + ', ' + round(moved()!.y) : 'none yet' }}.</p>
+      <p class="muted">{{ 'network-graph.demos.methods.status' | t: { count: many().length, pinned: moved() ? ('network-graph.demos.methods.pinned' | t: { id: moved()!.node.id, x: round(moved()!.x), y: round(moved()!.y) }) : ('network-graph.demos.methods.noneYet' | t) } }}</p>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'network-graph.a11y.heading' | t }}</h2>
     <ul>
-      <li>The graph is one tab stop. Arrow keys walk along links to the connected node that lies in that direction; Page Up, Page Down, Home and End visit every node, so unconnected nodes are reachable too. Enter or Space selects, <kbd>+</kbd> and <kbd>-</kbd> zoom, <kbd>0</kbd> fits the view, <kbd>P</kbd> pins or unpins, Alt with the arrows pans, Escape clears the selection.</li>
-      <li>Every move is announced in a live region, for example <em>Ada, group Engineering, 3 connections: Bo, Cy, Di</em>. A table that lists each node, its group and the nodes it links to (and from, for directed links) is always in the page for screen readers; <code>tableVisible</code> shows it on screen.</li>
-      <li>Colour is never the only cue: each group also has its own shape, shown in the legend, and selected, searched and focused nodes get outlines.</li>
-      <li>The wheel only zooms with Ctrl (or a trackpad pinch), so the page keeps scrolling; <code>wheelZoom="always"</code> changes that. On touch one finger drags a node or the background and two fingers pinch, so a tall graph can trap a swipe: keep it shorter than the screen.</li>
-      <li>With <code>prefers-reduced-motion</code> (or <code>[animate]="false"</code>) the layout is settled at once instead of animating. Colours come from the <code>--tng-*</code> tokens and the visualisation palette, so dark mode follows the theme.</li>
-      <li>Every text is replaceable through the <code>texts</code> input.</li>
+      <li [tHtml]="'network-graph.a11y.keyboard'"></li>
+      <li [tHtml]="'network-graph.a11y.announce'"></li>
+      <li>{{ 'network-graph.a11y.colour' | t }}</li>
+      <li [tHtml]="'network-graph.a11y.wheel'"></li>
+      <li [tHtml]="'network-graph.a11y.motion'"></li>
+      <li [tHtml]="'network-graph.a11y.texts'"></li>
     </ul>
 
-    <h2>Notes</h2>
+    <h2>{{ 'network-graph.notes.heading' | t }}</h2>
     <ul>
-      <li>Duplicate node ids keep the first node, links to unknown nodes are ignored and a link from a node to itself is drawn as a small loop.</li>
-      <li>The layout runs a few steps per frame and stops when it has cooled down. Repulsion is computed on a grid, so it grows about linearly with the number of nodes. The pure helpers (<code>tngGraphBuild</code>, <code>tngGraphCreateSim</code>, <code>tngGraphTick</code>, <code>tngGraphSettle</code> and others) are exported, so you can lay a graph out on the server or in a worker.</li>
+      <li>{{ 'network-graph.notes.duplicates' | t }}</li>
+      <li [tHtml]="'network-graph.notes.layout'"></li>
     </ul>
   `,
   styles: `

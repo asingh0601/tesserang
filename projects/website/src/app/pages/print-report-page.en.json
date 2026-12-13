@@ -1,0 +1,48 @@
+{
+  "title": "Print report",
+  "lead": "A paged document layout for printing. It previews the report on a sheet of paper with estimated page boundaries, and <code>print()</code> prints only the report: header and footer repeat on every page, page numbers go in the margin, table headers repeat, and dark mode is switched to light.",
+  "print": "Print",
+  "estimatedPages": "Estimated pages: {{count}}",
+  "report": {
+    "title": "Report with header, footer, breaks and watermark",
+    "paper": "Paper",
+    "orientation": "Orientation"
+  },
+  "letter": {
+    "heading": "Letterhead: Letter, landscape, page number position",
+    "intro": "<code>margin</code> accepts millimetres or a CSS length such as <code>1in</code>. <code>pageNumberPosition</code> chooses the margin box and <code>pageNumberText</code> the wording; the grey chips on the sheet show what each page will read. <code>pageCount</code> is a public signal with the estimated number of pages.",
+    "title": "Letter landscape with a top-right page number",
+    "position": "Page number position"
+  },
+  "table": {
+    "heading": "Long table with repeated header",
+    "intro": "With <code>repeatTableHeader</code> (on by default) every <code>thead</code> row is repeated on each printed page the table spans. The grey sheet shows A5 so the page boundaries come quickly. Rows are never split across a page.",
+    "title": "A5 table spanning several pages",
+    "repeat": "Repeat table header"
+  },
+  "plain": {
+    "heading": "Watermark, no page numbers, plain content",
+    "intro": "<code>watermark</code> is any short text drawn diagonally behind every page. <code>pageNumbers</code> off prints none, and <code>preview</code> off shows the content without the paper sheet (printing still uses the chosen paper).",
+    "title": "Custom watermark, page numbers off, plain preview",
+    "watermark": "Watermark",
+    "watermarkText": "Watermark text",
+    "preview": "Paper preview",
+    "numbers": "Page numbers"
+  },
+  "how": {
+    "heading": "How printing works",
+    "print": "<code>print()</code> adds a class to <code>body</code> and to the report's ancestors, writes an <code>@page</code> rule for the paper size, orientation and margin, calls <code>window.print()</code>, and removes everything again on <code>afterprint</code> (or when the component is destroyed). Nothing else on the page is changed permanently.",
+    "numbers": "Page numbers (\"Page 2 of 5\") use the browser's <code>counter(page)</code> and <code>counter(pages)</code> in a page margin box (<code>pageNumberPosition</code>, <code>pageNumberText</code>). Margin boxes work in Chrome and Edge 131 and later; where unsupported, no page number is printed.",
+    "fixed": "The header and footer are fixed elements, which browsers repeat on every printed page; they are drawn in the margin, so choose a <code>margin</code> tall enough for them.",
+    "estimate": "The preview's page boundaries are an estimate from the measured height of the content (red dashed lines); the browser decides the real ones. Use <code>tngPageBreak</code> where a break matters.",
+    "light": "The paper is always light, and the print stylesheet forces light colours even when the app is in dark mode."
+  },
+  "breaks": {
+    "heading": "Page breaks",
+    "intro": "Put <code>tngPageBreak</code> on any block inside the report.",
+    "before": "<code>tngPageBreak=\"before\"</code> (or an empty value) starts a new page at the element.",
+    "after": "<code>tngPageBreak=\"after\"</code> starts a new page after it.",
+    "avoidInside": "<code>tngPageBreak=\"avoid-inside\"</code> keeps the element on one page when it fits on one.",
+    "combine": "Values combine with spaces: <code>tngPageBreak=\"before avoid-inside\"</code>."
+  }
+}

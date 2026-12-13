@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngCommand, TngCommandPalette } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './command-palette-page.en.json';
+
+registerEn('command-palette', en);
 
 const COMMANDS: TngCommand[] = [
   { id: 'new-file', label: 'New file', icon: 'file', shortcut: 'mod+n', group: 'File', keywords: ['create', 'add'] },
@@ -16,53 +20,49 @@ const COMMANDS: TngCommand[] = [
 ];
 
 @Component({
-  imports: [TngButton, TngCommandPalette, DemoBlock],
+  imports: [TngButton, TngCommandPalette, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Command palette</h1>
-    <p class="lead">
-      A modal list of commands. The default shortcut is <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on Apple devices); this
-      site already uses that key for its own search, so the demos below use <kbd>Ctrl</kbd>+<kbd>J</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>. Type to filter,
-      use the arrow keys to move and Enter to run.
-    </p>
+    <h1>{{ 'command-palette.title' | t }}</h1>
+    <p class="lead" [tHtml]="'command-palette.lead'"></p>
 
-    <web-demo title="Grouped commands with shortcut hints" [code]="basicCode" [ts]="basicTs">
-      <button tng-button (click)="open.set(true)">Open command palette</button>
-      <span class="result">{{ last() }}</span>
-      <tng-command-palette [(open)]="open" [commands]="commands" shortcut="mod+j" (run)="last.set('Ran: ' + $event.label)" />
+    <web-demo [title]="'command-palette.demos.grouped.title' | t" [code]="basicCode" [ts]="basicTs">
+      <button tng-button (click)="open.set(true)">{{ 'command-palette.demos.grouped.open' | t }}</button>
+      <span class="result">@if (last()) { {{ 'command-palette.demos.grouped.ran' | t: { label: last() } }} }</span>
+      <tng-command-palette [(open)]="open" [commands]="commands" shortcut="mod+j" (run)="last.set($event.label)" />
     </web-demo>
 
-    <web-demo title="Recent commands and another shortcut" [code]="recentCode" [ts]="recentTs">
-      <button tng-button variant="outline" (click)="openRecent.set(true)">Open (Ctrl+Shift+P)</button>
-      <span class="result">Recent: {{ recent().join(', ') || 'none yet' }}</span>
+    <web-demo [title]="'command-palette.demos.recent.title' | t" [code]="recentCode" [ts]="recentTs">
+      <button tng-button variant="outline" (click)="openRecent.set(true)">{{ 'command-palette.demos.recent.open' | t }}</button>
+      <span class="result">{{ 'command-palette.demos.recent.recent' | t: { list: recent().join(', ') || ('command-palette.demos.recent.none' | t) } }}</span>
       <tng-command-palette
         [(open)]="openRecent"
         [(recent)]="recent"
         [maxRecent]="3"
         shortcut="mod+shift+p"
         [commands]="commands"
-        placeholder="Search commands…"
-        recentLabel="Recently used"
+        [placeholder]="'command-palette.demos.recent.placeholder' | t"
+        [recentLabel]="'command-palette.demos.recent.recentLabel' | t"
       />
     </web-demo>
 
-    <web-demo title="No global shortcut (button only), empty state" [code]="plainCode" [ts]="plainTs">
-      <button tng-button variant="outline" (click)="openPlain.set(true)">Open with no shortcut</button>
-      <tng-command-palette [(open)]="openPlain" [commands]="few" shortcut="" emptyText="Nothing here. Try another word." />
+    <web-demo [title]="'command-palette.demos.plain.title' | t" [code]="plainCode" [ts]="plainTs">
+      <button tng-button variant="outline" (click)="openPlain.set(true)">{{ 'command-palette.demos.plain.open' | t }}</button>
+      <tng-command-palette [(open)]="openPlain" [commands]="few" shortcut="" [emptyText]="'command-palette.demos.plain.emptyText' | t" />
     </web-demo>
 
-    <h2>How matching works</h2>
+    <h2>{{ 'command-palette.matching.title' | t }}</h2>
     <ul>
-      <li>Results are ranked: the start of the label first, then the start of a word, then anywhere in the label, then keywords, then the group, then letters in order (so <code>tdt</code> finds "Toggle dark theme").</li>
-      <li>Every word you type has to match. Matched letters are underlined in the label. Groups are ordered by their best match.</li>
-      <li>Disabled commands stay visible, dimmed. The keyboard skips them and Enter cannot run them.</li>
+      <li [tHtml]="'command-palette.matching.ranking'"></li>
+      <li>{{ 'command-palette.matching.words' | t }}</li>
+      <li>{{ 'command-palette.matching.disabled' | t }}</li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'command-palette.a11y.title' | t }}</h2>
     <ul>
-      <li>The search box is a <code>combobox</code> that controls a <code>listbox</code>; the highlighted row is announced through <code>aria-activedescendant</code>, and the number of results is announced in a polite live region.</li>
-      <li><kbd>↑</kbd> <kbd>↓</kbd> move (wrapping), <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last, <kbd>Enter</kbd> runs, <kbd>Esc</kbd> closes. Typing always goes to the search box. Tab stays inside the palette.</li>
-      <li>The page behind cannot scroll while it is open, and focus returns to whatever had it before.</li>
-      <li>All visible text (<code>placeholder</code>, <code>emptyText</code>, <code>recentLabel</code>, <code>resultsText</code>, <code>label</code>) is an input so you can translate it.</li>
+      <li [tHtml]="'command-palette.a11y.combobox'"></li>
+      <li [tHtml]="'command-palette.a11y.keys'"></li>
+      <li>{{ 'command-palette.a11y.scroll' | t }}</li>
+      <li [tHtml]="'command-palette.a11y.texts'"></li>
     </ul>
   `,
   styles: `

@@ -1,0 +1,67 @@
+{
+  "title": "File manager",
+  "lead": "A file explorer driven entirely by your data: folder tree, breadcrumb, toolbar, list or grid, inline rename, drag to move, cut and paste, context menu, upload and a preview drawer. It keeps nothing itself: you bind a flat <code>items</code> array and listen to what the user did.",
+  "confirm": "Delete asks for confirmation through <code>TngConfirm</code>, so place one <code>&lt;tng-confirm-dialog /&gt;</code> in your app (this page has one).",
+  "log": {
+    "opened": "Opened {{name}}",
+    "deleted": "Deleted {{count}} item(s)",
+    "download": "Download requested: {{count}} file(s)",
+    "renamed": "Renamed \"{{oldName}}\" to \"{{newName}}\"",
+    "moved": "Moved {{count}} item(s) to {{target}}",
+    "movedTop": "Moved {{count}} item(s) to the top level"
+  },
+  "demos": {
+    "basic": {
+      "title": "Basic",
+      "events": "Events",
+      "empty": "Events from the manager appear here."
+    },
+    "grid": {
+      "title": "Grid view with images"
+    },
+    "readOnly": {
+      "title": "Read only"
+    },
+    "upload": {
+      "title": "With upload",
+      "stores": "The app stores the <code>File</code> objects ({{count}} so far):"
+    },
+    "loading": {
+      "title": "Loading and other languages",
+      "stop": "Stop loading",
+      "show": "Show loading"
+    }
+  },
+  "data": {
+    "heading": "The data",
+    "intro": "<code>items</code> is a flat array. Each entry has an <code>id</code>, a <code>name</code>, a <code>type</code> of <code>'file'</code> or <code>'folder'</code>, a <code>parentId</code> (<code>null</code> at the top level) and optionally <code>size</code> in bytes, <code>modified</code>, <code>mime</code> and <code>url</code>. The icon comes from the MIME type or, without one, the extension. The <code>url</code> feeds the image and text preview and the download; only http, https, relative and blob addresses are used. The component writes every change (new folder, rename, delete, move, upload) back to <code>items</code> as a new array and also emits an event so you can call your backend. Bind <code>path</code> to remember the open folder.",
+    "upload": "Uploaded files become items with an object URL, so they can be previewed straight away; the <code>upload</code> event carries the <code>File</code> objects and the created items so you can send them to your server and replace the URL."
+  },
+  "moving": {
+    "heading": "Moving items",
+    "text": "Drag one or several items onto a folder in the list, the tree or the breadcrumb. Without a mouse use <kbd>Ctrl</kbd>+<kbd>X</kbd>, open the target folder and press <kbd>Ctrl</kbd>+<kbd>V</kbd>, or choose <em>Move to…</em> from the context menu. A folder cannot be moved into itself or one of its own subfolders, and a move that would create a duplicate name is refused with a message. On a touch screen press and hold an item: lifting without moving opens the context menu, moving drags it."
+  },
+  "keyboard": {
+    "heading": "Keyboard",
+    "key": "Key",
+    "action": "Action",
+    "arrows": "Move through the items (in the grid, left and right too); <kbd>Shift</kbd> extends the selection, <kbd>Ctrl</kbd> moves without selecting.",
+    "space": "Toggle the focused item.",
+    "selectAll": "Select everything in the folder.",
+    "enter": "Open the folder or file.",
+    "parent": "Go to the parent folder.",
+    "rename": "Rename inline (<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels).",
+    "delete": "Delete after a confirmation.",
+    "cutPaste": "Cut and paste into the open folder.",
+    "menu": "Open the context menu.",
+    "escape": "Cancel a drag, clear the cut items, then the selection."
+  },
+  "accessibility": {
+    "heading": "Accessibility",
+    "text": "The content is a multiselectable <code>listbox</code> whose focus stays on the list: the active item is announced through <code>aria-activedescendant</code>, and every option has an accessible name with its kind, size and date. The folder tree is a <code>tree</code> with levels, expanded state and roving focus; the toolbar, breadcrumb (<code>aria-current=\"location\"</code>) and view toggle (<code>aria-pressed</code>) are labelled. Renaming, creating, moving, deleting and uploading are announced in a polite live region, and a refused move is shown in a message bar as well. Focus returns to the list after the preview, the move dialog and the delete confirmation close."
+  },
+  "size": {
+    "heading": "Size and small screens",
+    "text": "Give the component a height with the <code>--tng-fm-height</code> custom property (default <code>34rem</code>); the content scrolls inside it. When the component itself is 640px wide or narrower the folder tree moves into a drawer opened from the toolbar, the toolbar shows icons only and the list keeps just the name and size."
+  }
+}

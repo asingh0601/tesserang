@@ -1,0 +1,21 @@
+{
+  "title": "Checkbox, radio and switch",
+  "lead": "Choice controls that work with ngModel and reactive forms.",
+  "value": "Value: {{value}}",
+  "none": "none",
+  "bool": {
+    "title": "Checkbox, boolean",
+    "agree": "I agree"
+  },
+  "group": {
+    "title": "Checkbox group"
+  },
+  "radio": {
+    "title": "Radio button"
+  },
+  "switch": {
+    "title": "Toggle switch",
+    "notifications": "Notifications",
+    "disabled": "Disabled"
+  }
+}

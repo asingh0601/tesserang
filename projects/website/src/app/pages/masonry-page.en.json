@@ -1,0 +1,34 @@
+{
+  "title": "Masonry",
+  "lead": "<code>tng-masonry</code> packs items of different heights into columns without gaps: each direct child goes into the shortest column, in DOM order. Heights are measured with a <code>ResizeObserver</code>, so text that wraps and images that finish loading move their neighbours without any code from you. Before the script runs, and on the server, the items simply stack in one column.",
+  "columns": {
+    "heading": "Columns and gap",
+    "fixed": {
+      "title": "Fixed number of columns",
+      "column": "{{n}} column",
+      "columns": "{{n}} columns",
+      "add": "Add 3 notes"
+    },
+    "responsive": {
+      "title": "Responsive with a breakpoint map",
+      "result": "One column below 480px, two from 480px, three from 800px, measured on this container, not on the screen."
+    }
+  },
+  "images": {
+    "heading": "Images that load later",
+    "intro": "The pictures below have no width or height attributes, so each tile only gets its height when its image has loaded. The layout follows by itself; no tile jumps over another one.",
+    "demo": "Images without dimensions"
+  },
+  "order": {
+    "heading": "Reading order and the keyboard",
+    "text": "The items are placed by position (<code>transform</code>), not moved in the DOM. The Tab key and screen readers therefore follow the order of your markup, while the eye reads down each column. For a list of cards with links this means that Tab can jump from the top of one column to the second row of another. Keep it usable: put the items in a meaningful order in your data (newest first, most relevant first), keep only one focusable control per card, and when the order matters (a ranking, steps) use a list or a grid instead of masonry."
+  },
+  "notes": {
+    "heading": "Notes",
+    "absolute": "Children are positioned absolutely once the layout has run: give items no margins (use <code>gap</code>) and let them fill the column width; the component sets it.",
+    "columns": "<code>columns</code> accepts a number or a map of minimum container width to column count. The container width is what counts, so the same component works in a sidebar and in a full page.",
+    "resizes": "Many resizes in one frame cost one pass: the widths are written, every height is read in one go, then every position is written. Nothing is read between writes.",
+    "server": "The server renders one column (a flex column with <code>gap</code>), so there is no layout code on the server and no hydration mismatch; the columns appear after the first render in the browser.",
+    "mutations": "Items added or removed later are picked up by a mutation observer. No animation is used, so <code>prefers-reduced-motion</code> needs nothing special."
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "title": "Comment editor and reactions",
+  "lead": "<code>tng-comment-editor</code> is a compose box for comments: it grows with the text, suggests people after the at sign, takes attachments (paste, drop or pick), formats with Markdown shortcuts and a safe preview, and sends with Ctrl or Cmd with Enter. <code>tng-reactions</code> is the emoji bar for a message.",
+  "none": "none",
+  "editor": {
+    "heading": "Comment editor",
+    "basic": {
+      "title": "Mentions, attachments, preview and draft",
+      "sent": "Sent:",
+      "counts": "{{mentions}} mention(s) ({{names}}) · {{files}} file(s)"
+    },
+    "thread": {
+      "title": "Under a comment thread",
+      "ariaLabel": "Add a comment",
+      "placeholder": "Reply to the team... Type at to mention"
+    },
+    "edit": {
+      "title": "Edit an existing comment",
+      "button": "Edit comment"
+    },
+    "async": {
+      "title": "Async send with an error",
+      "fail": "Make the server fail",
+      "status": "Sent so far: {{count}}. On a failure the text stays and an error shows; while sending the box is busy."
+    }
+  },
+  "reactions": {
+    "heading": "Reactions",
+    "toggle": {
+      "title": "Toggle, picker and who reacted",
+      "fail": "Make the server fail (changes are undone)",
+      "status": "Last change: {{change}}. At most 6 different emojis.",
+      "added": "{{emoji}} added",
+      "removed": "{{emoji}} removed"
+    },
+    "readOnly": {
+      "title": "Read only"
+    }
+  },
+  "notes": {
+    "heading": "Notes",
+    "markdown": "The text keeps Markdown syntax as typed; the preview is built from a parsed tree (no HTML, links and images pass a protocol allowlist). Store the text and render it with your own safe renderer.",
+    "submit": "<code>submit</code> gives <code>{ text, mentions, files }</code>. Mentions carry your own suggestion object, so you can read its id. Files are the real <code>File</code> objects: upload them yourself.",
+    "handler": "With <code>submitHandler</code> the editor waits for your promise, clears on success and keeps the text on failure. Without it, it emits <code>submit</code> and clears (turn off with <code>clearOnSubmit</code>).",
+    "draft": "<code>draftKey</code> keeps unsent text in localStorage (with a memory copy when storage is blocked) and restores it. Sending or cancelling removes it.",
+    "thread": "The thread has no reply slot of its own: set it to <code>readonly</code> and put the editor below, or inside your own reply row, and add the comment you get from <code>submit</code>.",
+    "reactions": "Reactions: <code>reactHandler</code> receives the emoji and whether it was added. The bar updates at once and restores that emoji if the handler throws; a chip is busy while its save runs."
+  },
+  "accessibility": {
+    "heading": "Accessibility and keyboard",
+    "combobox": "The text box is a labelled combobox (mentions); the toolbar is a labelled toolbar; the preview toggle has <code>aria-pressed</code>.",
+    "keys": "Ctrl or Cmd with Enter sends, Escape cancels (it first closes an open suggestion list), Ctrl or Cmd with B, I and E format.",
+    "live": "Character limit, draft restore, sending and file errors are announced through live regions; file errors use <code>role=\"alert\"</code>.",
+    "chips": "Reaction chips are toggle buttons with <code>aria-pressed</code> and a full name (\"thumbs up, 3, including you\"). The picker is a grid: arrow keys, Home and End move, Enter or Space picks, Escape closes and focus returns to the add button.",
+    "texts": "Every text, including the live messages and file errors, is an input."
+  }
+}

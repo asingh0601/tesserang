@@ -1,0 +1,35 @@
+{
+  "title": "Installation",
+  "lead": "Add Tesserang to an Angular 20, 21 or 22 app with one command, or by hand in three steps.",
+  "ngAdd": {
+    "heading": "With ng add",
+    "text": "The schematic installs the package, adds the stylesheet to <code>angular.json</code> and registers <code>provideTesserang()</code> in your app config. Running it twice changes nothing.",
+    "optionsIntro": "Pass the options on the command line to skip the questions:",
+    "writes": "What it writes into your app config:"
+  },
+  "options": {
+    "option": "Option",
+    "whatItDoes": "What it does",
+    "project": "The application to set up (default: the first application in the workspace).",
+    "brand": "A hex colour such as <code>#7c3aed</code>, or <code>ocean</code>, <code>navy</code>, <code>slate</code>, <code>teal</code>, <code>forest</code>, <code>claret</code>.",
+    "mode": "Colour mode until the visitor chooses: <code>system</code> (default), <code>light</code> or <code>dark</code>.",
+    "i18n": "Sets up the built-in translation layer with English.",
+    "font": "Installs <code>@fontsource-variable/inter</code> and uses it as the UI font.",
+    "icons": "Installs the separate <code>tesserang-icons</code> package (the optional TesseraNG icon pack, about 160 icons) and registers it with <code>provideTesseraIcons()</code>."
+  },
+  "manual": {
+    "heading": "By hand",
+    "styles": "Add the stylesheet (design tokens and the styles directive-based controls need) to <code>styles</code> in <code>angular.json</code>:",
+    "optional": "<code>provideTesserang()</code> is optional; without it the library works with the stylesheet defaults."
+  },
+  "provider": {
+    "heading": "provideTesserang options",
+    "text": "The same options the schematic writes. A colour mode or brand colour that a visitor saved (with the colour mode switch or the theme changer) always wins over the configured default."
+  },
+  "tokens": {
+    "heading": "Export the design tokens",
+    "before": "The",
+    "link": "theme designer",
+    "after": "exports the tokens as W3C Design Tokens JSON, Tokens Studio / Figma Variables JSON, CSS custom properties, SCSS variables or a Tailwind theme extension, for light and dark mode, with a copy and a download button. The same exporter is available in code and from the command line:"
+  }
+}

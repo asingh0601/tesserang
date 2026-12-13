@@ -1,0 +1,1 @@
+{"inputs":{"items":"Entri menu, masing-masing dengan daftar item bersarang opsional.","multiple":"Izinkan beberapa cabang terbuka pada tingkat yang sama. Default true.","ariaLabel":"Nama aksesibel menu."},"models":{"expanded":"Item yang terbuka."},"outputs":{"itemSelected":"Sebuah item daun dipilih."}}

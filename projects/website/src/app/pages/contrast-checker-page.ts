@@ -1,6 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TngContrastChecker, TngContrastResult, tngContrastLevels, tngContrastRatio, tngFormatContrast, tngSuggestPassing } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './contrast-checker-page.en.json';
+
+registerEn('contrast-checker', en);
 
 interface Pair {
   name: string;
@@ -9,60 +13,57 @@ interface Pair {
   ratio: string;
   aa: boolean;
   aaa: boolean;
-  fix: string;
+  fix: string | null;
+  fixKey: string;
 }
 
 @Component({
-  imports: [TngContrastChecker, DemoBlock],
+  imports: [TngContrastChecker, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Contrast checker</h1>
-    <p class="lead">
-      Type or pick a text colour and a background colour and see the WCAG 2.x contrast ratio at once, with AA and AAA results for normal text,
-      large text and user interface components, a live preview and the closest colours that would pass. Colours can be hex, <code>rgb()</code>,
-      <code>hsl()</code> or CSS names.
-    </p>
+    <h1>{{ 'contrast-checker.title' | t }}</h1>
+    <p class="lead" [tHtml]="'contrast-checker.lead'"></p>
 
-    <web-demo title="Checker with suggestions" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'contrast-checker.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-contrast-checker [(foreground)]="fg" [(background)]="bg" (changed)="seen.set($event)" />
-      <p class="muted">Reported by <code>(changed)</code>: ratio {{ ratioText() }}, AA {{ seen()?.levels?.aaNormal ? 'pass' : seen() ? 'fail' : '-' }}.</p>
+      <p class="muted" [tHtml]="'contrast-checker.demos.basic.reported'" [tHtmlParams]="{ ratio: ratioText(), aa: aaText() }"></p>
     </web-demo>
 
-    <web-demo title="Transparent colours are laid on a backdrop" [code]="alphaCode">
+    <web-demo [title]="'contrast-checker.demos.alpha.title' | t" [code]="alphaCode">
       <tng-contrast-checker foreground="rgba(15, 23, 42, 0.55)" background="rgb(14 165 233 / 20%)" backdrop="#0f172a" />
     </web-demo>
 
-    <web-demo title="Aim for AAA and translate the texts" [code]="labelsCode" [ts]="labelsTs">
+    <web-demo [title]="'contrast-checker.demos.labels.title' | t" [code]="labelsCode" [ts]="labelsTs">
       <tng-contrast-checker foreground="#6b7a90" background="#eef2f7" suggestLevel="aaa" [labels]="es" />
     </web-demo>
 
-    <web-demo title="The pure functions" [code]="fnCode" [ts]="fnTs">
+    <web-demo [title]="'contrast-checker.demos.functions.title' | t" [code]="fnCode" [ts]="fnTs">
       <table class="pairs">
-        <caption class="sr">Contrast of sample colour pairs, computed with tngContrastRatio and tngSuggestPassing</caption>
+        <caption class="sr">{{ 'contrast-checker.demos.functions.caption' | t }}</caption>
         <thead>
-          <tr><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">AA</th><th scope="col">AAA</th><th scope="col">Closest passing text colour</th></tr>
+          <tr><th scope="col">{{ 'contrast-checker.demos.functions.pair' | t }}</th><th scope="col">{{ 'contrast-checker.demos.functions.ratio' | t }}</th><th scope="col">{{ 'contrast-checker.demos.functions.aa' | t }}</th><th scope="col">{{ 'contrast-checker.demos.functions.aaa' | t }}</th><th scope="col">{{ 'contrast-checker.demos.functions.closest' | t }}</th></tr>
         </thead>
         <tbody>
           @for (p of pairs; track p.name) {
             <tr>
-              <th scope="row"><span class="chip" [style.color]="p.fg" [style.background]="p.bg">Aa</span> {{ p.name }}</th>
+              <th scope="row"><span class="chip" [style.color]="p.fg" [style.background]="p.bg">Aa</span> {{ p.name | t }}</th>
               <td>{{ p.ratio }}:1</td>
-              <td>{{ p.aa ? 'Pass' : 'Fail' }}</td>
-              <td>{{ p.aaa ? 'Pass' : 'Fail' }}</td>
-              <td>{{ p.fix }}</td>
+              <td>{{ (p.aa ? 'contrast-checker.demos.functions.passes' : 'contrast-checker.demos.functions.fails') | t }}</td>
+              <td>{{ (p.aaa ? 'contrast-checker.demos.functions.passes' : 'contrast-checker.demos.functions.fails') | t }}</td>
+              <td>{{ p.fix ?? (p.fixKey | t) }}</td>
             </tr>
           }
         </tbody>
       </table>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'contrast-checker.accessibility.heading' | t }}</h2>
     <ul>
-      <li>Every field has a visible label. A value that is not a colour sets <code>aria-invalid</code>, shows a message tied to the field with <code>aria-describedby</code>, and the results show a dash instead of a wrong number.</li>
-      <li>Results are a real table with row and column headers. Pass and fail are shown as words and icons, never by colour alone. The ratio and the verdict sit in a polite live region.</li>
-      <li>The ratio is cut, not rounded, to two decimals (4.499 shows as 4.49), so a pair never looks like it passes when it does not. A pass needs 4.5 for normal text AA, 7 for AAA, 3 for large text AA and for user interface components, 4.5 for large text AAA.</li>
-      <li>A suggestion keeps hue and saturation and moves only the lightness, in steps of a quarter point, to the nearest value that passes after rounding to 8-bit colour. Text colour and background are both tried, darker and lighter. Pressing a suggestion applies it.</li>
-      <li>A colour with alpha is composited: the background over the backdrop, then the text over that. The backdrop field appears when a colour is transparent.</li>
-      <li>The swap button, the native colour pickers and the suggestions are all buttons or inputs reachable with <kbd>Tab</kbd>. At phone width the fields stack and the swap button turns.</li>
+      <li [tHtml]="'contrast-checker.accessibility.labels'"></li>
+      <li>{{ 'contrast-checker.accessibility.table' | t }}</li>
+      <li>{{ 'contrast-checker.accessibility.ratio' | t }}</li>
+      <li>{{ 'contrast-checker.accessibility.suggestion' | t }}</li>
+      <li>{{ 'contrast-checker.accessibility.alpha' | t }}</li>
+      <li [tHtml]="'contrast-checker.accessibility.buttons'"></li>
     </ul>
   `,
   styles: `
@@ -77,16 +78,21 @@ interface Pair {
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     @media (max-width: 40rem) { .pairs { display: block; overflow-x: auto; } }
     ul { padding-left: 1.25rem; line-height: 1.6; }
-    kbd { padding: 0 0.35rem; border: 1px solid var(--tng-border-strong); border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; }
+    :host ::ng-deep kbd { padding: 0 0.35rem; border: 1px solid var(--tng-border-strong); border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; }
   `,
 })
 export class ContrastCheckerPage {
   protected readonly fg = signal('#8a94a6');
   protected readonly bg = signal('#ffffff');
   protected readonly seen = signal<TngContrastResult | null>(null);
+  private readonly site = inject(SiteI18n);
   protected ratioText(): string {
     const s = this.seen();
     return s ? tngFormatContrast(s.ratio) + ':1' : '-';
+  }
+  protected aaText(): string {
+    const s = this.seen();
+    return s?.levels?.aaNormal ? this.site.t('contrast-checker.pass') : s ? this.site.t('contrast-checker.fail') : '-';
   }
 
   protected readonly es = {
@@ -116,16 +122,17 @@ export class ContrastCheckerPage {
   };
 
   protected readonly pairs: Pair[] = [
-    ['Body text', '#1f2937', '#ffffff'],
-    ['Placeholder grey', '#9ca3af', '#ffffff'],
-    ['Brand blue on white', '#0369a1', '#ffffff'],
-    ['White on amber', '#ffffff', '#f59e0b'],
-    ['Link on dark', '#7dd3fc', '#0f172a'],
+    ['contrast-checker.pairs.bodyText', '#1f2937', '#ffffff'],
+    ['contrast-checker.pairs.placeholderGrey', '#9ca3af', '#ffffff'],
+    ['contrast-checker.pairs.brandBlue', '#0369a1', '#ffffff'],
+    ['contrast-checker.pairs.whiteOnAmber', '#ffffff', '#f59e0b'],
+    ['contrast-checker.pairs.linkOnDark', '#7dd3fc', '#0f172a'],
   ].map(([name, fg, bg]) => {
     const ratio = tngContrastRatio(fg, bg);
     const levels = tngContrastLevels(ratio);
-    const fix = levels.aaNormal ? 'Already passes' : (tngSuggestPassing(fg, bg)[0]?.color ?? 'None');
-    return { name, fg, bg, ratio: tngFormatContrast(ratio), aa: levels.aaNormal, aaa: levels.aaaNormal, fix };
+    const fix = levels.aaNormal ? null : (tngSuggestPassing(fg, bg)[0]?.color ?? null);
+    const fixKey = levels.aaNormal ? 'contrast-checker.demos.functions.alreadyPasses' : 'contrast-checker.demos.functions.none';
+    return { name, fg, bg, ratio: tngFormatContrast(ratio), aa: levels.aaNormal, aaa: levels.aaaNormal, fix, fixKey };
   });
 
   protected readonly basicCode = `<tng-contrast-checker [(foreground)]="fg" [(background)]="bg" (changed)="seen.set($event)" />`;

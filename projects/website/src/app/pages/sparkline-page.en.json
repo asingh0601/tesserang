@@ -1,0 +1,47 @@
+{
+  "title": "Sparkline and gauge",
+  "lead": "Tiny trend charts and dial gauges drawn as plain SVG. Both read as one image or one meter to assistive technology, with an automatic text description, and neither needs a chart library.",
+  "none": "none",
+  "sparkline": {
+    "heading": "Sparkline",
+    "types": "Line, area, bar and win/loss",
+    "tone": "Tone, smooth curve and markers",
+    "table": "In a table cell",
+    "tooltip": "Tooltip and keyboard",
+    "edge": "Empty, single, gaps and constant data"
+  },
+  "captions": {
+    "toneRising": "tone=\"auto\", rising",
+    "toneFalling": "tone=\"auto\", falling",
+    "customStroke": "custom stroke, bar with showLast",
+    "empty": "empty",
+    "single": "single value",
+    "gaps": "gaps (NaN, null)",
+    "constant": "constant",
+    "fixedWidth": "fixed width 80",
+    "minMax": "min 0, max 100"
+  },
+  "cols": {
+    "metric": "Metric",
+    "now": "Now",
+    "last12": "Last 12 weeks"
+  },
+  "tooltipDemo": {
+    "hint": "Hover the chart, or tab to it and use the arrow keys, Home, End and Escape.",
+    "activeIndex": "Active index:"
+  },
+  "gauge": {
+    "heading": "Gauge",
+    "arc": "Arc, circle and meter",
+    "ticks": "Ticks, custom range and format",
+    "value": "Value",
+    "valueLabel": "Gauge value"
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "sparkline": "A sparkline is <code>role=\"img\"</code> with an automatic summary such as \"Trend of 12 values, from 4 to 19, up 375%\". Set <code>label</code> to replace it or <code>describe</code> to translate it.",
+    "interactive": "With <code>interactive</code> the chart becomes a focusable group: arrow keys move between points, Home and End jump, Escape clears, and each value is announced through a polite live region.",
+    "colour": "Colour is never the only signal: the tooltip and the summary give the numbers, and a gauge always prints its value.",
+    "gauge": "A gauge is <code>role=\"meter\"</code> with <code>aria-valuenow</code>, <code>aria-valuemin</code>, <code>aria-valuemax</code> and <code>aria-valuetext</code>. The fill animation is skipped when the user prefers reduced motion."
+  }
+}

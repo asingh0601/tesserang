@@ -1,0 +1,1 @@
+{"inputs":{"key":"步骤的唯一标识符。","label":"标题栏中以及面板上方显示的标题。","description":"标签下方的第二行文字。","optional":"可选步骤可以保持无效状态，不会阻止继续前进。","valid":"步骤是否有效：布尔值、返回布尔值的函数，或 Angular 的 FormGroup 或 FormControl。"}}

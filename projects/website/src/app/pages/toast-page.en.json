@@ -1,0 +1,16 @@
+{
+  "title": "Toast",
+  "lead": "Short messages that stack in a corner and disappear on their own. Hovering or focusing a toast pauses its timer. Error and warning toasts are announced as alerts, the rest politely.",
+  "severities": {
+    "title": "Severities",
+    "info": "Info",
+    "success": "Success",
+    "warn": "Warn",
+    "error": "Error",
+    "sticky": "Sticky",
+    "clearAll": "Clear all"
+  },
+  "position": {
+    "title": "Position"
+  }
+}

@@ -1,0 +1,1 @@
+{"inputs":{"inputId":"L'id appliqué au champ interne afin qu'un libellé externe puisse le référencer.","ariaLabel":"Nom accessible annoncé par les lecteurs d'écran.","disabled":"Désactive le contrôle et bloque l'interaction de l'utilisateur."},"outputs":{"changed":"Émet le nouvel état lorsque l'utilisateur actionne l'interrupteur."}}

@@ -1,0 +1,1 @@
+{"inputs":{"items":"顶级菜单条目，每个条目可带一个可选的子菜单。","ariaLabel":"菜单栏的无障碍名称。","toggleLabel":"窄屏幕上显示的切换按钮的标签。"},"outputs":{"itemSelected":"选中了一个叶子项。"}}

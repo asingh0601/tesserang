@@ -1,0 +1,1 @@
+{"inputs":{"threshold":"Distance de défilement en px avant l'apparition du bouton.","behavior":"Animation de défilement utilisée pour remonter en haut : smooth (par défaut) ou auto.","position":"Côté de l'écran où se place le bouton : start ou end (par défaut).","ariaLabel":"Libellé accessible du bouton."}}

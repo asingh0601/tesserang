@@ -1,15 +1,19 @@
 import { Component } from '@angular/core';
 import { TngBadge, TngButton, TngDivider } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './badge-page.en.json';
+
+registerEn('badge', en);
 
 @Component({
-  imports: [TngBadge, TngButton, TngDivider, DemoBlock],
+  imports: [TngBadge, TngButton, TngDivider, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Badge and divider</h1>
-    <p class="lead">A count or status mark, and a line between content.</p>
+    <h1>{{ 'badge.title' | t }}</h1>
+    <p class="lead">{{ 'badge.lead' | t }}</p>
 
-    <h2>Badge</h2>
-    <web-demo title="Severities and sizes" [code]="severityCode">
+    <h2>{{ 'badge.badge.heading' | t }}</h2>
+    <web-demo [title]="'badge.badge.severities' | t" [code]="severityCode">
       <tng-badge value="2" />
       <tng-badge value="8" severity="neutral" />
       <tng-badge value="12" severity="success" />
@@ -20,32 +24,32 @@ import { DemoBlock } from '../shared/demo-block';
       <tng-badge [dot]="true" severity="success" />
     </web-demo>
 
-    <web-demo title="Overlay on a button" [code]="overlayCode">
+    <web-demo [title]="'badge.badge.overlay' | t" [code]="overlayCode">
       <span class="anchor">
         <button tng-button variant="outline">Inbox</button>
         <tng-badge value="4" severity="danger" [overlay]="true" size="small" />
       </span>
     </web-demo>
 
-    <h2>Divider</h2>
-    <web-demo title="Horizontal" [code]="dividerCode">
+    <h2>{{ 'badge.divider.heading' | t }}</h2>
+    <web-demo [title]="'badge.divider.horizontal' | t" [code]="dividerCode">
       <div class="col">
-        <p>Above</p>
+        <p>{{ 'badge.divider.above' | t }}</p>
         <tng-divider />
         <tng-divider>OR</tng-divider>
         <tng-divider align="start" type="dashed">Start</tng-divider>
         <tng-divider align="end" type="dotted">End</tng-divider>
-        <p>Below</p>
+        <p>{{ 'badge.divider.below' | t }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Vertical" [code]="vertCode">
+    <web-demo [title]="'badge.divider.vertical' | t" [code]="vertCode">
       <div class="row">
-        <span>One</span>
+        <span>{{ 'badge.divider.one' | t }}</span>
         <tng-divider layout="vertical" />
-        <span>Two</span>
+        <span>{{ 'badge.divider.two' | t }}</span>
         <tng-divider layout="vertical">or</tng-divider>
-        <span>Three</span>
+        <span>{{ 'badge.divider.three' | t }}</span>
       </div>
     </web-demo>
 

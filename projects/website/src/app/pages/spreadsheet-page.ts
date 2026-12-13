@@ -1,6 +1,10 @@
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { TngSheetCellEdit, TngSheetSelection, TngSheetStyle, TngSheetValue, TngSpreadsheet, tngCellAddress, tngEvaluateSheet, tngIsSheetError, tngParseFormula, tngParseTsv, tngToTsv } from 'tesserang/data';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteI18n, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './spreadsheet-page.en.json';
+
+registerEn('spreadsheet', en);
 
 const MONTHS = ['Jan', 'Feb', 'Mar'];
 
@@ -54,15 +58,12 @@ function bigSheet(): TngSheetValue[][] {
 }
 
 @Component({
-  imports: [TngSpreadsheet, DemoBlock],
+  imports: [TngSpreadsheet, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Spreadsheet</h1>
-    <p class="lead">
-      An editable grid with a formula engine of its own. Cells hold raw values (text that starts with <code>=</code> is a formula), the grid keeps
-      10,000 rows by 50 columns smooth by rendering only what is on screen, and everything works from the keyboard, the mouse and touch.
-    </p>
+    <h1>{{ 'spreadsheet.title' | t }}</h1>
+    <p class="lead" [tHtml]="'spreadsheet.lead'"></p>
 
-    <web-demo title="A budget with formulas" [code]="budgetCode" [ts]="budgetTs">
+    <web-demo [title]="'spreadsheet.budget.title' | t" [code]="budgetCode" [ts]="budgetTs">
       <div class="stack">
         <tng-spreadsheet
           [(data)]="budgetData"
@@ -79,76 +80,72 @@ function bigSheet(): TngSheetValue[][] {
           (cellEdit)="lastEdit.set($event)"
         />
         <p class="muted">
-          Selection: <code>{{ selection()?.rangeAddress ?? 'A1' }}</code>
-          · Last edit: <code>{{ editText() }}</code>
+          {{ 'spreadsheet.budget.selection' | t }} <code>{{ selection()?.rangeAddress ?? 'A1' }}</code>
+          · {{ 'spreadsheet.budget.lastEdit' | t }} <code>{{ editText() }}</code>
         </p>
-        <p class="muted">
-          Try it: change Rent in <code>B5</code> and watch totals, shares and the status row follow. Select <code>E2</code>, drag the square at its
-          corner down and the formula adjusts. Click a column header to select the column, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
-        </p>
+        <p class="muted" [tHtml]="'spreadsheet.budget.tryIt'"></p>
       </div>
     </web-demo>
 
-    <web-demo title="10,000 rows by 50 columns" [code]="bigCode" [ts]="bigTs">
+    <web-demo [title]="'spreadsheet.big.title' | t" [code]="bigCode" [ts]="bigTs">
       <div class="stack">
         <tng-spreadsheet [(data)]="big" [rows]="10001" [columnCount]="50" [frozenRows]="2" [frozenColumns]="1" height="24rem" ariaLabel="Ten thousand rows" />
         <p class="muted">
-          Row 1 holds <code>SUM</code> formulas over 10,000 rows, column D is <code>=B*C</code> on every row. Cells in the page right now:
-          <code>{{ domCells() }}</code> of 500,000.
-          <button type="button" class="mini" (click)="countCells()">Count</button>
-          <button type="button" class="mini" (click)="bump()">Set B3 from code</button>
+          <span [tHtml]="'spreadsheet.big.intro'" [tHtmlParams]="{ count: domCells() }"></span>
+          <button type="button" class="mini" (click)="countCells()">{{ 'spreadsheet.big.count' | t }}</button>
+          <button type="button" class="mini" (click)="bump()">{{ 'spreadsheet.big.bump' | t }}</button>
         </p>
       </div>
     </web-demo>
 
-    <web-demo title="Styles, number formats and column widths" [code]="styleCode" [ts]="styleTs">
+    <web-demo [title]="'spreadsheet.styles.title' | t" [code]="styleCode" [ts]="styleTs">
       <div class="stack">
         <tng-spreadsheet [(data)]="fmtData" [(styles)]="fmtStyles" [(columnWidths)]="widths" [toolbar]="true" [rows]="9" [columnCount]="5" height="16rem" locale="en-US" currency="EUR" ariaLabel="Formats" />
-        <p class="muted">Column widths: <code>{{ widths().join(', ') || 'defaults' }}</code>. Drag the edge of a header to resize; the model is two way.</p>
+        <p class="muted">{{ 'spreadsheet.styles.widths' | t }} <code>{{ widths().join(', ') || ('spreadsheet.styles.defaults' | t) }}</code>. {{ 'spreadsheet.styles.resize' | t }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Read only" [code]="readCode" [ts]="readTs">
+    <web-demo [title]="'spreadsheet.readOnly.title' | t" [code]="readCode" [ts]="readTs">
       <div class="stack">
         <tng-spreadsheet [data]="readData" [readOnly]="true" [rows]="8" [columnCount]="4" height="14rem" ariaLabel="Read only sheet" />
-        <p class="muted">You can select and copy. Typing, <kbd>Delete</kbd>, paste, the fill handle and undo are off.</p>
+        <p class="muted" [tHtml]="'spreadsheet.readOnly.note'"></p>
       </div>
     </web-demo>
 
-    <web-demo title="The helpers work without the component" [code]="helperCode" [ts]="helperTs">
+    <web-demo [title]="'spreadsheet.helpers.title' | t" [code]="helperCode" [ts]="helperTs">
       <div class="stack">
         <pre class="out">{{ helperOut }}</pre>
       </div>
     </web-demo>
 
-    <h2>Formulas</h2>
+    <h2>{{ 'spreadsheet.formulas.heading' | t }}</h2>
     <ul>
-      <li>Numbers, text in double quotes (<code>"say ""hi"""</code>), <code>TRUE</code> and <code>FALSE</code>, references <code>A1</code>, <code>$A$1</code>, <code>A$1</code>, ranges <code>A1:B5</code>.</li>
-      <li>Operators, tightest first: percent <code>%</code>, unary minus, <code>^</code>, <code>* /</code>, <code>+ -</code>, <code>&amp;</code>, comparisons <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>. Parentheses group. As in Excel <code>-2^2</code> is 4.</li>
-      <li>Functions: <code>SUM AVERAGE MIN MAX COUNT COUNTA ROUND ABS IF AND OR NOT CONCAT LEN UPPER LOWER TODAY NOW SQRT POWER VLOOKUP</code> plus <code>IFERROR</code>. <code>IF</code> only evaluates the branch it takes. <code>TODAY</code> and <code>NOW</code> return a date serial number (format the cell as Date) and are calculated when the formula is, not on a timer.</li>
-      <li>Errors show where they happen and travel to every formula that reads them: <code>#DIV/0!</code>, <code>#REF!</code> (outside the sheet), <code>#NAME?</code> (unknown name), <code>#VALUE!</code>, <code>#N/A</code>, <code>#NUM!</code>, <code>#ERROR!</code> (the text does not parse) and <code>#CYCLE!</code> (a formula that reads itself, directly or through a loop; everything behind it shows the same).</li>
-      <li>There is no <code>eval</code> and no <code>new Function</code>: a formula is parsed into a tree and walked. Nesting and length are capped, so hostile text cannot overflow the stack.</li>
-      <li>An edit recalculates only the formulas that depend on the edited cell, in dependency order (no recursion, so a chain of 20,000 formulas is fine).</li>
+      <li [tHtml]="'spreadsheet.formulas.syntax'"></li>
+      <li [tHtml]="'spreadsheet.formulas.operators'"></li>
+      <li [tHtml]="'spreadsheet.formulas.functions'"></li>
+      <li [tHtml]="'spreadsheet.formulas.errors'"></li>
+      <li [tHtml]="'spreadsheet.formulas.noEval'"></li>
+      <li [tHtml]="'spreadsheet.formulas.recalc'"></li>
     </ul>
 
-    <h2>Copy, paste and fill</h2>
+    <h2>{{ 'spreadsheet.copy.heading' | t }}</h2>
     <ul>
-      <li>Copy and cut write tab separated text, so a range pastes into Excel, Google Sheets or a text file. Pasting accepts what those apps put on the clipboard: tabs, CRLF or LF line ends, quoted cells with tabs, line breaks and doubled quotes, and a trailing line break. Numbers and <code>TRUE</code>/<code>FALSE</code> in pasted text become typed values; text like <code>00501</code> stays text.</li>
-      <li>Cells copied from the same sheet keep their formulas and move relative references (copy <code>=A1+B1</code> from C1 to C4 and it becomes <code>=A4+B4</code>); cut and paste moves them unchanged. One value pasted onto a bigger selection fills it.</li>
-      <li>The square at the corner of the selection fills by dragging. Two or more numbers continue as a series (<code>1, 2</code> gives <code>3, 4</code>), one number is copied, text that ends in a number counts (<code>Item 1</code> gives <code>Item 2</code>), formulas adjust, anything else repeats. It works in all four directions.</li>
-      <li>The browser's clipboard events do the work, so no permission prompt appears. The <code>copy()</code>, <code>cut()</code> and <code>paste()</code> methods use the asynchronous clipboard API when it is allowed and fall back to an internal copy otherwise.</li>
+      <li [tHtml]="'spreadsheet.copy.clipboard'"></li>
+      <li [tHtml]="'spreadsheet.copy.relative'"></li>
+      <li [tHtml]="'spreadsheet.copy.fill'"></li>
+      <li [tHtml]="'spreadsheet.copy.events'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'spreadsheet.a11y.heading' | t }}</h2>
     <ul>
-      <li>Roles <code>grid</code>, <code>row</code>, <code>columnheader</code>, <code>rowheader</code> and <code>gridcell</code> with <code>aria-rowcount</code>, <code>aria-colcount</code>, <code>aria-rowindex</code>, <code>aria-colindex</code> and <code>aria-selected</code>. Only the active cell is in the tab order; <kbd>Tab</kbd> from outside lands on it. The active cell is always rendered, even when scrolled out of view, so focus is never lost.</li>
-      <li>A polite live region announces the active cell with its value ("C1, 3") and the size of a multi cell selection.</li>
-      <li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> move, with <kbd>Shift</kbd> they extend the range, with <kbd>Ctrl</kbd> they jump to the edge of a block of data. <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Ctrl</kbd>+<kbd>Home</kbd>, <kbd>Ctrl</kbd>+<kbd>End</kbd>, <kbd>PageUp</kbd>, <kbd>PageDown</kbd>. <kbd>Ctrl</kbd>+<kbd>A</kbd> selects all.</li>
-      <li>Typing replaces the content of the cell and starts editing. <kbd>Enter</kbd> or <kbd>F2</kbd> edits the existing content. While editing, <kbd>Enter</kbd> commits and moves down, <kbd>Tab</kbd> commits and moves right (with <kbd>Shift</kbd> the other way), <kbd>Esc</kbd> cancels. When editing started by typing the arrow keys commit and move; after <kbd>F2</kbd> they move the caret. Inside a multi cell selection <kbd>Enter</kbd> and <kbd>Tab</kbd> walk through the selection. <kbd>Tab</kbd> on the first or last column leaves the grid.</li>
-      <li><kbd>Delete</kbd> or <kbd>Backspace</kbd> clears. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redoes (history is bounded by <code>maxHistory</code>). <kbd>Ctrl</kbd>+<kbd>B</kbd> and <kbd>Ctrl</kbd>+<kbd>I</kbd> toggle bold and italic.</li>
-      <li>Mouse: click, <kbd>Shift</kbd>+click to extend, <kbd>Ctrl</kbd>+click to add a range, drag to select (the grid scrolls at the edge), double click to edit, click a header to select the column or row, the corner selects all. Resizing a column is pointer only; call <code>setColumnWidth()</code> or bind <code>columnWidths</code> for another way.</li>
-      <li>Touch: the grid scrolls with a swipe in both directions with the headers kept in place; a tap selects. All texts (toolbar names, "empty", "selected") come from the <code>labels</code> input.</li>
-      <li>Frozen rows and columns, the headers and the row numbers are split into several sticky panes, so a screen reader may report a row in more than one piece.</li>
+      <li [tHtml]="'spreadsheet.a11y.roles'"></li>
+      <li [tHtml]="'spreadsheet.a11y.live'"></li>
+      <li [tHtml]="'spreadsheet.a11y.navigation'"></li>
+      <li [tHtml]="'spreadsheet.a11y.editing'"></li>
+      <li [tHtml]="'spreadsheet.a11y.clearUndo'"></li>
+      <li [tHtml]="'spreadsheet.a11y.mouse'"></li>
+      <li [tHtml]="'spreadsheet.a11y.touch'"></li>
+      <li [tHtml]="'spreadsheet.a11y.frozen'"></li>
     </ul>
   `,
   styles: `
@@ -163,6 +160,7 @@ function bigSheet(): TngSheetValue[][] {
 })
 export class SpreadsheetPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly site = inject(SiteI18n);
   private readonly initial = budget();
 
   protected readonly budgetData = signal<TngSheetValue[][]>(this.initial.data);
@@ -171,7 +169,9 @@ export class SpreadsheetPage {
   protected readonly lastEdit = signal<TngSheetCellEdit | null>(null);
   protected editText(): string {
     const e = this.lastEdit();
-    return e ? `${e.address}: ${String(e.oldValue ?? 'empty')} to ${String(e.newValue ?? 'empty')}` : 'none yet';
+    if (!e) return this.site.t('spreadsheet.budget.none');
+    const empty = this.site.t('spreadsheet.budget.empty');
+    return this.site.t('spreadsheet.budget.edit', { address: e.address, oldValue: String(e.oldValue ?? empty), newValue: String(e.newValue ?? empty) });
   }
 
   protected readonly big = signal<TngSheetValue[][]>(bigSheet());

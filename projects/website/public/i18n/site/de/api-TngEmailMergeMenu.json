@@ -1,0 +1,1 @@
+{"inputs":{"tags":"Platzhalter-Tags, die im Menü angeboten werden.","label":"Barrierefreier Name der Schaltfläche und des Menüs.","emptyLabel":"Text, der angezeigt wird, wenn es keine Tags gibt.","disabled":"Deaktiviert die Schaltfläche."},"outputs":{"picked":"Gibt den Platzhaltertext des gewählten Tags aus."}}

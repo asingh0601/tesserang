@@ -2,75 +2,76 @@ import { Component, signal, viewChild } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TngSignaturePad } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './signature-pad-page.en.json';
+
+registerEn('signature-pad', en);
 
 @Component({
-  imports: [TngSignaturePad, FormsModule, ReactiveFormsModule, DemoBlock],
+  imports: [TngSignaturePad, FormsModule, ReactiveFormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Signature pad</h1>
-    <p class="lead">
-      A canvas to sign with a mouse, a finger or a pen. The form value is a PNG data URL (an empty string while nothing is drawn), so it works with
-      <code>ngModel</code>, reactive forms and Signal Forms. Ink is smoothed and a pen varies the width with the pressure.
-    </p>
+    <h1>{{ 'signature-pad.title' | t }}</h1>
+    <p class="lead" [tHtml]="'signature-pad.lead'"></p>
 
-    <web-demo title="With ngModel" [code]="modelCode" [ts]="modelTs">
+    <web-demo [title]="'signature-pad.demos.model.title' | t" [code]="modelCode" [ts]="modelTs">
       <div class="stack">
         <tng-signature-pad [(ngModel)]="signature" />
         <p class="muted">
           @if (signature()) {
-            Value is a PNG data URL ({{ signature().length }} characters). Preview:
-            <img class="preview" [src]="signature()" alt="Preview of the drawn signature" />
+            {{ 'signature-pad.demos.model.value' | t: { count: signature().length } }}
+            <img class="preview" [src]="signature()" [alt]="'signature-pad.demos.model.previewAlt' | t" />
           } @else {
-            Nothing signed yet.
+            {{ 'signature-pad.demos.model.none' | t }}
           }
         </p>
       </div>
     </web-demo>
 
-    <web-demo title="Reactive form with a required signature" [code]="reactiveCode" [ts]="reactiveTs">
+    <web-demo [title]="'signature-pad.demos.reactive.title' | t" [code]="reactiveCode" [ts]="reactiveTs">
       <div class="stack">
         <tng-signature-pad [formControl]="agreement" [invalid]="agreement.invalid && agreement.touched" placeholder="Sign to accept the terms" />
-        <p class="muted">Control is {{ agreement.valid ? 'valid' : 'invalid (signature required)' }}.</p>
+        <p class="muted">{{ 'signature-pad.demos.reactive.status' | t: { state: ((agreement.valid ? 'signature-pad.demos.reactive.valid' : 'signature-pad.demos.reactive.invalid') | t) } }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Colours, width and background" [code]="styleCode">
+    <web-demo [title]="'signature-pad.demos.style' | t" [code]="styleCode">
       <div class="stack">
         <tng-signature-pad penColor="#1d4ed8" [penWidth]="4" backgroundColor="#fffbe6" [height]="140" placeholder="Blue pen on paper" />
       </div>
     </web-demo>
 
-    <web-demo title="Methods: undo, clear, SVG and PNG" [code]="methodsCode" [ts]="methodsTs">
+    <web-demo [title]="'signature-pad.demos.methods.title' | t" [code]="methodsCode" [ts]="methodsTs">
       <div class="stack">
         <tng-signature-pad #pad [showActions]="false" [height]="150" (changed)="refresh()" />
         <div class="row">
-          <button type="button" class="b" (click)="pad.undo(); refresh()">Undo</button>
-          <button type="button" class="b" (click)="pad.clear(); refresh()">Clear</button>
-          <button type="button" class="b" (click)="svg.set(pad.toSVG())">Export SVG</button>
-          <button type="button" class="b" (click)="png.set(pad.toDataURL('image/png'))">Export PNG</button>
+          <button type="button" class="b" (click)="pad.undo(); refresh()">{{ 'signature-pad.demos.methods.undo' | t }}</button>
+          <button type="button" class="b" (click)="pad.clear(); refresh()">{{ 'signature-pad.demos.methods.clear' | t }}</button>
+          <button type="button" class="b" (click)="svg.set(pad.toSVG())">{{ 'signature-pad.demos.methods.exportSvg' | t }}</button>
+          <button type="button" class="b" (click)="png.set(pad.toDataURL('image/png'))">{{ 'signature-pad.demos.methods.exportPng' | t }}</button>
         </div>
-        <p class="muted">Empty: {{ empty() }}</p>
+        <p class="muted">{{ 'signature-pad.demos.methods.empty' | t: { value: '' + empty() } }}</p>
         @if (svg()) {
-          <p class="muted">SVG: {{ svg().length }} characters, starts with <code>{{ svg().slice(0, 40) }}</code></p>
+          <p class="muted">{{ 'signature-pad.demos.methods.svg' | t: { count: svg().length } }} <code>{{ svg().slice(0, 40) }}</code></p>
         }
         @if (png()) {
-          <p class="muted">PNG: {{ png().length }} characters</p>
+          <p class="muted">{{ 'signature-pad.demos.methods.png' | t: { count: png().length } }}</p>
         }
       </div>
     </web-demo>
 
-    <web-demo title="Disabled and read-only" [code]="stateCode">
+    <web-demo [title]="'signature-pad.demos.state' | t" [code]="stateCode">
       <div class="stack">
         <tng-signature-pad [disabled]="true" [height]="110" placeholder="Disabled" />
         <tng-signature-pad [readonly]="true" [height]="110" placeholder="Read-only" />
       </div>
     </web-demo>
 
-    <h2>Accessibility and behaviour</h2>
+    <h2>{{ 'signature-pad.accessibility.heading' | t }}</h2>
     <ul>
-      <li>Drawing needs a pointer. The Undo and Clear buttons are real buttons in the tab order; set a stored signature back with <code>writeValue</code> (or by assigning the form value).</li>
-      <li>A live region announces "Signature started, 1 stroke", "Last stroke removed" and "Signature cleared"; every text is an input and <code>messages</code> replaces the spoken sentences.</li>
-      <li>The canvas fills its container (or <code>width</code>) and follows resizes and the device pixel ratio; the drawing scales with it. Pointer capture is released at the end of every stroke, when the pad is disabled and when it is destroyed. Only the first finger draws.</li>
-      <li>Without <code>penColor</code> the ink follows <code>--tng-text</code> and redraws when light or dark mode changes. The exported PNG uses the colour at the time of export, so set <code>penColor</code> and <code>backgroundColor</code> explicitly if the image is stored.</li>
+      <li [tHtml]="'signature-pad.accessibility.pointer'"></li>
+      <li [tHtml]="'signature-pad.accessibility.liveRegion'"></li>
+      <li [tHtml]="'signature-pad.accessibility.canvas'"></li>
+      <li [tHtml]="'signature-pad.accessibility.ink'"></li>
     </ul>
   `,
   styles: `

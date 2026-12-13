@@ -1,0 +1,1 @@
+{"inputs":{"columns":"Anzahl der Spalten oder eine Zuordnung von minimaler Containerbreite in px zu Spalten, zum Beispiel `{ 0: 1, 640: 2, 1024: 3 }`.","gap":"Abstand zwischen Einträgen und Spalten in px."}}

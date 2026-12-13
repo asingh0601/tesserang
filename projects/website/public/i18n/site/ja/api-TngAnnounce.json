@@ -1,0 +1,1 @@
+{"inputs":{"message":"読み上げるテキスト。空でない値に変わるたびに読み上げられます。","politeness":"`polite`（既定）または `assertive`。","announceInitial":"ディレクティブが開始時に持つ値も読み上げます。"}}

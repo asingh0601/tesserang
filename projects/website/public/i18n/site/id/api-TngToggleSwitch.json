@@ -1,0 +1,1 @@
+{"inputs":{"inputId":"Id yang diterapkan pada input di dalamnya agar label eksternal dapat merujuknya.","ariaLabel":"Nama aksesibel yang diumumkan oleh pembaca layar.","disabled":"Menonaktifkan kontrol dan memblokir interaksi pengguna."},"outputs":{"changed":"Memancarkan status baru saat pengguna membalik switch."}}

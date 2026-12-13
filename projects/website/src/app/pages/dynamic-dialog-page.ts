@@ -2,6 +2,15 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TNG_DIALOG_DATA, TngButton, TngDialogRef, TngDialogService, TngInputText } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './dynamic-dialog-page.en.json';
+
+registerEn('dynamic-dialog', en);
+
+interface Msg {
+  key: string;
+  params?: Record<string, string | number>;
+}
 
 interface Person {
   name: string;
@@ -11,19 +20,19 @@ interface Person {
 /** The component that is shown inside the dialog. It reads its data and closes itself with a result. */
 @Component({
   selector: 'web-edit-person',
-  imports: [FormsModule, TngButton, TngInputText],
+  imports: [FormsModule, TngButton, TngInputText, SiteTranslatePipe],
   template: `
     <label class="field">
-      <span>Name</span>
+      <span>{{ 'dynamic-dialog.editPerson.name' | t }}</span>
       <input tngInputText [(ngModel)]="name" autofocus />
     </label>
     <label class="field">
-      <span>Role</span>
+      <span>{{ 'dynamic-dialog.editPerson.role' | t }}</span>
       <input tngInputText [(ngModel)]="role" />
     </label>
     <div class="actions">
-      <button tng-button variant="outline" (click)="ref.close()">Cancel</button>
-      <button tng-button (click)="ref.close({ name: name, role: role })">Save</button>
+      <button tng-button variant="outline" (click)="ref.close()">{{ 'dynamic-dialog.editPerson.cancel' | t }}</button>
+      <button tng-button (click)="ref.close({ name: name, role: role })">{{ 'dynamic-dialog.editPerson.save' | t }}</button>
     </div>
   `,
   styles: `
@@ -40,12 +49,12 @@ export class EditPerson {
 
 @Component({
   selector: 'web-stack-step',
-  imports: [TngButton],
+  imports: [TngButton, SiteTranslatePipe],
   template: `
-    <p>This is dialog number {{ level }}. Escape closes only the top one.</p>
+    <p>{{ 'dynamic-dialog.step.text' | t: { level: level } }}</p>
     <div class="actions">
-      <button tng-button variant="outline" (click)="more()">Open another</button>
-      <button tng-button (click)="ref.close(level)">Close</button>
+      <button tng-button variant="outline" (click)="more()">{{ 'dynamic-dialog.step.another' | t }}</button>
+      <button tng-button (click)="ref.close(level)">{{ 'dynamic-dialog.step.close' | t }}</button>
     </div>
   `,
   styles: `.actions { display: flex; justify-content: flex-end; gap: 0.5rem; }`,
@@ -53,59 +62,46 @@ export class EditPerson {
 export class StackStep {
   protected readonly ref = inject(TngDialogRef);
   private readonly dialogs = inject(TngDialogService);
+  private readonly site = inject(SiteI18n);
   protected readonly level = inject(TNG_DIALOG_DATA) as number;
 
   protected more(): void {
-    this.dialogs.open(StackStep, { header: `Dialog ${this.level + 1}`, data: this.level + 1, width: `${26 - this.level * 2}rem` });
+    this.dialogs.open(StackStep, { header: this.site.t('dynamic-dialog.demos.stack.header', { level: this.level + 1 }), data: this.level + 1, width: `${26 - this.level * 2}rem` });
   }
 }
 
 @Component({
-  imports: [TngButton, DemoBlock],
+  imports: [TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Dynamic dialog</h1>
-    <p class="lead">
-      <code>TngDialogService.open(Component, config)</code> shows any standalone component in a dialog, with no
-      <code>&lt;tng-dialog&gt;</code> in a template. It is the same window as <code>tng-dialog</code>: header, close button, focus trap,
-      scroll lock, Escape and focus returning to the opener. You get a <code>TngDialogRef</code> back, and the opened component can inject
-      the same ref to close itself with a result.
-    </p>
+    <h1>{{ 'dynamic-dialog.title' | t }}</h1>
+    <p class="lead" [tHtml]="'dynamic-dialog.lead'"></p>
 
-    <web-demo title="Open a component and get its result" [code]="openCode" [ts]="openTs">
-      <button tng-button (click)="edit()">Edit person</button>
-      <span class="result">{{ result() }}</span>
+    <web-demo [title]="'dynamic-dialog.demos.open.title' | t" [code]="openCode" [ts]="openTs">
+      <button tng-button (click)="edit()">{{ 'dynamic-dialog.demos.open.header' | t }}</button>
+      <span class="result">{{ (result()?.key ?? 'dynamic-dialog.demos.open.nothingSaved') | t: result()?.params }}</span>
     </web-demo>
 
-    <web-demo title="Stacked dialogs" [code]="stackCode" [ts]="stackTs">
-      <button tng-button variant="outline" (click)="stack()">Open a stack</button>
-      <span class="result">{{ stackResult() }}</span>
+    <web-demo [title]="'dynamic-dialog.demos.stack.title' | t" [code]="stackCode" [ts]="stackTs">
+      <button tng-button variant="outline" (click)="stack()">{{ 'dynamic-dialog.demos.stack.button' | t }}</button>
+      <span class="result">@if (stackResult(); as r) { {{ r.key | t: r.params }} }</span>
     </web-demo>
 
-    <web-demo title="Modal-less, no close button" [code]="plainCode" [ts]="plainTs">
-      <button tng-button variant="outline" (click)="plain()">Open without backdrop</button>
+    <web-demo [title]="'dynamic-dialog.demos.plain.title' | t" [code]="plainCode" [ts]="plainTs">
+      <button tng-button variant="outline" (click)="plain()">{{ 'dynamic-dialog.demos.plain.button' | t }}</button>
     </web-demo>
 
-    <h2>Results: observable, signals, no promise</h2>
-    <p>
-      <code>ref.onClose</code> is an RxJS observable that emits once, with the value passed to <code>close(value)</code>, and completes. A
-      subscriber that arrives after the dialog closed still gets the value, and <code>toSignal(ref.onClose)</code> turns it into a signal. If the
-      user dismisses the dialog (Escape, close button, backdrop) the value is <code>undefined</code>. <code>ref.result()</code> and
-      <code>ref.closed()</code> are signals that carry the same outcome, and <code>ref.componentInstance</code> is the live component.
-    </p>
+    <h2>{{ 'dynamic-dialog.results.heading' | t }}</h2>
+    <p [tHtml]="'dynamic-dialog.results.text'"></p>
 
-    <h2>Data and inputs</h2>
-    <p>
-      <code>data</code> is handed to the component through <code>inject(TNG_DIALOG_DATA)</code>. <code>inputs</code> sets the component's
-      <code>input()</code>s with <code>setInput</code>, and <code>injector</code> chooses the parent injector when the component needs providers
-      from a particular place.
-    </p>
+    <h2>{{ 'dynamic-dialog.data.heading' | t }}</h2>
+    <p [tHtml]="'dynamic-dialog.data.text'"></p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'dynamic-dialog.accessibility.heading' | t }}</h2>
     <ul>
-      <li>The window has <code>role="dialog"</code>, <code>aria-modal</code> and is named by its header.</li>
-      <li>Focus moves to the first field (or the element marked <code>autofocus</code>), Tab stays inside, and focus returns to the opener on close.</li>
-      <li>Escape closes the top-most dialog only; <code>closeOnEscape</code>, <code>closable</code> and <code>dismissableMask</code> switch the ways to dismiss.</li>
-      <li>On the server nothing is rendered; the returned ref is already closed.</li>
+      <li [tHtml]="'dynamic-dialog.accessibility.role'"></li>
+      <li [tHtml]="'dynamic-dialog.accessibility.focus'"></li>
+      <li [tHtml]="'dynamic-dialog.accessibility.escape'"></li>
+      <li>{{ 'dynamic-dialog.accessibility.server' | t }}</li>
     </ul>
   `,
   styles: `
@@ -116,25 +112,26 @@ export class StackStep {
 })
 export class DynamicDialogPage {
   private readonly dialogs = inject(TngDialogService);
+  private readonly site = inject(SiteI18n);
   private person: Person = { name: 'Priya Nair', role: 'Designer' };
-  protected readonly result = signal('Nothing saved yet');
-  protected readonly stackResult = signal('');
+  protected readonly result = signal<Msg | null>(null);
+  protected readonly stackResult = signal<Msg | null>(null);
 
   protected edit(): void {
-    const ref = this.dialogs.open<EditPerson, Person, Person>(EditPerson, { header: 'Edit person', width: '24rem', data: this.person });
+    const ref = this.dialogs.open<EditPerson, Person, Person>(EditPerson, { header: this.site.t('dynamic-dialog.demos.open.header'), width: '24rem', data: this.person });
     ref.onClose.subscribe((saved) => {
       if (saved) this.person = saved;
-      this.result.set(saved ? `Saved ${saved.name}, ${saved.role}` : 'Dismissed');
+      this.result.set(saved ? { key: 'dynamic-dialog.demos.open.saved', params: { name: saved.name, role: saved.role } } : { key: 'dynamic-dialog.dismissed' });
     });
   }
 
   protected stack(): void {
-    const ref = this.dialogs.open<StackStep, number, number>(StackStep, { header: 'Dialog 1', data: 1, width: '26rem' });
-    ref.onClose.subscribe((level) => this.stackResult.set(level ? `Dialog ${level} closed` : 'Dismissed'));
+    const ref = this.dialogs.open<StackStep, number, number>(StackStep, { header: this.site.t('dynamic-dialog.demos.stack.header', { level: 1 }), data: 1, width: '26rem' });
+    ref.onClose.subscribe((level) => this.stackResult.set(level ? { key: 'dynamic-dialog.demos.stack.closed', params: { level } } : { key: 'dynamic-dialog.dismissed' }));
   }
 
   protected plain(): void {
-    this.dialogs.open(StackStep, { header: 'No backdrop', data: 1, modal: false, closable: false, closeOnEscape: false, width: '22rem' });
+    this.dialogs.open(StackStep, { header: this.site.t('dynamic-dialog.demos.plain.header'), data: 1, modal: false, closable: false, closeOnEscape: false, width: '22rem' });
   }
 
   protected readonly openCode = `<button tng-button (click)="edit()">Edit person</button>`;

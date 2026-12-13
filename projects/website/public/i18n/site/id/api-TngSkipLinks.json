@@ -1,0 +1,1 @@
+{"inputs":{"links":"Tautan, sesuai urutan tab. Default satu tautan ke elemen `main` halaman.","ariaLabel":"Nama aksesibel grup tautan.","hideMissing":"Sembunyikan tautan yang targetnya tidak ada di halaman saat tautan mendapat fokus."},"outputs":{"skipped":"Dipancarkan setelah tautan dipakai, beserta tautan dan apakah targetnya ditemukan."}}

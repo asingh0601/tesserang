@@ -29,6 +29,16 @@ export interface SearchSource {
   components: SearchComponent[];
   headings: readonly SearchHeading[];
   members: readonly SearchMember[];
+  /** Result badges and member kinds in the active language; English when left out. */
+  labels?: SearchLabels;
+}
+
+/** The fixed words the results carry besides the page names. */
+export interface SearchLabels {
+  demo: string;
+  section: string;
+  api: string;
+  kinds: Record<SearchMember['kind'], string>;
 }
 
 /** The tier of a result: 1 component name, 2 synonym or description, 3 heading, 4 API member. */
@@ -93,6 +103,7 @@ export function rankSearch(query: string, source: SearchSource, limit = SEARCH_L
   const pageLabel = new Map(source.components.map((c) => [c.link, c.label]));
   const tiers: { score: number; item: TngSearchItem }[][] = [[], [], [], []];
   const hit = new Set<string>();
+  const L = source.labels;
 
   // tiers 1 and 2: pages, by name and then by synonyms, tags, description and category
   for (const c of source.components) {
@@ -122,7 +133,7 @@ export function rankSearch(query: string, source: SearchSource, limit = SEARCH_L
         description: pageLabel.get(h.l) ?? h.l.slice(1),
         link: anchor ? `${h.l}#${anchor}` : h.l,
         icon: 'file',
-        badge: h.t === 4 ? 'Demo' : 'Section',
+        badge: h.t === 4 ? (L?.demo ?? 'Demo') : (L?.section ?? 'Section'),
       },
     });
   }
@@ -141,10 +152,10 @@ export function rankSearch(query: string, source: SearchSource, limit = SEARCH_L
       score,
       item: {
         label: m.kind === 'output' ? `(${m.name})` : m.kind === 'model' ? `[(${m.name})]` : m.name,
-        description: `${where} · ${m.kind}${m.description ? ' · ' + m.description : ''}`,
+        description: `${where} · ${L?.kinds[m.kind] ?? m.kind}${m.description ? ' · ' + m.description : ''}`,
         link: `${m.link}#api-${m.cls}--${m.name}`,
         icon: 'code',
-        badge: 'API',
+        badge: L?.api ?? 'API',
       },
     });
   }

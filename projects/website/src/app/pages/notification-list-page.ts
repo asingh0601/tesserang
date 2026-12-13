@@ -1,23 +1,24 @@
 import { Component, computed, signal } from '@angular/core';
 import { TngButton, TngNotificationBell, TngNotificationFilter, TngNotificationItem, TngNotificationList, tngToBellNotifications } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './notification-list-page.en.json';
+
+registerEn('notification-list', en);
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
 
 @Component({
-  imports: [TngNotificationList, TngNotificationBell, TngButton, DemoBlock],
+  imports: [TngNotificationList, TngNotificationBell, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Notification list</h1>
-    <p class="lead">
-      A notification centre: items grouped by day, read and unread state, mark all as read, dismiss, an All and Unread filter, an empty state and a Load more
-      button.
-    </p>
+    <h1>{{ 'notification-list.title' | t }}</h1>
+    <p class="lead">{{ 'notification-list.lead' | t }}</p>
 
-    <web-demo title="Notification centre" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'notification-list.demos.centre.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
       <div class="bar">
-        <button tng-button size="sm" variant="outline" (click)="addOne()">Simulate a new notification</button>
-        <span class="muted">{{ unread() }} unread · {{ events() }}</span>
+        <button tng-button size="sm" variant="outline" (click)="addOne()">{{ 'notification-list.demos.centre.simulate' | t }}</button>
+        <span class="muted">{{ 'notification-list.demos.centre.status' | t: { unread: unread(), events: (events().key | t: { title: events().title }) } }}</span>
       </div>
       <div class="box">
         <tng-notification-list
@@ -28,34 +29,34 @@ const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
           locale="en"
           (loadMore)="more()"
           (unreadCountChange)="unread.set($event)"
-          (itemClicked)="events.set('clicked ' + $event.title)"
-          (dismissed)="events.set('dismissed ' + $event.title)"
-          (markAllRead)="events.set('marked all read')"
+          (itemClicked)="events.set({ key: 'notification-list.demos.events.clicked', title: $event.title })"
+          (dismissed)="events.set({ key: 'notification-list.demos.events.dismissed', title: $event.title })"
+          (markAllRead)="events.set({ key: 'notification-list.demos.events.markedAll', title: '' })"
         />
       </div>
       </div>
     </web-demo>
 
-    <web-demo title="Same data in the header bell" [code]="bellCode" [ts]="bellTs">
+    <web-demo [title]="'notification-list.demos.bell' | t" [code]="bellCode" [ts]="bellTs">
       <tng-notification-bell [items]="bellItems()" (markAllRead)="markAll()" />
     </web-demo>
 
-    <web-demo title="Empty state" [code]="emptyCode">
+    <web-demo [title]="'notification-list.demos.empty' | t" [code]="emptyCode">
       <div class="box"><tng-notification-list [items]="[]" /></div>
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'notification-list.notes.heading' | t }}</h2>
     <ul>
-      <li><code>TngNotificationItem</code> extends the bell's <code>TngNotification</code> (same <code>id</code>, <code>title</code>, <code>text</code>, <code>link</code>, <code>data</code>); <code>time</code> is a Date, a timestamp or a date string and <code>read</code> is required. <code>tngToBellNotifications</code> converts a list for the bell.</li>
-      <li>Items group under Today, Yesterday and Earlier (the labels are inputs). An item with <code>group</code> set goes under that heading instead.</li>
-      <li>Clicking an item marks it read and emits <code>itemClicked</code>; an item with <code>link</code> is an anchor. Items read while the Unread filter is on stay until the filter changes.</li>
-      <li><code>items</code> is replaced immutably; use <code>markedRead</code>, <code>dismissed</code> and <code>unreadCountChange</code> to sync with your server.</li>
+      <li [tHtml]="'notification-list.notes.types'"></li>
+      <li [tHtml]="'notification-list.notes.groups'"></li>
+      <li [tHtml]="'notification-list.notes.click'"></li>
+      <li [tHtml]="'notification-list.notes.items'"></li>
     </ul>
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'notification-list.accessibility.heading' | t }}</h2>
     <ul>
-      <li>Each group is a heading with a list; unread items carry hidden text "Unread" and a dot that is not the only cue (bold title).</li>
-      <li>A polite live region announces newly arrived items ("1 new notifications", translatable).</li>
-      <li>Everything is a native button or link: Tab, Enter and Space. After a dismiss, focus moves to the next item.</li>
+      <li>{{ 'notification-list.accessibility.groups' | t }}</li>
+      <li>{{ 'notification-list.accessibility.liveRegion' | t }}</li>
+      <li>{{ 'notification-list.accessibility.native' | t }}</li>
     </ul>
   `,
   styles: `
@@ -68,7 +69,7 @@ const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
   `,
 })
 export class NotificationListPage {
-  protected readonly events = signal('no events yet');
+  protected readonly events = signal({ key: 'notification-list.demos.events.none', title: '' });
   protected readonly unread = signal(0);
   protected readonly filter = signal<TngNotificationFilter>('all');
   protected readonly loading = signal(false);

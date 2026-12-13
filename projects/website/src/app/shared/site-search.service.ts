@@ -1,23 +1,28 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { COMPONENTS, EXTRA_API_TAGS, keywordsFor } from '../nav';
+import { COMPONENTS, EXTRA_API_TAGS, categoryKey, keywordsFor, navDescKey, navLabelKey } from '../nav';
+import { SiteI18n, registerEn } from './site-i18n';
+import en from './site-search.en.json';
 import type { SearchHeading } from './search-index.generated';
 import { SELECTOR_CLASSES } from './selectors.generated';
-import { buildMembers, headingId, rankSearch, SearchComponent, SearchMember } from './site-search';
+import { buildMembers, headingId, rankSearch, SearchComponent, SearchLabels, SearchMember } from './site-search';
 
-/** Guide pages that are not component cards but should be found by name. */
-const GUIDE_PAGES: SearchComponent[] = [
-  { label: 'All components', link: '/components', desc: 'Every component with search and categories.', tags: [], keywords: keywordsFor('/components'), badge: 'Guide' },
-  { label: 'Theme designer', link: '/theming', desc: 'Change colours and radius, export tokens for Figma, Tailwind and more.', tags: ['TngTheme'], keywords: 'theme theming brand colour color tokens design tokens figma tailwind export dark mode css variables', badge: 'Guide' },
-  { label: 'App shell', link: '/shell', desc: 'Header, sidebar, body, footer and search.', tags: ['tng-app-shell', 'tng-header', 'tng-sidebar'], keywords: keywordsFor('/shell'), badge: 'Guide' },
-  { label: 'Installation', link: '/installation', desc: 'npm install and ng add tesserang.', tags: [], keywords: 'install installation ng add schematic setup getting started npm provideTesserang', badge: 'Guide' },
-  { label: 'Playground', link: '/playground', desc: 'Edit a template and class and see the result live.', tags: [], keywords: keywordsFor('/playground'), badge: 'Guide' },
+registerEn('siteSearch', en);
+
+/** Guide pages that are not component cards but should be found by name (texts under `siteSearch.guide.<id>`). */
+const GUIDE_PAGES: (Omit<SearchComponent, 'label' | 'desc' | 'badge'> & { id: string })[] = [
+  { id: 'components', link: '/components', tags: [], keywords: keywordsFor('/components') },
+  { id: 'theming', link: '/theming', tags: ['TngTheme'], keywords: 'theme theming brand colour color tokens design tokens figma tailwind export dark mode css variables' },
+  { id: 'shell', link: '/shell', tags: ['tng-app-shell', 'tng-header', 'tng-sidebar'], keywords: keywordsFor('/shell') },
+  { id: 'installation', link: '/installation', tags: [], keywords: 'install installation ng add schematic setup getting started npm provideTesserang' },
+  { id: 'playground', link: '/playground', tags: [], keywords: keywordsFor('/playground') },
 ];
 
 /** Full-site search: pages, headings inside pages and API members, ranked in that order. */
 @Injectable({ providedIn: 'root' })
 export class SiteSearch {
   private readonly router = inject(Router);
+  private readonly site = inject(SiteI18n);
 
   /** The text in the header search box. */
   readonly query = signal('');
@@ -27,16 +32,44 @@ export class SiteSearch {
   private readonly membersSignal = signal<readonly SearchMember[]>([]);
   private indexRequested = false;
 
-  private readonly components: SearchComponent[] = [
-    ...GUIDE_PAGES,
-    ...COMPONENTS.map((c) => ({ label: c.label, link: c.link, desc: c.desc, tags: c.tags, keywords: keywordsFor(c.link, c), badge: c.category })),
-  ];
+  /** Pages in the active language; the English name and category stay in the keywords so English queries keep matching. */
+  private readonly components = computed<SearchComponent[]>(() => {
+    const t = (k: string) => this.site.t(k);
+    return [
+      ...GUIDE_PAGES.map((g) => ({
+        label: t(`siteSearch.guide.${g.id}.label`),
+        link: g.link,
+        desc: t(`siteSearch.guide.${g.id}.desc`),
+        tags: g.tags,
+        keywords: `${g.keywords ?? ''} ${(en.guide as unknown as Record<string, { label: string }>)[g.id].label}`.trim(),
+        badge: t('siteSearch.guide.badge'),
+      })),
+      ...COMPONENTS.map((c) => ({
+        label: t(navLabelKey(c.link)),
+        link: c.link,
+        desc: t(navDescKey(c.link)),
+        tags: c.tags,
+        keywords: `${keywordsFor(c.link, c)} ${c.label} ${c.category}`,
+        badge: t(categoryKey(c.category)),
+      })),
+    ];
+  });
+
+  private readonly labels = computed<SearchLabels>(() => {
+    const t = (k: string) => this.site.t(`siteSearch.${k}`);
+    return {
+      demo: t('demo'),
+      section: t('section'),
+      api: t('api'),
+      kinds: { input: t('kinds.input'), model: t('kinds.model'), output: t('kinds.output'), slot: t('kinds.slot'), method: t('kinds.method') },
+    };
+  });
 
   /** The ranked results for the current query. */
   readonly results = computed(() => {
     const q = this.query().trim();
     if (!q) return [];
-    return rankSearch(q, { components: this.components, headings: this.headings(), members: this.membersSignal() as SearchMember[] });
+    return rankSearch(q, { components: this.components(), headings: this.headings(), members: this.membersSignal() as SearchMember[], labels: this.labels() });
   });
 
   constructor() {

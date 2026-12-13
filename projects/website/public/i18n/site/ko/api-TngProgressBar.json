@@ -1,0 +1,1 @@
+{"inputs":{"value":"현재 진행률. 0에서 max까지.","max":"가득 찬 막대를 나타내는 값(기본값 100).","indeterminate":"true이면 값을 알 수 없는 애니메이션 막대를 표시합니다.","showValue":"막대 안에 퍼센트를 표시합니다.","severity":"막대의 색조: primary(기본값), success, warning 또는 danger.","height":"모든 CSS 길이.","ariaLabel":"진행 막대의 접근성 이름."}}

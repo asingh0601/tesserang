@@ -1,0 +1,1 @@
+{"inputs":{"tags":"Tags de mesclagem oferecidas no menu.","label":"Nome acessível do botão e do menu.","emptyLabel":"Texto exibido quando não há tags.","disabled":"Desativa o botão."},"outputs":{"picked":"Emite o texto do placeholder da tag escolhida."}}

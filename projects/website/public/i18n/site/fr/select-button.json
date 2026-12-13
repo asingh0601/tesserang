@@ -1,0 +1,1 @@
+{"title":"Bouton de sélection","lead":"Une rangée de boutons à bascule liés à une valeur, ou à un tableau avec multiple.","demos":{"single":"Simple","multiple":"Multiple","custom":"Élément personnalisé et option désactivée"},"footer":"Sorties : changed, optionClicked. Modèle : <code>#item</code> avec l'option comme valeur implicite et l'indice."}

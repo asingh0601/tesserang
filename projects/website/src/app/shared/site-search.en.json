@@ -1,0 +1,35 @@
+{
+  "demo": "Demo",
+  "section": "Section",
+  "api": "API",
+  "kinds": {
+    "input": "input",
+    "model": "model",
+    "output": "output",
+    "slot": "slot",
+    "method": "method"
+  },
+  "guide": {
+    "badge": "Guide",
+    "components": {
+      "label": "All components",
+      "desc": "Every component with search and categories."
+    },
+    "theming": {
+      "label": "Theme designer",
+      "desc": "Change colours and radius, export tokens for Figma, Tailwind and more."
+    },
+    "shell": {
+      "label": "App shell",
+      "desc": "Header, sidebar, body, footer and search."
+    },
+    "installation": {
+      "label": "Installation",
+      "desc": "npm install and ng add tesserang."
+    },
+    "playground": {
+      "label": "Playground",
+      "desc": "Edit a template and class and see the result live."
+    }
+  }
+}

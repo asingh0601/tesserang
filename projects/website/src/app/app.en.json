@@ -1,0 +1,75 @@
+{
+  "primary": "Primary",
+  "searchPlaceholder": "Search docs  ( / )",
+  "onThisPage": "On this page",
+  "topnav": {
+    "components": "Components",
+    "shell": "App shell",
+    "theming": "Theming",
+    "icons": "Icons",
+    "install": "Install",
+    "playground": "Playground",
+    "ai": "AI"
+  },
+  "skip": {
+    "main": "Skip to main content",
+    "navigation": "Skip to navigation",
+    "search": "Skip to search"
+  },
+  "notifications": {
+    "welcome": {
+      "title": "Welcome to TesseraNG",
+      "text": "This bell is a demo with sample data.",
+      "time": "Just now"
+    },
+    "tokens": {
+      "title": "Tokens updated",
+      "text": "Pick a theme colour from the palette button.",
+      "time": "5 min ago"
+    },
+    "dark": {
+      "title": "Dark mode",
+      "text": "Try light, dark or system.",
+      "time": "Yesterday"
+    }
+  },
+  "shortcuts": {
+    "tab": "On a fresh page: show the skip links",
+    "focusSearch": "Focus the search box",
+    "focusSearchTyping": "Focus the search box, also while typing",
+    "nextResult": "Next search result",
+    "previousResult": "Previous search result",
+    "openResult": "Open the highlighted search result",
+    "escape": "Leave the search box, close menus and dialogs",
+    "pickUp": "Pick up or drop the focused card or list item (kanban, sortable list)",
+    "moveItem": "Move a picked-up item; with nothing picked up, move focus",
+    "groupNavigation": "Navigation",
+    "groupSearch": "Search",
+    "groupGeneral": "General",
+    "groupBoards": "Boards and lists"
+  },
+  "footer": {
+    "tagline": "An Angular UI suite built from tiles: forms, data grid, Gantt, charts, overlays and a ready app shell.",
+    "by": "Designed and built by",
+    "followX": "Follow on X →",
+    "freeOpenSource": "Free and open source. Enjoying it?",
+    "patreon": "Support on Patreon",
+    "coffee": "Buy me a coffee",
+    "explore": "Explore",
+    "links": {
+      "allComponents": "All components",
+      "grid": "Data grid",
+      "gantt": "Gantt chart",
+      "charts": "Charts",
+      "shell": "App shell",
+      "theming": "Theming",
+      "installation": "Installation",
+      "playground": "Playground"
+    },
+    "alsoBy": "Also by Abhishek",
+    "adText": "Translate documents, scans and images in minutes, with OCR and layout kept intact.",
+    "adCta": "Try aitranslate.in →",
+    "copyright": "© {{year}} TesseraNG. MIT licensed.",
+    "shortcuts": "Keyboard shortcuts"
+  }
+}

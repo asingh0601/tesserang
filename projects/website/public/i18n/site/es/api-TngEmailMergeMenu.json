@@ -1,0 +1,1 @@
+{"inputs":{"tags":"Etiquetas de combinación ofrecidas en el menú.","label":"Nombre accesible del botón y del menú.","emptyLabel":"Texto mostrado cuando no hay etiquetas.","disabled":"Deshabilita el botón."},"outputs":{"picked":"Emite el texto del marcador de posición de la etiqueta elegida."}}

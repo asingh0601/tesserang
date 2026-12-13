@@ -1,0 +1,1 @@
+{"inputs":{"languages":"Langues parmi lesquelles l'utilisateur peut choisir. Facultatif lorsque `provideTngI18n()` est utilisé.","label":"Nom accessible du sélecteur."},"models":{"value":"La clé de la langue sélectionnée. Liaison bidirectionnelle possible."},"outputs":{"changed":"Émet le code de langue lorsque l'utilisateur choisit une langue."}}

@@ -3,6 +3,10 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TngButton, TngInputText } from 'tesserang';
 import { TngAutosaveIndicator, TngFormWizard, TngSaveStatus, TngWizardDraft, TngWizardStep, TngWizardStepDef, TngWizardStore } from 'tesserang/forms';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './form-wizard-page.en.json';
+
+registerEn('form-wizard', en);
 
 interface Profile {
   name: string;
@@ -13,16 +17,12 @@ interface Profile {
 }
 
 @Component({
-  imports: [TngFormWizard, TngWizardStep, TngAutosaveIndicator, TngButton, TngInputText, ReactiveFormsModule, DemoBlock],
+  imports: [TngFormWizard, TngWizardStep, TngAutosaveIndicator, TngButton, TngInputText, ReactiveFormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Form wizard with autosave</h1>
-    <p class="lead">
-      A multi step form that checks each step before it lets the user go on, shows progress, ends with a review and can keep a draft
-      so nobody loses their answers. Steps are <code>&lt;tng-wizard-step&gt;</code> children (or data with a template); a step is valid
-      when its <code>valid</code> is true, a function that returns true, or a valid Angular <code>FormGroup</code>.
-    </p>
+    <h1>{{ 'form-wizard.title' | t }}</h1>
+    <p class="lead" [tHtml]="'form-wizard.lead'"></p>
 
-    <web-demo title="Per step validation with form groups, free navigation and a review" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'form-wizard.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-form-wizard [(value)]="signup" [review]="true" [freeNavigation]="true" (finished)="finished.set($event)">
         <tng-wizard-step key="account" label="Account" description="Who you are" [valid]="account">
           <form [formGroup]="account" class="grid">
@@ -33,7 +33,7 @@ interface Profile {
               <input tngInputText fluid formControlName="email" type="email" autocomplete="email" />
             </label>
             @if (account.touched && account.invalid) {
-              <p class="err">Enter your name and a valid email address.</p>
+              <p class="err">{{ 'form-wizard.demos.basic.errAccount' | t }}</p>
             }
           </form>
         </tng-wizard-step>
@@ -48,12 +48,12 @@ interface Profile {
               </select>
             </label>
             @if (plan.touched && plan.invalid) {
-              <p class="err">Choose a plan to continue.</p>
+              <p class="err">{{ 'form-wizard.demos.basic.errPlan' | t }}</p>
             }
           </form>
         </tng-wizard-step>
         <tng-wizard-step key="extras" label="Extras" [optional]="true" [valid]="false">
-          <p class="muted">An optional step never blocks the way. Skip it or come back later.</p>
+          <p class="muted">{{ 'form-wizard.demos.basic.optionalNote' | t }}</p>
         </tng-wizard-step>
         <ng-template #review let-v let-goTo="goTo">
           <dl class="review">
@@ -65,11 +65,11 @@ interface Profile {
         </ng-template>
       </tng-form-wizard>
       @if (finished()) {
-        <p class="ok" role="status">Submitted: {{ account.value.name }} on the {{ plan.value.tier }} plan.</p>
+        <p class="ok" role="status">{{ 'form-wizard.demos.basic.submitted' | t: { name: account.value.name, plan: plan.value.tier } }}</p>
       }
     </web-demo>
 
-    <web-demo title="Draft autosave to localStorage, with a restore prompt" [code]="draftCode" [ts]="draftTs">
+    <web-demo [title]="'form-wizard.demos.draft.title' | t" [code]="draftCode" [ts]="draftTs">
       <tng-form-wizard
         #draftWizard
         [(value)]="profile"
@@ -77,8 +77,8 @@ interface Profile {
         storageKey="tng-demo-profile-draft"
         [excludeKeys]="['note']"
         [autosaveDelay]="600"
-        (finished)="saved.set('Profile sent. The draft was cleared.')"
-        (draftRestored)="saved.set('Draft restored (saved at ' + stamp($event) + ').')"
+        (finished)="saved.set({ key: 'form-wizard.demos.draft.sent' })"
+        (draftRestored)="saved.set({ key: 'form-wizard.demos.draft.restored', params: { time: stamp($event) } })"
       >
         <tng-wizard-step key="who" label="About you" [valid]="!!profile().name && profile().email.includes('@')">
           <div class="grid">
@@ -92,70 +92,72 @@ interface Profile {
         </tng-wizard-step>
         <tng-wizard-step key="secure" label="Security" [valid]="profile().password.length >= 8">
           <div class="grid">
-            <label class="field">Password, at least 8 characters (never written to the draft)
+            <label class="field">{{ 'form-wizard.demos.draft.password' | t }}
               <input tngInputText fluid type="password" autocomplete="new-password" [value]="profile().password" (input)="patch('password', $event)" />
             </label>
-            <label class="field">Private note (left out with excludeKeys)
+            <label class="field">{{ 'form-wizard.demos.draft.privateNote' | t }}
               <input tngInputText fluid [value]="profile().note" (input)="patch('note', $event)" />
             </label>
           </div>
         </tng-wizard-step>
         <tng-wizard-step key="done" label="Confirm" [valid]="true">
-          <p class="muted">Type something, wait a second for "Saved at", then reload this page: you are offered your draft back.</p>
+          <p class="muted">{{ 'form-wizard.demos.draft.confirmNote' | t }}</p>
         </tng-wizard-step>
       </tng-form-wizard>
       <p class="muted">
-        {{ saved() }}
-        <button tng-button size="sm" variant="text" type="button" (click)="draftWizard.clearDraft(); saved.set('Draft deleted.')">Delete saved draft</button>
+        @if (saved(); as m) {
+          {{ m.key | t: m.params }}
+        }
+        <button tng-button size="sm" variant="text" type="button" (click)="draftWizard.clearDraft(); saved.set({ key: 'form-wizard.demos.draft.deleted' })">{{ 'form-wizard.demos.draft.deleteButton' | t }}</button>
       </p>
     </web-demo>
 
-    <web-demo title="Your own store, async, with a failing save and Retry" [code]="storeCode" [ts]="storeTs">
-      <label class="check"><input type="checkbox" [checked]="failing()" (change)="failing.set(!failing())" /> Make saves fail</label>
+    <web-demo [title]="'form-wizard.demos.store.title' | t" [code]="storeCode" [ts]="storeTs">
+      <label class="check"><input type="checkbox" [checked]="failing()" (change)="failing.set(!failing())" /> {{ 'form-wizard.demos.store.failSaves' | t }}</label>
       <tng-form-wizard [(value)]="remote" autosave storageKey="tng-demo-remote" [store]="slowStore" [autosaveDelay]="400" [restorePrompt]="false">
         <tng-wizard-step key="a" label="Details" [valid]="true">
           <label class="field">Title
             <input tngInputText fluid [value]="remote().title" (input)="remote.set({ title: $any($event.target).value })" />
           </label>
         </tng-wizard-step>
-        <tng-wizard-step key="b" label="Finish" [valid]="true"><p class="muted">The store waits 700 ms to answer, like a server would.</p></tng-wizard-step>
+        <tng-wizard-step key="b" label="Finish" [valid]="true"><p class="muted">{{ 'form-wizard.demos.store.delayNote' | t }}</p></tng-wizard-step>
       </tng-form-wizard>
     </web-demo>
 
-    <web-demo title="Steps as data" [code]="dataCode" [ts]="dataTs">
+    <web-demo [title]="'form-wizard.demos.data.title' | t" [code]="dataCode" [ts]="dataTs">
       <tng-form-wizard [steps]="defs" [(step)]="current">
         <ng-template #step let-def let-i="index">
-          <p>This is the panel for <strong>{{ def.label }}</strong> (step {{ i + 1 }}).</p>
+          <p [tHtml]="'form-wizard.demos.data.panel'" [tHtmlParams]="{ label: def.label, step: i + 1 }"></p>
         </ng-template>
       </tng-form-wizard>
     </web-demo>
 
-    <web-demo title="The saved indicator on its own" [code]="indicatorCode" [ts]="indicatorTs">
+    <web-demo [title]="'form-wizard.demos.indicator.title' | t" [code]="indicatorCode" [ts]="indicatorTs">
       <div class="row">
         @for (s of statuses; track s) {
           <button tng-button size="sm" variant="outline" type="button" (click)="status.set(s)">{{ s }}</button>
         }
       </div>
       <p><tng-autosave-indicator [status]="status()" [savedAt]="at" detail="no connection" (retry)="status.set('saving')" /></p>
-      <p class="muted">A save under 300 ms never shows "Saving…", and once shown it stays for 600 ms, so quick saves do not flicker.</p>
+      <p class="muted">{{ 'form-wizard.demos.indicator.note' | t }}</p>
     </web-demo>
 
-    <h2>What a draft contains, and what it never does</h2>
+    <h2>{{ 'form-wizard.draft.heading' | t }}</h2>
     <ul>
-      <li>The draft is the wizard's <code>value</code> plus the step index and a schema <code>draftVersion</code>. Bump the version when the shape changes and pass <code>migrate(data, fromVersion)</code>; a draft of another version is dropped when there is no migrate function (or it throws).</li>
-      <li><strong>Never store secrets.</strong> Keys that look sensitive (anything with password, token, secret, cvv, cvc, ssn, card number, or exactly pin) are stripped at every depth before saving, and so is every name in <code>excludeKeys</code>. Do not rely on the name match alone for data that must never touch the disk.</li>
-      <li>Saves are debounced (<code>autosaveDelay</code>). A draft bigger than <code>maxDraftSize</code> characters is not stored and the indicator shows an error. A store that throws or rejects shows the error with a Retry button and never breaks the form.</li>
-      <li>Storage access is wrapped in try/catch (private mode, blocked or full storage). On the server nothing is read or written.</li>
-      <li>Drafts are removed when the wizard finishes (<code>clearDraftOnFinish</code>) or when the user chooses to start over.</li>
+      <li [tHtml]="'form-wizard.draft.contents'"></li>
+      <li [tHtml]="'form-wizard.draft.secrets'"></li>
+      <li [tHtml]="'form-wizard.draft.debounce'"></li>
+      <li [tHtml]="'form-wizard.draft.storage'"></li>
+      <li [tHtml]="'form-wizard.draft.removed'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'form-wizard.a11y.heading' | t }}</h2>
     <ul>
-      <li>The header is a list of buttons inside a navigation landmark; the current one has <code>aria-current="step"</code>, and completed and invalid steps carry a spoken status. Steps the user may not open yet are disabled.</li>
-      <li>Left, Right, Up, Down, Home and End move focus between the step buttons; Enter or Space opens one. After a step change focus lands on the step title so a screen reader starts reading the new panel.</li>
-      <li>A polite live region announces each step ("Step 2 of 3: Plan"), a blocked Next ("Step 1 needs attention before you can continue") and a restored draft. Next stays enabled and explains itself, unless you set <code>disableNextWhenInvalid</code>.</li>
-      <li>The progress bar is a <code>progressbar</code> with text such as "Step 2 of 3". In a narrow container the header shrinks to numbered markers and the step name moves under it; dark mode follows the theme tokens.</li>
-      <li>Every text (Back, Next, Finish, the prompts and announcements) can be replaced through <code>messages</code>.</li>
+      <li [tHtml]="'form-wizard.a11y.header'"></li>
+      <li [tHtml]="'form-wizard.a11y.keys'"></li>
+      <li [tHtml]="'form-wizard.a11y.live'"></li>
+      <li [tHtml]="'form-wizard.a11y.progress'"></li>
+      <li [tHtml]="'form-wizard.a11y.messages'"></li>
     </ul>
   `,
   styles: `
@@ -185,7 +187,7 @@ export class FormWizardPage {
   protected readonly plan = new FormGroup({ tier: new FormControl('', { nonNullable: true, validators: [Validators.required] }) });
 
   protected readonly profile = signal<any>({ name: '', email: '', password: '', plan: 'free', note: '' } satisfies Profile);
-  protected readonly saved = signal('');
+  protected readonly saved = signal<{ key: string; params?: Record<string, string | number> } | null>(null);
 
   protected readonly failing = signal(false);
   protected readonly remote = signal<any>({ title: '' });

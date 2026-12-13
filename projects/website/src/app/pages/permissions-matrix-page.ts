@@ -1,44 +1,45 @@
 import { Component, signal } from '@angular/core';
 import { TngPermChange, TngPermMatrixGroup, TngPermRole, TngPermValue, TngPermissionsMatrix } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './permissions-matrix-page.en.json';
+
+registerEn('permissions-matrix', en);
 
 @Component({
-  imports: [TngPermissionsMatrix, DemoBlock],
+  imports: [TngPermissionsMatrix, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Permissions matrix</h1>
-    <p class="lead">
-      Roles are the columns, permissions (in collapsible groups) the rows. Group, row and column toggles show all, some or none; cells can be
-      read-only or unavailable with a reason; <code>[(value)]</code> maps each role to its permission ids and <code>changed</code> says exactly what changed.
-    </p>
+    <h1>{{ 'permissions-matrix.title' | t }}</h1>
+    <p class="lead" [tHtml]="'permissions-matrix.lead'"></p>
 
-    <web-demo title="Roles and groups with a change log" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'permissions-matrix.demos.basic' | t" [code]="basicCode" [ts]="basicTs">
       <tng-permissions-matrix [roles]="roles" [groups]="groups" [(value)]="grants" layout="table" (changed)="log($event)" />
-      <p class="muted" role="status">{{ lastChange() }}</p>
+      <p class="muted" role="status">{{ lastChange() ?? ('permissions-matrix.noChange' | t) }}</p>
     </web-demo>
 
-    <web-demo title="Read-only and unavailable cells" [code]="lockCode" [ts]="lockTs">
+    <web-demo [title]="'permissions-matrix.demos.locks' | t" [code]="lockCode" [ts]="lockTs">
       <tng-permissions-matrix [roles]="lockedRoles" [groups]="groups" [(value)]="grants2" [cellRule]="rule" layout="table" ariaLabel="Permissions with locks" />
     </web-demo>
 
-    <web-demo title="Stacked per role (the phone layout)" [code]="stackCode">
+    <web-demo [title]="'permissions-matrix.demos.stacked' | t" [code]="stackCode">
       <tng-permissions-matrix [roles]="roles" [groups]="groups" [(value)]="grants3" layout="stacked" [showLegend]="false" ariaLabel="Permissions per role" />
     </web-demo>
 
-    <web-demo title="Disabled" [code]="disabledCode">
+    <web-demo [title]="'permissions-matrix.demos.disabled' | t" [code]="disabledCode">
       <tng-permissions-matrix [roles]="roles" [groups]="groups" [value]="grants()" [disabled]="true" [showLegend]="false" layout="table" />
     </web-demo>
 
-    <h2>Locks</h2>
+    <h2>{{ 'permissions-matrix.locks.heading' | t }}</h2>
     <ul>
-      <li>A role or a permission can set <code>readonly</code>, <code>disabled</code> and a <code>reason</code>; a <code>cellRule</code> function decides per cell. Read-only cells show their value with a dashed outline, unavailable cells are dimmed. The reason is a tooltip and is read out when the cell is activated.</li>
-      <li>Locked cells are never changed by a group, row or column toggle, and the toggles act on the editable cells only.</li>
+      <li [tHtml]="'permissions-matrix.locks.cells'"></li>
+      <li>{{ 'permissions-matrix.locks.toggles' | t }}</li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'permissions-matrix.a11y.heading' | t }}</h2>
     <ul>
-      <li>The table is a <code>grid</code> with one tab stop. The arrow keys move between cells, Home and End go to the first and last cell of a row, Ctrl+Home and Ctrl+End to the corners, Page Up and Page Down jump five rows, Space toggles the focused checkbox, and Enter or Space on a group name expands or collapses it.</li>
-      <li>Mixed toggles are exposed as <code>aria-checked="mixed"</code>. Every checkbox is named after both its permission and its role, and a live region announces each change.</li>
-      <li>Headers and the permission names stay in view while a large matrix scrolls (<code>maxHeight</code>). Below <code>stackBelow</code> pixels the matrix becomes one block per role, with the same toggles.</li>
+      <li [tHtml]="'permissions-matrix.a11y.grid'"></li>
+      <li [tHtml]="'permissions-matrix.a11y.mixed'"></li>
+      <li [tHtml]="'permissions-matrix.a11y.sticky'"></li>
     </ul>
   `,
   styles: `
@@ -96,7 +97,7 @@ export class PermissionsMatrixPage {
   });
   protected readonly grants2 = signal<TngPermValue>({ owner: ['read', 'write', 'publish', 'invoices', 'refund', 'plan', 'invite', 'remove'], editor: ['read'], viewer: ['read'] });
   protected readonly grants3 = signal<TngPermValue>({ owner: ['read', 'write'], editor: ['read'], support: [], viewer: [] });
-  protected readonly lastChange = signal('No change yet');
+  protected readonly lastChange = signal<string | null>(null);
   protected readonly rule = (role: string, perm: string) =>
     role === 'viewer' && (perm === 'refund' || perm === 'plan')
       ? { state: 'disabled' as const, reason: 'Viewers can never change billing' }

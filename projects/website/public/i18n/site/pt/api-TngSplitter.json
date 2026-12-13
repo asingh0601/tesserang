@@ -1,0 +1,1 @@
+{"inputs":{"layout":"Direção em que os painéis são divididos: horizontal (padrão) ou vertical.","keyStep":"Porcentagem movida a cada pressionamento de seta.","gutterLabel":"Rótulo das divisórias, para leitores de tela."},"outputs":{"resized":"Tamanhos em porcentagem após o término de um redimensionamento por arraste ou teclado."}}

@@ -1,0 +1,1 @@
+{"inputs":{"items":"要显示的 Dock 项。","position":"Dock 所停靠的屏幕边缘；默认为底部。","size":"静止状态下项目的尺寸，单位为 px。","magnification":"指针下项目的缩放倍数。1 表示关闭放大。","distance":"效果逐渐消退所经过的距离，单位为 px。","ariaLabel":"屏幕阅读器播报的无障碍名称。"},"outputs":{"itemSelected":"发出用户激活的 Dock 项。"}}

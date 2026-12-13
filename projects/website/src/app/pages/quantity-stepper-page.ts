@@ -2,35 +2,36 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngQuantityStepper } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './quantity-stepper-page.en.json';
+
+registerEn('quantity-stepper', en);
 
 @Component({
-  imports: [TngQuantityStepper, FormsModule, DemoBlock],
+  imports: [TngQuantityStepper, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Quantity stepper</h1>
-    <p class="lead">
-      A compact minus, number, plus control for quantities. Hold a button to repeat with acceleration, type a number (it is
-      clamped when you leave the field) or use the keyboard. It works with <code>ngModel</code>, reactive forms and Signal Forms.
-    </p>
+    <h1>{{ 'quantity-stepper.title' | t }}</h1>
+    <p class="lead" [tHtml]="'quantity-stepper.lead'"></p>
 
-    <web-demo title="Basic, with limits" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'quantity-stepper.demos.basic' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
       <div class="row">
         <tng-quantity-stepper [(ngModel)]="qty" [min]="1" [max]="99" ariaLabel="Quantity" />
-        <span class="muted">Value: {{ qty }}</span>
+        <span class="muted">{{ 'quantity-stepper.value' | t: { value: qty } }}</span>
       </div>
       </div>
     </web-demo>
 
-    <web-demo title="Decimal steps" [code]="decimalCode">
+    <web-demo [title]="'quantity-stepper.demos.decimal' | t" [code]="decimalCode">
       <div class="stack">
       <div class="row">
         <tng-quantity-stepper [(ngModel)]="kg" [min]="0" [max]="5" [step]="0.1" [pageStep]="1" ariaLabel="Weight in kilograms" />
-        <span class="muted">{{ kg }} kg (0.1 + 0.2 stays 0.3)</span>
+        <span class="muted">{{ 'quantity-stepper.kg' | t: { value: kg } }}</span>
       </div>
       </div>
     </web-demo>
 
-    <web-demo title="Sizes, read-only, disabled and negative values" [code]="variantsCode">
+    <web-demo [title]="'quantity-stepper.demos.variants' | t" [code]="variantsCode">
       <div class="stack">
       <div class="row">
         <tng-quantity-stepper tngSize="small" [ngModel]="2" ariaLabel="Small" />
@@ -41,28 +42,28 @@ import { DemoBlock } from '../shared/demo-block';
         <tng-quantity-stepper [ngModel]="3" [readonly]="true" ariaLabel="Read-only" />
         <tng-quantity-stepper [ngModel]="3" [disabled]="true" ariaLabel="Disabled" />
         <tng-quantity-stepper [(ngModel)]="adjust" [min]="-20" [max]="20" ariaLabel="Stock adjustment" />
-        <span class="muted">Stock adjustment: {{ adjust }}</span>
+        <span class="muted">{{ 'quantity-stepper.adjust' | t: { value: adjust } }}</span>
       </div>
       </div>
     </web-demo>
 
-    <web-demo title="Empty allowed" [code]="emptyCode">
+    <web-demo [title]="'quantity-stepper.demos.empty' | t" [code]="emptyCode">
       <div class="stack">
       <div class="row">
-        <tng-quantity-stepper [(ngModel)]="opt" [allowEmpty]="true" placeholder="none" ariaLabel="Optional quantity" />
-        <span class="muted">Value: {{ opt === null ? 'null' : opt }}</span>
+        <tng-quantity-stepper [(ngModel)]="opt" [allowEmpty]="true" [placeholder]="'quantity-stepper.none' | t" ariaLabel="Optional quantity" />
+        <span class="muted">{{ 'quantity-stepper.value' | t: { value: opt === null ? 'null' : opt } }}</span>
       </div>
       </div>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'quantity-stepper.a11y.heading' | t }}</h2>
     <ul>
-      <li>The number field is a <code>spinbutton</code> with <code>aria-valuenow</code>, <code>aria-valuemin</code> and <code>aria-valuemax</code>. The two buttons are named by <code>decrementLabel</code> and <code>incrementLabel</code>, and a live region speaks the new value.</li>
-      <li>Up and Down step, Page Up and Page Down take a large step (ten steps, or <code>pageStep</code>), Home and End jump to the limits, Enter applies typed text. Space and Enter on a button step once.</li>
-      <li>Typed text is clamped to the limits when you leave the field. An empty field returns to the minimum, unless <code>allowEmpty</code> is set.</li>
-      <li>A button at its limit is marked <code>aria-disabled</code> but keeps focus, so a keyboard user is not thrown out of the control.</li>
-      <li>Holding a button repeats after <code>holdDelay</code> and speeds up; it stops on pointer up, pointer leave, cancel, blur and at the limit.</li>
-      <li>The buttons are 44 px wide and tall (also the small size on touch screens). Colours come from the <code>--tng-*</code> tokens, so dark mode follows the theme.</li>
+      <li [tHtml]="'quantity-stepper.a11y.spinbutton'"></li>
+      <li [tHtml]="'quantity-stepper.a11y.keys'"></li>
+      <li [tHtml]="'quantity-stepper.a11y.clamp'"></li>
+      <li [tHtml]="'quantity-stepper.a11y.limit'"></li>
+      <li [tHtml]="'quantity-stepper.a11y.hold'"></li>
+      <li [tHtml]="'quantity-stepper.a11y.touch'"></li>
     </ul>
   `,
   styles: `

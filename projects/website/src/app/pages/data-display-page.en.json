@@ -1,0 +1,55 @@
+{
+  "title": "Timeline, organization chart, meter group, data view and tree table",
+  "lead": "Components for showing structured data: events along a line, a hierarchy as boxes and connectors, parts of a whole, a collection as list or cards, and a tree with columns.",
+  "timeline": {
+    "heading": "Timeline",
+    "alternate": "Alternating vertical timeline",
+    "horizontal": "Horizontal with custom content"
+  },
+  "org": {
+    "heading": "Organization chart",
+    "selectable": "Selectable, collapsible chart",
+    "selected": "Selected:",
+    "selectedHelp": ". Arrow keys move between boxes; + and - expand and collapse.",
+    "none": "none",
+    "tools": "Toolbar, search, collapsed state and tree keys",
+    "collapsed": "Collapsed:",
+    "zoom": "Zoom, pan, fit to width and a list on phones",
+    "export": {
+      "title": "Export as SVG or PNG",
+      "png": "Download PNG",
+      "svg": "Download SVG"
+    },
+    "accessibility": {
+      "heading": "Organization chart: accessibility and keyboard",
+      "intro": "Every node is a <code>treeitem</code> that is also the focusable element, so a screen reader announces its name, level, position in the set, expanded and selected state when focus lands on it. There is a single tab stop (roving tabindex). The name comes from the node box; a collapsed node also announces how many nodes are hidden.",
+      "always": "<strong>Always:</strong> Home and End (first and last visible node), <code>*</code> (expand the siblings), Enter or Space (select), Shift+Down and Shift+Up (expand and collapse), Escape (to the search box when <code>searchable</code>), F3 (next match).",
+      "chart": "<strong><code>keyNav=\"chart\"</code> (default):</strong> Up parent, Down first child (expands a collapsed node first), Left and Right siblings, <code>+</code> and <code>-</code> expand and collapse.",
+      "tree": "<strong><code>keyNav=\"tree\"</code>:</strong> Up and Down through the visible nodes in order, Right expands a collapsed node or enters the first child, Left collapses or goes to the parent.",
+      "zoomable": "<strong>Zoomable:</strong> <code>+</code>, <code>-</code> and <code>0</code> zoom (and no longer expand or collapse); Ctrl+wheel and a trackpad pinch zoom, two fingers pinch on touch, dragging the background pans with a mouse. The page keeps scrolling with the plain wheel unless <code>wheelZoom=\"always\"</code>."
+    },
+    "exportNotes": {
+      "heading": "Organization chart: export",
+      "text": "<code>exportImage('svg' | 'png')</code> works without dependencies: it copies the computed styles of the chart into an SVG <code>foreignObject</code>, so the boxes stay HTML. It is faithful in browsers; some vector editors cannot show a foreignObject (use PNG there). Images inside a custom node template must be data URLs or same-origin to be drawn. For paper, the chart has print CSS: hide the toolbar, no scroll box, full size, so <kbd>Ctrl</kbd>+<kbd>P</kbd> prints the whole chart."
+    }
+  },
+  "meter": {
+    "heading": "Meter group",
+    "segments": "Segments with a legend"
+  },
+  "dataView": {
+    "heading": "Data view",
+    "listGrid": "List and grid with a paginator"
+  },
+  "treeTable": {
+    "heading": "Tree table",
+    "hierarchical": "Hierarchical rows with columns",
+    "resizable": {
+      "heading": "Resizable columns",
+      "intro": "Add <code>resizableColumns</code> and every header gets a drag handle on its right edge. Double click the handle to fit the column to its widest content. With the keyboard, focus a header and press <kbd>Alt</kbd>+<kbd>Left</kbd> or <kbd>Alt</kbd>+<kbd>Right</kbd> (add <kbd>Shift</kbd> for a bigger step) or <kbd>Alt</kbd>+<kbd>Home</kbd> to auto-fit. Columns keep a minimum width (<code>minColumnWidth</code> or the column's <code>minWidth</code>), and a column with <code>resizable: false</code> stays fixed. <code>(columnResize)</code> reports the column and its new width.",
+      "demo": "Resize the task columns",
+      "hint": "Drag a header edge, or focus a header and press Alt+Left or Alt+Right.",
+      "resized": "{{column}}: {{from}} to {{to}} px."
+    }
+  }
+}

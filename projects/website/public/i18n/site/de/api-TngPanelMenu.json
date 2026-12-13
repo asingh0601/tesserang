@@ -1,0 +1,1 @@
+{"inputs":{"items":"Menüeinträge, jeweils mit optionaler Liste verschachtelter Einträge.","multiple":"Erlaubt mehrere geöffnete Zweige auf derselben Ebene. Standard true.","ariaLabel":"Zugänglicher Name des Menüs."},"models":{"expanded":"Die Einträge, die geöffnet sind."},"outputs":{"itemSelected":"Ein Blatteintrag wurde gewählt."}}

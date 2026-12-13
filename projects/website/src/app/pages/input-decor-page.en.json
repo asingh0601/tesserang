@@ -1,0 +1,17 @@
+{
+  "title": "Float label, icon field and input group",
+  "lead": "Wrappers that decorate a text box.",
+  "floatLabel": {
+    "heading": "Float label",
+    "intro": "The label floats when the control has focus or a value. The control needs the tng-filled class, which tngInputText, tngTextarea and the form components add.",
+    "variants": "Variants"
+  },
+  "iconField": {
+    "heading": "Icon field",
+    "startEnd": "Start and end icons"
+  },
+  "inputGroup": {
+    "heading": "Input group",
+    "addons": "Addons and buttons"
+  }
+}

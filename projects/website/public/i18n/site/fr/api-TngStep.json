@@ -1,0 +1,1 @@
+{"inputs":{"value":"Identifiant de l'étape, utilisé pour correspondre à la valeur active.","label":"Titre affiché dans l'en-tête de l'étape.","description":"Seconde ligne sous le libellé.","disabled":"Désactive le contrôle et bloque l'interaction de l'utilisateur.","invalid":"Marque l'étape comme échouée."}}

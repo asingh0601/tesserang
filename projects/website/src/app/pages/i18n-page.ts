@@ -1,28 +1,29 @@
 import { Component, inject } from '@angular/core';
 import { TngI18n, TngLanguageSwitcher, TngTranslatePipe } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './i18n-page.en.json';
+
+registerEn('i18n', en);
 
 /** Translating an app with the built-in layer: no ngx-translate or Angular i18n build step. */
 @Component({
-  imports: [DemoBlock, TngLanguageSwitcher, TngTranslatePipe],
+  imports: [DemoBlock, TngLanguageSwitcher, TngTranslatePipe, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Translation</h1>
-    <p class="lead">
-      A small translation layer is built in. Give it your language JSON, drop in the language switcher, and every
-      <code>tngT</code> pipe or <code>t()</code> call updates when the language changes. No extra package, no build step per language.
-    </p>
+    <h1>{{ 'i18n.title' | t }}</h1>
+    <p class="lead" [tHtml]="'i18n.lead'"></p>
 
-    <h2>How it works</h2>
+    <h2>{{ 'i18n.how.heading' | t }}</h2>
     <ol class="steps">
-      <li><span class="n">1</span><strong>Provide languages</strong><span>Point to your JSON files, or pass the texts in code.</span></li>
-      <li><span class="n">2</span><strong>Add the switcher</strong><span><code>&lt;tng-language-switcher /&gt;</code> needs no inputs and switches the whole app.</span></li>
-      <li><span class="n">3</span><strong>Translate</strong><span>Use the <code>tngT</code> pipe in templates or <code>TngI18n.t()</code> in code.</span></li>
+      <li><span class="n">1</span><strong>{{ 'i18n.how.provide.title' | t }}</strong><span>{{ 'i18n.how.provide.text' | t }}</span></li>
+      <li><span class="n">2</span><strong>{{ 'i18n.how.switcher.title' | t }}</strong><span [tHtml]="'i18n.how.switcher.text'"></span></li>
+      <li><span class="n">3</span><strong>{{ 'i18n.how.translate.title' | t }}</strong><span [tHtml]="'i18n.how.translate.text'"></span></li>
     </ol>
 
-    <web-demo title="Try it" [code]="demoCode" [ts]="demoTs">
+    <web-demo [title]="'i18n.try.title' | t" [code]="demoCode" [ts]="demoTs">
       <div class="try">
         <div class="try__bar">
-          <span class="try__label">Language</span>
+          <span class="try__label">{{ 'i18n.try.language' | t }}</span>
           <tng-language-switcher />
           <span class="try__lang"><code>{{ i18n.language() }}</code></span>
         </div>
@@ -35,24 +36,24 @@ import { DemoBlock } from '../shared/demo-block';
             <span class="try__btn">{{ 'demo.actions.cancel' | tngT }}</span>
           </div>
         </div>
-        <p class="muted">A missing key shows the key itself: <code>{{ 'demo.nope' | tngT }}</code></p>
+        <p class="muted">{{ 'i18n.try.missing' | t }} <code>{{ 'demo.nope' | tngT }}</code></p>
       </div>
     </web-demo>
 
-    <h2>Setup</h2>
-    <web-demo title="Language files from JSON" [code]="configCode">
-      <p class="muted">Each file is fetched the first time that language is chosen and cached. Open this site's <code>/i18n/es.json</code> to see the format.</p>
+    <h2>{{ 'i18n.setup.heading' | t }}</h2>
+    <web-demo [title]="'i18n.setup.jsonTitle' | t" [code]="configCode">
+      <p class="muted" [tHtml]="'i18n.setup.jsonText'"></p>
     </web-demo>
-    <web-demo title="Texts in code" [code]="inlineCode">
-      <p class="muted">Good for a few labels, or merge JSON you loaded yourself with <code>addMessages()</code>.</p>
+    <web-demo [title]="'i18n.setup.codeTitle' | t" [code]="inlineCode">
+      <p class="muted" [tHtml]="'i18n.setup.codeText'"></p>
     </web-demo>
 
-    <h2>Good to know</h2>
+    <h2>{{ 'i18n.good.heading' | t }}</h2>
     <ul>
-      <li>Keys are dotted paths into nested JSON (<code>demo.actions.save</code>). A missing text falls back to the default language, then to the key.</li>
-      <li>Files use the ngx-translate format: nested JSON, dotted keys, and placeholders written <code ngNonBindable>{{name}}</code> that are replaced from the params object (a single <code>{{ '{name}' }}</code> also works).</li>
-      <li>The choice is stored (<code>tng-language</code>) and restored on the next visit, and <code>&lt;html lang&gt;</code> follows it.</li>
-      <li>Already using ngx-translate or Angular i18n? Skip <code>provideTngI18n</code> and bind the switcher yourself: <code>[languages]</code>, <code>[(value)]</code> and <code>(changed)</code>.</li>
+      <li [tHtml]="'i18n.good.keys'"></li>
+      <li [tHtml]="'i18n.good.format'"></li>
+      <li [tHtml]="'i18n.good.stored'"></li>
+      <li [tHtml]="'i18n.good.other'"></li>
     </ul>
   `,
   styles: `

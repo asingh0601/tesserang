@@ -1,0 +1,1 @@
+{"inputs":{"languages":"Idiomas entre os quais o usuário pode escolher. Opcional quando `provideTngI18n()` é usado.","label":"Nome acessível do seletor."},"models":{"value":"A chave do idioma selecionado. Aceita vínculo bidirecional."},"outputs":{"changed":"Emite o código do idioma quando o usuário escolhe um idioma."}}

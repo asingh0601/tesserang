@@ -1,0 +1,1 @@
+{"inputs":{"items":"要在弹窗中列出的通知。","count":"覆盖未读数，例如仅加载了最新条目时。","label":"铃铛按钮的无障碍名称。","markAllLabel":"将所有通知标为已读的按钮的标签。","emptyLabel":"没有通知时显示的文本。"},"outputs":{"itemClicked":"用户点击通知时发出该通知。","markAllRead":"用户点击“全部标为已读”按钮时触发。","opened":"通知弹窗打开时触发。"}}

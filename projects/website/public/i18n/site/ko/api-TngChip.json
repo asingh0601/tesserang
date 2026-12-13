@@ -1,0 +1,1 @@
+{"inputs":{"label":"칩에 표시되는 텍스트.","icon":"`tng-icon` 이름.","image":"칩 앞쪽에 표시되는 사진의 URL.","imageAlt":"칩 사진의 대체 텍스트.","removable":"칩을 제거하는 버튼을 표시합니다.","disabled":"칩과 제거 버튼을 비활성화합니다.","removeLabel":"제거 버튼의 접근성 텍스트."},"outputs":{"removed":"사용자가 제거 버튼을 클릭할 때 발생합니다."}}

@@ -2,6 +2,10 @@ import { Component, signal } from '@angular/core';
 import { TngBadge } from 'tesserang';
 import { TngResourceTimeline, TngRtBooking, TngRtChange, TngRtInvalid, TngRtResource, TngRtSlot } from 'tesserang/planning';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './resource-timeline-page.en.json';
+
+registerEn('resource-timeline', en);
 
 const H = 3_600_000;
 
@@ -11,16 +15,12 @@ function today(): number {
 }
 
 @Component({
-  imports: [TngResourceTimeline, TngBadge, DemoBlock],
+  imports: [TngResourceTimeline, TngBadge, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Resource timeline</h1>
-    <p class="lead">
-      Rooms, people or machines as rows and time across. Bookings are bars you drag to another time or resource, resize by their
-      edges or create by dragging on empty space. Overlaps are refused with clear feedback, and only the rows and bars in view are
-      rendered, so hundreds of resources stay quick.
-    </p>
+    <h1>{{ 'resource-timeline.title' | t }}</h1>
+    <p class="lead">{{ 'resource-timeline.lead' | t }}</p>
 
-    <web-demo title="Rooms by hour, grouped by floor" [code]="roomsCode" [ts]="roomsTs">
+    <web-demo [title]="'resource-timeline.demos.rooms' | t" [code]="roomsCode" [ts]="roomsTs">
       <tng-resource-timeline
         [resources]="rooms"
         [(bookings)]="roomBookings"
@@ -36,51 +36,51 @@ function today(): number {
           <strong>{{ b.title }}</strong>
         </ng-template>
       </tng-resource-timeline>
-      <p class="muted">Last action: {{ last() }}</p>
+      <p class="muted">{{ 'resource-timeline.lastAction' | t: { last: last() ?? ('resource-timeline.noneYet' | t) } }}</p>
     </web-demo>
 
-    <web-demo title="Staff by day with overlapping, locked and custom bars" [code]="staffCode" [ts]="staffTs">
+    <web-demo [title]="'resource-timeline.demos.staff' | t" [code]="staffCode" [ts]="staffTs">
       <tng-resource-timeline [resources]="staff" [(bookings)]="staffBookings" zoom="day" [rangeDays]="45" [allowOverlap]="true" height="22rem">
         <ng-template #resource let-r>
           <span class="who"><i class="dot" [style.background]="r.data"></i>{{ r.name }}</span>
         </ng-template>
         <ng-template #booking let-b let-selected="selected">
-          {{ b.title }} @if (b.locked) { <tng-badge severity="neutral">locked</tng-badge> }
+          {{ b.title }} @if (b.locked) { <tng-badge severity="neutral">{{ 'resource-timeline.locked' | t }}</tng-badge> }
         </ng-template>
       </tng-resource-timeline>
     </web-demo>
 
-    <web-demo title="200 resources, 5,000 bookings" [code]="bigCode" [ts]="bigTs">
+    <web-demo [title]="'resource-timeline.demos.big' | t" [code]="bigCode" [ts]="bigTs">
       <tng-resource-timeline [resources]="bigResources" [(bookings)]="bigBookings" zoom="day" [rangeDays]="90" [textAlternative]="false" height="24rem" />
-      <p class="muted">{{ bigResources.length }} resources and {{ bigBookings().length }} bookings; the DOM holds only the rows and bars in view.</p>
+      <p class="muted">{{ 'resource-timeline.bigNote' | t: { resources: bigResources.length, bookings: bigBookings().length } }}</p>
     </web-demo>
 
-    <web-demo title="Read only" [code]="roCode">
+    <web-demo [title]="'resource-timeline.demos.readonly' | t" [code]="roCode">
       <tng-resource-timeline [resources]="rooms.slice(0, 3)" [bookings]="roomBookings()" zoom="hour" [rangeDays]="2" [readonly]="true" [showToolbar]="false" height="12rem" />
     </web-demo>
 
-    <h2>Time, zoom and snapping</h2>
+    <h2>{{ 'resource-timeline.time.heading' | t }}</h2>
     <ul>
-      <li>The axis is linear real time: <code>rangeStart</code> and <code>rangeDays</code> define it (days are counted on the local calendar, so a range across a clock change is an hour longer or shorter), and a day with a clock change is drawn 23 or 25 hours wide. Zoom is <code>hour</code>, <code>day</code> or <code>week</code>; the toolbar switches it and keeps the middle of the view in place.</li>
-      <li>Moves, resizes and new bookings snap to <code>snapMinutes</code>; by default 15 minutes (hour), 1 hour (day) or 1 day (week). A booking is never made shorter than one snap unit.</li>
-      <li>Times in <code>bookings</code> may be Dates, ISO strings or numbers; after a move or resize the booking keeps the type it had.</li>
-      <li>Resources with a <code>group</code> are listed under collapsible headings (<code>collapsedGroups</code> is two-way); resources without one come first. A disabled resource shows bookings but accepts no drops.</li>
+      <li [tHtml]="'resource-timeline.time.axis'"></li>
+      <li [tHtml]="'resource-timeline.time.snap'"></li>
+      <li [tHtml]="'resource-timeline.time.types'"></li>
+      <li [tHtml]="'resource-timeline.time.groups'"></li>
     </ul>
 
-    <h2>Conflicts</h2>
+    <h2>{{ 'resource-timeline.conflicts.heading' | t }}</h2>
     <ul>
-      <li>Unless <code>allowOverlap</code> is set, a drop or a new booking that overlaps another booking of the same resource is refused: the ghost bar turns red while you drag, a message says why, the bar snaps back on release and <code>invalidDrop</code> reports the reason (<code>overlap</code>, <code>range</code>, <code>resource-disabled</code>, <code>zero-length</code>) with the bookings in the way. Bookings that merely touch are fine.</li>
-      <li>With <code>allowOverlap</code>, overlapping bars share the row height in lanes.</li>
-      <li>The same checks are exported as pure functions (<code>tngRtValidate</code>, <code>tngRtOverlaps</code>, <code>tngRtLanes</code>, <code>tngRtBuildRows</code> and more) so a server can repeat them.</li>
+      <li [tHtml]="'resource-timeline.conflicts.refused'"></li>
+      <li [tHtml]="'resource-timeline.conflicts.lanes'"></li>
+      <li [tHtml]="'resource-timeline.conflicts.pure'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'resource-timeline.a11y.heading' | t }}</h2>
     <ul>
-      <li>The timeline is an ARIA grid: a header row, a row per resource (with the name as row header) and bars as buttons named with title, resource and time range. A description read with the grid gives the counts and the keys. Because rows outside the view are not in the DOM, <code>aria-rowcount</code> and <code>aria-rowindex</code> tell assistive technology where it is; turn on <code>textAlternative</code> for a hidden table of every booking (up to 500) when the data set is small.</li>
-      <li>Tab enters the grid and lands on one booking (roving tab stop). Left and Right go to the previous or next booking of that resource, Up and Down to the nearest booking of the row above or below, Home and End to the first or last. Enter or Space selects it and picks it up.</li>
-      <li>While picked up: Left and Right move it by one snap, Up and Down change resource, Shift with Left or Right moves the end, Control and Shift with Left or Right moves the start, Enter drops (a refused drop keeps it picked up so you can fix it), Escape cancels. Each step is announced. Delete removes the focused booking; F2 raises <code>bookingDblClick</code>.</li>
-      <li>Mouse and pen start a drag after 3 px. On touch, press and hold a bar or empty space briefly, then drag; a normal swipe scrolls. The view scrolls on its own when you hold a bar near an edge.</li>
-      <li>On a phone the resource column narrows to 96 px and stays fixed while the time header and bars scroll sideways. Dark mode follows the theme tokens.</li>
+      <li [tHtml]="'resource-timeline.a11y.grid'"></li>
+      <li>{{ 'resource-timeline.a11y.tab' | t }}</li>
+      <li [tHtml]="'resource-timeline.a11y.pickedUp'"></li>
+      <li>{{ 'resource-timeline.a11y.pointer' | t }}</li>
+      <li>{{ 'resource-timeline.a11y.phone' | t }}</li>
     </ul>
   `,
   styles: `
@@ -93,7 +93,7 @@ function today(): number {
   `,
 })
 export class ResourceTimelinePage {
-  protected readonly last = signal('none yet');
+  protected readonly last = signal<string | null>(null);
 
   protected readonly rooms: TngRtResource[] = [
     { id: 'a1', name: 'Atlas', group: 'Floor 1' },

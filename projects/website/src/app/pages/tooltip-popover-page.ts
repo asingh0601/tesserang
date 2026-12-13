@@ -1,17 +1,18 @@
 import { Component } from '@angular/core';
 import { TngButton, TngPopover, TngTooltip } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './tooltip-popover-page.en.json';
+
+registerEn('tooltip', en);
 
 @Component({
-  imports: [TngButton, TngTooltip, TngPopover, DemoBlock],
+  imports: [TngButton, TngTooltip, TngPopover, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Tooltip and popover</h1>
-    <p class="lead">
-      A tooltip is a short hint shown on hover or keyboard focus. A popover is a panel with any content, anchored to the
-      element you pass in.
-    </p>
+    <h1>{{ 'tooltip.title' | t }}</h1>
+    <p class="lead">{{ 'tooltip.lead' | t }}</p>
 
-    <web-demo title="Tooltip positions" [code]="tooltipCode">
+    <web-demo [title]="'tooltip.positions.title' | t" [code]="tooltipCode">
       <button tng-button variant="outline" tngTooltip="Shown above" tooltipPosition="top">Top</button>
       <button tng-button variant="outline" tngTooltip="Shown below" tooltipPosition="bottom">Bottom</button>
       <button tng-button variant="outline" tngTooltip="Shown on the left" tooltipPosition="left">Left</button>
@@ -19,36 +20,36 @@ import { DemoBlock } from '../shared/demo-block';
       <button tng-button variant="text" tngTooltip="No delay" [tooltipShowDelay]="0">No delay</button>
     </web-demo>
 
-    <web-demo title="Popover" [code]="popoverCode">
+    <web-demo [title]="'tooltip.popover.title' | t" [code]="popoverCode">
       <button tng-button (click)="pop.toggle($event)">Account</button>
       <tng-popover #pop width="16rem" ariaLabel="Account">
         <strong>Signed in</strong>
-        <p class="body">Any content goes here: text, forms, lists. Press Escape or click outside to close.</p>
+        <p class="body">{{ 'tooltip.popover.body' | t }}</p>
         <button tng-button size="sm" variant="outline" (click)="pop.hide()">Close</button>
       </tng-popover>
       <button tng-button variant="outline" (click)="pop2.toggle($event)">Above, aligned right</button>
-      <tng-popover #pop2 placement="top-end">A popover placed above its button.</tng-popover>
+      <tng-popover #pop2 placement="top-end">{{ 'tooltip.popover.above' | t }}</tng-popover>
     </web-demo>
 
-    <h2>tngTooltip API</h2>
+    <h2>{{ 'tooltip.tooltipApi.heading' | t }}</h2>
     <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
+      <thead><tr><th>{{ 'tooltip.tooltipApi.input' | t }}</th><th>{{ 'tooltip.tooltipApi.type' | t }}</th><th>{{ 'tooltip.tooltipApi.default' | t }}</th></tr></thead>
       <tbody>
         <tr><td>tngTooltip</td><td>string</td><td>-</td></tr>
-        <tr><td>tooltipPosition</td><td>'top' | 'bottom' | 'left' | 'right' (flips when short of room)</td><td>'top'</td></tr>
+        <tr><td>tooltipPosition</td><td>{{ 'tooltip.tooltipApi.positionType' | t }}</td><td>'top'</td></tr>
         <tr><td>tooltipShowDelay / tooltipHideDelay</td><td>ms</td><td>250 / 0</td></tr>
         <tr><td>tooltipDisabled</td><td>boolean</td><td>false</td></tr>
       </tbody>
     </table>
 
-    <h2>tng-popover API</h2>
+    <h2>{{ 'tooltip.popoverApi.heading' | t }}</h2>
     <table>
-      <thead><tr><th>Member</th><th>Description</th></tr></thead>
+      <thead><tr><th>{{ 'tooltip.popoverApi.member' | t }}</th><th>{{ 'tooltip.popoverApi.description' | t }}</th></tr></thead>
       <tbody>
-        <tr><td>toggle(eventOrElement) / show(...) / hide()</td><td>Open at the anchor, close. Passing the click event anchors to the clicked element.</td></tr>
+        <tr><td>toggle(eventOrElement) / show(...) / hide()</td><td>{{ 'tooltip.popoverApi.toggle' | t }}</td></tr>
         <tr><td>placement</td><td>'bottom-start' (default), 'bottom-end', 'top-start', 'top-end', 'top', 'bottom', 'left', 'right'</td></tr>
-        <tr><td>width, ariaLabel, dismissable, offset</td><td>Panel width, label, close on outside press (true), gap (8px).</td></tr>
-        <tr><td>shown / hidden</td><td>Outputs. <code>isOpen()</code> is a signal.</td></tr>
+        <tr><td>width, ariaLabel, dismissable, offset</td><td>{{ 'tooltip.popoverApi.options' | t }}</td></tr>
+        <tr><td>shown / hidden</td><td [tHtml]="'tooltip.popoverApi.outputs'"></td></tr>
       </tbody>
     </table>
   `,

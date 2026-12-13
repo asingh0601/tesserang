@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngTree, TngTreeNode } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './tree-page.en.json';
+
+registerEn('tree', en);
 
 function files(): TngTreeNode[] {
   return [
@@ -21,34 +25,30 @@ function files(): TngTreeNode[] {
 }
 
 @Component({
-  imports: [TngTree, TngButton, DemoBlock],
+  imports: [TngTree, TngButton, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Tree</h1>
-    <p class="lead">
-      Hierarchical data with expand and collapse, single, multiple or checkbox selection (parents show a partial state) and
-      full keyboard support: up and down, Right to expand, Left to collapse or go to the parent, Home, End, Enter or Space,
-      and * to expand siblings.
-    </p>
+    <h1>{{ 'tree.title' | t }}</h1>
+    <p class="lead">{{ 'tree.lead' | t }}</p>
 
-    <web-demo title="Single selection" [code]="singleCode">
+    <web-demo [title]="'tree.demos.single.title' | t" [code]="singleCode">
       <div class="box">
         <div class="bar">
-          <button tng-button size="sm" variant="outline" (click)="tree.expandAll()">Expand all</button>
-          <button tng-button size="sm" variant="outline" (click)="tree.collapseAll()">Collapse all</button>
+          <button tng-button size="sm" variant="outline" (click)="tree.expandAll()">{{ 'tree.demos.single.expandAll' | t }}</button>
+          <button tng-button size="sm" variant="outline" (click)="tree.collapseAll()">{{ 'tree.demos.single.collapseAll' | t }}</button>
         </div>
-        <tng-tree #tree [value]="nodes" selectionMode="single" [(selection)]="single" ariaLabel="Project files" />
-        <p class="out">Selected: {{ selectedLabel() }}</p>
+        <tng-tree #tree [value]="nodes" selectionMode="single" [(selection)]="single" [ariaLabel]="'tree.demos.single.ariaLabel' | t" />
+        <p class="out">{{ 'tree.demos.single.selected' | t: { label: selectedLabel() ?? ('tree.none' | t) } }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Checkbox selection" [code]="checkCode">
+    <web-demo [title]="'tree.demos.checkbox.title' | t" [code]="checkCode">
       <div class="box">
-        <tng-tree [value]="nodes2" selectionMode="checkbox" [(selection)]="checked" ariaLabel="Choose files" />
-        <p class="out">Checked: {{ checkedCount() }}</p>
+        <tng-tree [value]="nodes2" selectionMode="checkbox" [(selection)]="checked" [ariaLabel]="'tree.demos.checkbox.ariaLabel' | t" />
+        <p class="out">{{ 'tree.demos.checkbox.checked' | t: { count: checkedCount() } }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Custom node template" [code]="templateCode">
+    <web-demo [title]="'tree.demos.template.title' | t" [code]="templateCode">
       <div class="box">
         <tng-tree [value]="nodes3">
           <ng-template #node let-node>
@@ -82,9 +82,9 @@ export class TreePage {
   protected readonly single = signal<TngTreeNode | TngTreeNode[] | null>(null);
   protected readonly checked = signal<TngTreeNode | TngTreeNode[] | null>([]);
 
-  protected selectedLabel(): string {
+  protected selectedLabel(): string | null {
     const s = this.single();
-    return s && !Array.isArray(s) ? s.label : 'none';
+    return s && !Array.isArray(s) ? s.label : null;
   }
   protected checkedCount(): number {
     const c = this.checked();

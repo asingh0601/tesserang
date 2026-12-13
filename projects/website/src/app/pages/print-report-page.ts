@@ -2,6 +2,10 @@ import { Component, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngButton, TngPageBreak, TngPrintReport, TngSelectButton, TngPageNumberPosition } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './print-report-page.en.json';
+
+registerEn('print-report', en);
 
 interface Row {
   id: string;
@@ -11,20 +15,16 @@ interface Row {
 }
 
 @Component({
-  imports: [TngPrintReport, TngPageBreak, TngButton, TngSelectButton, FormsModule, DemoBlock],
+  imports: [TngPrintReport, TngPageBreak, TngButton, TngSelectButton, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Print report</h1>
-    <p class="lead">
-      A paged document layout for printing. It previews the report on a sheet of paper with estimated page boundaries, and
-      <code>print()</code> prints only the report: header and footer repeat on every page, page numbers go in the margin, table
-      headers repeat, and dark mode is switched to light.
-    </p>
+    <h1>{{ 'print-report.title' | t }}</h1>
+    <p class="lead" [tHtml]="'print-report.lead'"></p>
 
-    <web-demo title="Report with header, footer, breaks and watermark" [code]="reportCode" [ts]="reportTs">
+    <web-demo [title]="'print-report.report.title' | t" [code]="reportCode" [ts]="reportTs">
       <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem">
-        <tng-select-button ariaLabel="Paper" [(ngModel)]="size" [options]="sizes" [allowEmpty]="false" />
-        <tng-select-button ariaLabel="Orientation" [(ngModel)]="orientation" [options]="orientations" [allowEmpty]="false" />
-        <button tng-button (click)="report()?.print()">Print</button>
+        <tng-select-button [ariaLabel]="'print-report.report.paper' | t" [(ngModel)]="size" [options]="sizes" [allowEmpty]="false" />
+        <tng-select-button [ariaLabel]="'print-report.report.orientation' | t" [(ngModel)]="orientation" [options]="orientations" [allowEmpty]="false" />
+        <button tng-button (click)="report()?.print()">{{ 'print-report.print' | t }}</button>
       </div>
       <tng-print-report #r [pageSize]="size()" [orientation]="orientation()" [margin]="18" watermark="DRAFT" ariaLabel="Invoice summary">
         <div tngReportHeader style="display: flex; justify-content: space-between; font-size: 0.8rem">
@@ -50,17 +50,13 @@ interface Row {
       </tng-print-report>
     </web-demo>
 
-    <h2>Letterhead: Letter, landscape, page number position</h2>
-    <p>
-      <code>margin</code> accepts millimetres or a CSS length such as <code>1in</code>. <code>pageNumberPosition</code> chooses the
-      margin box and <code>pageNumberText</code> the wording; the grey chips on the sheet show what each page will read.
-      <code>pageCount</code> is a public signal with the estimated number of pages.
-    </p>
-    <web-demo title="Letter landscape with a top-right page number" [code]="letterCode" [ts]="letterTs">
+    <h2>{{ 'print-report.letter.heading' | t }}</h2>
+    <p [tHtml]="'print-report.letter.intro'"></p>
+    <web-demo [title]="'print-report.letter.title' | t" [code]="letterCode" [ts]="letterTs">
       <div class="bar">
-        <div class="scroll"><tng-select-button ariaLabel="Page number position" [(ngModel)]="position" [options]="positions" [allowEmpty]="false" /></div>
-        <button tng-button (click)="letter()?.print()">Print</button>
-        <span class="muted">Estimated pages: {{ letter()?.pageCount() }}</span>
+        <div class="scroll"><tng-select-button [ariaLabel]="'print-report.letter.position' | t" [(ngModel)]="position" [options]="positions" [allowEmpty]="false" /></div>
+        <button tng-button (click)="letter()?.print()">{{ 'print-report.print' | t }}</button>
+        <span class="muted">{{ 'print-report.estimatedPages' | t: { count: letter()?.pageCount() ?? '' } }}</span>
       </div>
       <tng-print-report #l pageSize="Letter" orientation="landscape" margin="1in" [pageNumberPosition]="position()" pageNumberText="{page} / {pages}" ariaLabel="Quarterly letter">
         <div tngReportHeader class="hdr"><b>Northwind Studio</b><span>12 Harbour Road, Hamburg</span></div>
@@ -72,16 +68,13 @@ interface Row {
       </tng-print-report>
     </web-demo>
 
-    <h2>Long table with repeated header</h2>
-    <p>
-      With <code>repeatTableHeader</code> (on by default) every <code>thead</code> row is repeated on each printed page the table
-      spans. The grey sheet shows A5 so the page boundaries come quickly. Rows are never split across a page.
-    </p>
-    <web-demo title="A5 table spanning several pages" [code]="tableCode" [ts]="tableTs">
+    <h2>{{ 'print-report.table.heading' | t }}</h2>
+    <p [tHtml]="'print-report.table.intro'"></p>
+    <web-demo [title]="'print-report.table.title' | t" [code]="tableCode" [ts]="tableTs">
       <div class="bar">
-        <label class="chk"><input type="checkbox" [checked]="repeat()" (change)="repeat.set(!repeat())" /> Repeat table header</label>
-        <button tng-button (click)="tableReport()?.print()">Print</button>
-        <span class="muted">Estimated pages: {{ tableReport()?.pageCount() }}</span>
+        <label class="chk"><input type="checkbox" [checked]="repeat()" (change)="repeat.set(!repeat())" /> {{ 'print-report.table.repeat' | t }}</label>
+        <button tng-button (click)="tableReport()?.print()">{{ 'print-report.print' | t }}</button>
+        <span class="muted">{{ 'print-report.estimatedPages' | t: { count: tableReport()?.pageCount() ?? '' } }}</span>
       </div>
       <tng-print-report #t pageSize="A5" [margin]="12" [repeatTableHeader]="repeat()" ariaLabel="Timesheet">
         <div tngReportHeader class="hdr"><b>Timesheet</b><span>October</span></div>
@@ -99,17 +92,14 @@ interface Row {
       </tng-print-report>
     </web-demo>
 
-    <h2>Watermark, no page numbers, plain content</h2>
-    <p>
-      <code>watermark</code> is any short text drawn diagonally behind every page. <code>pageNumbers</code> off prints none, and
-      <code>preview</code> off shows the content without the paper sheet (printing still uses the chosen paper).
-    </p>
-    <web-demo title="Custom watermark, page numbers off, plain preview" [code]="plainCode" [ts]="plainTs">
+    <h2>{{ 'print-report.plain.heading' | t }}</h2>
+    <p [tHtml]="'print-report.plain.intro'"></p>
+    <web-demo [title]="'print-report.plain.title' | t" [code]="plainCode" [ts]="plainTs">
       <div class="bar">
-        <label class="chk">Watermark <input class="in" [ngModel]="mark()" (ngModelChange)="mark.set($event)" maxlength="16" aria-label="Watermark text" /></label>
-        <label class="chk"><input type="checkbox" [checked]="preview()" (change)="preview.set(!preview())" /> Paper preview</label>
-        <label class="chk"><input type="checkbox" [checked]="numbers()" (change)="numbers.set(!numbers())" /> Page numbers</label>
-        <button tng-button (click)="plainReport()?.print()">Print</button>
+        <label class="chk">{{ 'print-report.plain.watermark' | t }} <input class="in" [ngModel]="mark()" (ngModelChange)="mark.set($event)" maxlength="16" [attr.aria-label]="'print-report.plain.watermarkText' | t" /></label>
+        <label class="chk"><input type="checkbox" [checked]="preview()" (change)="preview.set(!preview())" /> {{ 'print-report.plain.preview' | t }}</label>
+        <label class="chk"><input type="checkbox" [checked]="numbers()" (change)="numbers.set(!numbers())" /> {{ 'print-report.plain.numbers' | t }}</label>
+        <button tng-button (click)="plainReport()?.print()">{{ 'print-report.print' | t }}</button>
       </div>
       <tng-print-report #p pageSize="A4" [watermark]="mark()" [preview]="preview()" [pageNumbers]="numbers()" pagesLabel="About {pages} page(s) when printed" ariaLabel="Receipt">
         <h2 style="margin-top: 0">Receipt 2041</h2>
@@ -118,22 +108,22 @@ interface Row {
       </tng-print-report>
     </web-demo>
 
-    <h2>How printing works</h2>
+    <h2>{{ 'print-report.how.heading' | t }}</h2>
     <ul>
-      <li><code>print()</code> adds a class to <code>body</code> and to the report's ancestors, writes an <code>&#64;page</code> rule for the paper size, orientation and margin, calls <code>window.print()</code>, and removes everything again on <code>afterprint</code> (or when the component is destroyed). Nothing else on the page is changed permanently.</li>
-      <li>Page numbers ("Page 2 of 5") use the browser's <code>counter(page)</code> and <code>counter(pages)</code> in a page margin box (<code>pageNumberPosition</code>, <code>pageNumberText</code>). Margin boxes work in Chrome and Edge 131 and later; where unsupported, no page number is printed.</li>
-      <li>The header and footer are fixed elements, which browsers repeat on every printed page; they are drawn in the margin, so choose a <code>margin</code> tall enough for them.</li>
-      <li>The preview's page boundaries are an estimate from the measured height of the content (red dashed lines); the browser decides the real ones. Use <code>tngPageBreak</code> where a break matters.</li>
-      <li>The paper is always light, and the print stylesheet forces light colours even when the app is in dark mode.</li>
+      <li [tHtml]="'print-report.how.print'"></li>
+      <li [tHtml]="'print-report.how.numbers'"></li>
+      <li [tHtml]="'print-report.how.fixed'"></li>
+      <li [tHtml]="'print-report.how.estimate'"></li>
+      <li>{{ 'print-report.how.light' | t }}</li>
     </ul>
 
-    <h2>Page breaks</h2>
-    <p>Put <code>tngPageBreak</code> on any block inside the report.</p>
+    <h2>{{ 'print-report.breaks.heading' | t }}</h2>
+    <p [tHtml]="'print-report.breaks.intro'"></p>
     <ul>
-      <li><code>tngPageBreak="before"</code> (or an empty value) starts a new page at the element.</li>
-      <li><code>tngPageBreak="after"</code> starts a new page after it.</li>
-      <li><code>tngPageBreak="avoid-inside"</code> keeps the element on one page when it fits on one.</li>
-      <li>Values combine with spaces: <code>tngPageBreak="before avoid-inside"</code>.</li>
+      <li [tHtml]="'print-report.breaks.before'"></li>
+      <li [tHtml]="'print-report.breaks.after'"></li>
+      <li [tHtml]="'print-report.breaks.avoidInside'"></li>
+      <li [tHtml]="'print-report.breaks.combine'"></li>
     </ul>
   `,
   styles: `

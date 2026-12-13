@@ -1,0 +1,1 @@
+{"inputs":{"blocked":"Überdeckt den Inhalt mit einem blockierenden Overlay, solange true.","message":"Text unter dem Spinner.","label":"Wird Screenreadern angesagt, wenn keine sichtbare Meldung vorhanden ist.","spinner":"Zeigt einen Spinner auf dem Overlay an.","fullScreen":"Blockiert die gesamte Seite statt des Host-Elements."}}

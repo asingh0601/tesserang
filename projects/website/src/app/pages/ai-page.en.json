@@ -1,0 +1,64 @@
+{
+  "title": "AI agents",
+  "lead": "TesseraNG is built to be found and used correctly by AI coding agents (Claude Code, Cursor, Copilot, ChatGPT and others) in any Angular project, without reading the library source. Everything below is generated from the same code and docs you are reading, so it stays in step with the library.",
+  "available": {
+    "heading": "What is available",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "copyLinkTo": "Copy link to {{name}}",
+    "package": "The same files ship inside the npm package (<code>node_modules/tesserang/ai/</code> and <code>node_modules/tesserang/AGENTS.md</code>), so an agent always reads the documentation of the version that is installed."
+  },
+  "resources": {
+    "llms": {
+      "name": "llms.txt",
+      "text": "Index of every page with a one-line description (the llms.txt convention)."
+    },
+    "llmsFull": {
+      "name": "llms-full.txt",
+      "text": "AGENTS.md and every component page in one file."
+    },
+    "agents": {
+      "name": "AGENTS.md",
+      "text": "The rules: setup, conventions, forms, theming, overlays, pitfalls and an \"I need X, use Y\" table."
+    },
+    "manifest": {
+      "name": "Component manifest",
+      "text": "Machine-readable catalogue of every component (JSON Schema next to it)."
+    },
+    "markdown": {
+      "name": "Per-page Markdown",
+      "text": "One file per docs page at /components/<slug>.md: example, full API, forms, accessibility, gotchas."
+    }
+  },
+  "pages": {
+    "heading": "On every docs page",
+    "intro": "Each page has a \"For AI agents\" bar under the breadcrumb. <strong>Copy page as Markdown</strong> puts the page's Markdown on your clipboard, <strong>View Markdown</strong> opens the file, and <strong>Open in ChatGPT</strong> and <strong>Open in Claude</strong> open that assistant with a prefilled prompt that contains the Markdown link. They are plain links: nothing is tracked and no data is sent by this site."
+  },
+  "how": {
+    "heading": "How an agent should work",
+    "read": "Read <code>AGENTS.md</code> once: setup, conventions, forms, theming, overlays and the pitfalls.",
+    "find": "Find the component in <code>llms.txt</code> or search the manifest by name, selector or synonym.",
+    "fetch": "Fetch that component's Markdown page and copy its example: it has the import line, the full API and the gotchas.",
+    "use": "Use the exact selector and class from the page; never import from deep paths or create an NgModule."
+  },
+  "prompts": {
+    "heading": "Copy-ready prompts",
+    "intro": "Paste one into your agent. They point it at the files above so it uses the real API.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyPrompt": "Copy prompt: {{title}}"
+  },
+  "mcp": {
+    "heading": "MCP server",
+    "intro": "A dependency-free MCP server ships in the package. It reads the bundled <code>ai/</code> folder, so it needs no network and always matches the installed version. Add it to an MCP client (Claude Code, Cursor, VS Code and others):",
+    "tools": "Tools: <code>list_components</code> (optional <code>category</code>), <code>search_components</code> (<code>query</code>), <code>get_component</code> (slug, class name or selector; returns the Markdown page), <code>get_manifest</code> and <code>get_setup_guide</code>. Inside a project that has <code>tesserang</code> installed you can also run it directly:"
+  },
+  "manifest": {
+    "heading": "Manifest",
+    "intro": "<code>tesserang.manifest.json</code> lists every component with its selectors, import path (<code>tesserang</code>, <code>tesserang/chart</code> or <code>tesserang/captcha</code>), category, synonyms, inputs, two-way models, outputs, template slots, methods, examples, whether it is a form control and which extra npm packages it needs, plus the setup steps, theming tokens, dark mode attribute and i18n approach. A JSON Schema is published next to it."
+  },
+  "regen": {
+    "heading": "Regenerating the files",
+    "intro": "In the repository, <code>npm run gen</code> rewrites the API reference, the search index and all AI files from the library source and the docs pages, and <code>npm run test:ai</code> checks them (manifest against its schema, every page has Markdown, every link in llms.txt resolves, the MCP server answers). <code>AGENTS.md</code> is the only hand-written file; its copy in the package is made by the same command."
+  }
+}

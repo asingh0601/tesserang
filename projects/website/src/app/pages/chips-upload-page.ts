@@ -1,41 +1,43 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngChips, TngFileRejection, TngFileUpload } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, SiteI18n, registerEn } from '../shared/site-i18n';
+import en from './chips-upload-page.en.json';
+
+registerEn('chips-upload', en);
 
 @Component({
-  imports: [TngChips, TngFileUpload, FormsModule, DemoBlock],
+  imports: [TngChips, TngFileUpload, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Chips and file upload</h1>
-    <p class="lead">
-      Chips collect free text values; the file upload collects files by drag and drop or the picker. Neither sends
-      anything on its own: you read the model and decide what to do with it.
-    </p>
+    <h1>{{ 'chips-upload.title' | t }}</h1>
+    <p class="lead">{{ 'chips-upload.lead' | t }}</p>
 
-    <web-demo title="Chips" [code]="chipsCode">
+    <web-demo [title]="'chips-upload.chips.title' | t" [code]="chipsCode">
       <div style="max-width: 26rem; display: grid; gap: 1rem">
         <tng-chips [(ngModel)]="tags" placeholder="Add a tag and press Enter" [fluid]="true" ariaLabel="Tags" />
         <tng-chips [(ngModel)]="limited" [max]="3" [addOnBlur]="true" [showClear]="true" placeholder="Up to three" [fluid]="true" ariaLabel="Up to three" />
         <tng-chips [ngModel]="['read', 'only']" [readonly]="true" [fluid]="true" />
       </div>
-      <p class="muted">Tags: <code>{{ tags().join(' | ') || 'none' }}</code>. Type, press Enter or a comma; paste a comma separated list; Backspace removes the last.</p>
+      <p class="muted">{{ 'chips-upload.chips.tags' | t }} <code>{{ tags().join(' | ') || ('chips-upload.chips.none' | t) }}</code>. {{ 'chips-upload.chips.hint' | t }}</p>
     </web-demo>
 
-    <web-demo title="File upload" [code]="uploadCode">
+    <web-demo [title]="'chips-upload.upload.title' | t" [code]="uploadCode">
       <tng-file-upload [(ngModel)]="picked" [multiple]="true" accept="image/*,.pdf" [maxFileSize]="2000000" [maxFiles]="4" (rejected)="rejected.set($event)" />
-      <p class="muted">{{ picked().length }} file(s) selected@if (rejected().length) { · {{ rejected().length }} rejected (see the list) }.</p>
+      <p class="muted">{{ 'chips-upload.upload.selected' | t: { count: picked().length } }}@if (rejected().length) { {{ 'chips-upload.upload.rejected' | t: { count: rejected().length } }} }.</p>
     </web-demo>
 
-    <web-demo title="With an upload handler" [code]="handlerCode">
-      <tng-file-upload [multiple]="true" [uploadHandler]="fakeUpload" (uploaded)="log.set('Uploaded ' + $event.length + ' file(s)')" (uploadFailed)="log.set('Upload failed')" />
-      <p class="muted">The handler here only waits one second; use it to call your own API. {{ log() }}</p>
+    <web-demo [title]="'chips-upload.handler.title' | t" [code]="handlerCode">
+      <tng-file-upload [multiple]="true" [uploadHandler]="fakeUpload" (uploaded)="log.set(site.t('chips-upload.handler.uploaded', { count: $event.length }))" (uploadFailed)="log.set(site.t('chips-upload.handler.failed'))" />
+      <p class="muted">{{ 'chips-upload.handler.note' | t }} {{ log() }}</p>
     </web-demo>
 
 
-    <p>The chips model is a <code>string[]</code> and the file upload model is a <code>File[]</code>. <code>upload()</code> can also be called from code.</p>
+    <p [tHtml]="'chips-upload.models'"></p>
   `,
 })
 export class ChipsUploadPage {
+  protected readonly site = inject(SiteI18n);
   protected readonly tags = signal<string[]>(['angular', 'signals']);
   protected readonly limited = signal<string[]>([]);
   protected readonly picked = signal<File[]>([]);

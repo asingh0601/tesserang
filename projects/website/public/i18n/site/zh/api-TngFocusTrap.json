@@ -1,0 +1,1 @@
+{"inputs":{"tngFocusTrapDisabled":"暂停焦点陷阱，但不移除该指令。","captureFocus":"元素出现时将焦点移入该元素。","restoreFocus":"销毁时将焦点返回到之前获得焦点的元素。"}}

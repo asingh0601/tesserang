@@ -1,6 +1,10 @@
 import { Component, computed, signal } from '@angular/core';
 import { TngButton, TngMasonry } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './masonry-page.en.json';
+
+registerEn('masonry', en);
 
 interface Tile {
   id: number;
@@ -46,23 +50,19 @@ function photo(id: number): Photo {
 }
 
 @Component({
-  imports: [TngMasonry, TngButton, DemoBlock],
+  imports: [TngMasonry, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Masonry</h1>
-    <p class="lead">
-      <code>tng-masonry</code> packs items of different heights into columns without gaps: each direct child goes into the shortest
-      column, in DOM order. Heights are measured with a <code>ResizeObserver</code>, so text that wraps and images that finish loading
-      move their neighbours without any code from you. Before the script runs, and on the server, the items simply stack in one column.
-    </p>
+    <h1>{{ 'masonry.title' | t }}</h1>
+    <p class="lead" [tHtml]="'masonry.lead'"></p>
 
-    <h2>Columns and gap</h2>
-    <web-demo title="Fixed number of columns" [code]="fixedCode" [ts]="fixedTs">
+    <h2>{{ 'masonry.columns.heading' | t }}</h2>
+    <web-demo [title]="'masonry.columns.fixed.title' | t" [code]="fixedCode" [ts]="fixedTs">
       <div class="wide">
         <div class="bar">
           @for (n of [1, 2, 3, 4]; track n) {
-            <button tng-button size="sm" [variant]="cols() === n ? 'solid' : 'outline'" (click)="cols.set(n)">{{ n }} {{ n === 1 ? 'column' : 'columns' }}</button>
+            <button tng-button size="sm" [variant]="cols() === n ? 'solid' : 'outline'" (click)="cols.set(n)">{{ (n === 1 ? 'masonry.columns.fixed.column' : 'masonry.columns.fixed.columns') | t: { n: n } }}</button>
           }
-          <button tng-button size="sm" variant="outline" (click)="addTiles()">Add 3 notes</button>
+          <button tng-button size="sm" variant="outline" (click)="addTiles()">{{ 'masonry.columns.fixed.add' | t }}</button>
         </div>
         <tng-masonry [columns]="cols()" [gap]="gap()">
           @for (t of items(); track t.id) {
@@ -75,9 +75,9 @@ function photo(id: number): Photo {
       </div>
     </web-demo>
 
-    <web-demo title="Responsive with a breakpoint map" [code]="responsiveCode" [ts]="responsiveTs">
+    <web-demo [title]="'masonry.columns.responsive.title' | t" [code]="responsiveCode" [ts]="responsiveTs">
       <div class="wide">
-        <p class="result">One column below 480px, two from 480px, three from 800px, measured on this container, not on the screen.</p>
+        <p class="result">{{ 'masonry.columns.responsive.result' | t }}</p>
         <tng-masonry [columns]="responsive" [gap]="12">
           @for (t of small(); track t.id) {
             <article class="tile" [attr.data-tone]="t.tone">
@@ -89,12 +89,9 @@ function photo(id: number): Photo {
       </div>
     </web-demo>
 
-    <h2>Images that load later</h2>
-    <p>
-      The pictures below have no width or height attributes, so each tile only gets its height when its image has loaded. The layout
-      follows by itself; no tile jumps over another one.
-    </p>
-    <web-demo title="Images without dimensions" [code]="imageCode" [ts]="imageTs">
+    <h2>{{ 'masonry.images.heading' | t }}</h2>
+    <p>{{ 'masonry.images.intro' | t }}</p>
+    <web-demo [title]="'masonry.images.demo' | t" [code]="imageCode" [ts]="imageTs">
       <div class="wide">
         <tng-masonry [columns]="photoCols" [gap]="10">
           @for (p of photos; track p.id) {
@@ -107,22 +104,16 @@ function photo(id: number): Photo {
       </div>
     </web-demo>
 
-    <h2>Reading order and the keyboard</h2>
-    <p>
-      The items are placed by position (<code>transform</code>), not moved in the DOM. The Tab key and screen readers therefore follow
-      the order of your markup, while the eye reads down each column. For a list of cards with links this means that Tab can jump
-      from the top of one column to the second row of another. Keep it usable: put the items in a meaningful order in your data
-      (newest first, most relevant first), keep only one focusable control per card, and when the order matters (a ranking, steps) use a
-      list or a grid instead of masonry.
-    </p>
+    <h2>{{ 'masonry.order.heading' | t }}</h2>
+    <p [tHtml]="'masonry.order.text'"></p>
 
-    <h2>Notes</h2>
+    <h2>{{ 'masonry.notes.heading' | t }}</h2>
     <ul>
-      <li>Children are positioned absolutely once the layout has run: give items no margins (use <code>gap</code>) and let them fill the column width; the component sets it.</li>
-      <li><code>columns</code> accepts a number or a map of minimum container width to column count. The container width is what counts, so the same component works in a sidebar and in a full page.</li>
-      <li>Many resizes in one frame cost one pass: the widths are written, every height is read in one go, then every position is written. Nothing is read between writes.</li>
-      <li>The server renders one column (a flex column with <code>gap</code>), so there is no layout code on the server and no hydration mismatch; the columns appear after the first render in the browser.</li>
-      <li>Items added or removed later are picked up by a mutation observer. No animation is used, so <code>prefers-reduced-motion</code> needs nothing special.</li>
+      <li [tHtml]="'masonry.notes.absolute'"></li>
+      <li [tHtml]="'masonry.notes.columns'"></li>
+      <li>{{ 'masonry.notes.resizes' | t }}</li>
+      <li [tHtml]="'masonry.notes.server'"></li>
+      <li [tHtml]="'masonry.notes.mutations'"></li>
     </ul>
   `,
   styles: `

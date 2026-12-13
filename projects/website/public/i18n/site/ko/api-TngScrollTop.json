@@ -1,0 +1,1 @@
+{"inputs":{"threshold":"버튼이 표시되기 전까지의 스크롤 거리(px).","behavior":"맨 위로 이동할 때의 스크롤 애니메이션: smooth(기본값) 또는 auto.","position":"버튼이 놓이는 화면의 쪽: start 또는 end(기본값).","ariaLabel":"버튼의 접근성 레이블."}}

@@ -1,0 +1,1 @@
+{"inputs":{"orientation":"Tata letak header langkah: horizontal (default) atau vertical.","linear":"Pada mode linear, tombol header hanya bisa mundur; gunakan next() untuk maju."},"models":{"value":"`value` dari langkah aktif. Default-nya langkah pertama."},"outputs":{"changed":"Memancarkan nilai langkah aktif yang baru saat pengguna berganti langkah."}}

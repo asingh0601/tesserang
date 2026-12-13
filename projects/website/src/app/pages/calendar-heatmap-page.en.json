@@ -1,0 +1,41 @@
+{
+  "title": "Calendar heatmap",
+  "lead": "A year, or any range of up to ten years, of daily values as week columns and weekday rows, like a contribution graph. Pick the colour levels by quantiles or thresholds, tell days without data from days with zero, choose the first weekday and the locale, and select a day with the mouse or the keyboard.",
+  "none": "none",
+  "basic": {
+    "title": "The last 12 months",
+    "label": "Commits per day",
+    "selected": "Selected: {{value}}.",
+    "lastClick": "Last click: {{key}}, {{value}}, level {{level}}.",
+    "noData": "no data",
+    "commits": "{{count}} commits",
+    "narrow": "The calendar starts scrolled to the newest day on a narrow screen."
+  },
+  "levels": {
+    "title": "Monday first, German names and your own colour levels"
+  },
+  "years": {
+    "title": "Several years with a year selector",
+    "label": "Visits per day",
+    "labelThree": "Visits per day, three years",
+    "showing": "Showing: {{value}}. The colour levels are computed from all years, so years compare fairly.",
+    "last12": "the last 12 months"
+  },
+  "missing": {
+    "title": "Days without data and days with zero",
+    "asZero": "Draw days without data like zero",
+    "label": "Check-ins",
+    "note": "An empty dotted square is a day with no data. A filled pale square is a day with the value 0."
+  },
+  "colors": {
+    "title": "Custom colours and tooltip",
+    "label": "Commits per day, green scale"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "keys": "The calendar is a grid with one tab stop (the newest day, or the day you last used). Left and Right move a week, Up and Down a day, Page Up and Page Down a month, Home and End to the first and last day of the week, Ctrl with Home or End to the first or last day of the range. Enter or Space selects a day, Escape clears the selection.",
+    "spoken": "Every day has a full spoken date and value (<em>Sunday, March 10, 2024: 12</em>, or <em>no data</em>), and a table of monthly totals with the busiest day is available to screen readers. Selecting a day is announced.",
+    "levels": "The levels differ in lightness as well as in colour, and in dark mode higher levels get lighter, so they stay readable without colour vision. A day without data is an empty dotted outline, not another shade. The legend swatches carry the value ranges as a tooltip.",
+    "weekdays": "The weekday names stay in place while the weeks scroll sideways, and the scroll starts at the newest day. Colours come from <code>--tng-*</code> tokens, so dark mode follows the theme. Every text is replaceable through the <code>texts</code> input."
+  }
+}

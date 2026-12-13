@@ -2,25 +2,26 @@ import { DecimalPipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { TngCompareCollapsed, TngCompareSplit } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './compare-split-page.en.json';
+
+registerEn('compare-split', en);
 
 @Component({
-  imports: [TngCompareSplit, DemoBlock, DecimalPipe],
+  imports: [TngCompareSplit, DemoBlock, DecimalPipe, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Compare split</h1>
-    <p class="lead">
-      Two panes of any content with a draggable divider, built for comparing: before and after text, two tables, two images, two code listings.
-      Project the panes with <code>tngCompareStart</code> and <code>tngCompareEnd</code> and bind <code>[(position)]</code>.
-    </p>
+    <h1>{{ 'compare-split.title' | t }}</h1>
+    <p class="lead" [tHtml]="'compare-split.lead'"></p>
 
-    <web-demo title="Before and after text" [code]="textCode" [ts]="textTs">
+    <web-demo [title]="'compare-split.demos.text' | t" [code]="textCode" [ts]="textTs">
       <tng-compare-split [(position)]="pos" startLabel="Original" endLabel="Edited" style="height: 15rem">
         <pre tngCompareStart class="code code--old">{{ before }}</pre>
         <pre tngCompareEnd class="code code--new">{{ after }}</pre>
       </tng-compare-split>
-      <p class="muted">Divider at {{ pos() | number: '1.0-0' }}%. Drag it, use the arrow keys, Home and End, or double click it to collapse a side.</p>
+      <p class="muted">{{ 'compare-split.dividerAt' | t: { pos: (pos() | number: '1.0-0') } }}</p>
     </web-demo>
 
-    <web-demo title="Top and bottom, with the collapsed side bound" [code]="verticalCode" [ts]="verticalTs">
+    <web-demo [title]="'compare-split.demos.vertical' | t" [code]="verticalCode" [ts]="verticalTs">
       <tng-compare-split orientation="vertical" [(collapsed)]="collapsed" [position]="35" startLabel="Query" endLabel="Result" style="height: 16rem">
         <div tngCompareStart><code>SELECT name, total FROM orders WHERE total &gt; 500;</code></div>
         <table tngCompareEnd class="grid">
@@ -32,39 +33,34 @@ import { DemoBlock } from '../shared/demo-block';
           </tbody>
         </table>
       </tng-compare-split>
-      <p class="muted">Collapsed side: {{ collapsed() ?? 'none' }}</p>
+      <p class="muted">{{ 'compare-split.collapsedSide' | t: { side: collapsed() ?? ('compare-split.none' | t) } }}</p>
     </web-demo>
 
-    <web-demo title="Two panels with a minimum size and a remembered position" [code]="storeCode">
+    <web-demo [title]="'compare-split.demos.store' | t" [code]="storeCode">
       <tng-compare-split [minSize]="25" storageKey="tng-demo-compare" startLabel="Revision 1" endLabel="Revision 2" style="height: 11rem">
         <div tngCompareStart class="swatch swatch--a">Revision 1</div>
         <div tngCompareEnd class="swatch swatch--b">Revision 2</div>
       </tng-compare-split>
-      <p class="muted">Neither side can get under 25%. Reload the page: the divider stays where you left it.</p>
+      <p class="muted">{{ 'compare-split.storeNote' | t }}</p>
     </web-demo>
 
-    <web-demo title="Stacks on narrow containers" [code]="stackCode">
+    <web-demo [title]="'compare-split.demos.stack' | t" [code]="stackCode">
       <tng-compare-split [stackBelow]="520" startLabel="Plan A" endLabel="Plan B" style="height: 14rem">
-        <div tngCompareStart class="swatch swatch--a">Plan A: side by side above 520px of width</div>
-        <div tngCompareEnd class="swatch swatch--b">Plan B: stacked below it</div>
+        <div tngCompareStart class="swatch swatch--a">{{ 'compare-split.planA' | t }}</div>
+        <div tngCompareEnd class="swatch swatch--b">{{ 'compare-split.planB' | t }}</div>
       </tng-compare-split>
     </web-demo>
 
-    <h2>Why not the splitter</h2>
-    <p>
-      The splitter divides a layout into any number of panels and reports sizes after a drag. Compare split is a different tool for a different job:
-      exactly two named panes, a two-way <code>position</code> and <code>collapsed</code>, collapse by double click, a stored position, stacking on narrow
-      containers and spoken sizes for the divider. Folding that into the splitter would have meant a second, incompatible content model inside it, so it
-      stays a small separate component and the two share only the idea of a separator role.
-    </p>
+    <h2>{{ 'compare-split.why.heading' | t }}</h2>
+    <p [tHtml]="'compare-split.why.body'"></p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'compare-split.a11y.heading' | t }}</h2>
     <ul>
-      <li>The divider is a focusable <code>separator</code> with <code>aria-valuenow</code>, a minimum, a maximum and a spoken value (<code>valueTextTemplate</code>). The two panes are labelled regions.</li>
-      <li>Arrow keys move it by <code>keyStep</code> percent (Left and Right side by side, Up and Down when stacked vertically, mirrored in right-to-left pages), Home and End go to the limits, Enter collapses the smaller side or restores it.</li>
-      <li>A collapsed pane is inert and hidden from assistive technology; the divider stays so it can be dragged back out.</li>
-      <li>The divider uses <code>touch-action: none</code>, so a finger drag moves it without scrolling the page, and it grows on coarse pointers.</li>
-      <li>Every label is an input. Colours come from the theme tokens, so dark mode follows.</li>
+      <li [tHtml]="'compare-split.a11y.divider'"></li>
+      <li [tHtml]="'compare-split.a11y.keys'"></li>
+      <li>{{ 'compare-split.a11y.collapsed' | t }}</li>
+      <li [tHtml]="'compare-split.a11y.touch'"></li>
+      <li>{{ 'compare-split.a11y.labels' | t }}</li>
     </ul>
   `,
   styles: `

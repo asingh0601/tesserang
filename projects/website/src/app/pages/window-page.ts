@@ -1,78 +1,76 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngWindow, TngWindowPoint, TngWindowSize } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './window-page.en.json';
+
+registerEn('window', en);
 
 @Component({
-  imports: [TngWindow, TngButton, DemoBlock],
+  imports: [TngWindow, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Window</h1>
-    <p class="lead">
-      A floating, non-modal window: drag it by the title bar, resize it from any edge or corner, minimise it to a chip,
-      maximise it, and stack several of them. The page behind stays usable. On a phone it opens maximised.
-    </p>
+    <h1>{{ 'window.title' | t }}</h1>
+    <p class="lead">{{ 'window.lead' | t }}</p>
 
-    <web-demo title="Two windows that stack" [code]="stackCode" [ts]="stackTs">
+    <web-demo [title]="'window.stack.title' | t" [code]="stackCode" [ts]="stackTs">
       <div class="row">
-        <button tng-button (click)="openBoth()">Open two windows</button>
-        <button tng-button variant="outline" (click)="notes.set(true)">Notes only</button>
-        <button tng-button variant="outline" (click)="inspector.set(true)">Inspector only</button>
+        <button tng-button (click)="openBoth()">{{ 'window.stack.openBoth' | t }}</button>
+        <button tng-button variant="outline" (click)="notes.set(true)">{{ 'window.stack.notesOnly' | t }}</button>
+        <button tng-button variant="outline" (click)="inspector.set(true)">{{ 'window.stack.inspectorOnly' | t }}</button>
       </div>
-      <p class="muted">Click a window to bring it in front of the other one. Drag the title bar, double click it to maximise.</p>
+      <p class="muted">{{ 'window.stack.hint' | t }}</p>
 
-      <tng-window header="Notes" [(open)]="notes" [position]="{ x: 56, y: 96 }" [size]="{ width: 360, height: 260 }" ariaLabel="Meeting notes">
-        <p>Agenda for Thursday</p>
+      <tng-window [header]="'window.stack.notesHeader' | t" [(open)]="notes" [position]="{ x: 56, y: 96 }" [size]="{ width: 360, height: 260 }" [ariaLabel]="'window.stack.notesLabel' | t">
+        <p>{{ 'window.stack.agenda' | t }}</p>
         <ul>
-          <li>Review the release checklist</li>
-          <li>Decide on the pricing page copy</li>
-          <li>Plan the accessibility audit</li>
+          <li>{{ 'window.stack.item1' | t }}</li>
+          <li>{{ 'window.stack.item2' | t }}</li>
+          <li>{{ 'window.stack.item3' | t }}</li>
         </ul>
-        <div tngFooter><button tng-button size="sm" (click)="notes.set(false)">Done</button></div>
+        <div tngFooter><button tng-button size="sm" (click)="notes.set(false)">{{ 'window.stack.done' | t }}</button></div>
       </tng-window>
 
-      <tng-window header="Inspector" [(open)]="inspector" [position]="{ x: 200, y: 160 }" [size]="{ width: 340, height: 240 }" [closeOnEscape]="true">
-        <p>Selected: <code>order-4821</code></p>
-        <p class="muted">Press Escape while this window has focus to close it. The other window stays open.</p>
-        <label>Quick note <input class="field" type="text" placeholder="Type here" /></label>
-      </tng-window>
-    </web-demo>
-
-    <web-demo title="Position and size as models" [code]="modelCode" [ts]="modelTs">
-      <button tng-button (click)="panel.set(true)">Open the panel</button>
-      <p class="muted">
-        Position <code>{{ pos()?.x ?? '-' }}, {{ pos()?.y ?? '-' }}</code> · size <code>{{ size().width }} × {{ size().height }}</code>
-        (move or resize it and watch the numbers).
-      </p>
-      <tng-window header="Live panel" [(open)]="panel" [(position)]="pos" [(size)]="size" [minWidth]="260" [minHeight]="160" [maxWidth]="640" [maxHeight]="480">
-        <p>This window is between 260 × 160 and 640 × 480 and cannot leave the screen.</p>
+      <tng-window [header]="'window.stack.inspectorHeader' | t" [(open)]="inspector" [position]="{ x: 200, y: 160 }" [size]="{ width: 340, height: 240 }" [closeOnEscape]="true">
+        <p [tHtml]="'window.stack.selected'"></p>
+        <p class="muted">{{ 'window.stack.escape' | t }}</p>
+        <label>{{ 'window.stack.quickNote' | t }} <input class="field" type="text" [placeholder]="'window.stack.typeHere' | t" /></label>
       </tng-window>
     </web-demo>
 
-    <web-demo title="Fixed window with a header slot" [code]="fixedCode" [ts]="fixedTs">
-      <button tng-button variant="outline" (click)="fixed.set(true)">Open the fixed window</button>
-      <tng-window header="Export" [(open)]="fixed" [resizable]="false" [minimizable]="false" [maximizable]="false" [position]="{ x: 120, y: 120 }" [size]="{ width: 320, height: 200 }">
-        <span tngHeader> &middot; 3 files</span>
-        <p>Not resizable, minimisable or maximisable; it can still be dragged and closed.</p>
+    <web-demo [title]="'window.model.title' | t" [code]="modelCode" [ts]="modelTs">
+      <button tng-button (click)="panel.set(true)">{{ 'window.model.open' | t }}</button>
+      <p class="muted" [tHtml]="'window.model.numbers'" [tHtmlParams]="{ x: pos()?.x ?? '-', y: pos()?.y ?? '-', width: size().width, height: size().height }"></p>
+      <tng-window [header]="'window.model.header' | t" [(open)]="panel" [(position)]="pos" [(size)]="size" [minWidth]="260" [minHeight]="160" [maxWidth]="640" [maxHeight]="480">
+        <p>{{ 'window.model.body' | t }}</p>
+      </tng-window>
+    </web-demo>
+
+    <web-demo [title]="'window.fixed.title' | t" [code]="fixedCode" [ts]="fixedTs">
+      <button tng-button variant="outline" (click)="fixed.set(true)">{{ 'window.fixed.open' | t }}</button>
+      <tng-window [header]="'window.fixed.header' | t" [(open)]="fixed" [resizable]="false" [minimizable]="false" [maximizable]="false" [position]="{ x: 120, y: 120 }" [size]="{ width: 320, height: 200 }">
+        <span tngHeader> &middot; {{ 'window.fixed.files' | t }}</span>
+        <p>{{ 'window.fixed.body' | t }}</p>
         <div tngFooter>
-          <button tng-button variant="outline" size="sm" (click)="fixed.set(false)">Cancel</button>
-          <button tng-button size="sm" (click)="fixed.set(false)">Export</button>
+          <button tng-button variant="outline" size="sm" (click)="fixed.set(false)">{{ 'window.fixed.cancel' | t }}</button>
+          <button tng-button size="sm" (click)="fixed.set(false)">{{ 'window.fixed.export' | t }}</button>
         </div>
       </tng-window>
     </web-demo>
 
-    <h2>Behaviour</h2>
+    <h2>{{ 'window.behaviour.heading' | t }}</h2>
     <ul>
-      <li><strong>Stacking.</strong> Opening or pressing inside a window brings it to the front. <code>TngWindowManager</code> keeps the order; inject it to read <code>topId()</code> or call <code>bringToFront(id)</code>.</li>
-      <li><strong>Inside the viewport.</strong> Dragging, resizing and keyboard moves stop at the screen edges, and a browser resize pulls the window back in. The maths are exported as <code>tngWindowMove</code>, <code>tngWindowResize</code>, <code>tngWindowClamp</code> and <code>tngWindowKeyboard</code>.</li>
-      <li><strong>Minimise.</strong> The window hides and a chip with its title appears at the bottom of the screen; the chip restores it and returns focus into the window.</li>
-      <li><strong>Phones.</strong> At 480px and narrower the window opens maximised (<code>maximizeOnMobile</code>, <code>mobileBreakpoint</code>); the restore button returns it to a floating window. Touch dragging and resizing use pointer events, with larger handles on touch screens.</li>
+      <li [tHtml]="'window.behaviour.stacking'"></li>
+      <li [tHtml]="'window.behaviour.viewport'"></li>
+      <li [tHtml]="'window.behaviour.minimise'"></li>
+      <li [tHtml]="'window.behaviour.phones'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'window.a11y.heading' | t }}</h2>
     <ul>
-      <li>The window is <code>role="dialog"</code> with <code>aria-modal="false"</code> and is named by <code>ariaLabel</code> or its header.</li>
-      <li>Focus moves into the window when it opens (the first control, not the title bar buttons) and returns to the element that opened it when it closes.</li>
-      <li><kbd>Alt</kbd> + arrow keys move the window; <kbd>Alt</kbd> + <kbd>Shift</kbd> + arrow keys resize it from the bottom right corner (<code>keyboardStep</code> pixels at a time).</li>
-      <li><kbd>Esc</kbd> closes the window that has focus when <code>closeOnEscape</code> is set; other windows stay open. Every button label is an input.</li>
+      <li [tHtml]="'window.a11y.role'"></li>
+      <li [tHtml]="'window.a11y.focus'"></li>
+      <li [tHtml]="'window.a11y.keys'"></li>
+      <li [tHtml]="'window.a11y.escape'"></li>
     </ul>
   `,
   styles: `

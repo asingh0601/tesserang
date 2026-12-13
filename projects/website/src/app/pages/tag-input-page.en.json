@@ -1,0 +1,41 @@
+{
+  "title": "Tag and email input",
+  "lead": "Type values that turn into removable chips. Enter, Tab or a comma creates a chip, a pasted list is split and de-duplicated, and every chip can be checked as an email address, against a pattern or by your own function. It works with <code>ngModel</code>, reactive forms and Signal Forms; the model is a <code>string[]</code>.",
+  "none": "none",
+  "demos": {
+    "email": {
+      "title": "Email recipients with ngModel",
+      "value": "Value:",
+      "hint": "Try pasting a comma separated list, or a column copied from a spreadsheet, with one bad address in it. Last refusal:"
+    },
+    "reactive": {
+      "title": "Reactive form with pattern, custom rule and suggestions",
+      "control": "Control:",
+      "hint": "Type <code>ty</code> for suggestions; <code>admin</code> is reserved, <code>Not A Slug</code> fails the pattern, and a 20 letter word is too long."
+    },
+    "validator": {
+      "title": "Validation with tngTagsValidator",
+      "controlIs": "Control is",
+      "errors": ", errors:",
+      "badChips": ". Bad chips use the danger colour and read out their reason to screen readers.",
+      "fillBad": "Fill with one bad address"
+    },
+    "states": {
+      "title": "States and sizes"
+    }
+  },
+  "rules": {
+    "heading": "Rules",
+    "email": "<code>type=\"email\"</code> uses a built-in syntax check (one at sign, a dotted domain, no spaces). It cannot know whether a mailbox exists.",
+    "pattern": "<code>pattern</code> takes a RegExp, a string or a list; <code>validate</code> returns a message or <code>null</code>; <code>maxLength</code> and <code>max</code> refuse text and count.",
+    "keepInvalid": "By default a tag that fails <code>type</code>, <code>pattern</code> or <code>validate</code> is kept and shown as invalid so a pasted list is not lost; set <code>keepInvalid</code> to false to refuse it instead. Refusals emit <code>tagRejected</code> with a <code>reason</code> of <code>duplicate</code>, <code>max</code>, <code>maxLength</code> or <code>invalid</code>.",
+    "duplicates": "Duplicates are ignored (case-insensitively for emails) unless <code>allowDuplicates</code> is on. <code>separators</code> defaults to comma and semicolon; line breaks and tabs always separate.",
+    "validator": "For reactive forms, <code>tngTagsValidator()</code> sets the <code>tngTags</code> error while any chip is invalid. The helpers <code>tngSplitTags</code> and <code>tngIsEmail</code> are exported too."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "chips": "Chips are a list and each chip is focusable. <kbd>Backspace</kbd> or <kbd>←</kbd> in the empty box moves to the last chip; <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> move between chips and back to the box; <kbd>Delete</kbd> or <kbd>Backspace</kbd> on a chip removes it. Each chip also has a remove button.",
+    "invalid": "An invalid chip has <code>aria-invalid</code> and <code>aria-describedby</code> pointing at its reason. Adding, removing and refusals are announced through a polite live region; all texts (<code>messages</code>, <code>addedLabel</code>, <code>removedLabel</code>, <code>removeLabel</code>) are inputs you can translate.",
+    "combobox": "With <code>suggestions</code> the box is a combobox (<code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code>); <kbd>↓</kbd> <kbd>↑</kbd> choose, <kbd>Enter</kbd> or <kbd>Tab</kbd> accept, <kbd>Esc</kbd> closes."
+  }
+}

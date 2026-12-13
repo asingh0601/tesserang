@@ -1,0 +1,1 @@
+{"inputs":{"items":"Menüeinträge der obersten Ebene, jeweils mit optionalem Untermenü.","ariaLabel":"Zugänglicher Name der Menüleiste.","toggleLabel":"Beschriftung des Umschaltbuttons, der auf schmalen Bildschirmen angezeigt wird."},"outputs":{"itemSelected":"Ein Blatteintrag wurde gewählt."}}

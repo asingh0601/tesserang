@@ -2,6 +2,10 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngAutocomplete, TngAutocompleteSearch, TngMultiSelect, TngSelect } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './select-page.en.json';
+
+registerEn('select', en);
 
 interface City {
   name: string;
@@ -23,58 +27,48 @@ const CITIES: City[] = [
 ];
 
 @Component({
-  imports: [TngSelect, TngMultiSelect, TngAutocomplete, FormsModule, DemoBlock],
+  imports: [TngSelect, TngMultiSelect, TngAutocomplete, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Select, multi-select and autocomplete</h1>
-    <p class="lead">
-      Three ways to choose from a list. All of them work with <code>ngModel</code> and reactive forms, open a panel
-      attached to the page body (so a scrolling card never clips it) and are fully keyboard operable.
-    </p>
+    <h1>{{ 'select.title' | t }}</h1>
+    <p class="lead" [tHtml]="'select.lead'"></p>
 
-    <web-demo title="Select" [code]="selectCode">
-      <tng-select [options]="cities" optionLabel="name" [(ngModel)]="city" placeholder="Pick a city" [showClear]="true" />
-      <tng-select [options]="cities" optionLabel="name" optionValue="code" [filter]="true" [(ngModel)]="code" placeholder="With search" />
-      <tng-select [options]="cities" optionLabel="name" [disabled]="true" placeholder="Disabled" />
-      <p class="muted">Selected: <code>{{ city()?.name ?? 'none' }}</code> · <code>{{ code() ?? 'none' }}</code></p>
+    <web-demo [title]="'select.demos.select.title' | t" [code]="selectCode">
+      <tng-select [options]="cities" optionLabel="name" [(ngModel)]="city" [placeholder]="'select.demos.select.pickCity' | t" [showClear]="true" />
+      <tng-select [options]="cities" optionLabel="name" optionValue="code" [filter]="true" [(ngModel)]="code" [placeholder]="'select.demos.select.withSearch' | t" />
+      <tng-select [options]="cities" optionLabel="name" [disabled]="true" [placeholder]="'select.demos.select.disabled' | t" />
+      <p class="muted" [tHtml]="'select.demos.select.status'" [tHtmlParams]="{ city: city()?.name ?? ('select.none' | t), code: code() ?? ('select.none' | t) }"></p>
     </web-demo>
 
-    <web-demo title="Grouped and custom options" [code]="groupCode">
-      <tng-select [options]="groups" [group]="true" optionLabel="name" [(ngModel)]="grouped" placeholder="Grouped" />
-      <tng-select [options]="cities" optionLabel="name" [(ngModel)]="custom" placeholder="Custom item">
+    <web-demo [title]="'select.demos.grouped.title' | t" [code]="groupCode">
+      <tng-select [options]="groups" [group]="true" optionLabel="name" [(ngModel)]="grouped" [placeholder]="'select.demos.grouped.grouped' | t" />
+      <tng-select [options]="cities" optionLabel="name" [(ngModel)]="custom" [placeholder]="'select.demos.grouped.custom' | t">
         <ng-template #item let-c><b>{{ c.code }}</b>&nbsp;{{ c.name }}<small class="muted">&nbsp;· {{ c.country }}</small></ng-template>
       </tng-select>
     </web-demo>
 
-    <web-demo title="Multi-select" [code]="multiCode">
-      <tng-multi-select [options]="cities" optionLabel="name" [(ngModel)]="many" placeholder="Pick cities" [filter]="true" [showClear]="true" [maxChips]="3" />
-      <p class="muted">{{ many().length }} selected</p>
+    <web-demo [title]="'select.demos.multi.title' | t" [code]="multiCode">
+      <tng-multi-select [options]="cities" optionLabel="name" [(ngModel)]="many" [placeholder]="'select.demos.multi.placeholder' | t" [filter]="true" [showClear]="true" [maxChips]="3" />
+      <p class="muted">{{ 'select.demos.multi.selected' | t: { count: many().length } }}</p>
     </web-demo>
 
-    <h2>Large lists</h2>
-    <p class="lead">
-      With <code>virtualScroll</code> the select and multi-select draw only the options in view (a fixed row height, <code>itemSize</code>, 36px by default), so a
-      list of 100,000 options opens instantly. Arrow keys, Home, End and type-ahead work over the whole list, and each rendered option carries
-      <code>aria-setsize</code> and <code>aria-posinset</code> so screen readers still hear "option 5,000 of 100,000".
-    </p>
-    <web-demo title="100,000 options" [code]="bigCode" [ts]="bigTs">
-      <tng-select [options]="bigOptions" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [(ngModel)]="bigId" placeholder="Pick one of 100,000" ariaLabel="One of 100,000 options" />
-      <tng-multi-select [options]="bigOptions" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [maxChips]="2" [(ngModel)]="bigMany" placeholder="Pick several" ariaLabel="Several of 100,000 options" />
-      <p class="muted">Selected: <code>{{ bigId() ?? 'none' }}</code> · {{ bigMany().length }} in the multi-select. Try End, Home, or typing "Item 05".</p>
+    <h2>{{ 'select.large.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'select.large.lead'"></p>
+    <web-demo [title]="'select.large.title' | t" [code]="bigCode" [ts]="bigTs">
+      <tng-select [options]="bigOptions" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [(ngModel)]="bigId" [placeholder]="'select.large.pickOne' | t" [ariaLabel]="'select.large.oneOf' | t" />
+      <tng-multi-select [options]="bigOptions" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [maxChips]="2" [(ngModel)]="bigMany" [placeholder]="'select.large.pickSeveral' | t" [ariaLabel]="'select.large.severalOf' | t" />
+      <p class="muted" [tHtml]="'select.large.status'" [tHtmlParams]="{ id: bigId() ?? ('select.none' | t), count: bigMany().length }"></p>
     </web-demo>
 
-    <h3>Server side filtering</h3>
-    <p class="lead">
-      Turn <code>[filterLocal]="false"</code> off the built-in matching and listen to <code>(filterChange)</code> to load the options that match the text yourself. The chosen
-      option stays visible in the field even when a new result no longer contains it.
-    </p>
-    <web-demo title="Search a pretend server" [code]="serverCode" [ts]="serverTs">
-      <tng-select [options]="serverOptions()" optionLabel="name" optionValue="id" [filter]="true" [filterLocal]="false" virtualScroll [(ngModel)]="serverId" (filterChange)="search($event)" placeholder="Search 100,000 customers" ariaLabel="Customer" emptyFilterMessage="No customer matches" />
-      <p class="muted" aria-live="polite">{{ serverNote() }}</p>
+    <h3>{{ 'select.server.heading' | t }}</h3>
+    <p class="lead" [tHtml]="'select.server.lead'"></p>
+    <web-demo [title]="'select.server.title' | t" [code]="serverCode" [ts]="serverTs">
+      <tng-select [options]="serverOptions()" optionLabel="name" optionValue="id" [filter]="true" [filterLocal]="false" virtualScroll [(ngModel)]="serverId" (filterChange)="search($event)" [placeholder]="'select.server.placeholder' | t" [ariaLabel]="'select.server.ariaLabel' | t" [emptyFilterMessage]="'select.server.emptyFilter' | t" />
+      <p class="muted" aria-live="polite">{{ serverNote().key | t: serverNote().params }}</p>
     </web-demo>
 
-    <web-demo title="Autocomplete" [code]="acCode">
-      <tng-autocomplete [suggestions]="hits()" field="name" [(ngModel)]="picked" (search)="onSearch($event)" [dropdown]="true" placeholder="Search a city" [forceSelection]="true" />
-      <p class="muted">Model: <code>{{ pickedName() }}</code></p>
+    <web-demo [title]="'select.demos.autocomplete.title' | t" [code]="acCode">
+      <tng-autocomplete [suggestions]="hits()" field="name" [(ngModel)]="picked" (search)="onSearch($event)" [dropdown]="true" [placeholder]="'select.demos.autocomplete.placeholder' | t" [forceSelection]="true" />
+      <p class="muted" [tHtml]="'select.demos.autocomplete.model'" [tHtmlParams]="{ name: picked() ? pickedName() : ('select.none' | t) }"></p>
     </web-demo>
 
 
@@ -98,16 +92,16 @@ export class SelectPage {
   private readonly customers = this.bigOptions.map((o) => ({ id: o.id, name: `Customer ${o.name.slice(5)}` }));
   protected readonly serverOptions = signal(this.customers.slice(0, 50));
   protected readonly serverId = signal<number | null>(null);
-  protected readonly serverNote = signal('Type in the search box to ask the server.');
+  protected readonly serverNote = signal<{ key: string; params?: Record<string, string | number> }>({ key: 'select.server.hint' });
   private timer: ReturnType<typeof setTimeout> | null = null;
   protected search(q: string): void {
     if (this.timer) clearTimeout(this.timer);
-    this.serverNote.set('Searching...');
+    this.serverNote.set({ key: 'select.server.searching' });
     this.timer = setTimeout(() => {
       const text = q.trim().toLowerCase();
       const hits = text ? this.customers.filter((c) => c.name.toLowerCase().includes(text)) : this.customers;
       this.serverOptions.set(hits.slice(0, 50));
-      this.serverNote.set(`${hits.length.toLocaleString()} matches, showing ${Math.min(50, hits.length)}.`);
+      this.serverNote.set({ key: 'select.server.matches', params: { total: hits.length.toLocaleString(), shown: Math.min(50, hits.length) } });
     }, 300);
   }
 

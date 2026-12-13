@@ -1,0 +1,1 @@
+{"inputs":{"length":"验证码的字符数。","integerOnly":"仅接受数字。","readonly":"将控件设为只读：值可显示但无法修改。","disabled":"禁用该控件，使其无法获得焦点或被修改。","invalid":"将控件标记为无效并显示错误样式。","tngSize":"控件的视觉尺寸：small、medium 或 large。","boxLabel":"每个输入框的无障碍名称前缀（\"Code 1 / 6\"）。"},"outputs":{"changed":"用户编辑时，发出事件及当前代码。","focused":"单元格获得焦点时发出 focus 事件。","blurred":"单元格失去焦点时发出 blur 事件。"}}

@@ -1,0 +1,26 @@
+{
+  "title": "Saved views",
+  "lead": "Let people keep named snapshots of a list or grid: filters, sort, columns, grouping and search. <code>tng-saved-views</code> is a menu button that lists the views (with default, personal and shared flags) and can save, update, rename, duplicate, delete, make default and reset them. It knows nothing about your list: you give it the current <code>state</code> (any JSON-safe object) and apply a view's state yourself from <code>(viewApplied)</code>. A dot shows while the current state differs from the applied view.",
+  "demos": {
+    "list": {
+      "title": "Views of a product list",
+      "note": "Change the search, category or sort, then open the menu and save a view. Reload the page: your views are still there (localStorage)."
+    },
+    "server": {
+      "title": "Keep views on a server",
+      "pretend": "Pretend server:"
+    }
+  },
+  "persistence": {
+    "heading": "Persistence",
+    "text": "With a <code>storageKey</code> the views are read from and written to localStorage; a failing or missing storage is ignored. With a <code>store</code> object (<code>get()</code> and <code>set(views)</code>, each returning a value or a promise) an app can keep them on a server. A failed save is announced and the views stay in memory. The two-way <code>views</code> and <code>activeId</code> models let you drive the component yourself."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "menu": "The button opens a <code>menu</code> (<code>aria-haspopup</code>, <code>aria-expanded</code>). Views are <code>menuitemradio</code> items, the applied one is checked.",
+    "keys": "Arrow Up and Down (or Enter on the closed button) open it and move between items, Home and End jump to the ends, Escape closes it and returns focus to the button.",
+    "dialog": "Naming and deleting use a modal dialog: the name field is focused, Enter saves, Escape cancels, focus returns to the button. Names must be non-empty, unique and at most <code>maxNameLength</code> long; the error is announced as an alert.",
+    "live": "A polite live region announces saved, updated, renamed, deleted, applied and reset. The modified dot has a text alternative.",
+    "labels": "Every text is part of the <code>labels</code> input. The menu and dialog fit a 390px screen."
+  }
+}

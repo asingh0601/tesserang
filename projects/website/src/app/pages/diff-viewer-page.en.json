@@ -1,0 +1,31 @@
+{
+  "title": "Diff viewer",
+  "lead": "Compare two texts side by side or inline, with line numbers, word level highlights inside changed lines and long unchanged regions folded away. The diff engine is exported too, so you can compute a diff without drawing it.",
+  "demos": {
+    "side": "Side by side",
+    "inline": "Inline, one line of context",
+    "live": {
+      "title": "Compare what you type",
+      "original": "Original",
+      "modified": "Modified",
+      "mode": "Mode: {{mode}}"
+    },
+    "engine": {
+      "title": "The engine on its own",
+      "text": "<code>tngDiffLines</code> on the two inputs above gives {{added}} added, {{removed}} removed and {{unchanged}} unchanged lines; <code>tngDiffWords('the quick brown fox', 'the quick red fox')</code> gives:"
+    }
+  },
+  "notes": {
+    "title": "Notes",
+    "algorithm": "<strong>Algorithm.</strong> Myers' O(ND) difference on interned lines after trimming the common head and tail. Two 20,000 line files with a few edits compare in milliseconds. When the texts differ by more than 3,000 edits the exact search stops and the changed region is shown as one replacement, with a notice (<code>approximateText</code>). Above <code>maxLines</code> (20,000) per side nothing is compared and a message is shown.",
+    "large": "<strong>Large results.</strong> At most <code>pageSize</code> rows are drawn; a button reveals more.",
+    "narrow": "<strong>Narrow screens.</strong> A side-by-side viewer switches to inline at 600px and below (<code>responsive</code>). Long lines scroll horizontally inside the viewer.",
+    "selection": "<strong>Selection.</strong> Line numbers and markers cannot be selected, so copying a range of lines copies only the code."
+  },
+  "a11y": {
+    "title": "Accessibility",
+    "colour": "Changes never rely on colour: added lines carry a <code>+</code> marker and removed lines a <code>-</code>; changed words are also underlined (added) or struck through (removed).",
+    "names": "Each marker has an accessible name (<code>added</code> / <code>removed</code>, both inputs) and the summary is a live <code>status</code> region.",
+    "scroll": "The scrollable area is focusable, so a keyboard user can scroll long lines with the arrow keys; the collapse buttons are ordinary buttons."
+  }
+}

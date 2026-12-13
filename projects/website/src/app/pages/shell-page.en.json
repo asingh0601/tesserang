@@ -1,0 +1,24 @@
+{
+  "title": "App shell",
+  "lead": "The frame of an app: header, sidebar, body and footer, plus the tools people expect in the header. This whole site is built with it.",
+  "demos": {
+    "together": "Putting it together",
+    "togetherNote": "Look at this page: header on top, sidebar on the left (a drawer on phones), footer below.",
+    "nav": "Navigation data",
+    "navBefore": "Entries grouped by category. Hide what a person may not open with the",
+    "navAfter": "function; empty groups and headings disappear on their own."
+  },
+  "tools": {
+    "heading": "Header tools",
+    "component": "Component",
+    "purpose": "Purpose",
+    "api": "Main API",
+    "search": "Search box with keyboard results",
+    "bell": "Unread badge and list",
+    "colorMode": "Light, dark or system",
+    "theme": "Brand colour palette",
+    "zoom": "Page text size",
+    "language": "Language list, stored choice",
+    "note": "Every label has an input with an English default, so you can pass translated text."
+  }
+}

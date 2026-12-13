@@ -1,0 +1,1 @@
+{"title":"سلیکٹ بٹن","lead":"ٹوگل بٹنوں کی ایک قطار جو ایک ویلیو سے، یا multiple کے ساتھ array سے bind ہے۔","demos":{"single":"واحد","multiple":"متعدد","custom":"حسبِ ضرورت آئٹم اور غیر فعال آپشن"},"footer":"آؤٹ پٹس: changed، optionClicked۔ ٹیمپلیٹ: <code>#item</code> جس میں اختیار implicit اور index کے ساتھ ہے۔"}

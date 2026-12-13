@@ -1,0 +1,1 @@
+{"inputs":{"severity":"인라인 메시지의 색조: error(기본값), info, success 또는 warn.","text":"인라인 메시지의 텍스트.","closable":"true이면 닫기 버튼을 표시합니다.","showIcon":"true이면(기본값) 심각도 아이콘을 표시합니다.","life":"저절로 닫힐 때까지의 시간(밀리초). 0이면 계속 유지합니다.","closeLabel":"닫기 버튼의 접근성 레이블."},"models":{"visible":"메시지의 양방향 표시 여부. 닫히면 false가 됩니다."},"outputs":{"closed":"사용자가 메시지를 닫을 때 발생합니다."}}

@@ -1,6 +1,10 @@
 import { Component, computed, signal } from '@angular/core';
 import { TngSavedView, TngSavedViews, TngSavedViewsStore } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './saved-views-page.en.json';
+
+registerEn('saved-views', en);
 
 interface Product {
   name: string;
@@ -30,17 +34,12 @@ const PRODUCTS: Product[] = [
 const CATEGORIES = ['All', 'Home', 'Office', 'Travel', 'Outdoor', 'Audio'];
 
 @Component({
-  imports: [TngSavedViews, DemoBlock],
+  imports: [TngSavedViews, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Saved views</h1>
-    <p class="lead">
-      Let people keep named snapshots of a list or grid: filters, sort, columns, grouping and search. <code>tng-saved-views</code> is a menu button that
-      lists the views (with default, personal and shared flags) and can save, update, rename, duplicate, delete, make default and reset them. It knows
-      nothing about your list: you give it the current <code>state</code> (any JSON-safe object) and apply a view's state yourself from
-      <code>(viewApplied)</code>. A dot shows while the current state differs from the applied view.
-    </p>
+    <h1>{{ 'saved-views.title' | t }}</h1>
+    <p class="lead" [tHtml]="'saved-views.lead'"></p>
 
-    <web-demo title="Views of a product list" [code]="listCode" [ts]="listTs">
+    <web-demo [title]="'saved-views.demos.list.title' | t"[code]="listCode" [ts]="listTs">
       <div class="wide">
         <div class="bar">
           <tng-saved-views [state]="state()" [defaultState]="defaultState" storageKey="tng-demo-product-views" allowShared (viewApplied)="apply($event)" (viewReset)="set($any($event))" />
@@ -59,31 +58,27 @@ const CATEGORIES = ['All', 'Home', 'Office', 'Travel', 'Outdoor', 'Audio'];
             <li class="muted">No products match.</li>
           }
         </ul>
-        <p class="muted">Change the search, category or sort, then open the menu and save a view. Reload the page: your views are still there (localStorage).</p>
+        <p class="muted">{{ 'saved-views.demos.list.note' | t }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Keep views on a server" [code]="storeCode" [ts]="storeTs">
+    <web-demo [title]="'saved-views.demos.server.title' | t"[code]="storeCode" [ts]="storeTs">
       <div class="wide">
         <tng-saved-views [state]="state()" [defaultState]="defaultState" [store]="fakeServer" [labels]="{ views: 'Team views', menu: 'Team views' }" allowShared (viewApplied)="apply($event)" (viewReset)="set($any($event))" />
-        <p class="muted" aria-live="polite">Pretend server: {{ serverLog() }}</p>
+        <p class="muted" aria-live="polite">{{ 'saved-views.demos.server.pretend' | t }} {{ serverLog() }}</p>
       </div>
     </web-demo>
 
-    <h2>Persistence</h2>
-    <p class="lead">
-      With a <code>storageKey</code> the views are read from and written to localStorage; a failing or missing storage is ignored. With a <code>store</code>
-      object (<code>get()</code> and <code>set(views)</code>, each returning a value or a promise) an app can keep them on a server. A failed save is
-      announced and the views stay in memory. The two-way <code>views</code> and <code>activeId</code> models let you drive the component yourself.
-    </p>
+    <h2>{{ 'saved-views.persistence.heading' | t }}</h2>
+    <p class="lead" [tHtml]="'saved-views.persistence.text'"></p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'saved-views.a11y.heading' | t }}</h2>
     <ul class="notes">
-      <li>The button opens a <code>menu</code> (<code>aria-haspopup</code>, <code>aria-expanded</code>). Views are <code>menuitemradio</code> items, the applied one is checked.</li>
-      <li>Arrow Up and Down (or Enter on the closed button) open it and move between items, Home and End jump to the ends, Escape closes it and returns focus to the button.</li>
-      <li>Naming and deleting use a modal dialog: the name field is focused, Enter saves, Escape cancels, focus returns to the button. Names must be non-empty, unique and at most <code>maxNameLength</code> long; the error is announced as an alert.</li>
-      <li>A polite live region announces saved, updated, renamed, deleted, applied and reset. The modified dot has a text alternative.</li>
-      <li>Every text is part of the <code>labels</code> input. The menu and dialog fit a 390px screen.</li>
+      <li [tHtml]="'saved-views.a11y.menu'"></li>
+      <li>{{ 'saved-views.a11y.keys' | t }}</li>
+      <li [tHtml]="'saved-views.a11y.dialog'"></li>
+      <li>{{ 'saved-views.a11y.live' | t }}</li>
+      <li [tHtml]="'saved-views.a11y.labels'"></li>
     </ul>
   `,
   styles: `

@@ -1,0 +1,49 @@
+{
+  "title": "Map and location picker",
+  "lead": "Two map components that need no map service, no tiles and no data package. <code>tng-choropleth</code> colours regions by a number, either on a built-in abstract tile map (one square per US state, about fifty major countries, or all 206 countries and territories) or on GeoJSON polygons your app provides. <code>tng-location-picker</code> chooses a latitude and longitude on a plain gridded plane. The projections (equirectangular, Mercator and an Albers-style conic) are written in the library.",
+  "choropleth": {
+    "heading": "Region map",
+    "tiles": {
+      "title": "Tile map with values",
+      "us": "US states",
+      "world": "World",
+      "all": "All countries",
+      "selected": "Selected:",
+      "none": "none",
+      "lastClick": "· last click:",
+      "noData": "no data"
+    },
+    "custom": {
+      "title": "Custom colours, domain, multiple selection and tooltip",
+      "status": "{{count}} states selected. The wheel zooms here without Ctrl."
+    },
+    "islands": {
+      "title": "GeoJSON islands with a choice of projection",
+      "note": "An invented archipelago of {{features}} features and {{vertices}} vertices. Fenwick has no value, so it shows the no-data pattern. Zoom in with the buttons, a pinch or Ctrl plus the wheel: outlines are re-simplified for the zoom level (Douglas-Peucker) and cached. Drag to pan."
+    }
+  },
+  "picker": {
+    "heading": "Location picker",
+    "form": {
+      "title": "Location picker in a form",
+      "value": "Form value:",
+      "valid": "· valid:",
+      "set": "Set 48.8584, 2.2945",
+      "clear": "Clear",
+      "toggleDisabled": "Toggle disabled"
+    },
+    "island": {
+      "title": "Island outline, Mercator and two-way value",
+      "value": "Value:",
+      "none": "none"
+    }
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "map": "Region map: <kbd>Tab</kbd> enters the map on one region (only one region is in the tab order). <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move to the nearest region in that direction, <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last, <kbd>Enter</kbd> or <kbd>Space</kbd> selects, <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> zoom in, out and reset. Every region has an accessible name such as \"California: 10\", a region with no value reads \"No data\", and selection changes are announced.",
+    "wheel": "By default the wheel zooms only with <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> so that the page still scrolls (set <code>wheelZoom</code> to <code>always</code> to change that). On a touch screen a one-finger drag scrolls the page until the map is zoomed in; pinch with two fingers or use the buttons.",
+    "picker": "Location picker: the plane is focusable. <kbd>←</kbd> <kbd>→</kbd> change the longitude and <kbd>↑</kbd> <kbd>↓</kbd> the latitude by <code>step</code> degrees, <kbd>Shift</kbd> with an arrow uses <code>fineStep</code>, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> move ten steps, <kbd>Delete</kbd> clears. The number fields accept decimals or degrees-minutes-seconds (<code>40°42′46″ N</code>), mark an invalid entry with <code>aria-invalid</code> and an error message, and only change the value when both are valid.",
+    "locate": "\"Use my location\" asks the browser; a refusal or failure is shown in a live status line and emitted as <code>locateError</code> (<code>denied</code>, <code>unavailable</code>, <code>unsupported</code>). All visible text is an input with an English default, so it can be translated.",
+    "theme": "Both components follow the light and dark theme, respect reduced motion, and use no inline HTML from your data (shapes are drawn as SVG paths)."
+  }
+}

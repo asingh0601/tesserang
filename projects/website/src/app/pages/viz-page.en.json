@@ -1,0 +1,77 @@
+{
+  "title": "Heatmap, treemap, funnel and Sankey",
+  "lead": "Four more chart types drawn as plain SVG, with no chart library. They fit their container (check them at phone width), follow the theme and dark mode, show tooltips, and can be used with the keyboard.",
+  "noneYet": "none yet",
+  "heatmap": {
+    "heading": "Heatmap",
+    "matrix": {
+      "title": "Matrix",
+      "label": "Support tickets by weekday and hour",
+      "hint": "Arrow keys move between cells, Home and End jump along the row. Clicked: <code>{{value}}</code>"
+    },
+    "calendar": {
+      "title": "Calendar (weeks like a contribution graph)",
+      "label": "Commits per day in the last year"
+    },
+    "colors": {
+      "title": "Custom colours, range and format",
+      "label": "Ticket load"
+    }
+  },
+  "treemap": {
+    "heading": "Treemap",
+    "drill": {
+      "title": "Drill down with breadcrumb",
+      "rootLabel": "Company spend",
+      "label": "Annual spend by department",
+      "hint": "Click or press Enter on a tile to open it; Escape or the Back button leaves. Last tile: <code>{{value}}</code>"
+    },
+    "field": {
+      "title": "Colour by a field",
+      "label": "Disk usage by file type"
+    }
+  },
+  "funnel": {
+    "heading": "Funnel",
+    "vertical": {
+      "title": "Funnel, vertical",
+      "label": "Sign-up funnel"
+    },
+    "horizontal": {
+      "title": "Horizontal and as bars",
+      "label": "Sign-up funnel, horizontal",
+      "barsLabel": "Sign-up funnel as bars"
+    }
+  },
+  "sankey": {
+    "heading": "Sankey",
+    "flow": {
+      "title": "Flow between nodes",
+      "label": "Where visitors go"
+    },
+    "cycles": {
+      "title": "Cycles are ignored",
+      "text": "The links from <code>Review</code> back to <code>Doing</code> and from <code>Done</code> back to <code>Todo</code> would close cycles, so they are dropped and the chart stays valid.",
+      "label": "Workflow with a loop"
+    }
+  },
+  "dashboard": {
+    "heading": "Dashboard combination",
+    "title": "Four charts on one page",
+    "funnel": "Funnel",
+    "spend": "Spend",
+    "spendLabel": "Spend treemap",
+    "activity": "Activity",
+    "activityLabel": "Activity calendar",
+    "traffic": "Traffic flow",
+    "trafficLabel": "Traffic sankey"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "heatmap": "<b>Heatmap</b>: an ARIA grid. One cell is in the tab order; arrows move between cells, Home and End jump along a row, Ctrl+Home and Ctrl+End go to the first and last cell, Enter or Space emits <code>cellClick</code>. Every cell has a name such as \"Tue, 14: 42\".",
+    "treemap": "<b>Treemap</b>: tiles are buttons in one tab stop. Arrows, Home and End move, Enter or Space opens a tile or reports a click, Escape and Backspace go back. The breadcrumb is a real <code>nav</code>, and a status region announces the new path. Labels that do not fit are hidden, but the name stays available.",
+    "funnel": "<b>Funnel</b>: the picture is hidden from assistive technology and replaced by a text list with value, share of the first stage and conversion from the previous stage.",
+    "sankey": "<b>Sankey</b>: nodes are focusable (one tab stop); Up and Down move within a column, Left and Right follow the largest flow. Focus highlights connected links like hover does, and each node's name lists what flows in and out.",
+    "colour": "Colour is never the only carrier of information: values are in tooltips, cell names and labels. Animation stops under <code>prefers-reduced-motion</code>. Every text (empty message, hints, words in the tooltips) is an input."
+  }
+}

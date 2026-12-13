@@ -2,6 +2,10 @@ import { Component, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngButton, TngInputText, TngQrCode, TngQrEncoded, TngQrErrorCorrection } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './qr-code-page.en.json';
+
+registerEn('qr-code', en);
 
 const LOGO =
   'data:image/svg+xml;utf8,' +
@@ -10,71 +14,68 @@ const LOGO =
   );
 
 @Component({
-  imports: [TngQrCode, TngButton, TngInputText, FormsModule, DemoBlock],
+  imports: [TngQrCode, TngButton, TngInputText, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>QR code</h1>
-    <p class="lead">
-      A QR code generated in the browser by a built-in encoder: no image service, no dependency. It is drawn as one SVG
-      path, so it is crisp at any size and prints well.
-    </p>
+    <h1>{{ 'qr-code.title' | t }}</h1>
+    <p class="lead">{{ 'qr-code.lead' | t }}</p>
 
-    <web-demo title="Basic" [code]="basicCode" [ts]="basicTs">
-      <input tngInputText [ngModel]="text()" (ngModelChange)="text.set($event)" aria-label="Text to encode" class="field" />
+    <web-demo [title]="'qr-code.demos.basic' | t" [code]="basicCode" [ts]="basicTs">
+      <input tngInputText [ngModel]="text()" (ngModelChange)="text.set($event)" [attr.aria-label]="'qr-code.basic.textLabel' | t" class="field" />
       <tng-qr-code [value]="text()" (encoded)="info.set($event)" ariaLabel="QR code for the invoice link" />
       @if (info(); as i) {
-        <p class="muted">Version {{ i.version }}, {{ i.modules }} x {{ i.modules }} modules, level {{ i.errorCorrection }}, mask {{ i.mask }}.</p>
+        <p class="muted">{{ 'qr-code.basic.info' | t: { version: i.version, modules: i.modules, level: i.errorCorrection, mask: i.mask } }}</p>
       }
     </web-demo>
 
-    <web-demo title="Error correction levels" [code]="levelsCode" [ts]="basicTs">
+    <web-demo [title]="'qr-code.demos.levels' | t" [code]="levelsCode" [ts]="basicTs">
       @for (l of levels; track l) {
         <figure>
           <tng-qr-code [value]="text()" [errorCorrection]="l" [size]="132" [ariaLabel]="'Level ' + l" />
           <figcaption>{{ l }}</figcaption>
         </figure>
       }
-      <p class="muted">Higher levels survive more damage and need a larger symbol. L 7%, M 15%, Q 25%, H 30%.</p>
+      <p class="muted">{{ 'qr-code.levels.note' | t }}</p>
     </web-demo>
 
-    <web-demo title="Colours and quiet zone" [code]="colorsCode">
+    <web-demo [title]="'qr-code.demos.colors' | t" [code]="colorsCode">
       <tng-qr-code value="https://tesserang.dev" foreground="#0b3a5b" background="#fff7e6" [size]="140" />
       <tng-qr-code value="https://tesserang.dev" [margin]="1" [size]="140" ariaLabel="Tight quiet zone" />
-      <p class="muted">The default is dark on light in both themes and is never inverted in dark mode: scanners need dark modules on a light ground. Keep a quiet zone of 4 modules where you can.</p>
+      <p class="muted">{{ 'qr-code.colors.note' | t }}</p>
     </web-demo>
 
-    <web-demo title="Centre logo" [code]="logoCode" [ts]="logoTs">
+    <web-demo [title]="'qr-code.demos.logo' | t" [code]="logoCode" [ts]="logoTs">
       <tng-qr-code value="https://tesserang.dev/docs/qr-code" [logo]="logo" [size]="180" ariaLabel="QR code with logo" (encoded)="logoInfo.set($event)" />
       @if (logoInfo(); as i) {
-        <p class="muted">The level was raised to {{ i.errorCorrection }} automatically (version {{ i.version }}).</p>
+        <p class="muted">{{ 'qr-code.logo.raised' | t: { level: i.errorCorrection, version: i.version } }}</p>
       }
     </web-demo>
 
-    <web-demo title="Download as SVG or PNG" [code]="downloadCode" [ts]="downloadTs">
+    <web-demo [title]="'qr-code.demos.download' | t" [code]="downloadCode" [ts]="downloadTs">
       <tng-qr-code #qr value="WIFI:T:WPA;S:Office guest;P:correct-horse-battery;;" [size]="160" ariaLabel="QR code for the guest Wi-Fi" />
       <div class="row">
-        <button tng-button variant="outline" (click)="qr.download('guest-wifi', 'svg')">Download SVG</button>
-        <button tng-button variant="outline" (click)="qr.download('guest-wifi', 'png')">Download PNG</button>
-        <button tng-button variant="text" (click)="preview()">Read data URL</button>
+        <button tng-button variant="outline" (click)="qr.download('guest-wifi', 'svg')">{{ 'qr-code.download.svg' | t }}</button>
+        <button tng-button variant="outline" (click)="qr.download('guest-wifi', 'png')">{{ 'qr-code.download.png' | t }}</button>
+        <button tng-button variant="text" (click)="preview()">{{ 'qr-code.download.dataUrl' | t }}</button>
       </div>
       @if (dataUrl()) {
-        <p class="muted">PNG data URL of {{ dataUrl().length }} characters, starts with <code>{{ dataUrl().slice(0, 22) }}</code>.</p>
+        <p class="muted" [tHtml]="'qr-code.download.result'" [tHtmlParams]="{ length: dataUrl().length, start: dataUrl().slice(0, 22) }"></p>
       }
     </web-demo>
 
-    <web-demo title="Value too long" [code]="errorCode" [ts]="errorTs">
-      <button tng-button variant="outline" (click)="long.set(!long())">{{ long() ? 'Use a short value' : 'Use 3,000 characters' }}</button>
-      <tng-qr-code [value]="long() ? tooLong : 'short'" [size]="140" (failed)="failure.set($event.message)" errorText="This text is too long to fit in a QR code." />
+    <web-demo [title]="'qr-code.demos.tooLong' | t" [code]="errorCode" [ts]="errorTs">
+      <button tng-button variant="outline" (click)="long.set(!long())">{{ long() ? ('qr-code.tooLong.short' | t) : ('qr-code.tooLong.long' | t) }}</button>
+      <tng-qr-code [value]="long() ? tooLong : 'short'" [size]="140" (failed)="failure.set($event.message)" [errorText]="'qr-code.tooLong.errorText' | t" />
       @if (long()) {
-        <p class="muted">failed output: <code>{{ failure() }}</code></p>
+        <p class="muted">{{ 'qr-code.tooLong.failedOutput' | t }} <code>{{ failure() }}</code></p>
       }
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'qr-code.notes.heading' | t }}</h2>
     <ul>
-      <li>Numeric, alphanumeric (digits, capitals and <code> $%*+-./:</code>) and UTF-8 byte data are mixed automatically to keep the symbol small. Versions 1 to 40 are used as needed, up to 2,953 bytes at level L.</li>
-      <li>The symbol is exposed as <code>role="img"</code> with <code>ariaLabel</code>. Describe what the code opens, not the encoded text.</li>
-      <li>A logo covers the middle of the code, so the level is raised to H. Keep it small (the default is 20% of the width) and test the result with a real scanner.</li>
-      <li>Use <code>toSvg()</code> for print or email templates and <code>toDataUrl('png')</code> for a bitmap. The <code>failed</code> output reports a value that does not fit version 40.</li>
+      <li [tHtml]="'qr-code.notes.encoding'"></li>
+      <li [tHtml]="'qr-code.notes.role'"></li>
+      <li>{{ 'qr-code.notes.logo' | t }}</li>
+      <li [tHtml]="'qr-code.notes.export'"></li>
     </ul>
   `,
   styles: `

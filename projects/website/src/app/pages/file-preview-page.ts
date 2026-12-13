@@ -4,6 +4,15 @@ import { TngFilePreview, TngFilePreviewError, TngFilePreviewInfo } from 'tessera
 import { DemoBlock } from '../shared/demo-block';
 import { demoCode, demoCsv, demoHostile, demoJson, demoLongText, makeDemoPdf } from '../shared/demo-gallery';
 import { makePicture, makeToneWav, makeVideo } from '../shared/demo-media';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './file-preview-page.en.json';
+
+registerEn('file-preview', en);
+
+interface Status {
+  key: string;
+  params?: Record<string, string | number>;
+}
 
 interface Sample {
   id: string;
@@ -13,66 +22,62 @@ interface Sample {
 }
 
 @Component({
-  imports: [TngFilePreview, TngButton, DemoBlock],
+  imports: [TngFilePreview, TngButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>File preview</h1>
-    <p class="lead">
-      Shows a file from an address, a <code>Blob</code> or a <code>File</code>: pictures, PDFs in the browser's own viewer, text and code, JSON
-      (pretty-printed), CSV as a table, audio and video, and a download card for everything else. The type comes from the MIME type, then from the
-      file extension. Content is only ever shown as text, never run or inserted as HTML.
-    </p>
+    <h1>{{ 'file-preview.title' | t }}</h1>
+    <p class="lead" [tHtml]="'file-preview.lead'"></p>
 
-    <web-demo title="One component, many kinds of file" [code]="samplesCode" [ts]="samplesTs">
-      <div class="picker" role="group" aria-label="Sample files">
+    <web-demo [title]="'file-preview.demos.samples.title' | t" [code]="samplesCode" [ts]="samplesTs">
+      <div class="picker" role="group" [attr.aria-label]="'file-preview.demos.samples.group' | t">
         @for (s of samples(); track s.id) {
-          <button tng-button size="sm" [variant]="s.id === pick() ? 'solid' : 'outline'" [attr.aria-pressed]="s.id === pick()" (click)="choose(s)">{{ s.label }}</button>
+          <button tng-button size="sm" [variant]="s.id === pick() ? 'solid' : 'outline'" [attr.aria-pressed]="s.id === pick()" (click)="choose(s)">{{ s.label | t }}</button>
         }
       </div>
       <tng-file-preview [source]="current()?.source ?? null" [name]="current()?.name ?? ''" height="22rem" (loaded)="onLoaded($event)" (failed)="onFailed($event)" />
-      <p class="muted" aria-live="polite">{{ status() }}</p>
+      <p class="muted" aria-live="polite">@if (status(); as s) { {{ s.key | t: s.params }} }</p>
     </web-demo>
 
-    <web-demo title="Preview a file from the user's computer" [code]="pickCode" [ts]="pickTs">
-      <input type="file" class="file" aria-label="Choose a file to preview" (change)="onPick($event)" />
+    <web-demo [title]="'file-preview.demos.pick.title' | t" [code]="pickCode" [ts]="pickTs">
+      <input type="file" class="file" [attr.aria-label]="'file-preview.demos.pick.input' | t" (change)="onPick($event)" />
       <tng-file-preview [source]="picked()" height="20rem" />
     </web-demo>
 
-    <web-demo title="From an address, including a missing file and an unsafe address" [code]="urlCode" [ts]="urlTs">
-      <div class="picker" role="group" aria-label="Addresses">
-        <button tng-button size="sm" variant="outline" (click)="url.set(picture())">Picture at a blob: address</button>
-        <button tng-button size="sm" variant="outline" (click)="url.set('/assets/not-here.txt')">A file that is missing (404)</button>
-        <button tng-button size="sm" variant="outline" (click)="url.set('javascript:alert(1)')">A javascript: address</button>
+    <web-demo [title]="'file-preview.demos.url.title' | t" [code]="urlCode" [ts]="urlTs">
+      <div class="picker" role="group" [attr.aria-label]="'file-preview.demos.url.group' | t">
+        <button tng-button size="sm" variant="outline" (click)="url.set(picture())">{{ 'file-preview.demos.url.picture' | t }}</button>
+        <button tng-button size="sm" variant="outline" (click)="url.set('/assets/not-here.txt')">{{ 'file-preview.demos.url.missing' | t }}</button>
+        <button tng-button size="sm" variant="outline" (click)="url.set('javascript:alert(1)')">{{ 'file-preview.demos.url.unsafe' | t }}</button>
       </div>
       <tng-file-preview [source]="url()" height="16rem" (failed)="onFailed($event)" />
     </web-demo>
 
-    <web-demo title="Size limits: maxSize and maxTextSize" [code]="limitCode" [ts]="limitTs">
-      <div class="picker" role="group" aria-label="Limits">
-        <button tng-button size="sm" variant="outline" (click)="limitCase.set('text')">A long text, first 600 bytes</button>
-        <button tng-button size="sm" variant="outline" (click)="limitCase.set('big')">A file over the 2 KB limit</button>
+    <web-demo [title]="'file-preview.demos.limits.title' | t" [code]="limitCode" [ts]="limitTs">
+      <div class="picker" role="group" [attr.aria-label]="'file-preview.demos.limits.group' | t">
+        <button tng-button size="sm" variant="outline" (click)="limitCase.set('text')">{{ 'file-preview.demos.limits.long' | t }}</button>
+        <button tng-button size="sm" variant="outline" (click)="limitCase.set('big')">{{ 'file-preview.demos.limits.big' | t }}</button>
       </div>
       <tng-file-preview [source]="longText()" [name]="limitCase() === 'text' ? 'server.log' : 'huge.log'" [maxTextSize]="600" [maxSize]="limitCase() === 'text' ? 1048576 : 2048" height="14rem" />
     </web-demo>
 
-    <web-demo title="Translated texts and no header" [code]="textsCode" [ts]="textsTs">
+    <web-demo [title]="'file-preview.demos.texts.title' | t" [code]="textsCode" [ts]="textsTs">
       <tng-file-preview [source]="null" [showHeader]="false" [labels]="{ empty: 'Elija un archivo para ver una vista previa.' }" />
     </web-demo>
 
-    <h2>Behaviour worth knowing</h2>
+    <h2>{{ 'file-preview.behaviour.title' | t }}</h2>
     <ul>
-      <li>Type detection: the MIME type first (a <code>File</code> from a picker has one), then the extension. A MIME type of <code>application/octet-stream</code> or an empty one falls back to the extension. For an address the extension decides; the response's Content-Type is used only when the address has no known extension. Use <code>type</code> or <code>name</code> to override.</li>
-      <li>Text, code, JSON and CSV are read as UTF-8 up to <code>maxTextSize</code> bytes and shown as text in a <code>pre</code>; HTML, SVG and script files are shown as source, never rendered. A file with NUL bytes is treated as binary and not shown as text. Bad bytes become the replacement character.</li>
-      <li>JSON is re-printed with two-space indentation (very large numbers lose precision, as in any <code>JSON.parse</code>); invalid or cut JSON is shown as plain text with a note.</li>
-      <li>PDFs open in an <code>object</code> element with a download link inside it as the fallback. There is no PDF engine in the library, so a browser or phone without a built-in viewer shows the link.</li>
-      <li>Object addresses made for a <code>Blob</code> are revoked when the source changes or the component is destroyed. Only <code>http</code>, <code>https</code>, <code>blob</code> and relative addresses are accepted, plus <code>data:</code> for pictures, audio, video and text.</li>
-      <li>Reading an address as text uses <code>fetch</code>, so it needs the server's CORS headers if it is on another origin; pictures, audio, video and PDFs are handed to the browser without fetch. The <code>loaded</code> and <code>failed</code> outputs report the result with a reason (<code>too-large</code>, <code>empty</code>, <code>binary</code>, <code>unsupported</code>, <code>invalid-url</code>, <code>network</code>, <code>media</code>).</li>
+      <li [tHtml]="'file-preview.behaviour.detection'"></li>
+      <li [tHtml]="'file-preview.behaviour.text'"></li>
+      <li [tHtml]="'file-preview.behaviour.json'"></li>
+      <li [tHtml]="'file-preview.behaviour.pdf'"></li>
+      <li [tHtml]="'file-preview.behaviour.revoked'"></li>
+      <li [tHtml]="'file-preview.behaviour.cors'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'file-preview.a11y.title' | t }}</h2>
     <ul>
-      <li>The component is a <code>region</code> named after the file. The scrolling text and table areas are focusable regions, so the arrow keys, Page Up and Page Down scroll them from the keyboard.</li>
-      <li>CSV uses a real <code>table</code> with column headers. Loading is announced with <code>role="status"</code>, errors with <code>role="alert"</code>; audio and video use the browser's own controls.</li>
-      <li>Every text is replaceable through <code>labels</code>. Colours come from the <code>--tng-*</code> tokens, so dark mode follows the theme.</li>
+      <li [tHtml]="'file-preview.a11y.region'"></li>
+      <li [tHtml]="'file-preview.a11y.table'"></li>
+      <li [tHtml]="'file-preview.a11y.labels'"></li>
     </ul>
   `,
   styles: `
@@ -87,7 +92,7 @@ interface Sample {
 export class FilePreviewPage {
   protected readonly samples = signal<Sample[]>([]);
   protected readonly pick = signal('text');
-  protected readonly status = signal('');
+  protected readonly status = signal<Status | null>(null);
   protected readonly picked = signal<File | null>(null);
   protected readonly url = signal<string | null>(null);
   protected readonly picture = signal('');
@@ -100,42 +105,42 @@ export class FilePreviewPage {
     afterNextRender(() => {
       const text = (s: string, type = 'text/plain') => new Blob([s], { type });
       const base: Sample[] = [
-        { id: 'text', label: 'Text', source: text('Meeting notes\n\n- Ship the 2.4 release on Thursday\n- Rotate the API keys\n- Ask Lena about the invoice export\n'), name: 'notes.txt' },
-        { id: 'code', label: 'Code', source: text(demoCode, 'text/typescript'), name: 'hello.component.ts' },
-        { id: 'json', label: 'JSON', source: text(demoJson, 'application/json'), name: 'invoice.json' },
-        { id: 'csv', label: 'CSV', source: text(demoCsv, 'text/csv'), name: 'hours.csv' },
-        { id: 'pdf', label: 'PDF', source: makeDemoPdf(), name: 'summary.pdf' },
-        { id: 'audio', label: 'Audio', source: makeToneWav(6), name: 'tune.wav' },
-        { id: 'hostile', label: 'Hostile text', source: text(demoHostile, 'text/html'), name: 'page.html' },
-        { id: 'empty', label: '0-byte file', source: new Blob([], { type: 'text/plain' }), name: 'empty.txt' },
-        { id: 'zip', label: 'Unknown type', source: new Blob([new Uint8Array([80, 75, 3, 4])], { type: 'application/zip' }), name: 'archive.zip' },
-        { id: 'binary', label: 'Binary named .txt', source: new Blob([new Uint8Array([65, 0, 66, 0, 200, 255])], { type: 'text/plain' }), name: 'fake.txt' },
+        { id: 'text', label: 'file-preview.samples.text', source: text('Meeting notes\n\n- Ship the 2.4 release on Thursday\n- Rotate the API keys\n- Ask Lena about the invoice export\n'), name: 'notes.txt' },
+        { id: 'code', label: 'file-preview.samples.code', source: text(demoCode, 'text/typescript'), name: 'hello.component.ts' },
+        { id: 'json', label: 'file-preview.samples.json', source: text(demoJson, 'application/json'), name: 'invoice.json' },
+        { id: 'csv', label: 'file-preview.samples.csv', source: text(demoCsv, 'text/csv'), name: 'hours.csv' },
+        { id: 'pdf', label: 'file-preview.samples.pdf', source: makeDemoPdf(), name: 'summary.pdf' },
+        { id: 'audio', label: 'file-preview.samples.audio', source: makeToneWav(6), name: 'tune.wav' },
+        { id: 'hostile', label: 'file-preview.samples.hostile', source: text(demoHostile, 'text/html'), name: 'page.html' },
+        { id: 'empty', label: 'file-preview.samples.empty', source: new Blob([], { type: 'text/plain' }), name: 'empty.txt' },
+        { id: 'zip', label: 'file-preview.samples.zip', source: new Blob([new Uint8Array([80, 75, 3, 4])], { type: 'application/zip' }), name: 'archive.zip' },
+        { id: 'binary', label: 'file-preview.samples.binary', source: new Blob([new Uint8Array([65, 0, 66, 0, 200, 255])], { type: 'text/plain' }), name: 'fake.txt' },
       ];
       this.samples.set(base);
       this.current.set(base[0]);
       this.longText.set(text(demoLongText()));
       makePicture(1200, 750).then((b) => {
         if (!b) return;
-        const sample: Sample = { id: 'image', label: 'Picture', source: b, name: 'landscape.png' };
+        const sample: Sample = { id: 'image', label: 'file-preview.samples.image', source: b, name: 'landscape.png' };
         this.samples.update((s) => [...s.slice(0, 5), sample, ...s.slice(5)]);
         const u = URL.createObjectURL(b);
         this.urls.push(u);
         this.picture.set(u);
       });
-      this.samples.update((s) => [...s.slice(0, 6), { id: 'video', label: 'Video (records 3 s)', source: null, name: 'clip.webm' }, ...s.slice(6)]);
+      this.samples.update((s) => [...s.slice(0, 6), { id: 'video', label: 'file-preview.samples.video', source: null, name: 'clip.webm' }, ...s.slice(6)]);
     });
     inject(DestroyRef).onDestroy(() => this.urls.forEach((u) => URL.revokeObjectURL(u)));
   }
 
   protected async choose(s: Sample): Promise<void> {
     this.pick.set(s.id);
-    this.status.set('');
+    this.status.set(null);
     if (s.id === 'video' && !s.source) {
       this.current.set(null);
-      this.status.set('Recording a 3 second clip in your browser...');
+      this.status.set({ key: 'file-preview.status.recording' });
       const b = await makeVideo(3);
       if (!b) {
-        this.status.set('This browser cannot record a demo clip.');
+        this.status.set({ key: 'file-preview.status.noRecorder' });
         return;
       }
       s.source = b;
@@ -148,11 +153,13 @@ export class FilePreviewPage {
   }
 
   protected onLoaded(i: TngFilePreviewInfo): void {
-    this.status.set(`loaded: ${i.kind}, ${i.name || 'no name'}${i.size == null ? '' : `, ${i.size} bytes`}`);
+    const base = i.name ? 'file-preview.status.loaded' : 'file-preview.status.loadedNoName';
+    const key = i.size == null ? base : base + 'Size';
+    this.status.set({ key, params: { kind: i.kind, name: i.name ?? '', size: i.size ?? 0 } });
   }
 
   protected onFailed(e: TngFilePreviewError): void {
-    this.status.set(`failed: ${e.reason}`);
+    this.status.set({ key: 'file-preview.status.failed', params: { reason: e.reason } });
   }
 
   protected readonly samplesCode = `<tng-file-preview [source]="sample.source" [name]="sample.name" height="22rem"

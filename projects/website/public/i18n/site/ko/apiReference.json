@@ -1,0 +1,1 @@
+{"title":"API 레퍼런스","intro":"라이브러리 소스에서 생성되므로 항상 코드와 일치합니다. 모든 입력은 시그널 입력이며, 양방향 멤버는 <code>[(name)]</code>으로 동작합니다.","copy":"복사","copyAria":"import 문 복사","inputs":"입력","twoWay":"양방향 바인딩","slots":"템플릿 슬롯","outputs":"출력","required":"필수","th":{"name":"이름","type":"유형","default":"기본값","description":"설명","slot":"슬롯","payload":"페이로드"}}

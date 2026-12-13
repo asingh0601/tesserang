@@ -1,0 +1,1 @@
+{"inputs":{"orientation":"Disposición de los encabezados de paso: horizontal (predeterminada) o vertical.","linear":"En modo lineal los botones del encabezado solo retroceden; usa next() para avanzar."},"models":{"value":"El `value` del paso activo. Por defecto, el primer paso."},"outputs":{"changed":"Emite el nuevo valor del paso activo cuando el usuario cambia de paso."}}

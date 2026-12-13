@@ -3,81 +3,79 @@ import { Component, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TngCurrencyInput, tngFormatCurrency, tngParseCurrency, tngToMinorUnits } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './currency-input-page.en.json';
+
+registerEn('currency-input', en);
 
 @Component({
-  imports: [TngCurrencyInput, FormsModule, ReactiveFormsModule, JsonPipe, DemoBlock],
+  imports: [TngCurrencyInput, FormsModule, ReactiveFormsModule, JsonPipe, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Currency input</h1>
-    <p class="lead">
-      An amount field that follows the locale while you type: grouping and decimal separators, the currency symbol where the locale puts it, and the number of decimals of the currency
-      (yen 0, dollars 2, Kuwaiti dinars 3). All arithmetic uses decimal digits and integer minor units, so there is no floating point error. It works with <code>ngModel</code>,
-      reactive forms and Signal Forms.
-    </p>
+    <h1>{{ 'currency-input.title' | t }}</h1>
+    <p class="lead" [tHtml]="'currency-input.lead'"></p>
 
-    <web-demo title="ngModel with min, max and arrow keys" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'currency-input.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
-        <tng-currency-input [(ngModel)]="price" currency="USD" locale="en-US" [min]="5" [max]="2500" [step]="0.5" placeholder="0.00" ariaLabel="Price" />
-        <p class="muted">Value: <code>{{ price | json }}</code> (a number in major units)</p>
-        <p class="muted">Type <code>1234.5</code> or <code>1234,5</code> (both work), press <kbd>↑</kbd> <kbd>↓</kbd> to step, paste <code>$ 1.002,675</code> to see it rounded half away from zero. Min and max apply when you leave the field.</p>
+        <tng-currency-input [(ngModel)]="price" currency="USD" locale="en-US" [min]="5" [max]="2500" [step]="0.5" placeholder="0.00" [ariaLabel]="'currency-input.demos.basic.ariaLabel' | t" />
+        <p class="muted" [tHtml]="'currency-input.demos.basic.value'" [tHtmlParams]="{ value: (price | json) }"></p>
+        <p class="muted" [tHtml]="'currency-input.demos.basic.typing'"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Locales and currencies" [code]="localeCode">
+    <web-demo [title]="'currency-input.demos.locales.title' | t" [code]="localeCode">
       <div class="grid">
-        <label class="cell">United States, USD<tng-currency-input [ngModel]="1234567.89" currency="USD" locale="en-US" fluid /></label>
-        <label class="cell">Germany, EUR<tng-currency-input [ngModel]="1234567.89" currency="EUR" locale="de-DE" fluid /></label>
-        <label class="cell">France, EUR (spaces)<tng-currency-input [ngModel]="1234567.89" currency="EUR" locale="fr-FR" fluid /></label>
-        <label class="cell">India, INR (lakh grouping)<tng-currency-input [ngModel]="1234567.89" currency="INR" locale="en-IN" fluid /></label>
-        <label class="cell">Japan, JPY (no decimals)<tng-currency-input [ngModel]="1234567" currency="JPY" locale="ja-JP" fluid /></label>
-        <label class="cell">Kuwait, KWD (3 decimals)<tng-currency-input [ngModel]="1234.567" currency="KWD" locale="en-US" fluid /></label>
-        <label class="cell">Switzerland, CHF<tng-currency-input [ngModel]="1234567.89" currency="CHF" locale="de-CH" fluid /></label>
-        <label class="cell">Code instead of symbol<tng-currency-input [ngModel]="42" currency="USD" currencyDisplay="code" locale="en-US" fluid /></label>
+        <label class="cell">{{ 'currency-input.demos.locales.us' | t }}<tng-currency-input [ngModel]="1234567.89" currency="USD" locale="en-US" fluid /></label>
+        <label class="cell">{{ 'currency-input.demos.locales.de' | t }}<tng-currency-input [ngModel]="1234567.89" currency="EUR" locale="de-DE" fluid /></label>
+        <label class="cell">{{ 'currency-input.demos.locales.fr' | t }}<tng-currency-input [ngModel]="1234567.89" currency="EUR" locale="fr-FR" fluid /></label>
+        <label class="cell">{{ 'currency-input.demos.locales.in' | t }}<tng-currency-input [ngModel]="1234567.89" currency="INR" locale="en-IN" fluid /></label>
+        <label class="cell">{{ 'currency-input.demos.locales.jp' | t }}<tng-currency-input [ngModel]="1234567" currency="JPY" locale="ja-JP" fluid /></label>
+        <label class="cell">{{ 'currency-input.demos.locales.kw' | t }}<tng-currency-input [ngModel]="1234.567" currency="KWD" locale="en-US" fluid /></label>
+        <label class="cell">{{ 'currency-input.demos.locales.ch' | t }}<tng-currency-input [ngModel]="1234567.89" currency="CHF" locale="de-CH" fluid /></label>
+        <label class="cell">{{ 'currency-input.demos.locales.code' | t }}<tng-currency-input [ngModel]="42" currency="USD" currencyDisplay="code" locale="en-US" fluid /></label>
       </div>
     </web-demo>
 
-    <web-demo title="Currency selector and minor units (reactive form)" [code]="reactiveCode" [ts]="reactiveTs">
+    <web-demo [title]="'currency-input.demos.reactive.title' | t" [code]="reactiveCode" [ts]="reactiveTs">
       <div class="stack">
-        <tng-currency-input [formControl]="total" [(currency)]="currency" [currencies]="['USD', 'EUR', 'JPY', 'KWD']" valueType="minor" locale="en-US" [min]="100" ariaLabel="Invoice total" />
-        <p class="muted">Control value (minor units): <code>{{ total.value | json }}</code> · currency: <code>{{ currency() }}</code></p>
-        <p class="muted">Errors: <code>{{ total.errors | json }}</code>. Switch to JPY and the amount is re-rounded to whole yen.</p>
+        <tng-currency-input [formControl]="total" [(currency)]="currency" [currencies]="['USD', 'EUR', 'JPY', 'KWD']" valueType="minor" locale="en-US" [min]="100" [ariaLabel]="'currency-input.demos.reactive.ariaLabel' | t" />
+        <p class="muted" [tHtml]="'currency-input.demos.reactive.control'" [tHtmlParams]="{ value: (total.value | json), currency: currency() }"></p>
+        <p class="muted" [tHtml]="'currency-input.demos.reactive.errors'" [tHtmlParams]="{ errors: (total.errors | json) }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="Negative amounts, validation and helpers" [code]="negCode">
+    <web-demo [title]="'currency-input.demos.negative.title' | t" [code]="negCode">
       <div class="stack">
-        <tng-currency-input [formControl]="balance" currency="EUR" locale="de-DE" [allowNegative]="true" [invalid]="balance.invalid" ariaLabel="Balance" />
-        <p class="muted">Required, must be a negative or positive amount. Status: <code>{{ balance.status }}</code></p>
-        <p class="muted">
-          Helpers: <code>tngFormatCurrency(1234.5)</code> = <code>{{ formatted }}</code> · <code>tngParseCurrency('1.234,56 €', de-DE)</code> = <code>{{ parsed }}</code> · cents of 12.345 = <code>{{ cents }}</code>
-        </p>
+        <tng-currency-input [formControl]="balance" currency="EUR" locale="de-DE" [allowNegative]="true" [invalid]="balance.invalid" [ariaLabel]="'currency-input.demos.negative.ariaLabel' | t" />
+        <p class="muted" [tHtml]="'currency-input.demos.negative.status'" [tHtmlParams]="{ status: balance.status }"></p>
+        <p class="muted" [tHtml]="'currency-input.demos.negative.helpers'" [tHtmlParams]="{ formatted: formatted, parsed: parsed ?? '', cents: cents }"></p>
       </div>
     </web-demo>
 
-    <web-demo title="States and sizes" [code]="stateCode">
+    <web-demo [title]="'currency-input.demos.states.title' | t" [code]="stateCode">
       <div class="stack">
-        <tng-currency-input [ngModel]="19.99" tngSize="small" ariaLabel="Small" />
-        <tng-currency-input [ngModel]="19.99" ariaLabel="Default" />
-        <tng-currency-input [ngModel]="19.99" tngSize="large" ariaLabel="Large" />
-        <tng-currency-input [ngModel]="19.99" invalid ariaLabel="Invalid" />
-        <tng-currency-input [ngModel]="19.99" disabled ariaLabel="Disabled" />
-        <tng-currency-input [ngModel]="19.99" readonly ariaLabel="Read only" />
-        <tng-currency-input [ngModel]="19.99" fluid ariaLabel="Fluid" />
+        <tng-currency-input [ngModel]="19.99" tngSize="small" [ariaLabel]="'currency-input.demos.states.small' | t" />
+        <tng-currency-input [ngModel]="19.99" [ariaLabel]="'currency-input.demos.states.default' | t" />
+        <tng-currency-input [ngModel]="19.99" tngSize="large" [ariaLabel]="'currency-input.demos.states.large' | t" />
+        <tng-currency-input [ngModel]="19.99" invalid [ariaLabel]="'currency-input.demos.states.invalid' | t" />
+        <tng-currency-input [ngModel]="19.99" disabled [ariaLabel]="'currency-input.demos.states.disabled' | t" />
+        <tng-currency-input [ngModel]="19.99" readonly [ariaLabel]="'currency-input.demos.states.readonly' | t" />
+        <tng-currency-input [ngModel]="19.99" fluid [ariaLabel]="'currency-input.demos.states.fluid' | t" />
       </div>
     </web-demo>
 
-    <h2>How it behaves</h2>
+    <h2>{{ 'currency-input.behaviour.heading' | t }}</h2>
     <ul>
-      <li><code>locale</code> defaults to the <code>lang</code> of the page. While typing, <code>.</code> and <code>,</code> both start the decimals when that is unambiguous: the other character is accepted as the decimal point, and the grouping is added for you. Text pasted from a statement (<code>1.234,56</code>, <code>1 234,56</code>, <code>(12.00)</code>) is read by shape.</li>
-      <li>Extra decimals are cut while typing and rounded half away from zero when pasted or written to the model (<code>2.675</code> is <code>2.68</code>, <code>-0.125</code> is <code>-0.13</code>). The caret stays on the same digit as the text is regrouped.</li>
-      <li><code>valueType="number"</code> emits the amount as a number; <code>valueType="minor"</code> emits whole minor units (cents). Up to 15 digits are accepted so both stay exact in a JavaScript number.</li>
-      <li><code>min</code> and <code>max</code> are applied when the field is left or stepped, and reported as <code>min</code> and <code>max</code> form errors. <code>allowNegative</code> is off by default.</li>
-      <li>Changing <code>currency</code> (or <code>decimals</code>) re-rounds the amount to the new number of decimals.</li>
+      <li [tHtml]="'currency-input.behaviour.locale'"></li>
+      <li [tHtml]="'currency-input.behaviour.rounding'"></li>
+      <li [tHtml]="'currency-input.behaviour.valueType'"></li>
+      <li [tHtml]="'currency-input.behaviour.minMax'"></li>
+      <li [tHtml]="'currency-input.behaviour.currency'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'currency-input.a11y.heading' | t }}</h2>
     <ul>
-      <li>A text box with a decimal keypad on phones. <kbd>↑</kbd> <kbd>↓</kbd> step by <code>step</code>; <kbd>Shift</kbd> with an arrow, <kbd>PgUp</kbd> and <kbd>PgDn</kbd> step ten times as much; <kbd>Enter</kbd> or leaving the field applies min, max and pads the decimals.</li>
-      <li>The symbol is decorative; the currency code is attached to the field as a description, and the optional selector is a native select with its own label (<code>currencyLabel</code>). Give the field a visible label or <code>ariaLabel</code>.</li>
+      <li [tHtml]="'currency-input.a11y.keyboard'"></li>
+      <li [tHtml]="'currency-input.a11y.labels'"></li>
     </ul>
   `,
   styles: `

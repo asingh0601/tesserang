@@ -1,0 +1,19 @@
+{
+  "title": "Badge and divider",
+  "lead": "A count or status mark, and a line between content.",
+  "badge": {
+    "heading": "Badge",
+    "severities": "Severities and sizes",
+    "overlay": "Overlay on a button"
+  },
+  "divider": {
+    "heading": "Divider",
+    "horizontal": "Horizontal",
+    "above": "Above",
+    "below": "Below",
+    "vertical": "Vertical",
+    "one": "One",
+    "two": "Two",
+    "three": "Three"
+  }
+}

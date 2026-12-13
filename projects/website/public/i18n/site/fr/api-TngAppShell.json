@@ -1,0 +1,1 @@
+{"inputs":{"scrollTop":"Affiche un bouton de retour en haut sur chaque page du shell, une fois la page défilée au-delà de `scrollTopThreshold`.","scrollTopThreshold":"Pixels de défilement avant l'apparition du bouton de retour en haut.","scrollTopLabel":"Nom accessible du bouton de retour en haut."}}

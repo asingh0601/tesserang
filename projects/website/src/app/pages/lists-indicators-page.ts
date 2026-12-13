@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TngAvatarGroup, TngAvatarGroupItem, TngChip, TngOrderList, TngPickList, TngProgressSpinner } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './lists-indicators-page.en.json';
+
+registerEn('lists-indicators', en);
 
 interface Task {
   id: number;
@@ -18,33 +22,30 @@ const TASKS: Task[] = [
 ];
 
 @Component({
-  imports: [TngOrderList, TngPickList, TngChip, TngProgressSpinner, TngAvatarGroup, DemoBlock],
+  imports: [TngOrderList, TngPickList, TngChip, TngProgressSpinner, TngAvatarGroup, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Order list, pick list, chip, progress spinner and avatar group</h1>
-    <p class="lead">
-      Two list editors, a few small display components and a spinner. The list editors work with the mouse (drag),
-      the keyboard and touch (buttons).
-    </p>
+    <h1>{{ 'lists-indicators.title' | t }}</h1>
+    <p class="lead">{{ 'lists-indicators.lead' | t }}</p>
 
-    <h2>Order list</h2>
-    <web-demo title="Reorder with buttons, drag and Alt + arrows" [code]="orderCode">
+    <h2>{{ 'lists-indicators.order.heading' | t }}</h2>
+    <web-demo [title]="'lists-indicators.order.reorder' | t" [code]="orderCode">
       <tng-order-list [(value)]="queue" [(selection)]="queueSel" field="title" header="Priorities" height="15rem" />
-      <p class="muted">Order: <code>{{ queueIds() }}</code></p>
+      <p class="muted">{{ 'lists-indicators.order.order' | t }} <code>{{ queueIds() }}</code></p>
     </web-demo>
-    <web-demo title="Custom item template" [code]="orderTplCode">
+    <web-demo [title]="'lists-indicators.order.template' | t" [code]="orderTplCode">
       <tng-order-list [(value)]="queue2" header="With owners" height="14rem">
         <ng-template #item let-t><strong>{{ t.title }}</strong> <small class="muted">· {{ t.owner }}</small></ng-template>
       </tng-order-list>
     </web-demo>
 
-    <h2>Pick list</h2>
-    <web-demo title="Move items between two lists" [code]="pickCode">
+    <h2>{{ 'lists-indicators.pick.heading' | t }}</h2>
+    <web-demo [title]="'lists-indicators.pick.move' | t" [code]="pickCode">
       <tng-pick-list [(source)]="available" [(target)]="chosen" field="title" sourceHeader="Available" targetHeader="Selected" height="14rem" />
-      <p class="muted">{{ chosen().length }} selected. Double-click or press Enter on an item to move it, or drag it across.</p>
+      <p class="muted">{{ 'lists-indicators.pick.selected' | t: { count: chosen().length } }}</p>
     </web-demo>
 
-    <h2>Chip</h2>
-    <web-demo title="Chips with icon, image and remove" [code]="chipCode">
+    <h2>{{ 'lists-indicators.chip.heading' | t }}</h2>
+    <web-demo [title]="'lists-indicators.chip.demo' | t" [code]="chipCode">
       <div class="row">
         <tng-chip label="Plain" />
         <tng-chip label="With icon" icon="user" />
@@ -54,11 +55,11 @@ const TASKS: Task[] = [
         }
         <tng-chip label="Disabled" [removable]="true" [disabled]="true" />
       </div>
-      <p class="muted">Focus a removable chip and press Delete or Backspace.</p>
+      <p class="muted">{{ 'lists-indicators.chip.note' | t }}</p>
     </web-demo>
 
-    <h2>Progress spinner</h2>
-    <web-demo title="Indeterminate and determinate" [code]="spinnerCode">
+    <h2>{{ 'lists-indicators.spinner.heading' | t }}</h2>
+    <web-demo [title]="'lists-indicators.spinner.demo' | t" [code]="spinnerCode">
       <div class="row">
         <tng-progress-spinner />
         <tng-progress-spinner size="4rem" [strokeWidth]="5" />
@@ -67,8 +68,8 @@ const TASKS: Task[] = [
       </div>
     </web-demo>
 
-    <h2>Avatar group</h2>
-    <web-demo title="Stacked avatars with a counter" [code]="groupCode">
+    <h2>{{ 'lists-indicators.avatars.heading' | t }}</h2>
+    <web-demo [title]="'lists-indicators.avatars.demo' | t" [code]="groupCode">
       <div class="row">
         <tng-avatar-group [items]="people" [max]="4" />
         <tng-avatar-group [items]="people" [max]="3" size="sm" />

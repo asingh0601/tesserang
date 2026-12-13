@@ -1,0 +1,1 @@
+{"title":"复选框、单选框与开关","lead":"可配合 ngModel 和响应式表单使用的选择控件。","value":"值：{{value}}","none":"无","bool":{"title":"复选框，布尔值","agree":"我同意"},"group":{"title":"复选框组"},"radio":{"title":"单选按钮"},"switch":{"title":"开关","notifications":"通知","disabled":"禁用"}}

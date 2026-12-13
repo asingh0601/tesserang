@@ -1,0 +1,1 @@
+{"title":"Stepper","lead":"Ein schrittweiser Ablauf. Schritte sind Kindelemente; der aktive zeigt seinen Inhalt.","horizontal":"Horizontal","vertical":"Vertikal, linear","methods":"Stepper-Methoden: next(), prev(). Output: changed."}

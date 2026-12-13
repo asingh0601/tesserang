@@ -1,0 +1,1 @@
+{"inputs":{"variant":"按钮的视觉样式，例如 solid（默认）。","size":"按钮尺寸：sm、md（默认）或 lg。","loading":"为 true 时，显示加载指示器并阻止点击。"}}

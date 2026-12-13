@@ -1,19 +1,20 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngCodeBlock, TngStatusBanner } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './status-banner-page.en.json';
+
+registerEn('status-banner', en);
 
 @Component({
-  imports: [TngStatusBanner, TngButton, TngCodeBlock, DemoBlock],
+  imports: [TngStatusBanner, TngButton, TngCodeBlock, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Status banner</h1>
-    <p class="lead">
-      A site-wide banner for incidents, maintenance and news. Five severities, optional action, dismissal that is remembered per announcement and a
-      live countdown. The demos are drawn <strong>inline</strong> (<code>inline</code>) so nothing sticks to this page.
-    </p>
+    <h1>{{ 'status-banner.title' | t }}</h1>
+    <p class="lead" [tHtml]="'status-banner.lead'"></p>
 
-    <h2>Severities</h2>
-    <p>Danger and warning use <code>role="alert"</code>, which interrupts a screen reader; info, success and maintenance use <code>role="status"</code>, which waits politely. Colour is never the only signal: each severity has its own icon.</p>
-    <web-demo title="Info, success, warning, danger, maintenance" [code]="severityCode">
+    <h2>{{ 'status-banner.severities.heading' | t }}</h2>
+    <p [tHtml]="'status-banner.severities.text'"></p>
+    <web-demo [title]="'status-banner.severities.demo' | t" [code]="severityCode">
       <div class="stack">
         <tng-status-banner inline severity="info" title="New:">Invoices can now be exported as PDF.</tng-status-banner>
         <tng-status-banner inline severity="success" title="Resolved:">Payments are working normally again.</tng-status-banner>
@@ -23,21 +24,18 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Action</h2>
-    <p>Project a link or button with the <code>tngAction</code> attribute. On narrow screens it drops below the message.</p>
-    <web-demo title="Action slot" [code]="actionCode">
+    <h2>{{ 'status-banner.action.heading' | t }}</h2>
+    <p [tHtml]="'status-banner.action.text'"></p>
+    <web-demo [title]="'status-banner.action.demo' | t"[code]="actionCode">
       <tng-status-banner inline severity="warning" title="Degraded:">
         Searches are slower than usual.
         <a tngAction href="/components">View status page</a>
       </tng-status-banner>
     </web-demo>
 
-    <h2>Dismissible</h2>
-    <p>
-      With <code>dismissible</code> the close button remembers the dismissal in <code>localStorage</code> for this <code>id</code> and
-      <code>version</code>. Publish a new announcement under a new <code>id</code>, or raise <code>version</code> to show the same banner again.
-    </p>
-    <web-demo title="Remembered per id and version" [code]="dismissCode">
+    <h2>{{ 'status-banner.dismiss.heading' | t }}</h2>
+    <p [tHtml]="'status-banner.dismiss.text'"></p>
+    <web-demo [title]="'status-banner.dismiss.demo' | t"[code]="dismissCode">
       <div class="stack">
         <tng-status-banner
           inline
@@ -47,24 +45,20 @@ import { DemoBlock } from '../shared/demo-block';
           id="docs-demo-dismiss"
           storageKey="docs-demo-status"
           [version]="version()"
-          (dismissed)="note.set('Dismissed version ' + version())"
+          (dismissed)="dismissedVersion.set(version())"
         >
           Our office is closed on Monday.
         </tng-status-banner>
         <div class="row">
-          <button tng-button variant="outline" size="sm" (click)="showAgain()">Show again (new version)</button>
-          <span class="muted">{{ note() }}</span>
+          <button tng-button variant="outline" size="sm" (click)="showAgain()">{{ 'status-banner.dismiss.showAgain' | t }}</button>
+          <span class="muted">@if (dismissedVersion() > 0) { {{ 'status-banner.dismiss.dismissed' | t: { version: dismissedVersion() } }} }</span>
         </div>
       </div>
     </web-demo>
 
-    <h2>Countdown</h2>
-    <p>
-      <code>until</code> takes a date; <code>countdownText</code> is the sentence with <code>&#123;time&#125;</code> where the remaining time goes, formatted
-      with <code>Intl</code> in the visitor's language. It ticks every second in the last hour and every 15 seconds before that, stops at zero (showing
-      <code>endedText</code>) and cleans up its timer when the banner goes away.
-    </p>
-    <web-demo title="Countdown to a date" [code]="countdownCode" [ts]="countdownTs">
+    <h2>{{ 'status-banner.countdown.heading' | t }}</h2>
+    <p [tHtml]="'status-banner.countdown.text'"></p>
+    <web-demo [title]="'status-banner.countdown.demo' | t"[code]="countdownCode" [ts]="countdownTs">
       <div class="stack">
         <tng-status-banner inline severity="maintenance" title="Planned maintenance." [until]="inThreeHours" countdownText="Starts in {time}.">
           The app will be read-only for about 30 minutes.
@@ -74,21 +68,18 @@ import { DemoBlock } from '../shared/demo-block';
         </tng-status-banner>
       </div>
     </web-demo>
-    <p class="muted">The countdown has <code>role="timer"</code>, which is not announced on every tick; only the banner itself is.</p>
+    <p class="muted" [tHtml]="'status-banner.countdown.note'"></p>
 
-    <h2>Sticky</h2>
-    <p>
-      <code>sticky</code> keeps the banner at the top of the viewport while the page scrolls (<code>position: sticky</code>, so it pushes the content
-      down instead of covering it). Place it as the first element of your layout.
-    </p>
+    <h2>{{ 'status-banner.sticky.heading' | t }}</h2>
+    <p [tHtml]="'status-banner.sticky.text'"></p>
     <tng-code-block language="html" [code]="stickyCode" />
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'status-banner.a11y.heading' | t }}</h2>
     <ul>
-      <li><code>role="alert"</code> for danger and warning, <code>role="status"</code> otherwise; icons are decorative.</li>
-      <li>The close button has an accessible name (<code>dismissLabel</code>). After dismissing, keyboard focus stays at the banner's place in the page rather than jumping to the start.</li>
-      <li>Colours come from the theme tokens, so contrast follows the light and dark themes; the maintenance banner uses a dashed edge as well as grey.</li>
-      <li>Text wraps on small screens and the action moves under the message.</li>
+      <li [tHtml]="'status-banner.a11y.roles'"></li>
+      <li [tHtml]="'status-banner.a11y.close'"></li>
+      <li>{{ 'status-banner.a11y.colours' | t }}</li>
+      <li>{{ 'status-banner.a11y.wrap' | t }}</li>
     </ul>
   `,
   styles: `
@@ -101,7 +92,7 @@ import { DemoBlock } from '../shared/demo-block';
 })
 export class StatusBannerPage {
   protected readonly version = signal(1);
-  protected readonly note = signal('');
+  protected readonly dismissedVersion = signal(0);
   protected readonly inThreeHours = new Date(Date.now() + 3 * 3600_000 + 12 * 60_000);
   protected readonly inHalfMinute = new Date(Date.now() + 30_000);
 
@@ -112,7 +103,7 @@ export class StatusBannerPage {
       // storage blocked
     }
     this.version.update((v) => v + 1);
-    this.note.set('');
+    this.dismissedVersion.set(0);
   }
 
   protected readonly severityCode = `<tng-status-banner severity="info" title="New:">Invoices can now be exported as PDF.</tng-status-banner>

@@ -2,30 +2,34 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngInputText, TngTextarea } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './input-text-page.en.json';
+
+registerEn('input-text', en);
 
 @Component({
-  imports: [FormsModule, TngInputText, TngTextarea, DemoBlock],
+  imports: [FormsModule, TngInputText, TngTextarea, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Input text</h1>
-    <p class="lead">Styles a native input or textarea and keeps a filled state for floating labels.</p>
+    <h1>{{ 'input-text.title' | t }}</h1>
+    <p class="lead">{{ 'input-text.lead' | t }}</p>
 
-    <web-demo title="Basic" [code]="basic">
+    <web-demo [title]="'input-text.demos.basic.title' | t" [code]="basic">
       <input tngInputText placeholder="Your name" [(ngModel)]="name" />
-      <span class="muted">Value: {{ name() || 'empty' }}</span>
+      <span class="muted">{{ 'input-text.demos.basic.value' | t: { value: name() || ('input-text.demos.basic.empty' | t) } }}</span>
     </web-demo>
 
-    <web-demo title="Sizes" [code]="sizes">
+    <web-demo [title]="'input-text.demos.sizes' | t" [code]="sizes">
       <input tngInputText tngSize="small" placeholder="Small" />
       <input tngInputText placeholder="Medium" />
       <input tngInputText tngSize="large" placeholder="Large" />
     </web-demo>
 
-    <web-demo title="States" [code]="states">
+    <web-demo [title]="'input-text.demos.states' | t" [code]="states">
       <input tngInputText placeholder="Invalid" invalid />
       <input tngInputText placeholder="Disabled" disabled />
     </web-demo>
 
-    <web-demo title="Field types and validation" [code]="types">
+    <web-demo [title]="'input-text.demos.types.title' | t" [code]="types">
       <div class="fields">
         <label class="field">
           <span>Email</span>
@@ -47,10 +51,10 @@ import { DemoBlock } from '../shared/demo-block';
           <input tngInputText type="search" name="q" placeholder="Search…" [(ngModel)]="query" />
         </label>
       </div>
-      <p class="muted">Use the right <code>type</code>, <code>autocomplete</code> and <code>inputmode</code> so phones show the matching keyboard and browsers can autofill. For a masked phone number with a country picker use the phone input.</p>
+      <p class="muted" [tHtml]="'input-text.demos.types.note'"></p>
     </web-demo>
 
-    <web-demo title="Textarea" [code]="area">
+    <web-demo [title]="'input-text.demos.textarea' | t" [code]="area">
       <textarea tngTextarea autoResize fluid placeholder="Type a few lines, the box grows"></textarea>
     </web-demo>
 

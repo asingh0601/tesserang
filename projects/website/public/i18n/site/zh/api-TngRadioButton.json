@@ -1,0 +1,1 @@
+{"inputs":{"value":"此单选按钮在其分组中所代表的值。","name":"内部输入框的 name 属性，同一组的单选按钮共用该属性。","inputId":"内部输入框的 id，使外部标签可以指向它。","ariaLabel":"单选按钮的无障碍名称。","disabled":"为 true 时禁用该单选按钮。","invalid":"为 true 时将单选按钮标记为无效。"},"outputs":{"focused":"单选按钮获得焦点时发出 focus 事件。","blurred":"单选按钮失去焦点时发出 blur 事件。"}}

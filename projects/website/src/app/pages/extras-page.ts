@@ -14,6 +14,10 @@ import {
   TngVirtualScroller,
 } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './extras-page.en.json';
+
+registerEn('extras', en);
 
 @Component({
   imports: [
@@ -29,40 +33,36 @@ import { DemoBlock } from '../shared/demo-block';
     TngInputText,
     TngButton,
     FormsModule,
-    DemoBlock,
-  ],
+    DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Terminal, virtual scroller, editor and helper directives</h1>
-    <p class="lead">
-      A command console, a windowed list for huge arrays, a small safe rich-text editor, and a set of directives for
-      scroll animation, ripples, focus handling, input filtering and full-width forms.
-    </p>
+    <h1>{{ 'extras.title' | t }}</h1>
+    <p class="lead">{{ 'extras.lead' | t }}</p>
 
-    <web-demo title="Terminal" [code]="terminalCode">
+    <web-demo [title]="'extras.terminal.title' | t" [code]="terminalCode">
       <tng-terminal #term prompt="$" welcomeMessage="Type help. Use the arrow keys for history, Ctrl+L to clear." (command)="run($event)" />
     </web-demo>
 
-    <web-demo title="Virtual scroller" [code]="virtualCode">
+    <web-demo [title]="'extras.virtual.title' | t" [code]="virtualCode">
       <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; align-items: center">
-        <input tngInputText type="number" [(ngModel)]="jump" aria-label="Row number" style="width: 8rem" />
-        <button tng-button type="button" (click)="goTo()">Scroll to row</button>
-        <span class="muted"><code>{{ items.length }}</code> rows, only about twenty exist in the DOM.</span>
+        <input tngInputText type="number" [(ngModel)]="jump" [attr.aria-label]="'extras.virtual.rowNumber' | t" style="width: 8rem" />
+        <button tng-button type="button" (click)="goTo()">{{ 'extras.virtual.scrollTo' | t }}</button>
+        <span class="muted" [tHtml]="'extras.virtual.info'" [tHtmlParams]="{ count: items.length }"></span>
       </div>
       <tng-virtual-scroller #vs [items]="items" [itemSize]="36" height="16rem" ariaLabel="Rows">
         <ng-template let-row let-i="index"><span class="muted" style="width: 5rem">#{{ i + 1 }}</span>{{ row }}</ng-template>
       </tng-virtual-scroller>
     </web-demo>
 
-    <web-demo title="Editor" [code]="editorCode">
+    <web-demo [title]="'extras.editor.title' | t" [code]="editorCode">
       <tng-editor [(ngModel)]="html" placeholder="Write something. Try pasting formatted text." ariaLabel="Message" />
-      <p class="muted">Model (sanitised HTML):</p>
+      <p class="muted">{{ 'extras.editor.model' | t }}</p>
       <pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 0"><code>{{ html() }}</code></pre>
     </web-demo>
 
-    <web-demo title="Animate on scroll" [code]="aosCode">
-      <p class="muted">Scroll inside the box. Each card fades in when it enters view (shown at once with reduced motion).</p>
+    <web-demo [title]="'extras.aos.title' | t" [code]="aosCode">
+      <p class="muted">{{ 'extras.aos.note' | t }}</p>
       <div style="height: 14rem; overflow-y: auto; border: 1px solid var(--tng-border); border-radius: 8px; padding: 1rem">
-        <div style="height: 10rem" class="muted">Scroll down</div>
+        <div style="height: 10rem" class="muted">{{ 'extras.aos.scrollDown' | t }}</div>
         @for (n of cards; track n) {
           <div
             tngAnimateOnScroll
@@ -75,35 +75,35 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Ripple" [code]="rippleCode">
+    <web-demo [title]="'extras.ripple.title' | t" [code]="rippleCode">
       <button tng-button tngRipple type="button">Press me</button>
       <button tngRipple type="button" style="padding: 1rem 2rem; border: 1px solid var(--tng-border-strong); border-radius: 8px; background: var(--tng-surface); color: var(--tng-text); cursor: pointer">
         Any element works
       </button>
     </web-demo>
 
-    <web-demo title="Focus trap and auto focus" [code]="focusCode">
-      <button tng-button type="button" (click)="trapOpen.set(!trapOpen())">{{ trapOpen() ? 'Close' : 'Open' }} the trapped panel</button>
+    <web-demo [title]="'extras.focus.title' | t" [code]="focusCode">
+      <button tng-button type="button" (click)="trapOpen.set(!trapOpen())">{{ (trapOpen() ? 'extras.focus.close' : 'extras.focus.open') | t }}</button>
       @if (trapOpen()) {
-        <div tngFocusTrap role="dialog" aria-label="Trapped panel" style="margin-top: 1rem; padding: 1rem; border: 1px solid var(--tng-border-strong); border-radius: 8px; display: grid; gap: 0.5rem; max-width: 22rem">
+        <div tngFocusTrap role="dialog" [attr.aria-label]="'extras.focus.panel' | t" style="margin-top: 1rem; padding: 1rem; border: 1px solid var(--tng-border-strong); border-radius: 8px; display: grid; gap: 0.5rem; max-width: 22rem">
           <input tngInputText tngAutoFocus placeholder="Focused on open" aria-label="First field" />
           <input tngInputText placeholder="Second field" aria-label="Second field" />
-          <button tng-button type="button" (click)="trapOpen.set(false)">Done</button>
-          <span class="muted">Tab and Shift+Tab stay inside. Closing returns focus to the opener.</span>
+          <button tng-button type="button" (click)="trapOpen.set(false)">{{ 'extras.focus.done' | t }}</button>
+          <span class="muted">{{ 'extras.focus.note' | t }}</span>
         </div>
       }
     </web-demo>
 
-    <web-demo title="Key filter" [code]="keyFilterCode">
+    <web-demo [title]="'extras.keyFilter.title' | t" [code]="keyFilterCode">
       <div style="display: grid; gap: 0.75rem; max-width: 22rem">
         <label>Integer <input tngInputText tngKeyFilter="int" [(ngModel)]="intVal" placeholder="digits only" /></label>
         <label>Hex <input tngInputText tngKeyFilter="hex" [(ngModel)]="hexVal" placeholder="0-9 a-f" /></label>
         <label>Letters (regex) <input tngInputText [tngKeyFilter]="lettersOnly" [(ngModel)]="letters" placeholder="a-z only" /></label>
       </div>
-      <p class="muted">Pasting keeps only the allowed characters. Values: <code>{{ intVal() }}</code> · <code>{{ hexVal() }}</code> · <code>{{ letters() }}</code></p>
+      <p class="muted" [tHtml]="'extras.keyFilter.note'" [tHtmlParams]="{ int: intVal(), hex: hexVal(), letters: letters() }"></p>
     </web-demo>
 
-    <web-demo title="Fluid" [code]="fluidCode">
+    <web-demo [title]="'extras.fluid.title' | t" [code]="fluidCode">
       <tng-fluid>
         <div style="display: grid; gap: 0.75rem">
           <input tngInputText placeholder="Full width without any class" aria-label="Name" />
@@ -113,7 +113,7 @@ import { DemoBlock } from '../shared/demo-block';
     </web-demo>
 
 
-    <p>The editor keeps only <code>p, br, b, strong, i, em, u, s, ul, ol, li, a, h1 to h4, blockquote, code, pre, div</code>. Links must be http, https, mailto, tel or relative.</p>
+    <p [tHtml]="'extras.editorNote'"></p>
   `,
 })
 export class ExtrasPage {

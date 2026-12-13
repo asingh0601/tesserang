@@ -1,0 +1,1 @@
+{"title":"颜色选择器","lead":"可从饱和度和亮度区域、色相滑块中选取颜色，也可输入十六进制或 RGB 值。模型是十六进制字符串（<code>#rrggbb</code>），因此可配合 <code>ngModel</code> 和响应式表单使用。","demos":{"popup":"弹窗","inline":"内联","value":"值：<code>{{value}}</code>"},"keyboard":"键盘操作：方向键在区域内移动滑块（配合 Shift 可加大步长）；方向键、Home 和 End 可移动色相滑块；Escape 关闭弹窗。"}

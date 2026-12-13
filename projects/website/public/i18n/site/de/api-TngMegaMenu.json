@@ -1,0 +1,1 @@
+{"inputs":{"items":"Menüeinträge der obersten Ebene mit ihren Spalten.","orientation":"Richtung der Menüleiste: horizontal (Standard) oder vertikal.","ariaLabel":"Zugänglicher Name des Menüs."},"outputs":{"itemSelected":"Ein Link in einem Panel (oder ein Link der obersten Ebene) wurde gewählt."}}

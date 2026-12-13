@@ -1,0 +1,1 @@
+{"inputs":{"legend":"显示在字段集边框上的图例文本。","toggleable":"允许用户通过点击图例折叠和展开内容。"},"models":{"collapsed":"双向标志，内容处于折叠状态时为 true。"},"outputs":{"toggled":"用户展开或折叠该区块后触发。"}}

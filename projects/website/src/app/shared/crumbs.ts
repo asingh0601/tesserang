@@ -3,18 +3,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TngIcon } from 'tesserang';
 import { filter } from 'rxjs';
-import { CATEGORY_HUE, NAV } from '../nav';
+import { CATEGORY_HUE, NAV, categoryKey, navLabelKey } from '../nav';
+import { SiteI18n, SiteTranslatePipe, registerEn } from './site-i18n';
+import en from './crumbs.en.json';
+
+registerEn('crumbs', en);
 
 /** Category / page name above each docs page. */
 @Component({
   selector: 'web-crumbs',
-  imports: [TngIcon],
+  imports: [TngIcon, SiteTranslatePipe],
   template: `
     @if (current(); as c) {
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <span class="crumbs__cat" [style.--hue]="hue()">{{ c.category }}</span>
+      <nav class="crumbs" [attr.aria-label]="'crumbs.breadcrumb' | t">
+        <span class="crumbs__cat" [style.--hue]="hue()">{{ categoryLabel() }}</span>
         <tng-icon name="chevron-right" />
-        <span class="crumbs__here">{{ c.label }}</span>
+        <span class="crumbs__here">{{ pageLabel() }}</span>
       </nav>
     }
   `,
@@ -59,9 +63,18 @@ import { CATEGORY_HUE, NAV } from '../nav';
 })
 export class Crumbs {
   private readonly router = inject(Router);
+  private readonly site = inject(SiteI18n);
   private readonly url = signal(this.router.url.split(/[?#]/)[0]);
 
   protected readonly current = computed(() => NAV.find((n) => n.link === this.url()) ?? null);
+  protected readonly pageLabel = computed(() => {
+    const link = this.current()?.link;
+    return link ? this.site.t(navLabelKey(link)) : '';
+  });
+  protected readonly categoryLabel = computed(() => {
+    const c = this.current()?.category;
+    return c ? this.site.t(categoryKey(c)) : '';
+  });
   protected readonly hue = computed(() => CATEGORY_HUE[this.current()?.category ?? ''] ?? '#0369a1');
 
   constructor() {

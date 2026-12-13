@@ -1,0 +1,1 @@
+{"inputs":{"value":"仪表分段，每段包含标签、数值和可选的颜色。","max":"代表进度条满格的值；各分段的值以此为基准衡量。","orientation":"条的方向：horizontal（默认）或 vertical。","showLegend":"为 true（默认）时，显示分段图例。","legendPosition":"图例相对于进度条的位置：start（起始侧）或 end（末尾侧，默认）。","showPercent":"为 true 时，在图例中显示每个分段的百分比。","ariaLabel":"仪表组的无障碍名称。"}}

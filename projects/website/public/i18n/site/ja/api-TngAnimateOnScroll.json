@@ -1,0 +1,1 @@
+{"inputs":{"tngAnimateOnScroll":"表示開始時に追加される追加クラス（`tng-aos--in` に加えて）。","threshold":"要素が見えている必要がある割合（0から1）。","rootMargin":"アニメーションの開始判定に使う、ビューポートの周囲のマージン（CSS のマージン文字列）。","once":"最初の1回だけアニメーションします。false の場合、スクロールで外れるとクラスを再び外します。"},"outputs":{"visibleChange":"表示領域に入ると true、出ると false で発火します（出る場合は `once` が false のときのみ）。"}}

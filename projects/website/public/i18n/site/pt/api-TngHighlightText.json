@@ -1,0 +1,1 @@
+{"inputs":{"text":"O texto a exibir.","query":"O que destacar: uma string (dividida por espaços em termos) ou um array de termos.","caseSensitive":"Diferencia maiúsculas e minúsculas.","diacriticSensitive":"Trata letras com acento como diferentes da letra simples."}}

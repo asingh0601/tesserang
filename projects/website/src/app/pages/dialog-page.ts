@@ -1,88 +1,90 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { TngButton, TngConfirm, TngConfirmDialog, TngDialog, TngDrawer } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './dialog-page.en.json';
+
+registerEn('dialog', en);
 
 @Component({
-  imports: [TngButton, TngDialog, TngConfirmDialog, TngDrawer, DemoBlock],
+  imports: [TngButton, TngDialog, TngConfirmDialog, TngDrawer, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Dialog, confirm and drawer</h1>
-    <p class="lead">
-      Modal surfaces that trap focus, close on Escape, lock page scroll and give focus back to the button that opened them.
-    </p>
+    <h1>{{ 'dialog.title' | t }}</h1>
+    <p class="lead">{{ 'dialog.lead' | t }}</p>
 
-    <web-demo title="Dialog" [code]="dialogCode">
-      <button tng-button (click)="show.set(true)">Open dialog</button>
-      <tng-dialog [(visible)]="show" header="Edit profile" width="28rem">
-        <p>Header, body and footer are slots. Press Escape or the close button to dismiss.</p>
+    <web-demo [title]="'dialog.demos.dialog.title' | t" [code]="dialogCode">
+      <button tng-button (click)="show.set(true)">{{ 'dialog.demos.dialog.open' | t }}</button>
+      <tng-dialog [(visible)]="show" [header]="'dialog.demos.dialog.header' | t" width="28rem">
+        <p>{{ 'dialog.demos.dialog.body' | t }}</p>
         <div tngFooter>
-          <button tng-button variant="outline" (click)="show.set(false)">Cancel</button>
-          <button tng-button (click)="show.set(false)">Save</button>
+          <button tng-button variant="outline" (click)="show.set(false)">{{ 'dialog.demos.dialog.cancel' | t }}</button>
+          <button tng-button (click)="show.set(false)">{{ 'dialog.demos.dialog.save' | t }}</button>
         </div>
       </tng-dialog>
     </web-demo>
 
-    <web-demo title="Draggable, dismiss on backdrop" [code]="dragCode">
-      <button tng-button variant="outline" (click)="showDrag.set(true)">Open draggable</button>
-      <tng-dialog [(visible)]="showDrag" header="Drag me by the header" [draggable]="true" [dismissableMask]="true">
-        Press and hold the header, then move the pointer.
+    <web-demo [title]="'dialog.demos.drag.title' | t" [code]="dragCode">
+      <button tng-button variant="outline" (click)="showDrag.set(true)">{{ 'dialog.demos.drag.open' | t }}</button>
+      <tng-dialog [(visible)]="showDrag" [header]="'dialog.demos.drag.header' | t" [draggable]="true" [dismissableMask]="true">
+        {{ 'dialog.demos.drag.body' | t }}
       </tng-dialog>
     </web-demo>
 
-    <web-demo title="Confirm" [code]="confirmCode">
-      <button tng-button variant="danger" (click)="remove()">Delete project</button>
+    <web-demo [title]="'dialog.demos.confirm.title' | t" [code]="confirmCode">
+      <button tng-button variant="danger" (click)="remove()">{{ 'dialog.demos.confirm.open' | t }}</button>
       <span class="result">{{ result() }}</span>
       <tng-confirm-dialog />
     </web-demo>
 
-    <web-demo title="Drawer" [code]="drawerCode">
-      <button tng-button variant="outline" (click)="side.set('left'); showDrawer.set(true)">Left</button>
-      <button tng-button variant="outline" (click)="side.set('right'); showDrawer.set(true)">Right</button>
-      <button tng-button variant="outline" (click)="side.set('top'); showDrawer.set(true)">Top</button>
-      <button tng-button variant="outline" (click)="side.set('bottom'); showDrawer.set(true)">Bottom</button>
-      <tng-drawer [(visible)]="showDrawer" [position]="side()" header="Filters">
-        <p>A panel that slides in from the {{ side() }} edge.</p>
+    <web-demo [title]="'dialog.demos.drawer.title' | t" [code]="drawerCode">
+      <button tng-button variant="outline" (click)="side.set('left'); showDrawer.set(true)">{{ 'dialog.demos.drawer.left' | t }}</button>
+      <button tng-button variant="outline" (click)="side.set('right'); showDrawer.set(true)">{{ 'dialog.demos.drawer.right' | t }}</button>
+      <button tng-button variant="outline" (click)="side.set('top'); showDrawer.set(true)">{{ 'dialog.demos.drawer.top' | t }}</button>
+      <button tng-button variant="outline" (click)="side.set('bottom'); showDrawer.set(true)">{{ 'dialog.demos.drawer.bottom' | t }}</button>
+      <tng-drawer [(visible)]="showDrawer" [position]="side()" [header]="'dialog.demos.drawer.header' | t">
+        <p>{{ 'dialog.demos.drawer.body' | t: { side: side() } }}</p>
         <div tngFooter>
-          <button tng-button (click)="showDrawer.set(false)">Done</button>
+          <button tng-button (click)="showDrawer.set(false)">{{ 'dialog.demos.drawer.done' | t }}</button>
         </div>
       </tng-drawer>
     </web-demo>
 
-    <h2>tng-dialog API</h2>
+    <h2>{{ 'dialog.dialogApi.title' | t }}</h2>
     <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
+      <thead><tr><th>{{ 'dialog.table.input' | t }}</th><th>{{ 'dialog.table.type' | t }}</th><th>{{ 'dialog.table.default' | t }}</th></tr></thead>
       <tbody>
         <tr><td>[(visible)]</td><td>boolean</td><td>false</td></tr>
-        <tr><td>header</td><td>string (or project <code>tngHeader</code>)</td><td>''</td></tr>
+        <tr><td>header</td><td [tHtml]="'dialog.dialogApi.headerType'"></td><td>''</td></tr>
         <tr><td>modal</td><td>boolean</td><td>true</td></tr>
         <tr><td>closable</td><td>boolean</td><td>true</td></tr>
         <tr><td>closeOnEscape</td><td>boolean</td><td>true</td></tr>
         <tr><td>dismissableMask</td><td>boolean</td><td>false</td></tr>
         <tr><td>draggable</td><td>boolean</td><td>false</td></tr>
         <tr><td>position</td><td>'center' | 'top' | 'bottom'</td><td>'center'</td></tr>
-        <tr><td>width / maxWidth</td><td>CSS length</td><td>'30rem' / viewport</td></tr>
-        <tr><td>closeLabel</td><td>string (aria-label)</td><td>'Close'</td></tr>
+        <tr><td>width / maxWidth</td><td>{{ 'dialog.dialogApi.cssLength' | t }}</td><td>{{ 'dialog.dialogApi.widthDefault' | t }}</td></tr>
+        <tr><td>closeLabel</td><td>{{ 'dialog.dialogApi.closeLabelType' | t }}</td><td>'Close'</td></tr>
       </tbody>
     </table>
-    <p class="muted">Outputs: <code>opened</code>, <code>closed</code>. Slots: default (body), <code>[tngHeader]</code>, <code>[tngFooter]</code>.</p>
+    <p class="muted" [tHtml]="'dialog.dialogApi.outputs'"></p>
 
-    <h2>TngConfirm API</h2>
+    <h2>{{ 'dialog.confirmApi.title' | t }}</h2>
     <table>
-      <thead><tr><th>Member</th><th>Description</th></tr></thead>
+      <thead><tr><th>{{ 'dialog.table.member' | t }}</th><th>{{ 'dialog.table.description' | t }}</th></tr></thead>
       <tbody>
-        <tr><td>confirm({{ '{' }}header, message, accept, reject, acceptLabel, rejectLabel, acceptVariant, hideReject, dismissable, width{{ '}' }})</td><td>Opens the dialog. <code>reject</code> receives 'reject' or 'cancel'.</td></tr>
-        <tr><td>ask(options)</td><td>Same, returns a Promise of true (accepted) or false.</td></tr>
-        <tr><td>tng-confirm-dialog</td><td>Place once in the app. Inputs <code>acceptLabel</code>, <code>rejectLabel</code>, <code>defaultHeader</code>, <code>closeLabel</code> set the default texts.</td></tr>
+        <tr><td>confirm({{ '{' }}header, message, accept, reject, acceptLabel, rejectLabel, acceptVariant, hideReject, dismissable, width{{ '}' }})</td><td [tHtml]="'dialog.confirmApi.confirm'"></td></tr>
+        <tr><td>ask(options)</td><td>{{ 'dialog.confirmApi.ask' | t }}</td></tr>
+        <tr><td>tng-confirm-dialog</td><td [tHtml]="'dialog.confirmApi.dialog'"></td></tr>
       </tbody>
     </table>
 
-    <h2>tng-drawer API</h2>
+    <h2>{{ 'dialog.drawerApi.title' | t }}</h2>
     <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
+      <thead><tr><th>{{ 'dialog.table.input' | t }}</th><th>{{ 'dialog.table.type' | t }}</th><th>{{ 'dialog.table.default' | t }}</th></tr></thead>
       <tbody>
         <tr><td>[(visible)]</td><td>boolean</td><td>false</td></tr>
         <tr><td>position</td><td>'left' | 'right' | 'top' | 'bottom'</td><td>'right'</td></tr>
-        <tr><td>width</td><td>CSS length (width or height by side)</td><td>'24rem' / '40dvh'</td></tr>
-        <tr><td>header, modal, closable, closeOnEscape, dismissableMask, closeLabel</td><td>as dialog</td><td>dismissableMask true</td></tr>
+        <tr><td>width</td><td>{{ 'dialog.drawerApi.widthType' | t }}</td><td>'24rem' / '40dvh'</td></tr>
+        <tr><td>header, modal, closable, closeOnEscape, dismissableMask, closeLabel</td><td>{{ 'dialog.drawerApi.asDialog' | t }}</td><td>{{ 'dialog.drawerApi.asDialogDefault' | t }}</td></tr>
       </tbody>
     </table>
   `,
@@ -102,17 +104,20 @@ export class DialogPage {
   protected readonly side = signal<'left' | 'right' | 'top' | 'bottom'>('right');
   protected readonly result = signal('');
 
+  private readonly site = inject(SiteI18n);
+
   constructor(private readonly confirmation: TngConfirm) {}
 
   protected remove(): void {
+    const t = (key: string): string => this.site.t('dialog.demos.confirm.' + key);
     this.confirmation.confirm({
-      header: 'Delete project',
-      message: 'This removes the project and its files. It cannot be undone.',
-      acceptLabel: 'Delete',
-      rejectLabel: 'Keep',
+      header: t('header'),
+      message: t('message'),
+      acceptLabel: t('accept'),
+      rejectLabel: t('reject'),
       acceptVariant: 'danger',
-      accept: () => this.result.set('Deleted'),
-      reject: (why) => this.result.set(why === 'reject' ? 'Kept' : 'Dismissed'),
+      accept: () => this.result.set(t('deleted')),
+      reject: (why) => this.result.set(why === 'reject' ? t('kept') : t('dismissed')),
     });
   }
 

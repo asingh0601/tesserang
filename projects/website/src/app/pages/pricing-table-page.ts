@@ -1,38 +1,34 @@
 import { Component, signal } from '@angular/core';
 import { TngBillingPeriod, TngPlan, TngPlanSelection, TngPricingTable } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './pricing-table-page.en.json';
+
+registerEn('pricing-table', en);
 
 @Component({
-  imports: [TngPricingTable, DemoBlock],
+  imports: [TngPricingTable, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Pricing table</h1>
-    <p class="lead">
-      Plan cards with a monthly or yearly toggle, a highlighted plan and a feature list with check and cross marks. Plans keep the order you pass in, and
-      the grid collapses to one column on a phone.
-    </p>
+    <h1>{{ 'pricing-table.title' | t }}</h1>
+    <p class="lead">{{ 'pricing-table.lead' | t }}</p>
 
-    <web-demo title="Plans with a billing toggle" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'pricing-table.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-pricing-table [plans]="plans" [(billing)]="billing" savingNote="Save 20% with yearly billing" locale="en-US" (planSelected)="picked.set($event)" />
-      <p class="muted">
-        Billing: <code>{{ billing() }}</code> · Selected: <code>{{ picked() ? picked()!.plan.name + ' (' + picked()!.billing + ')' : 'none' }}</code>
-      </p>
+      <p class="muted" [tHtml]="'pricing-table.demos.basic.status'" [tHtmlParams]="{ billing: billing(), selected: picked() ? picked()!.plan.name + ' (' + picked()!.billing + ')' : ('pricing-table.demos.basic.none' | t) }"></p>
     </web-demo>
 
-    <web-demo title="Another currency and locale, no toggle" [code]="euroCode" [ts]="euroTs">
+    <web-demo [title]="'pricing-table.demos.euro.title' | t" [code]="euroCode" [ts]="euroTs">
       <tng-pricing-table [plans]="euroPlans" [hideToggle]="true" locale="de-DE" perMonthLabel="/ Monat" freeLabel="Kostenlos" />
     </web-demo>
 
-    <h2>Notes</h2>
-    <p>
-      Prices are formatted with <code>Intl.NumberFormat</code> from <code>currency</code> and <code>locale</code>. The monthly price is per month; the yearly
-      price is the total for a year. A price of 0 shows the free label. The call to action of a disabled plan (for example the current one) is disabled.
-    </p>
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'pricing-table.notes.heading' | t }}</h2>
+    <p [tHtml]="'pricing-table.notes.text'"></p>
+    <h2>{{ 'pricing-table.a11y.heading' | t }}</h2>
     <ul>
-      <li>Each card is an <code>article</code> named by its plan name, and its button is described by that name too.</li>
-      <li>Check and cross icons are decorative; every feature carries hidden text "Included" or "Not included" (translatable inputs).</li>
-      <li>The billing toggle is a radio group: arrows, Home and End move and select. The saving note is announced politely when yearly is chosen.</li>
-      <li>A feature <code>hint</code> is focusable and exposed as its accessible name and as a tooltip.</li>
+      <li [tHtml]="'pricing-table.a11y.cards'"></li>
+      <li>{{ 'pricing-table.a11y.icons' | t }}</li>
+      <li>{{ 'pricing-table.a11y.toggle' | t }}</li>
+      <li [tHtml]="'pricing-table.a11y.hint'"></li>
     </ul>
   `,
   styles: `

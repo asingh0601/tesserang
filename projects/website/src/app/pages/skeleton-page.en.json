@@ -1,0 +1,14 @@
+{
+  "title": "Skeleton and progress bar",
+  "lead": "Placeholders and progress indicators for loading states.",
+  "skeleton": {
+    "heading": "Skeleton",
+    "card": "Card placeholder"
+  },
+  "progress": {
+    "heading": "Progress bar",
+    "determinate": "Determinate",
+    "add": "Add 15%",
+    "indeterminate": "Indeterminate"
+  }
+}

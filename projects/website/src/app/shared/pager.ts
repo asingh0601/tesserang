@@ -3,27 +3,31 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TngIcon } from 'tesserang';
 import { filter } from 'rxjs';
-import { NAV } from '../nav';
+import { NAV, navLabelKey } from '../nav';
+import { SiteI18n, SiteTranslatePipe, registerEn } from './site-i18n';
+import en from './pager.en.json';
+
+registerEn('pager', en);
 
 /** Previous / next page links at the foot of each docs page. */
 @Component({
   selector: 'web-pager',
-  imports: [RouterLink, TngIcon],
+  imports: [RouterLink, TngIcon, SiteTranslatePipe],
   template: `
     @if (prev() || next()) {
-      <nav class="pager" aria-label="Previous and next page">
+      <nav class="pager" [attr.aria-label]="'pager.nav' | t">
         @if (prev(); as p) {
           <a class="pager__link" [routerLink]="p.link">
-            <span class="pager__dir"><tng-icon name="chevron-left" /> Previous</span>
-            <span class="pager__name">{{ p.label }}</span>
+            <span class="pager__dir"><tng-icon name="chevron-left" /> {{ 'pager.previous' | t }}</span>
+            <span class="pager__name">{{ label(p.link) }}</span>
           </a>
         } @else {
           <span></span>
         }
         @if (next(); as x) {
           <a class="pager__link pager__link--next" [routerLink]="x.link">
-            <span class="pager__dir">Next <tng-icon name="chevron-right" /></span>
-            <span class="pager__name">{{ x.label }}</span>
+            <span class="pager__dir">{{ 'pager.next' | t }} <tng-icon name="chevron-right" /></span>
+            <span class="pager__name">{{ label(x.link) }}</span>
           </a>
         }
       </nav>
@@ -90,12 +94,17 @@ import { NAV } from '../nav';
 })
 export class Pager {
   private readonly router = inject(Router);
+  private readonly site = inject(SiteI18n);
   private readonly url = signal(this.router.url.split(/[?#]/)[0]);
 
   private readonly pages = NAV.filter((n) => n.link && n.link !== '/');
   private readonly index = computed(() => this.pages.findIndex((n) => n.link === this.url()));
   protected readonly prev = computed(() => (this.index() > 0 ? this.pages[this.index() - 1] : null));
   protected readonly next = computed(() => (this.index() >= 0 ? (this.pages[this.index() + 1] ?? null) : null));
+
+  protected label(link: string | undefined): string {
+    return link ? this.site.t(navLabelKey(link)) : '';
+  }
 
   constructor() {
     this.router.events

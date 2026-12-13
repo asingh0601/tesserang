@@ -2,6 +2,15 @@ import { afterNextRender, Component, signal } from '@angular/core';
 import { TngConfirmDialog } from 'tesserang';
 import { TngFileItem, TngFileManager, TngFileMoveEvent, TngFileRenameEvent, TngFileUploadEvent } from 'tesserang/files';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './file-manager-page.en.json';
+
+registerEn('file-manager', en);
+
+interface LogEntry {
+  key: string;
+  params: Record<string, string | number>;
+}
 
 const day = (n: number) => new Date(2026, 10, 30 - n, 14, 5);
 
@@ -44,108 +53,78 @@ function textUrl(text: string, type = 'text/plain'): string {
 }
 
 @Component({
-  imports: [TngFileManager, TngConfirmDialog, DemoBlock],
+  imports: [TngFileManager, TngConfirmDialog, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>File manager</h1>
-    <p class="lead">
-      A file explorer driven entirely by your data: folder tree, breadcrumb, toolbar, list or grid, inline rename, drag to move, cut and paste,
-      context menu, upload and a preview drawer. It keeps nothing itself: you bind a flat <code>items</code> array and listen to what the user did.
-    </p>
-    <p class="lead">
-      Delete asks for confirmation through <code>TngConfirm</code>, so place one <code>&lt;tng-confirm-dialog /&gt;</code> in your app (this page has one).
-    </p>
+    <h1>{{ 'file-manager.title' | t }}</h1>
+    <p class="lead" [tHtml]="'file-manager.lead'"></p>
+    <p class="lead" [tHtml]="'file-manager.confirm'"></p>
     <tng-confirm-dialog />
 
-    <web-demo title="Basic" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'file-manager.demos.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-file-manager
         [(items)]="items"
         [(path)]="path"
-        (fileOpen)="note('Opened ' + $event.name)"
+        (fileOpen)="note('file-manager.log.opened', { name: $event.name })"
         (rename)="onRename($event)"
-        (remove)="note('Deleted ' + $event.length + ' item(s)')"
+        (remove)="note('file-manager.log.deleted', { count: $event.length })"
         (move)="onMove($event)"
-        (download)="note('Download requested: ' + $event.length + ' file(s)')"
+        (download)="note('file-manager.log.download', { count: $event.length })"
       />
-      <ul class="log" aria-label="Events">
-        @for (l of log(); track $index) {<li>{{ l }}</li>} @empty {<li class="muted">Events from the manager appear here.</li>}
+      <ul class="log" [attr.aria-label]="'file-manager.demos.basic.events' | t">
+        @for (l of log(); track $index) {<li>{{ l.key | t: l.params }}</li>} @empty {<li class="muted">{{ 'file-manager.demos.basic.empty' | t }}</li>}
       </ul>
     </web-demo>
 
-    <web-demo title="Grid view with images" [code]="gridCode" [ts]="gridTs">
+    <web-demo [title]="'file-manager.demos.grid.title' | t" [code]="gridCode" [ts]="gridTs">
       <tng-file-manager [(items)]="gallery" [(viewMode)]="gridView" [(path)]="galleryPath" [showTree]="false" style="--tng-fm-height: 30rem" />
     </web-demo>
 
-    <web-demo title="Read only" [code]="readonlyCode" [ts]="readonlyTs">
+    <web-demo [title]="'file-manager.demos.readOnly.title' | t" [code]="readonlyCode" [ts]="readonlyTs">
       <tng-file-manager [items]="readonlyItems()" [readonly]="true" style="--tng-fm-height: 26rem" />
     </web-demo>
 
-    <web-demo title="With upload" [code]="uploadCode" [ts]="uploadTs">
+    <web-demo [title]="'file-manager.demos.upload.title' | t" [code]="uploadCode" [ts]="uploadTs">
       <tng-file-manager [(items)]="uploadItems" (upload)="onUpload($event)" style="--tng-fm-height: 26rem" />
       <p class="muted">
-        The app stores the <code>File</code> objects ({{ stored().length }} so far):
+        <span [tHtml]="'file-manager.demos.upload.stores'" [tHtmlParams]="{ count: stored().length }"></span>
         @for (f of stored(); track $index) {<code>{{ f }}</code>{{ ' ' }}}
       </p>
     </web-demo>
 
-    <web-demo title="Loading and other languages" [code]="labelsCode" [ts]="labelsTs">
+    <web-demo [title]="'file-manager.demos.loading.title' | t" [code]="labelsCode" [ts]="labelsTs">
       <tng-file-manager [items]="noItems" [loading]="loading()" [labels]="spanish" style="--tng-fm-height: 18rem" />
-      <button type="button" class="plain" (click)="loading.set(!loading())">{{ loading() ? 'Stop loading' : 'Show loading' }}</button>
+      <button type="button" class="plain" (click)="loading.set(!loading())">{{ (loading() ? 'file-manager.demos.loading.stop' : 'file-manager.demos.loading.show') | t }}</button>
     </web-demo>
 
-    <h2>The data</h2>
-    <p>
-      <code>items</code> is a flat array. Each entry has an <code>id</code>, a <code>name</code>, a <code>type</code> of <code>'file'</code> or
-      <code>'folder'</code>, a <code>parentId</code> (<code>null</code> at the top level) and optionally <code>size</code> in bytes,
-      <code>modified</code>, <code>mime</code> and <code>url</code>. The icon comes from the MIME type or, without one, the extension. The
-      <code>url</code> feeds the image and text preview and the download; only http, https, relative and blob addresses are used.
-      The component writes every change (new folder, rename, delete, move, upload) back to <code>items</code> as a new array and also emits an event
-      so you can call your backend. Bind <code>path</code> to remember the open folder.
-    </p>
-    <p>
-      Uploaded files become items with an object URL, so they can be previewed straight away; the <code>upload</code> event carries the
-      <code>File</code> objects and the created items so you can send them to your server and replace the URL.
-    </p>
+    <h2>{{ 'file-manager.data.heading' | t }}</h2>
+    <p [tHtml]="'file-manager.data.intro'"></p>
+    <p [tHtml]="'file-manager.data.upload'"></p>
 
-    <h2>Moving items</h2>
-    <p>
-      Drag one or several items onto a folder in the list, the tree or the breadcrumb. Without a mouse use <kbd>Ctrl</kbd>+<kbd>X</kbd>, open the target folder
-      and press <kbd>Ctrl</kbd>+<kbd>V</kbd>, or choose <em>Move to…</em> from the context menu. A folder cannot be moved into itself or one of its own
-      subfolders, and a move that would create a duplicate name is refused with a message. On a touch screen press and hold an item: lifting without
-      moving opens the context menu, moving drags it.
-    </p>
+    <h2>{{ 'file-manager.moving.heading' | t }}</h2>
+    <p [tHtml]="'file-manager.moving.text'"></p>
 
-    <h2>Keyboard</h2>
+    <h2>{{ 'file-manager.keyboard.heading' | t }}</h2>
     <table class="keys">
-      <thead><tr><th>Key</th><th>Action</th></tr></thead>
+      <thead><tr><th>{{ 'file-manager.keyboard.key' | t }}</th><th>{{ 'file-manager.keyboard.action' | t }}</th></tr></thead>
       <tbody>
-        <tr><td><kbd>Arrow keys</kbd>, <kbd>Home</kbd>, <kbd>End</kbd></td><td>Move through the items (in the grid, left and right too); <kbd>Shift</kbd> extends the selection, <kbd>Ctrl</kbd> moves without selecting.</td></tr>
-        <tr><td><kbd>Space</kbd></td><td>Toggle the focused item.</td></tr>
-        <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Select everything in the folder.</td></tr>
-        <tr><td><kbd>Enter</kbd></td><td>Open the folder or file.</td></tr>
-        <tr><td><kbd>Backspace</kbd>, <kbd>Alt</kbd>+<kbd>Up</kbd></td><td>Go to the parent folder.</td></tr>
-        <tr><td><kbd>F2</kbd></td><td>Rename inline (<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels).</td></tr>
-        <tr><td><kbd>Delete</kbd></td><td>Delete after a confirmation.</td></tr>
-        <tr><td><kbd>Ctrl</kbd>+<kbd>X</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Cut and paste into the open folder.</td></tr>
-        <tr><td><kbd>Shift</kbd>+<kbd>F10</kbd>, <kbd>Menu</kbd></td><td>Open the context menu.</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>Cancel a drag, clear the cut items, then the selection.</td></tr>
+        <tr><td><kbd>Arrow keys</kbd>, <kbd>Home</kbd>, <kbd>End</kbd></td><td [tHtml]="'file-manager.keyboard.arrows'"></td></tr>
+        <tr><td><kbd>Space</kbd></td><td [tHtml]="'file-manager.keyboard.space'"></td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td [tHtml]="'file-manager.keyboard.selectAll'"></td></tr>
+        <tr><td><kbd>Enter</kbd></td><td [tHtml]="'file-manager.keyboard.enter'"></td></tr>
+        <tr><td><kbd>Backspace</kbd>, <kbd>Alt</kbd>+<kbd>Up</kbd></td><td [tHtml]="'file-manager.keyboard.parent'"></td></tr>
+        <tr><td><kbd>F2</kbd></td><td [tHtml]="'file-manager.keyboard.rename'"></td></tr>
+        <tr><td><kbd>Delete</kbd></td><td [tHtml]="'file-manager.keyboard.delete'"></td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>X</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd></td><td [tHtml]="'file-manager.keyboard.cutPaste'"></td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>F10</kbd>, <kbd>Menu</kbd></td><td [tHtml]="'file-manager.keyboard.menu'"></td></tr>
+        <tr><td><kbd>Esc</kbd></td><td [tHtml]="'file-manager.keyboard.escape'"></td></tr>
       </tbody>
     </table>
 
-    <h2>Accessibility</h2>
-    <p>
-      The content is a multiselectable <code>listbox</code> whose focus stays on the list: the active item is announced through
-      <code>aria-activedescendant</code>, and every option has an accessible name with its kind, size and date. The folder tree is a <code>tree</code> with
-      levels, expanded state and roving focus; the toolbar, breadcrumb (<code>aria-current="location"</code>) and view toggle (<code>aria-pressed</code>)
-      are labelled. Renaming, creating, moving, deleting and uploading are announced in a polite live region, and a refused move is shown in a message
-      bar as well. Focus returns to the list after the preview, the move dialog and the delete confirmation close.
-    </p>
+    <h2>{{ 'file-manager.accessibility.heading' | t }}</h2>
+    <p [tHtml]="'file-manager.accessibility.text'"></p>
 
-    <h2>Size and small screens</h2>
-    <p>
-      Give the component a height with the <code>--tng-fm-height</code> custom property (default <code>34rem</code>); the content scrolls inside it.
-      When the component itself is 640px wide or narrower the folder tree moves into a drawer opened from the toolbar, the toolbar shows icons only and
-      the list keeps just the name and size.
-    </p>
+    <h2>{{ 'file-manager.size.heading' | t }}</h2>
+    <p [tHtml]="'file-manager.size.text'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }
@@ -158,13 +137,13 @@ function textUrl(text: string, type = 'text/plain'): string {
     .keys th, .keys td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--tng-border); text-align: left; vertical-align: top; }
     .keys td:first-child { white-space: nowrap; }
     .keys th { color: var(--tng-text-muted); font-weight: 600; font-size: 0.85rem; }
-    kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--tng-border-strong); border-bottom-width: 2px; border-radius: 5px; font-family: inherit; font-size: 0.8rem; }
+    :host ::ng-deep kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--tng-border-strong); border-bottom-width: 2px; border-radius: 5px; font-family: inherit; font-size: 0.8rem; }
   `,
 })
 export class FileManagerPage {
   protected readonly items = signal<TngFileItem[]>(baseItems());
   protected readonly path = signal<string | null>(null);
-  protected readonly log = signal<string[]>([]);
+  protected readonly log = signal<LogEntry[]>([]);
 
   protected readonly gallery = signal<TngFileItem[]>([]);
   protected readonly galleryPath = signal<string | null>(null);
@@ -229,14 +208,15 @@ export class FileManagerPage {
     });
   }
 
-  protected note(msg: string): void {
-    this.log.update((l) => [msg, ...l].slice(0, 20));
+  protected note(key: string, params: Record<string, string | number>): void {
+    this.log.update((l) => [{ key, params }, ...l].slice(0, 20));
   }
   protected onRename(e: TngFileRenameEvent): void {
-    this.note(`Renamed "${e.oldName}" to "${e.newName}"`);
+    this.note('file-manager.log.renamed', { oldName: e.oldName, newName: e.newName });
   }
   protected onMove(e: TngFileMoveEvent): void {
-    this.note(`Moved ${e.items.length} item(s) to ${e.targetId ?? 'the top level'}`);
+    if (e.targetId === null || e.targetId === undefined) this.note('file-manager.log.movedTop', { count: e.items.length });
+    else this.note('file-manager.log.moved', { count: e.items.length, target: e.targetId });
   }
   protected onUpload(e: TngFileUploadEvent): void {
     this.stored.update((s) => [...s, ...e.files.map((f) => `${f.name} (${f.size} B)`)]);

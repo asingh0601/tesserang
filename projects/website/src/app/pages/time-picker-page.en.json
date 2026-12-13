@@ -1,0 +1,37 @@
+{
+  "title": "Time picker",
+  "lead": "Hours, minutes and optional seconds, on a 12 or 24 hour clock. Type a time or use the spinner columns in a popup or inline. Works with <code>ngModel</code>, reactive forms and Signal Forms.",
+  "value": {
+    "heading": "Value",
+    "text": "By default the value is a <code>Date</code> and only its time is used. The picker keeps the date part of the last <code>Date</code> it was given (otherwise today's), so you can bind a full date and time. Set <code>valueType=\"string\"</code> to bind a 24 hour string, <code>'HH:mm'</code> or <code>'HH:mm:ss'</code> with <code>showSeconds</code>, which is easy to store and send."
+  },
+  "basic": {
+    "title": "Basic",
+    "none": "No time"
+  },
+  "twelve": {
+    "title": "12 hour clock with seconds"
+  },
+  "string": {
+    "title": "String value, 15 minute steps, office hours",
+    "value": "Value:"
+  },
+  "inline": {
+    "title": "Inline"
+  },
+  "states": {
+    "title": "Sizes and states"
+  },
+  "typing": {
+    "heading": "Typing",
+    "text": "The field parses leniently: <code>14:05</code>, <code>9:30 pm</code>, <code>930pm</code>, <code>0930</code>, <code>9</code> and <code>12am</code> all work. Text that is not a time is dropped and the last value comes back. Times outside <code>min</code> and <code>max</code> are moved to the nearest allowed time."
+  },
+  "a11y": {
+    "heading": "Keyboard and accessibility",
+    "combobox": "The field is a combobox. Click it, press the arrow down key or use the clock button to open the spinner.",
+    "spinbutton": "Each column is a <code>spinbutton</code>. Up and Down change it by its step, Page Up and Page Down by a bigger step, Home and End jump to the limits, digits type a value, <kbd>A</kbd> and <kbd>P</kbd> set AM and PM. Left and Right move between columns. Minutes wrap without changing the hour.",
+    "close": "Enter and Escape close the popup and return focus to the field. Tab leaving the popup closes it.",
+    "texts": "Every text, including the column names and AM/PM, is an input so it can be translated."
+  },
+  "datepicker": "For a date with a time use the datepicker with <code>showTime</code>; it uses the same spinner."
+}

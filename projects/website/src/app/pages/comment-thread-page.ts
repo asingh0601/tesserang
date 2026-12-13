@@ -1,40 +1,41 @@
 import { Component, signal } from '@angular/core';
 import { TngComment, TngCommentThread } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './comment-thread-page.en.json';
+
+registerEn('comment-thread', en);
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
 
 @Component({
-  imports: [TngCommentThread, DemoBlock],
+  imports: [TngCommentThread, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Comment thread</h1>
-    <p class="lead">
-      Nested comments with a composer, replies, edit and delete for your own comments, relative times and collapsing of long lists. Text is rendered as
-      plain text: markup in a comment is shown as typed.
-    </p>
+    <h1>{{ 'comment-thread.title' | t }}</h1>
+    <p class="lead">{{ 'comment-thread.lead' | t }}</p>
 
-    <web-demo title="Thread for the signed-in user" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'comment-thread.demos.basic' | t"[code]="basicCode" [ts]="basicTs">
       <tng-comment-thread [(comments)]="comments" currentUserId="me" currentUserName="Priya Nair" locale="en" (commentAdded)="log('added', $event)" (commentEdited)="log('edited', $event)" (commentDeleted)="log('deleted', $event)" (replied)="log('replied', $event.comment)" />
-      <p class="muted" style="width:100%">Last event: <code>{{ last() }}</code> · {{ comments().length }} top-level comments</p>
+      <p class="muted" style="width:100%">{{ 'comment-thread.demos.lastEvent' | t }} <code>{{ last() }}</code> · {{ 'comment-thread.demos.topLevel' | t: { count: comments().length } }}</p>
     </web-demo>
 
-    <web-demo title="Read only, limited depth and collapsing" [code]="limitCode" [ts]="limitTs">
+    <web-demo [title]="'comment-thread.demos.limit' | t"[code]="limitCode" [ts]="limitTs">
       <tng-comment-thread [comments]="long" [readonly]="true" [collapseAfter]="2" [maxDepth]="2" />
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'comment-thread.notes.heading' | t }}</h2>
     <ul>
-      <li>The component never mutates what you pass in; <code>comments</code> is replaced with a new array on every change (two-way bound).</li>
-      <li>A comment can be edited or deleted when <code>author.id</code> equals <code>currentUserId</code>. Delete asks for confirmation and removes the replies with it.</li>
-      <li>New comments get a local id and the current time; use the output events to send them to your server and replace the id when it answers.</li>
-      <li>URLs starting with http or https become links built as DOM nodes (set <code>[linkify]="false"</code> to turn it off). Nothing is rendered as HTML.</li>
-      <li>Times use <code>Intl.RelativeTimeFormat</code>; the full date is in the tooltip and the <code>datetime</code> attribute.</li>
+      <li [tHtml]="'comment-thread.notes.immutable'"></li>
+      <li [tHtml]="'comment-thread.notes.author'"></li>
+      <li>{{ 'comment-thread.notes.ids' | t }}</li>
+      <li [tHtml]="'comment-thread.notes.links'"></li>
+      <li [tHtml]="'comment-thread.notes.times'"></li>
     </ul>
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'comment-thread.a11y.heading' | t }}</h2>
     <ul>
-      <li>The thread is a labelled section with nested lists; every button names the comment it acts on.</li>
-      <li>Opening Reply or Edit moves focus into the field; cancelling or saving returns it to the button. Escape cancels, Ctrl or Cmd with Enter sends.</li>
-      <li>Every text, including the Show more label, is an input so you can translate it.</li>
+      <li>{{ 'comment-thread.a11y.structure' | t }}</li>
+      <li>{{ 'comment-thread.a11y.focus' | t }}</li>
+      <li>{{ 'comment-thread.a11y.texts' | t }}</li>
     </ul>
   `,
   styles: `

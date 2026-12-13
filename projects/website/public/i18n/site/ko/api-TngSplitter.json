@@ -1,0 +1,1 @@
+{"inputs":{"layout":"패널을 나누는 방향: horizontal(기본값) 또는 vertical.","keyStep":"화살표 키를 한 번 누를 때 이동하는 비율(퍼센트).","gutterLabel":"거터의 레이블(스크린 리더용)."},"outputs":{"resized":"드래그 또는 키보드로 크기 조절이 끝난 뒤의 크기(퍼센트)."}}

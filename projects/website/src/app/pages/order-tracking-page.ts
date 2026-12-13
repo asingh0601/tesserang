@@ -1,21 +1,21 @@
 import { Component, computed, signal } from '@angular/core';
 import { TngOrderStatus, TngOrderTracking, TngTrackingEvent } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteHtml, SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './order-tracking-page.en.json';
+
+registerEn('order-tracking', en);
 
 @Component({
-  imports: [TngOrderTracking, DemoBlock],
+  imports: [TngOrderTracking, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Order tracking</h1>
-    <p class="lead">
-      A shipment timeline: ordered, packed, shipped, out for delivery and delivered, or a delivery exception or return, with
-      the estimated delivery and the carrier's events with time and place. It is horizontal in wide spaces, vertical below
-      36rem of width, and announces status changes to screen readers.
-    </p>
+    <h1>{{ 'order-tracking.title' | t }}</h1>
+    <p class="lead">{{ 'order-tracking.lead' | t }}</p>
 
-    <web-demo title="In transit" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'order-tracking.demos.inTransit' | t" [code]="basicCode" [ts]="basicTs">
       <div class="stack">
       <tng-order-tracking [status]="status()" [events]="shown()" estimatedDelivery="2026-12-18" carrier="DHL Express" trackingNumber="JD014600003018" timeZone="UTC" locale="en-GB" />
-      <div class="chips" role="group" aria-label="Change the status of this demo">
+      <div class="chips" role="group" [attr.aria-label]="'order-tracking.demos.statusGroup' | t">
         @for (s of statuses; track s) {
           <button type="button" class="chip" [class.on]="status() === s" (click)="status.set(s)">{{ s }}</button>
         }
@@ -23,13 +23,13 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="Delivery exception" [code]="exceptionCode">
+    <web-demo [title]="'order-tracking.demos.exception' | t" [code]="exceptionCode">
       <div class="stack">
       <tng-order-tracking status="exception" [events]="exceptionEvents" estimatedDelivery="2026-12-19" carrier="Parcel Co" timeZone="UTC" locale="en-GB" />
       </div>
     </web-demo>
 
-    <web-demo title="Delivered, steps only, with translated labels" [code]="labelsCode">
+    <web-demo [title]="'order-tracking.demos.labels' | t" [code]="labelsCode">
       <div class="stack">
       <tng-order-tracking
         status="delivered"
@@ -43,13 +43,13 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Accessibility and behaviour</h2>
+    <h2>{{ 'order-tracking.a11y.heading' | t }}</h2>
     <ul>
-      <li>The steps are an ordered list; the current one has <code>aria-current="step"</code> and every step carries a visually hidden state (completed, current step, not yet reached), so state is never shown by colour alone.</li>
-      <li>When <code>status</code> changes after the first render, a polite live region announces it (<code>labels.changed</code>).</li>
-      <li>Each step shows the date of its first event with that <code>status</code>. Events without a status only appear in the history. Dates are real <code>&lt;time&gt;</code> elements and use <code>locale</code> and <code>timeZone</code>.</li>
-      <li>For an exception or a return the path stops at the last step reached and the problem is drawn in the danger colour with an icon, not just a colour.</li>
-      <li>Layout follows the width of the container, not the screen. Colours come from <code>--tng-*</code> tokens, so dark mode follows the theme; the pulse animation stops with reduced motion.</li>
+      <li [tHtml]="'order-tracking.a11y.steps'"></li>
+      <li [tHtml]="'order-tracking.a11y.live'"></li>
+      <li [tHtml]="'order-tracking.a11y.dates'"></li>
+      <li [tHtml]="'order-tracking.a11y.exception'"></li>
+      <li [tHtml]="'order-tracking.a11y.layout'"></li>
     </ul>
   `,
   styles: `

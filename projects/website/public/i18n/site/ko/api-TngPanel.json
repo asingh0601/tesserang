@@ -1,0 +1,1 @@
+{"inputs":{"header":"패널의 헤더 텍스트.","toggleable":"접기 버튼을 표시합니다.","toggleOnTitleClick":"제목을 클릭해도 토글됩니다(`toggleable` 필요).","expandLabel":"패널이 접혀 있을 때 토글 버튼의 접근성 레이블.","collapseLabel":"패널이 펼쳐져 있을 때 토글 버튼의 접근성 레이블."},"models":{"collapsed":"패널의 양방향 접힘 상태. 바인딩하면 토글 버튼이 표시됩니다."},"outputs":{"toggled":"사용자가 패널을 토글하면 새 접힘 상태를 내보냅니다."}}

@@ -1,0 +1,1 @@
+{"inputs":{"onLabel":"按钮处于开启状态时显示的文本。","offLabel":"按钮处于关闭状态时显示的文本。","onIcon":"`tng-icon` 名称。","offIcon":"按钮处于关闭状态时显示的 `tng-icon` 名称。","size":"控件尺寸：small、medium（默认）或 large。","disabled":"禁用该控件并阻止用户交互。","invalid":"将控件标记为无效并显示错误样式。","fluid":"使控件撑满其容器的宽度。","inputId":"应用到内部输入框上的 id，使外部标签可以指向它。","ariaLabel":"屏幕阅读器播报的无障碍名称。"},"outputs":{"changed":"用户切换按钮时发出新状态。"}}

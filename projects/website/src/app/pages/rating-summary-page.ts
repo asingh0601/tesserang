@@ -1,6 +1,10 @@
 import { Component, computed, signal } from '@angular/core';
 import { TngRatingSummary } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './rating-summary-page.en.json';
+
+registerEn('rating-summary', en);
 
 interface Review {
   who: string;
@@ -20,17 +24,14 @@ const REVIEWS: Review[] = [
 ];
 
 @Component({
-  imports: [TngRatingSummary, DemoBlock],
+  imports: [TngRatingSummary, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Rating summary</h1>
-    <p class="lead">
-      The "4.4 out of 5" block of a review section: the average with partly filled stars, the number of ratings and a
-      histogram of star bars. The bars are buttons that filter, and the whole summary reads as one sentence for screen readers.
-    </p>
+    <h1>{{ 'rating-summary.title' | t }}</h1>
+    <p class="lead">{{ 'rating-summary.lead' | t }}</p>
 
-    <web-demo title="Full layout with filtering" [code]="fullCode" [ts]="fullTs">
+    <web-demo [title]="'rating-summary.demos.full' | t" [code]="fullCode" [ts]="fullTs">
       <tng-rating-summary [counts]="counts" [(filter)]="filter" />
-      <p class="muted">Filter: <code>{{ filter() ?? 'all' }}</code> · {{ shown().length }} of {{ reviews.length }} reviews</p>
+      <p class="muted">{{ 'rating-summary.filter' | t }} <code>{{ filter() ?? ('rating-summary.all' | t) }}</code> · {{ 'rating-summary.shownOf' | t: { shown: shown().length, total: reviews.length } }}</p>
       <ul class="muted" style="padding-inline-start: 1.1rem">
         @for (r of shown(); track r.who) {
           <li><b>{{ r.stars }}★</b> {{ r.who }}: {{ r.text }}</li>
@@ -38,16 +39,16 @@ const REVIEWS: Review[] = [
       </ul>
     </web-demo>
 
-    <web-demo title="Compact" [code]="compactCode">
+    <web-demo [title]="'rating-summary.demos.compact' | t" [code]="compactCode">
       <tng-rating-summary [counts]="counts" layout="compact" />
     </web-demo>
 
-    <web-demo title="From a list of ratings" [code]="listCode" [ts]="listTs">
+    <web-demo [title]="'rating-summary.demos.list' | t" [code]="listCode" [ts]="listTs">
       <tng-rating-summary [ratings]="ratings" [interactive]="false" />
-      <p class="muted">Ratings outside 1 to 5, text and other bad values are ignored.</p>
+      <p class="muted">{{ 'rating-summary.ignored' | t }}</p>
     </web-demo>
 
-    <web-demo title="Locale, zero ratings and bad counts" [code]="edgeCode" [ts]="edgeTs">
+    <web-demo [title]="'rating-summary.demos.edge' | t" [code]="edgeCode" [ts]="edgeTs">
       <div style="display: flex; gap: 2rem; flex-wrap: wrap">
         <tng-rating-summary [counts]="big" locale="de" />
         <tng-rating-summary [counts]="empty" />
@@ -55,11 +56,11 @@ const REVIEWS: Review[] = [
       </div>
     </web-demo>
 
-    <h2>Accessibility</h2>
+    <h2>{{ 'rating-summary.a11y.heading' | t }}</h2>
     <ul>
-      <li>The headline is one image-like element named "4.4 out of 5 from 1,204 ratings; 58% five star". The wording is an input (<code>summaryLabel</code>), as are the bar names (<code>barLabel</code>) and the words for "rating" and "ratings".</li>
-      <li>Each bar is a real <code>button</code> with <code>aria-pressed</code> and a full name ("5 stars: 704 ratings, 58%"); a bar with no ratings is disabled. Clicking the selected bar again clears the filter, which emits <code>null</code>.</li>
-      <li>Numbers use <code>Intl.NumberFormat</code> with the <code>locale</code> input.</li>
+      <li [tHtml]="'rating-summary.a11y.headline'"></li>
+      <li [tHtml]="'rating-summary.a11y.bars'"></li>
+      <li [tHtml]="'rating-summary.a11y.numbers'"></li>
     </ul>
   `,
 })

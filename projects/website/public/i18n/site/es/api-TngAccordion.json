@@ -1,0 +1,1 @@
+{"inputs":{"multiple":"Permite varios paneles abiertos a la vez."},"models":{"value":"Claves de los paneles abiertos."},"outputs":{"toggled":"Emite la clave del panel y su nuevo estado de apertura cuando se alterna un panel."}}

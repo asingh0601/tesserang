@@ -1,0 +1,30 @@
+{
+  "title": "Mind map",
+  "lead": "A branching map of ideas around a centre. Expand and collapse branches, pan and zoom, and edit in place with the keyboard or the mouse: rename, add, delete, drag a node onto another to move it, undo and redo.",
+  "none": "none",
+  "demos": {
+    "edit": {
+      "title": "Editable map, balanced around the centre",
+      "selected": "Selected:",
+      "branches": "Top-level branches:"
+    },
+    "side": {
+      "title": "One-sided and read-only"
+    }
+  },
+  "keys": {
+    "heading": "Keys",
+    "intro": "Focus a node (Tab into the map, or click one), then:",
+    "arrows": "<b>Arrow keys</b> walk the tree: Up and Down between siblings; the key that points away from the centre opens a collapsed node and then enters its children; the other one collapses, then goes to the parent. Home selects the centre.",
+    "edit": "<b>F2</b> or double click renames; Enter saves, Escape cancels. <b>Tab</b> adds a child, <b>Enter</b> adds a sibling (a child on the centre), <b>Delete</b> removes a branch (never the centre).",
+    "move": "<b>Space</b> collapses or expands. <b>Ctrl+Up and Ctrl+Down</b> move a node among its siblings, <b>Ctrl+arrow away from the centre</b> makes it a child of the sibling before it, <b>Ctrl+arrow toward the centre</b> lifts it out to the parent's level. Dragging a node onto another moves it there with the mouse.",
+    "undoZoom": "<b>Ctrl+Z</b> undoes, <b>Ctrl+Shift+Z</b> or <b>Ctrl+Y</b> redoes. <b>+</b>, <b>-</b> and <b>0</b> zoom and fit; so do the buttons and the wheel (set <code>[wheelZoom]=\"false\"</code> to keep page scrolling).",
+    "escape": "<b>Escape</b> moves focus to the toolbar, so keyboard users can leave the map forward: Tab is used for adding children while editing is on. Shift+Tab leaves backward."
+  },
+  "accessibility": {
+    "heading": "Accessibility",
+    "tree": "The map is an ARIA <code>tree</code>; each idea is a <code>treeitem</code> with level, position, size, <code>aria-expanded</code> and <code>aria-selected</code>. One node is in the tab order.",
+    "live": "Every change (add, rename, remove, move, expand, collapse, undo, redo) is announced in a polite live region; all texts can be replaced with <code>[labels]</code>.",
+    "touch": "Touch: one finger pans (nodes cannot be dragged on touch; use the keys or a mouse to move them). The map is fitted to its box on load and when the box is resized, so it fills a 390 px screen."
+  }
+}

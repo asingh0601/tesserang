@@ -1,0 +1,1 @@
+{"inputs":{"items":"Entradas de menu, cada uma com uma lista opcional de itens aninhados.","multiple":"Permite vários ramos abertos no mesmo nível. O padrão é true.","ariaLabel":"Nome acessível do menu."},"models":{"expanded":"Os itens que estão abertos."},"outputs":{"itemSelected":"Um item folha foi escolhido."}}

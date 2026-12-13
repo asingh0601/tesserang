@@ -1,0 +1,1 @@
+{"inputs":{"orientation":"단계 헤더의 배치: horizontal(기본값) 또는 vertical.","linear":"선형 모드에서는 헤더 버튼으로 뒤로만 이동할 수 있습니다. 앞으로 이동하려면 next()를 사용하세요."},"models":{"value":"활성 단계의 `value`. 기본값은 첫 번째 단계입니다."},"outputs":{"changed":"사용자가 단계를 바꾸면 새 활성 단계 값을 내보냅니다."}}

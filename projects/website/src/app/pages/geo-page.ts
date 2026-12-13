@@ -4,6 +4,10 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { TngButton } from 'tesserang';
 import { TNG_US_TILE_MAP, TNG_WORLD_TILE_MAP, TNG_WORLD_TILE_MAP_FULL, TngChoropleth, TngChoroplethClick, TngGeoFeatureCollection, TngLatLng, TngLocationPicker, TngProjectionName } from 'tesserang/geo';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './geo-page.en.json';
+
+registerEn('geo', en);
 
 const lines = (...l: string[]) => l.join('\n');
 
@@ -57,22 +61,18 @@ function demoValue(id: string, offset: number): number {
 }
 
 @Component({
-  imports: [TngChoropleth, TngLocationPicker, TngButton, FormsModule, ReactiveFormsModule, JsonPipe, DemoBlock],
+  imports: [TngChoropleth, TngLocationPicker, TngButton, FormsModule, ReactiveFormsModule, JsonPipe, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Map and location picker</h1>
-    <p class="lead">
-      Two map components that need no map service, no tiles and no data package. <code>tng-choropleth</code> colours regions by a number, either on a built-in abstract tile map
-      (one square per US state, about fifty major countries, or all 206 countries and territories) or on GeoJSON polygons your app provides. <code>tng-location-picker</code> chooses a latitude and longitude on a plain
-      gridded plane. The projections (equirectangular, Mercator and an Albers-style conic) are written in the library.
-    </p>
+    <h1>{{ 'geo.title' | t }}</h1>
+    <p class="lead" [tHtml]="'geo.lead'"></p>
 
-    <h2 id="choropleth">Region map</h2>
+    <h2 id="choropleth">{{ 'geo.choropleth.heading' | t }}</h2>
 
-    <web-demo title="Tile map with values" [code]="tileCode">
+    <web-demo [title]="'geo.choropleth.tiles.title' | t" [code]="tileCode">
       <div class="row">
-        <button tng-button size="sm" [variant]="tileKind() === 'us' ? 'solid' : 'outline'" (click)="tileKind.set('us')">US states</button>
-        <button tng-button size="sm" [variant]="tileKind() === 'world' ? 'solid' : 'outline'" (click)="tileKind.set('world')">World</button>
-        <button tng-button size="sm" [variant]="tileKind() === 'all' ? 'solid' : 'outline'" (click)="tileKind.set('all')">All countries</button>
+        <button tng-button size="sm" [variant]="tileKind() === 'us' ? 'solid' : 'outline'" (click)="tileKind.set('us')">{{ 'geo.choropleth.tiles.us' | t }}</button>
+        <button tng-button size="sm" [variant]="tileKind() === 'world' ? 'solid' : 'outline'" (click)="tileKind.set('world')">{{ 'geo.choropleth.tiles.world' | t }}</button>
+        <button tng-button size="sm" [variant]="tileKind() === 'all' ? 'solid' : 'outline'" (click)="tileKind.set('all')">{{ 'geo.choropleth.tiles.all' | t }}</button>
       </div>
       <tng-choropleth
         [tiles]="tileKind() === 'us' ? usTiles : tileKind() === 'all' ? allTiles : worldTiles"
@@ -83,14 +83,14 @@ function demoValue(id: string, offset: number): number {
         [ariaLabel]="tileKind() === 'us' ? 'Orders per 10,000 residents by US state' : 'Index by country'"
       />
       <p class="muted">
-        Selected: <code>{{ picked().join(', ') || 'none' }}</code>
+        {{ 'geo.choropleth.tiles.selected' | t }} <code>{{ picked().join(', ') || ('geo.choropleth.tiles.none' | t) }}</code>
         @if (last(); as l) {
-          · last click: <code>{{ l.name }} = {{ l.formatted || 'no data' }}</code>
+          {{ 'geo.choropleth.tiles.lastClick' | t }} <code>{{ l.name }} = {{ l.formatted || ('geo.choropleth.tiles.noData' | t) }}</code>
         }
       </p>
     </web-demo>
 
-    <web-demo title="Custom colours, domain, multiple selection and tooltip" [code]="customCode">
+    <web-demo [title]="'geo.choropleth.custom.title' | t" [code]="customCode">
       <tng-choropleth
         [tiles]="usTiles"
         [values]="usValues"
@@ -108,10 +108,10 @@ function demoValue(id: string, offset: number): number {
           <span>{{ r.value === null ? 'No orders yet' : r.formatted + ' late' }}</span>
         </ng-template>
       </tng-choropleth>
-      <p class="muted">{{ multi().length }} states selected. The wheel zooms here without Ctrl.</p>
+      <p class="muted">{{ 'geo.choropleth.custom.status' | t: { count: multi().length } }}</p>
     </web-demo>
 
-    <web-demo title="GeoJSON islands with a choice of projection" [code]="geoCode">
+    <web-demo [title]="'geo.choropleth.islands.title' | t" [code]="geoCode">
       <div class="row">
         @for (p of projections; track p) {
           <button tng-button size="sm" [variant]="projection() === p ? 'solid' : 'outline'" (click)="projection.set(p)">{{ p }}</button>
@@ -126,27 +126,24 @@ function demoValue(id: string, offset: number): number {
         ariaLabel="Population density of the fictional archipelago"
         [steps]="4"
       />
-      <p class="muted">
-        An invented archipelago of {{ islands.features.length }} features and {{ vertices }} vertices. Fenwick has no value, so it shows the no-data pattern. Zoom in with the buttons, a
-        pinch or Ctrl plus the wheel: outlines are re-simplified for the zoom level (Douglas-Peucker) and cached. Drag to pan.
-      </p>
+      <p class="muted">{{ 'geo.choropleth.islands.note' | t: { features: islands.features.length, vertices: vertices } }}</p>
     </web-demo>
 
-    <h2 id="picker">Location picker</h2>
+    <h2 id="picker">{{ 'geo.picker.heading' | t }}</h2>
 
-    <web-demo title="Location picker in a form" [code]="formCode">
+    <web-demo [title]="'geo.picker.form.title' | t" [code]="formCode">
       <form [formGroup]="form" class="stack">
         <tng-location-picker formControlName="place" />
-        <p class="muted">Form value: <code>{{ form.value | json }}</code> · valid: <code>{{ form.valid }}</code></p>
+        <p class="muted">{{ 'geo.picker.form.value' | t }} <code>{{ form.value | json }}</code> {{ 'geo.picker.form.valid' | t }} <code>{{ form.valid }}</code></p>
         <div class="row">
-          <button tng-button size="sm" variant="outline" type="button" (click)="form.controls.place.setValue({ lat: 48.8584, lng: 2.2945 })">Set 48.8584, 2.2945</button>
-          <button tng-button size="sm" variant="outline" type="button" (click)="form.controls.place.setValue(null)">Clear</button>
-          <button tng-button size="sm" variant="outline" type="button" (click)="toggleDisabled()">Toggle disabled</button>
+          <button tng-button size="sm" variant="outline" type="button" (click)="form.controls.place.setValue({ lat: 48.8584, lng: 2.2945 })">{{ 'geo.picker.form.set' | t }}</button>
+          <button tng-button size="sm" variant="outline" type="button" (click)="form.controls.place.setValue(null)">{{ 'geo.picker.form.clear' | t }}</button>
+          <button tng-button size="sm" variant="outline" type="button" (click)="toggleDisabled()">{{ 'geo.picker.form.toggleDisabled' | t }}</button>
         </div>
       </form>
     </web-demo>
 
-    <web-demo title="Island outline, Mercator and two-way value" [code]="islandPickerCode">
+    <web-demo [title]="'geo.picker.island.title' | t" [code]="islandPickerCode">
       <tng-location-picker
         [(value)]="islandPoint"
         projection="mercator"
@@ -158,30 +155,16 @@ function demoValue(id: string, offset: number): number {
         [showLocate]="false"
         format="dms"
       />
-      <p class="muted">Value: <code>{{ islandPoint() ? islandPoint()?.lat + ', ' + islandPoint()?.lng : 'none' }}</code></p>
+      <p class="muted">{{ 'geo.picker.island.value' | t }} <code>{{ islandPoint() ? islandPoint()?.lat + ', ' + islandPoint()?.lng : ('geo.picker.island.none' | t) }}</code></p>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'geo.a11y.heading' | t }}</h2>
     <ul>
-      <li>
-        Region map: <kbd>Tab</kbd> enters the map on one region (only one region is in the tab order). <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move to the nearest region in that
-        direction, <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last, <kbd>Enter</kbd> or <kbd>Space</kbd> selects, <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> zoom in, out and reset.
-        Every region has an accessible name such as "California: 10", a region with no value reads "No data", and selection changes are announced.
-      </li>
-      <li>
-        By default the wheel zooms only with <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> so that the page still scrolls (set <code>wheelZoom</code> to <code>always</code> to change that). On a touch
-        screen a one-finger drag scrolls the page until the map is zoomed in; pinch with two fingers or use the buttons.
-      </li>
-      <li>
-        Location picker: the plane is focusable. <kbd>←</kbd> <kbd>→</kbd> change the longitude and <kbd>↑</kbd> <kbd>↓</kbd> the latitude by <code>step</code> degrees,
-        <kbd>Shift</kbd> with an arrow uses <code>fineStep</code>, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> move ten steps, <kbd>Delete</kbd> clears. The number fields accept decimals or
-        degrees-minutes-seconds (<code>40°42′46″ N</code>), mark an invalid entry with <code>aria-invalid</code> and an error message, and only change the value when both are valid.
-      </li>
-      <li>
-        "Use my location" asks the browser; a refusal or failure is shown in a live status line and emitted as <code>locateError</code> (<code>denied</code>, <code>unavailable</code>,
-        <code>unsupported</code>). All visible text is an input with an English default, so it can be translated.
-      </li>
-      <li>Both components follow the light and dark theme, respect reduced motion, and use no inline HTML from your data (shapes are drawn as SVG paths).</li>
+      <li [tHtml]="'geo.a11y.map'"></li>
+      <li [tHtml]="'geo.a11y.wheel'"></li>
+      <li [tHtml]="'geo.a11y.picker'"></li>
+      <li [tHtml]="'geo.a11y.locate'"></li>
+      <li [tHtml]="'geo.a11y.theme'"></li>
     </ul>
   `,
   styles: `

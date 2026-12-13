@@ -1,52 +1,53 @@
 import { Component, signal } from '@angular/core';
 import { TngMenuItem, TngSplitButton } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './split-button-page.en.json';
+
+registerEn('split-button', en);
 
 @Component({
-  imports: [TngSplitButton, DemoBlock],
+  imports: [TngSplitButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Split button</h1>
-    <p class="lead">
-      A primary action joined to a trigger that opens a menu of related actions. The menu uses the same item model as
-      <code>tng-menu</code>, so separators, icons, links, disabled and destructive items all work.
-    </p>
+    <h1>{{ 'split-button.title' | t }}</h1>
+    <p class="lead" [tHtml]="'split-button.lead'"></p>
 
-    <web-demo title="Basic" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'split-button.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <tng-split-button label="Save" icon="check" [items]="saveItems" (clicked)="log('Saved')" />
-      <p class="muted">Last action: <code>{{ last() }}</code></p>
+      <p class="muted">{{ 'split-button.basic.lastAction' | t }} <code>{{ last() }}</code></p>
     </web-demo>
 
-    <web-demo title="Variants" [code]="variantsCode" [ts]="itemsTs">
+    <web-demo [title]="'split-button.variants.title' | t" [code]="variantsCode" [ts]="itemsTs">
       <tng-split-button label="Solid" [items]="saveItems" />
       <tng-split-button label="Outline" variant="outline" [items]="saveItems" />
       <tng-split-button label="Text" variant="text" [items]="saveItems" />
       <tng-split-button label="Delete" variant="danger" [items]="deleteItems" />
     </web-demo>
 
-    <web-demo title="Sizes" [code]="sizesCode" [ts]="itemsTs">
+    <web-demo [title]="'split-button.sizes.title' | t" [code]="sizesCode" [ts]="itemsTs">
       <tng-split-button label="Small" size="sm" [items]="saveItems" />
       <tng-split-button label="Medium" size="md" [items]="saveItems" />
       <tng-split-button label="Large" size="lg" [items]="saveItems" />
     </web-demo>
 
-    <web-demo title="Menu position" [code]="placementCode" [ts]="itemsTs">
+    <web-demo [title]="'split-button.placement.title' | t" [code]="placementCode" [ts]="itemsTs">
       <tng-split-button label="Below, start" placement="bottom-start" [items]="saveItems" />
       <tng-split-button label="Below, end" placement="bottom-end" [items]="saveItems" />
       <tng-split-button label="Above" placement="top-end" [items]="saveItems" />
     </web-demo>
 
-    <web-demo title="Loading and disabled" [code]="stateCode" [ts]="itemsTs">
+    <web-demo [title]="'split-button.state.title' | t" [code]="stateCode" [ts]="itemsTs">
       <tng-split-button label="Publishing" [loading]="true" [items]="saveItems" />
       <tng-split-button label="Disabled" [disabled]="true" [items]="saveItems" />
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'split-button.a11y.heading' | t }}</h2>
     <ul>
-      <li>The trigger is a button with <code>aria-haspopup="menu"</code>, <code>aria-expanded</code> and an accessible name (<code>menuLabel</code>, default "More actions").</li>
-      <li>Enter, Space, click or ArrowDown on the trigger opens the menu and focuses the first item.</li>
-      <li>Arrow keys, Home, End and typing a letter move inside the menu; Escape closes it and focus returns to the trigger.</li>
-      <li>The primary button and the trigger are two tab stops. While <code>loading</code> the primary button is blocked and announced busy.</li>
-      <li>Provide a translated <code>menuLabel</code> for non English apps.</li>
+      <li [tHtml]="'split-button.a11y.trigger'"></li>
+      <li>{{ 'split-button.a11y.open' | t }}</li>
+      <li>{{ 'split-button.a11y.menu' | t }}</li>
+      <li [tHtml]="'split-button.a11y.stops'"></li>
+      <li [tHtml]="'split-button.a11y.translate'"></li>
     </ul>
   `,
   styles: `

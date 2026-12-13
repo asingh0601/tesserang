@@ -1,0 +1,18 @@
+{
+  "title": "Order tracking",
+  "lead": "A shipment timeline: ordered, packed, shipped, out for delivery and delivered, or a delivery exception or return, with the estimated delivery and the carrier's events with time and place. It is horizontal in wide spaces, vertical below 36rem of width, and announces status changes to screen readers.",
+  "demos": {
+    "inTransit": "In transit",
+    "statusGroup": "Change the status of this demo",
+    "exception": "Delivery exception",
+    "labels": "Delivered, steps only, with translated labels"
+  },
+  "a11y": {
+    "heading": "Accessibility and behaviour",
+    "steps": "The steps are an ordered list; the current one has <code>aria-current=\"step\"</code> and every step carries a visually hidden state (completed, current step, not yet reached), so state is never shown by colour alone.",
+    "live": "When <code>status</code> changes after the first render, a polite live region announces it (<code>labels.changed</code>).",
+    "dates": "Each step shows the date of its first event with that <code>status</code>. Events without a status only appear in the history. Dates are real <code>&lt;time&gt;</code> elements and use <code>locale</code> and <code>timeZone</code>.",
+    "exception": "For an exception or a return the path stops at the last step reached and the problem is drawn in the danger colour with an icon, not just a colour.",
+    "layout": "Layout follows the width of the container, not the screen. Colours come from <code>--tng-*</code> tokens, so dark mode follows the theme; the pulse animation stops with reduced motion."
+  }
+}

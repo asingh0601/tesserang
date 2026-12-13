@@ -1,0 +1,1 @@
+{"title":"Stepper","lead":"Um fluxo passo a passo. Os passos são filhos; o ativo mostra seu conteúdo.","horizontal":"Horizontal","vertical":"Vertical, linear","methods":"Métodos do stepper: next(), prev(). Output: changed."}

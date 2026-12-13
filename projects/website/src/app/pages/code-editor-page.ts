@@ -2,6 +2,10 @@ import { Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TngCodeCaret, TngCodeEditor, TngCompletionAccepted, TngCompletionItem, TngCompletionProvider } from 'tesserang/editors';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './code-editor-page.en.json';
+
+registerEn('code-editor', en);
 
 const SAMPLES: Record<string, string> = {
   ts: `import { signal } from '@angular/core';
@@ -82,17 +86,14 @@ const answer = 42;
 };
 
 @Component({
-  imports: [TngCodeEditor, ReactiveFormsModule, DemoBlock],
+  imports: [TngCodeEditor, ReactiveFormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Code editor</h1>
-    <p class="lead">
-      A light editor with line numbers, a current-line highlight, indent and outdent with Tab, auto-closing brackets, undo and redo, and built-in highlighting
-      for JSON, HTML, CSS, JavaScript, TypeScript, SQL and Markdown. No dependency; it follows the <code>--tng-*</code> tokens, dark mode included.
-    </p>
+    <h1>{{ 'code-editor.title' | t }}</h1>
+    <p class="lead" [tHtml]="'code-editor.lead'"></p>
 
-    <web-demo title="Pick a language" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'code-editor.pick.title' | t" [code]="basicCode" [ts]="basicTs">
       <label class="pick">
-        Language
+        {{ 'code-editor.pick.language' | t }}
         <select class="sel" (change)="setLang($any($event.target).value)">
           @for (l of langs; track l) {
             <option [value]="l" [selected]="l === lang()">{{ l }}</option>
@@ -100,25 +101,25 @@ const answer = 42;
         </select>
       </label>
       <tng-code-editor [value]="source()" (valueChange)="source.set($event)" [language]="lang()" height="17rem" ariaLabel="Source code" (caretChange)="caret.set($event)" />
-      <p class="muted">Line {{ caret().line }}, column {{ caret().column }}{{ caret().selected ? ' (' + caret().selected + ' selected)' : '' }}</p>
+      <p class="muted">{{ (caret().selected ? 'code-editor.pick.caretSelected' : 'code-editor.pick.caret') | t: { line: caret().line, column: caret().column, selected: caret().selected } }}</p>
     </web-demo>
 
-    <web-demo title="Read-only" [code]="readCode">
+    <web-demo [title]="'code-editor.readOnly.title' | t" [code]="readCode">
       <tng-code-editor [value]="samples['sql']" language="sql" [readOnly]="true" height="12rem" ariaLabel="Query (read-only)" />
     </web-demo>
 
-    <web-demo title="Inside a reactive form" [code]="formCode" [ts]="formTs">
+    <web-demo [title]="'code-editor.form.title' | t" [code]="formCode" [ts]="formTs">
       <tng-code-editor [formControl]="json" language="json" height="11rem" ariaLabel="Configuration" />
-      <p class="muted" [class.bad]="!jsonOk()">{{ jsonOk() ? 'Valid JSON' : 'Not valid JSON yet' }}</p>
+      <p class="muted" [class.bad]="!jsonOk()">{{ (jsonOk() ? 'code-editor.form.valid' : 'code-editor.form.invalid') | t }}</p>
     </web-demo>
 
-    <web-demo title="Ten thousand lines" [code]="bigCode">
+    <web-demo [title]="'code-editor.big.title' | t" [code]="bigCode">
       <tng-code-editor [value]="big" language="ts" height="18rem" ariaLabel="Large file" />
-      <p class="muted">Only the lines in view are drawn, so typing and scrolling stay smooth.</p>
+      <p class="muted">{{ 'code-editor.big.note' | t }}</p>
     </web-demo>
 
-    <web-demo title="Autocomplete" [code]="completeCode" [ts]="completeTs">
-      <p class="muted">Type <code>sel</code>, <code>this.</code> or <code>Math.</code>, or press Ctrl+Space. Arrow keys choose, Enter or Tab accept, Escape closes.</p>
+    <web-demo [title]="'code-editor.complete.title' | t" [code]="completeCode" [ts]="completeTs">
+      <p class="muted" [tHtml]="'code-editor.complete.hint'"></p>
       <tng-code-editor
         [(value)]="script"
         language="ts"
@@ -129,46 +130,35 @@ const answer = 42;
         [completionProvider]="provider"
         (completionAccepted)="lastAccepted.set($event.item.label)"
       />
-      <p class="muted">{{ lastAccepted() ? 'Last accepted: ' + lastAccepted() : 'Nothing accepted yet' }}</p>
+      <p class="muted">{{ (lastAccepted() ? 'code-editor.complete.accepted' : 'code-editor.complete.none') | t: { value: lastAccepted() } }}</p>
     </web-demo>
 
-    <h2>Autocomplete</h2>
-    <p>
-      Set <code>autoComplete</code> to show a suggestion list under the caret. Give it a fixed list with <code>completions</code>, or a function with
-      <code>completionProvider</code> that looks at the text before the caret and returns the right list (after <code>this.</code>, inside a tag, and so on).
-      When both are set the provider wins; return <code>null</code> for no suggestions. Suggestions are filtered by what is typed and ranked: a prefix beats the start of a word
-      (<code>cS</code> for <code>myCoolSignal</code>), which beats letters found in order; ties go to what you accepted before, then alphabetical order. An item's
-      <code>insert</code> may contain <code>$0</code> to mark where the caret ends up, and new lines in it keep the line's indent.
-    </p>
+    <h2>{{ 'code-editor.autocomplete.heading' | t }}</h2>
+    <p [tHtml]="'code-editor.autocomplete.intro'"></p>
     <ul>
-      <li>The list opens as you type letters and the characters in <code>completionTriggers</code> (default <code>.&lt;[(*#@|:</code>), and by hand with Ctrl+Space.</li>
-      <li>It never opens while an input method is composing, in a read-only or disabled editor, or with a range selected, and it closes when the editor loses focus, the caret moves sideways or you click in the text.</li>
-      <li>Only the caret's line is read to find the word, so it stays fast in a 10,000 line text. A provider that throws is ignored.</li>
-      <li>Accessibility: the text area becomes a <code>combobox</code> (<code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code>), the list is a <code>listbox</code> of <code>option</code>s, and a polite live region announces how many suggestions there are. Escape closes the list first; the next Escape then Tab leaves the editor as before. The list does not animate with reduced motion and is kept inside the editor, also on a phone.</li>
+      <li [tHtml]="'code-editor.autocomplete.opens'"></li>
+      <li [tHtml]="'code-editor.autocomplete.never'"></li>
+      <li [tHtml]="'code-editor.autocomplete.fast'"></li>
+      <li [tHtml]="'code-editor.autocomplete.a11y'"></li>
     </ul>
 
-    <h2>Why a textarea with a highlighted layer</h2>
-    <p>
-      The text you type lives in a real <code>textarea</code> whose own text is transparent; the coloured text is drawn behind it, line by line, and moved with its scroll
-      position. That keeps what native controls do best: the caret, selection, drag and drop, spell and IME composition, mobile keyboards, accessibility
-      names and form integration. A <code>contenteditable</code> would need all of that rebuilt. The price is that lines do not wrap and every line has the same fixed
-      height (<code>lineHeight</code>), which is also what lets the editor draw only the visible lines.
-    </p>
+    <h2>{{ 'code-editor.why.heading' | t }}</h2>
+    <p [tHtml]="'code-editor.why.body'"></p>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'code-editor.a11y.heading' | t }}</h2>
     <ul>
-      <li>The editor is a labelled textarea (<code>ariaLabel</code>) described by a hint. The gutter and the highlight layer are hidden from assistive technology.</li>
-      <li><strong>Tab inserts an indent, so it would trap keyboard users: press Escape, then Tab, to move focus on.</strong> This is announced once. In read-only mode Tab always moves focus.</li>
-      <li>Shift+Tab outdents. With several lines selected, Tab and Shift+Tab indent and outdent every selected line.</li>
-      <li>Ctrl or Cmd with Z undoes, with Y or Shift+Z redoes. Quick typing is one undo step. Mobile undo gestures are routed to the same history.</li>
-      <li>Enter keeps the current indent and adds one level after an opening bracket. Typing <kbd>(</kbd> <kbd>[</kbd> <kbd>{{ '{' }}</kbd> <kbd>"</kbd> <kbd>'</kbd> or a backtick adds the closing character, typing the closer steps over it, Backspace between a pair removes both, and a selection is wrapped.</li>
-      <li>Colours have at least 4.5:1 contrast against the background in both light and dark.</li>
+      <li [tHtml]="'code-editor.a11y.label'"></li>
+      <li [tHtml]="'code-editor.a11y.tab'"></li>
+      <li [tHtml]="'code-editor.a11y.outdent'"></li>
+      <li [tHtml]="'code-editor.a11y.undo'"></li>
+      <li [tHtml]="'code-editor.a11y.enter'"></li>
+      <li [tHtml]="'code-editor.a11y.contrast'"></li>
     </ul>
 
-    <h2>Limits</h2>
+    <h2>{{ 'code-editor.limits.heading' | t }}</h2>
     <ul>
-      <li>Lines longer than 2000 characters are shown without colours so a minified file cannot stall the page.</li>
-      <li>Highlighting is lexical (it colours tokens, it does not parse), which is right for an editor in a form and not meant to replace a language server.</li>
+      <li [tHtml]="'code-editor.limits.long'"></li>
+      <li [tHtml]="'code-editor.limits.lexical'"></li>
     </ul>
   `,
   styles: `

@@ -2,24 +2,28 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngSelectButton } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './select-button-page.en.json';
+
+registerEn('select-button', en);
 
 @Component({
-  imports: [FormsModule, TngSelectButton, DemoBlock],
+  imports: [FormsModule, TngSelectButton, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Select button</h1>
-    <p class="lead">A row of toggle buttons bound to one value, or to an array with multiple.</p>
+    <h1>{{ 'select-button.title' | t }}</h1>
+    <p class="lead">{{ 'select-button.lead' | t }}</p>
 
-    <web-demo title="Single" [code]="single">
+    <web-demo [title]="'select-button.demos.single' | t" [code]="single">
       <tng-select-button ariaLabel="View" [(ngModel)]="view" [options]="views" optionLabel="label" optionValue="value" [allowEmpty]="false" />
       <span class="val">{{ view() }}</span>
     </web-demo>
 
-    <web-demo title="Multiple" [code]="multi">
+    <web-demo [title]="'select-button.demos.multiple' | t" [code]="multi">
       <tng-select-button ariaLabel="Days" [(ngModel)]="days" [options]="dayOptions" [multiple]="true" />
       <span class="val">{{ days() }}</span>
     </web-demo>
 
-    <web-demo title="Custom item and disabled option" [code]="custom">
+    <web-demo [title]="'select-button.demos.custom' | t" [code]="custom">
       <tng-select-button ariaLabel="Plan" [(ngModel)]="plan" [options]="plans" optionLabel="name" optionValue="id" optionDisabled="soon">
         <ng-template #item let-o>
           <strong>{{ o.name }}</strong>
@@ -29,7 +33,7 @@ import { DemoBlock } from '../shared/demo-block';
     </web-demo>
 
 
-    <p>Outputs: changed, optionClicked. Template: <code>#item</code> with the option as implicit and index.</p>
+    <p [tHtml]="'select-button.footer'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

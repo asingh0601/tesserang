@@ -1,0 +1,1 @@
+{"inputs":{"tngAutoFocus":"`tngAutoFocus=\"false\"` 可将其关闭。","tngAutoFocusDelay":"获得焦点前等待的毫秒数（适用于动画容器内的元素）。","preventScroll":"使元素获得焦点，但不将其滚动到视图中。"}}

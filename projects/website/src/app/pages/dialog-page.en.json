@@ -1,0 +1,68 @@
+{
+  "title": "Dialog, confirm and drawer",
+  "lead": "Modal surfaces that trap focus, close on Escape, lock page scroll and give focus back to the button that opened them.",
+  "demos": {
+    "dialog": {
+      "title": "Dialog",
+      "open": "Open dialog",
+      "header": "Edit profile",
+      "body": "Header, body and footer are slots. Press Escape or the close button to dismiss.",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "drag": {
+      "title": "Draggable, dismiss on backdrop",
+      "open": "Open draggable",
+      "header": "Drag me by the header",
+      "body": "Press and hold the header, then move the pointer."
+    },
+    "confirm": {
+      "title": "Confirm",
+      "open": "Delete project",
+      "header": "Delete project",
+      "message": "This removes the project and its files. It cannot be undone.",
+      "accept": "Delete",
+      "reject": "Keep",
+      "deleted": "Deleted",
+      "kept": "Kept",
+      "dismissed": "Dismissed"
+    },
+    "drawer": {
+      "title": "Drawer",
+      "left": "Left",
+      "right": "Right",
+      "top": "Top",
+      "bottom": "Bottom",
+      "header": "Filters",
+      "body": "A panel that slides in from the {{side}} edge.",
+      "done": "Done"
+    }
+  },
+  "table": {
+    "input": "Input",
+    "type": "Type",
+    "default": "Default",
+    "member": "Member",
+    "description": "Description"
+  },
+  "dialogApi": {
+    "title": "tng-dialog API",
+    "headerType": "string (or project <code>tngHeader</code>)",
+    "cssLength": "CSS length",
+    "closeLabelType": "string (aria-label)",
+    "widthDefault": "'30rem' / viewport",
+    "outputs": "Outputs: <code>opened</code>, <code>closed</code>. Slots: default (body), <code>[tngHeader]</code>, <code>[tngFooter]</code>."
+  },
+  "confirmApi": {
+    "title": "TngConfirm API",
+    "confirm": "Opens the dialog. <code>reject</code> receives 'reject' or 'cancel'.",
+    "ask": "Same, returns a Promise of true (accepted) or false.",
+    "dialog": "Place once in the app. Inputs <code>acceptLabel</code>, <code>rejectLabel</code>, <code>defaultHeader</code>, <code>closeLabel</code> set the default texts."
+  },
+  "drawerApi": {
+    "title": "tng-drawer API",
+    "widthType": "CSS length (width or height by side)",
+    "asDialog": "as dialog",
+    "asDialogDefault": "dismissableMask true"
+  }
+}

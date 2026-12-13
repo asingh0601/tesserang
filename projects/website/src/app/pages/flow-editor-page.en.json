@@ -1,0 +1,46 @@
+{
+  "title": "Flow editor",
+  "lead": "Nodes and edges you can arrange and wire up: workflows, pipelines, state machines. Nodes are HTML, edges are SVG, and there is nothing to install besides the library. Drag the background to pan, hold <kbd>Ctrl</kbd> and scroll or pinch to zoom, drag from a dot on the right of a node to a dot on the left of another to connect them.",
+  "demos": {
+    "approval": {
+      "title": "Approval workflow",
+      "status": "{{nodes}} nodes, {{edges}} edges. Selected: {{selNodes}} nodes, {{selEdges}} edges. Last event: {{last}}",
+      "none": "none yet"
+    },
+    "custom": {
+      "title": "Custom node template"
+    },
+    "layout": {
+      "title": "Read only with automatic layout",
+      "leftToRight": "Left to right",
+      "topToBottom": "Top to bottom",
+      "scramble": "Scramble"
+    },
+    "valid": {
+      "title": "Validating connections",
+      "rule": "Rule: text goes to text, numbers to numbers, and an input takes one edge.",
+      "connected": "Connected."
+    }
+  },
+  "interaction": {
+    "heading": "Interaction",
+    "pan": "<strong>Pan:</strong> drag the background, hold <kbd>Space</kbd> and drag anywhere, or use two fingers on a touch screen.",
+    "zoom": "<strong>Zoom:</strong> <kbd>Ctrl</kbd> and the wheel (around the pointer), pinch, the plus and minus buttons, or <kbd>+</kbd> and <kbd>-</kbd>. <code>minZoom</code> and <code>maxZoom</code> set the limits.",
+    "select": "<strong>Select:</strong> click a node or an edge. <kbd>Ctrl</kbd> or <kbd>Shift</kbd> click adds to the selection; <kbd>Shift</kbd> and drag on the background selects with a box. <kbd>Ctrl</kbd>+<kbd>A</kbd> selects all.",
+    "move": "<strong>Move:</strong> drag a node (the whole selection moves). <code>grid</code> snaps to a size.",
+    "connect": "<strong>Connect:</strong> drag from a port to a port. Dropping on the body of a node uses its first port that accepts the connection. Invalid targets turn red.",
+    "edit": "<strong>Edit:</strong> <kbd>Delete</kbd> removes the selection, <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> undo and redo (<code>historyLimit</code> steps), <kbd>Ctrl</kbd>+<kbd>D</kbd> duplicates, <kbd>Ctrl</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>V</kbd> copy and paste."
+  },
+  "keyboard": {
+    "heading": "Keyboard and screen readers",
+    "body": "Every node is a tab stop with a name. With a node focused, the arrow keys move it by the grid step (10 without a grid; hold <kbd>Shift</kbd> for five times that) and <kbd>Space</kbd> toggles its selection. <kbd>Enter</kbd> starts a connection: <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> walk through the nodes that accept it (the target is outlined and a preview line is drawn), <kbd>Enter</kbd> connects and <kbd>Escape</kbd> cancels. <kbd>E</kbd> selects the next edge of the node so that <kbd>Delete</kbd> can remove it. On the canvas itself the arrows pan. Every action is announced in a polite live region, and all texts can be replaced with the <code>labels</code> input. With <code>readonly</code> or after locking from the controls, editing keys do nothing but panning, zooming and selecting remain."
+  },
+  "layoutHelper": {
+    "heading": "Layout helper",
+    "body": "<code>tngLayoutFlow(nodes, edges, options)</code> returns the nodes with new positions: a layered layout, left to right by default (also <code>RL</code>, <code>TB</code> and <code>BT</code>). Cycles are broken by reversing the edges that close them (the pipeline above has one), each layer is ordered to reduce crossings, and the input is not changed. The editor also has <code>autoLayout(direction)</code>. The helpers <code>tngFlowEdgePath</code>, <code>tngFlowValidateConnection</code> and <code>tngFlowBoxSelect</code> are exported too."
+  },
+  "large": {
+    "heading": "Large diagrams",
+    "body": "The canvas moves with a single CSS transform, nodes are positioned with transforms, and dragging recomputes only the edges whose end points moved. 500 nodes and 800 edges stay smooth. Edge ends come from the declared node size (the width and height, or the default), so node templates should fill their box rather than size themselves."
+  }
+}

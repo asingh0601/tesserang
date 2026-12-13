@@ -1,0 +1,1 @@
+{"title":"Botón de selección","lead":"Una fila de botones de alternancia vinculados a un valor, o a un arreglo con multiple.","demos":{"single":"Simple","multiple":"Múltiple","custom":"Elemento personalizado y opción desactivada"},"footer":"Outputs: changed, optionClicked. Plantilla: <code>#item</code> con la opción como implícita y el índice."}

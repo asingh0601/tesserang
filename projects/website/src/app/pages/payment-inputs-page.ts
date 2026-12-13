@@ -2,6 +2,10 @@ import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TngCardBrand, TngCardBrandIcon, TngCardInput, TngCardValue, TngIbanInput, TngVatInput, tngIbanCheck, tngLuhn } from 'tesserang/payments';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './payment-inputs-page.en.json';
+
+registerEn('payment-inputs', en);
 
 interface Sample {
   brand: TngCardBrand;
@@ -10,27 +14,18 @@ interface Sample {
 }
 
 @Component({
-  imports: [TngCardInput, TngCardBrandIcon, TngIbanInput, TngVatInput, FormsModule, DemoBlock],
+  imports: [TngCardInput, TngCardBrandIcon, TngIbanInput, TngVatInput, FormsModule, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Card, IBAN and VAT inputs</h1>
-    <p class="lead">
-      Three form controls that format as you type and validate the shape of what was typed. They work with
-      <code>ngModel</code>, reactive forms and Signal Forms, and the validators are exported as plain functions
-      (<code>tngLuhn</code>, <code>tngIbanValid</code>, <code>tngVatValid</code> and more).
-    </p>
-    <p class="note">
-      <strong>Format validity is not registry validity.</strong> A card number that passes the Luhn check can still be unissued, an
-      IBAN with correct check digits can belong to no account, and a VAT id with a valid format can be unregistered. The inputs
-      never contact a service, and the card input never logs, stores or sends what is typed. Confirm a business customer with the tax
-      authority (VIES for the EU) and let your payment provider validate cards. Everything on this page uses published test numbers.
-    </p>
+    <h1>{{ 'payment-inputs.title' | t }}</h1>
+    <p class="lead" [tHtml]="'payment-inputs.lead'"></p>
+    <p class="note" [tHtml]="'payment-inputs.note'"></p>
 
-    <h2>Card input</h2>
-    <web-demo title="Card number, expiry and security code" [code]="cardCode" [ts]="cardTs">
+    <h2>{{ 'payment-inputs.card.heading' | t }}</h2>
+    <web-demo [title]="'payment-inputs.card.demo' | t" [code]="cardCode" [ts]="cardTs">
       <div class="stack">
       <tng-card-input [(value)]="card" (brandChange)="brand.set($event)" />
-      <p class="muted">Detected brand: <strong>{{ brand() }}</strong></p>
-      <p class="muted">Fill with a published test number:</p>
+      <p class="muted">{{ 'payment-inputs.card.detected' | t }} <strong>{{ brand() }}</strong></p>
+      <p class="muted">{{ 'payment-inputs.card.fill' | t }}</p>
       <div class="chips">
         @for (s of samples; track s.brand) {
           <button type="button" class="chip" (click)="fill(s)"><tng-card-brand [brand]="s.brand" />{{ s.label }}</button>
@@ -39,10 +34,10 @@ interface Sample {
       </div>
     </web-demo>
 
-    <web-demo title="Accepted brands" [code]="acceptedCode">
+    <web-demo [title]="'payment-inputs.card.accepted.title' | t" [code]="acceptedCode">
       <div class="stack">
       <tng-card-input [(value)]="accepted" [acceptedBrands]="['visa', 'mastercard', 'amex']" />
-      <p class="muted">Try the Discover test number: it is detected and rejected with a message.</p>
+      <p class="muted">{{ 'payment-inputs.card.accepted.hint' | t }}</p>
       <div class="chips">
         <button type="button" class="chip" (click)="accepted.set({ number: '6011111111111117', expiry: '', cvc: '' })">Discover</button>
         <button type="button" class="chip" (click)="accepted.set({ number: '378282246310005', expiry: '', cvc: '' })">American Express</button>
@@ -50,41 +45,35 @@ interface Sample {
       </div>
     </web-demo>
 
-    <h3>The brand marks</h3>
-    <p>
-      The marks are drawn for this library as inline SVG. The Mastercard and Maestro marks (two overlapping circles) are
-      simplified stand-ins, and the others are plain wordmarks in a coloured tile; none is official artwork. A generic card is shown
-      while the brand is unknown or the field is empty. The mark is decorative: the detected brand is also written in a visually
-      hidden live region (<code>brandDetected</code> text) and is available as the <code>brand</code> signal and the
-      <code>brandChange</code> output.
-    </p>
+    <h3>{{ 'payment-inputs.card.marks.heading' | t }}</h3>
+    <p [tHtml]="'payment-inputs.card.marks.text'"></p>
     <div class="marks">
       @for (b of allBrands; track b) {
         <figure><tng-card-brand [brand]="b" /><figcaption>{{ b }}</figcaption></figure>
       }
     </div>
 
-    <h2>IBAN input</h2>
-    <web-demo title="IBAN with grouping and mod 97 check" [code]="ibanCode" [ts]="ibanTs">
+    <h2>{{ 'payment-inputs.iban.heading' | t }}</h2>
+    <web-demo [title]="'payment-inputs.iban.demo' | t" [code]="ibanCode" [ts]="ibanTs">
       <div class="stack">
       <tng-iban-input [(value)]="iban" label="IBAN" [required]="true" />
-      <p class="muted">Model: <code>{{ iban() || 'empty' }}</code> · valid: {{ ibanValid() }}</p>
+      <p class="muted">{{ 'payment-inputs.iban.model' | t }} <code>{{ iban() || ('payment-inputs.iban.empty' | t) }}</code> {{ 'payment-inputs.iban.valid' | t: { value: '' + ibanValid() } }}</p>
       <div class="chips">
-        <button type="button" class="chip" (click)="iban.set('GB82WEST12345698765432')">GB example</button>
-        <button type="button" class="chip" (click)="iban.set('DE89370400440532013000')">DE example</button>
-        <button type="button" class="chip" (click)="iban.set('DE89370400440532013001')">DE with a typo</button>
+        <button type="button" class="chip" (click)="iban.set('GB82WEST12345698765432')">{{ 'payment-inputs.iban.gb' | t }}</button>
+        <button type="button" class="chip" (click)="iban.set('DE89370400440532013000')">{{ 'payment-inputs.iban.de' | t }}</button>
+        <button type="button" class="chip" (click)="iban.set('DE89370400440532013001')">{{ 'payment-inputs.iban.deTypo' | t }}</button>
       </div>
       </div>
     </web-demo>
 
-    <web-demo title="Only some countries" [code]="ibanCountriesCode">
+    <web-demo [title]="'payment-inputs.iban.countries' | t" [code]="ibanCountriesCode">
       <div class="stack">
       <tng-iban-input [(value)]="ibanEu" label="SEPA account (DE, FR, NL, ES, IT)" [countries]="['DE', 'FR', 'NL', 'ES', 'IT']" />
       </div>
     </web-demo>
 
-    <h2>VAT and tax id input</h2>
-    <web-demo title="EU VAT id with country detection" [code]="vatCode" [ts]="vatTs">
+    <h2>{{ 'payment-inputs.vat.heading' | t }}</h2>
+    <web-demo [title]="'payment-inputs.vat.demo' | t" [code]="vatCode" [ts]="vatTs">
       <div class="stack">
       <tng-vat-input [(value)]="vat" label="VAT id" />
       <div class="chips">
@@ -96,7 +85,7 @@ interface Sample {
       </div>
     </web-demo>
 
-    <web-demo title="Fixed country: India GSTIN and Australian ABN" [code]="gstCode">
+    <web-demo [title]="'payment-inputs.vat.fixed' | t" [code]="gstCode">
       <div class="stack">
       <div class="two">
         <tng-vat-input [(value)]="gstin" country="IN" label="GSTIN (India)" />
@@ -105,19 +94,19 @@ interface Sample {
       </div>
     </web-demo>
 
-    <h2>What is checked</h2>
+    <h2>{{ 'payment-inputs.checked.heading' | t }}</h2>
     <ul>
-      <li><strong>Cards:</strong> number length by brand, the Luhn check digit, expiry as MM/YY that is not in the past (a card is good through the end of its month) and the security code length (4 for American Express, else 3). Brands: Visa, Mastercard, American Express, Discover, JCB, Diners Club, UnionPay, RuPay and Maestro, recognised from the public number ranges.</li>
-      <li><strong>IBAN:</strong> the country's length from the SWIFT registry table (<code>TNG_IBAN_LENGTHS</code>, with the French and British territories), the mod 97 check digits and digits in positions 3 and 4. Bank specific national checks are not done.</li>
-      <li><strong>VAT:</strong> the format of every EU member state, Northern Ireland, the UK, Norway and Switzerland, plus the check digit where the rule is short (Austria, Belgium, Germany, Denmark, Finland, France, Italy, Luxembourg, Poland, Portugal, Sweden, and the India GSTIN and Australia ABN examples). Other countries are checked by format only.</li>
+      <li [tHtml]="'payment-inputs.checked.cards'"></li>
+      <li [tHtml]="'payment-inputs.checked.iban'"></li>
+      <li [tHtml]="'payment-inputs.checked.vat'"></li>
     </ul>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'payment-inputs.accessibility.heading' | t }}</h2>
     <ul>
-      <li>Every field has a visible label (or an accessible name when <code>showLabels</code> is off), and the browser autofill hints <code>cc-number</code>, <code>cc-exp</code> and <code>cc-csc</code> are set.</li>
-      <li>Errors appear under the field in a live region, are linked with <code>aria-describedby</code> and set <code>aria-invalid</code>. A complete number with a bad check digit is reported at once; incomplete input is reported when the field is left.</li>
-      <li>Pasting with spaces or dashes works, the caret stays where you typed, and the brand or the valid check mark is never the only signal: the text says it.</li>
-      <li>All texts are replaceable through the <code>messages</code> input and the label inputs.</li>
+      <li [tHtml]="'payment-inputs.accessibility.labels'"></li>
+      <li [tHtml]="'payment-inputs.accessibility.errors'"></li>
+      <li>{{ 'payment-inputs.accessibility.paste' | t }}</li>
+      <li [tHtml]="'payment-inputs.accessibility.messages'"></li>
     </ul>
   `,
   styles: `

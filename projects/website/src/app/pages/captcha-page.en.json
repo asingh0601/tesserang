@@ -1,0 +1,33 @@
+{
+  "title": "Captcha",
+  "lead": "Protect a form with Cloudflare Turnstile or Google reCAPTCHA v3 through one component. It is built on <a href=\"https://www.npmjs.com/package/@angx/ngx-easy-captcha\" target=\"_blank\" rel=\"noopener noreferrer\"><code>@angx/ngx-easy-captcha</code></a>, which loads the provider script only when needed and removes the widget and script when the component is destroyed.",
+  "requires": {
+    "packages": "@angx/ngx-easy-captcha 3.1 or newer"
+  },
+  "turnstile": {
+    "heading": "Cloudflare Turnstile",
+    "intro": "An interactive widget rendered in place. This demo uses Cloudflare's test site key, which always passes.",
+    "demo": "Turnstile in a form",
+    "token": "Token received ({{count}} characters). Send it to your server and verify it there.",
+    "waiting": "Waiting for the challenge.",
+    "sent": "Submitted with a token. In a real app the server verifies it."
+  },
+  "recaptcha": {
+    "heading": "Google reCAPTCHA v3",
+    "intro": "Invisible: there is no challenge, only a score. The component shows a small notice and Google's own badge appears at the bottom right of the page. <code>action</code> names what the token is for.",
+    "demo": "reCAPTCHA v3",
+    "note": "There is no universal test key for reCAPTCHA v3, so this one is shown as code. Register your domain, including <code>localhost</code>, for a site key."
+  },
+  "verify": {
+    "heading": "Verify on your server",
+    "intro": "A token proves nothing until your back end posts it, with your <strong>secret</strong> key, to the provider's verification endpoint. Never put the secret key in the browser."
+  },
+  "good": {
+    "heading": "Good to know",
+    "cleared": "The token is cleared whenever the provider, key or action changes, and after a provider error.",
+    "shared": "Several captchas on one page share one script tag safely.",
+    "ssr": "Safe with server-side rendering: nothing runs until the page is in the browser.",
+    "csp": "If you set a Content-Security-Policy, allow the provider: <code>https://challenges.cloudflare.com</code> for Turnstile, and <code>https://www.google.com</code> and <code>https://www.gstatic.com</code> for reCAPTCHA.",
+    "keys": "Cloudflare test keys: <code>1x00000000000000000000AA</code> always passes, <code>2x00000000000000000000AB</code> always blocks, <code>3x00000000000000000000FF</code> forces an interactive challenge."
+  }
+}

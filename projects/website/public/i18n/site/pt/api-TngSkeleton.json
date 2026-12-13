@@ -1,0 +1,1 @@
+{"inputs":{"shape":"Formato do espaço reservado: rectangle (padrão) ou circle.","animation":"Animação de carregamento: pulse (padrão) ou none.","width":"Qualquer medida CSS.","height":"Qualquer medida CSS para a altura.","size":"Para um círculo: diâmetro, substitui largura e altura.","borderRadius":"Raio de borda CSS; substitui o padrão do formato."}}

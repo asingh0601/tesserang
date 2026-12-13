@@ -1,0 +1,57 @@
+{
+  "title": "Hotkeys",
+  "lead": "<code>tngHotkey</code> runs code when a keyboard shortcut is pressed; <code>tng-hotkey-cheatsheet</code> lists every shortcut that has a description. One document listener serves all of them. Press <kbd>?</kbd> anywhere on this page to see the list of the shortcuts used in the demos below.",
+  "noneYet": "none yet",
+  "basic": {
+    "heading": "A shortcut on any element",
+    "title": "Save with Ctrl+S or Cmd+S",
+    "result": "Saved {{count}} times. Try <kbd>{{mod}}</kbd>+<kbd>S</kbd>; the browser's own save dialog is suppressed."
+  },
+  "seq": {
+    "title": "Several modifiers and a sequence",
+    "palette": "<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> opens the palette.",
+    "go": "<kbd>g</kbd> then <kbd>h</kbd> goes home, <kbd>g</kbd> then <kbd>i</kbd> opens the inbox. Press the second key within a second.",
+    "last": "Last action: {{value}}",
+    "paletteOpened": "Palette opened",
+    "wentHome": "Went home",
+    "inboxOpened": "Inbox opened"
+  },
+  "scope": {
+    "heading": "Scope and text fields",
+    "intro": "By default a shortcut is global but ignored while the user types in an input, textarea, select or editable element, so a single letter never steals typing. <code>allowInInputs</code> lifts that for one shortcut; <code>scope=\"element\"</code> limits a shortcut to key presses that happen inside the element it is on.",
+    "title": "Element scope and allowInInputs",
+    "panelHint": "Focus this panel and press <kbd>E</kbd>. It does nothing when the focus is elsewhere.",
+    "editing": "Editing: {{value}}",
+    "on": "on",
+    "off": "off",
+    "placeholder": "Type here, then press Ctrl+Enter",
+    "note": "Note",
+    "sent": "Sent: {{value}}",
+    "empty": "(empty)",
+    "nothingYet": "nothing yet"
+  },
+  "sheet": {
+    "heading": "The cheat sheet",
+    "intro": "Place one <code>tng-hotkey-cheatsheet</code> in your app shell. It opens with <kbd>?</kbd> (change it with <code>trigger</code>, or set it to an empty string and open it from a button with <code>[(visible)]</code>), lists the shortcuts that have a <code>description</code>, grouped by <code>group</code>, with the platform's symbols (<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>⌥</kbd> on Apple devices, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Alt</kbd> elsewhere).",
+    "title": "Open it from a button or with the question mark",
+    "show": "Show shortcuts",
+    "orPress": "or press <kbd>?</kbd>"
+  },
+  "syntax": {
+    "heading": "Combo syntax",
+    "mod": "<code>mod</code> is <kbd>⌘</kbd> on Apple devices and <kbd>Ctrl</kbd> elsewhere; <code>ctrl</code>, <code>meta</code>/<code>cmd</code>, <code>alt</code>/<code>option</code> and <code>shift</code> are literal.",
+    "layout": "Keys are matched on what the key types (<code>event.key</code>), so shortcuts follow the user's layout (Dvorak, AZERTY). When the layout does not produce a Latin letter (Cyrillic, or Option on a Mac), the physical key (<code>event.code</code>) is used.",
+    "names": "Names: <code>enter</code>, <code>escape</code>/<code>esc</code>, <code>space</code>, <code>tab</code>, <code>arrowup</code>/<code>up</code>, <code>backspace</code>, <code>delete</code>, <code>f1</code> to <code>f12</code>, <code>plus</code> or <code>ctrl++</code> for the plus key.",
+    "sequence": "A sequence is steps joined by <code>then</code>: <code>g then h</code>. The next key has to come within one second; any other key cancels it.",
+    "shift": "Shift is ignored for punctuation such as <code>?</code>, because some layouts need it and some do not.",
+    "conflicts": "Two shortcuts that can fire on the same key press (or one is the start of a sequence of the other) log one warning in development. Nothing is logged in production.",
+    "service": "For code, inject <code>TngHotkeyService</code>: <code>register(combo, handler, options)</code> returns an unregister function and <code>shortcuts()</code> is a signal of everything registered."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "extra": "Shortcuts are an extra: every action should stay reachable with the mouse and the Tab key. Put a shortcut on the control that performs the action, so a screen reader user finds the same thing.",
+    "single": "Single key shortcuts (<kbd>?</kbd>, <kbd>E</kbd>) are off while a text field has focus, which keeps typing and speech input safe. Consider letting users turn them off (WCAG 2.1.4) by binding <code>disabled</code> to a setting.",
+    "dialog": "The cheat sheet is a dialog: focus is trapped, <kbd>Esc</kbd> or the close button closes it and focus returns to where it was. Each shortcut is a row with its key caps in <code>kbd</code> elements.",
+    "text": "All visible text (<code>header</code>, <code>emptyText</code>, <code>defaultGroup</code>, <code>thenLabel</code>, <code>triggerDescription</code>, <code>closeLabel</code>) is an input so you can translate it."
+  }
+}

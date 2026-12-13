@@ -2,34 +2,35 @@ import { Component, signal } from '@angular/core';
 import { tngJsonParse, TngJsonCopy, TngJsonEdit, TngJsonViewer } from 'tesserang';
 import { TngCodeEditor } from 'tesserang/editors';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './json-viewer-page.en.json';
+
+registerEn('json-viewer', en);
 
 @Component({
-  imports: [TngJsonViewer, TngCodeEditor, DemoBlock],
+  imports: [TngJsonViewer, TngCodeEditor, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>JSON viewer and editor</h1>
-    <p class="lead">
-      A collapsible tree for any JSON value: type-coloured values, search with highlight and jump, copy a value or its path, expand and collapse all, and
-      an optional edit mode. Only the rows in view are drawn, so a document of fifty thousand nodes opens instantly.
-    </p>
+    <h1>{{ 'json-viewer.title' | t }}</h1>
+    <p class="lead">{{ 'json-viewer.lead' | t }}</p>
 
-    <web-demo title="Browse a document" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'json-viewer.browse.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="col">
       <tng-json-viewer [value]="order" [expandDepth]="2" height="22rem" (copied)="lastCopy.set($event)" />
-      <p class="muted">Last copy: {{ lastCopy() ? lastCopy()!.kind + ' = ' + lastCopy()!.text.slice(0, 60) : 'nothing yet' }}</p>
+      <p class="muted">{{ 'json-viewer.browse.lastCopy' | t }} {{ lastCopy() ? lastCopy()!.kind + ' = ' + lastCopy()!.text.slice(0, 60) : ('json-viewer.browse.nothingYet' | t) }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Edit mode with a two-way value" [code]="editCode" [ts]="editTs">
+    <web-demo [title]="'json-viewer.edit.title' | t" [code]="editCode" [ts]="editTs">
       <div class="col">
       <tng-json-viewer [(value)]="config" [editable]="true" [expandDepth]="2" height="20rem" (edited)="lastEdit.set($event)" />
-      <p class="muted">Last edit: {{ lastEdit() ? lastEdit()!.action + ' at ' + lastEdit()!.path.join('.') : 'none yet' }}</p>
-      <tng-code-editor class="out" [value]="pretty(config())" language="json" [readOnly]="true" [highlightLine]="false" height="12rem" ariaLabel="The current value as JSON" />
+      <p class="muted">{{ 'json-viewer.edit.lastEdit' | t }} {{ lastEdit() ? lastEdit()!.action + ' at ' + lastEdit()!.path.join('.') : ('json-viewer.edit.none' | t) }}</p>
+      <tng-code-editor class="out" [value]="pretty(config())" language="json" [readOnly]="true" [highlightLine]="false" height="12rem" [ariaLabel]="'json-viewer.edit.outputLabel' | t" />
       </div>
     </web-demo>
 
-    <web-demo title="From text, failing safely on bad input" [code]="textCode" [ts]="textTs">
+    <web-demo [title]="'json-viewer.text.title' | t" [code]="textCode" [ts]="textTs">
       <div class="col">
-      <textarea class="box" rows="4" [value]="raw()" (input)="raw.set($any($event.target).value)" aria-label="JSON text"></textarea>
+      <textarea class="box" rows="4" [value]="raw()" (input)="raw.set($any($event.target).value)" [attr.aria-label]="'json-viewer.text.label' | t"></textarea>
       @if (parsed().ok) {
         <tng-json-viewer [value]="parsedValue()" [expandDepth]="3" height="14rem" />
       } @else {
@@ -38,14 +39,14 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <web-demo title="A large document (about 55,000 nodes)" [code]="bigCode" [ts]="bigTs">
+    <web-demo [title]="'json-viewer.big.title' | t" [code]="bigCode" [ts]="bigTs">
       <div class="col">
-      <p class="muted">{{ bigCount }} records. Use Expand all, then scroll or search for "item 4999".</p>
+      <p class="muted">{{ 'json-viewer.big.note' | t: { count: bigCount } }}</p>
       <tng-json-viewer [value]="big" [expandDepth]="1" height="22rem" />
       </div>
     </web-demo>
 
-    <web-demo title="Reworded texts and a depth limit" [code]="textsCode">
+    <web-demo [title]="'json-viewer.texts.title' | t" [code]="textsCode">
       <div class="col">
       <tng-json-viewer
         [value]="order"
@@ -57,29 +58,25 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'json-viewer.a11y.heading' | t }}</h2>
     <ul>
-      <li>The tree uses <code>role="tree"</code> and <code>treeitem</code> with <code>aria-level</code>, <code>aria-expanded</code>, <code>aria-posinset</code> and <code>aria-setsize</code>. Only one row is a tab stop (roving tabindex).</li>
-      <li>Up and Down move between rows, Home and End jump to the first and last, Page Up and Page Down move by a screen. Right opens a node or steps into it, Left closes it or steps to its parent. Enter or Space toggles, <kbd>*</kbd> opens all siblings.</li>
-      <li><kbd>c</kbd> copies the value of the row, <kbd>p</kbd> copies its path (for example <code>$.items[0].name</code>). The result is announced in a live region.</li>
-      <li>Edit mode: F2 or Enter edits a scalar (a JSON literal, so strings keep their quotes and the type can change), Enter saves, Escape cancels, Delete removes the row. Invalid input stays in the box with an error message.</li>
-      <li>Search: type in the box, Enter and Shift+Enter move to the next and previous match; parents of a match open by themselves.</li>
-      <li>Rows that are not in the DOM are reached by scrolling or by the keyboard, which scrolls to them. Colours come from <code>--tng-*</code> tokens, with a dark palette that follows the theme.</li>
+      <li [tHtml]="'json-viewer.a11y.roles'"></li>
+      <li [tHtml]="'json-viewer.a11y.navigation'"></li>
+      <li [tHtml]="'json-viewer.a11y.copy'"></li>
+      <li [tHtml]="'json-viewer.a11y.edit'"></li>
+      <li [tHtml]="'json-viewer.a11y.search'"></li>
+      <li [tHtml]="'json-viewer.a11y.virtual'"></li>
     </ul>
 
-    <h2>Safety</h2>
+    <h2>{{ 'json-viewer.safety.heading' | t }}</h2>
     <ul>
-      <li>Values are shown as text, never as HTML. A key such as <code>&lt;img onerror=...&gt;</code> is displayed literally.</li>
-      <li>Edits never mutate the value you passed in: the viewer writes a new object that shares the unchanged parts. Adding the key <code>__proto__</code> is refused.</li>
-      <li>Self-referencing objects do not hang the page: containers deeper than <code>maxDepth</code> cannot be opened, and "Expand all" stops after a fixed node budget.</li>
+      <li [tHtml]="'json-viewer.safety.text'"></li>
+      <li [tHtml]="'json-viewer.safety.immutable'"></li>
+      <li [tHtml]="'json-viewer.safety.cycles'"></li>
     </ul>
 
-    <h2>Helpers</h2>
-    <p>
-      The functions behind the component are exported for your own code:
-      <code>tngJsonParse</code> (never throws), <code>tngJsonPath</code>, <code>tngJsonGet</code>, <code>tngJsonSet</code>, <code>tngJsonAdd</code>,
-      <code>tngJsonRemove</code> and <code>tngJsonSearch</code>.
-    </p>
+    <h2>{{ 'json-viewer.helpers.heading' | t }}</h2>
+    <p [tHtml]="'json-viewer.helpers.intro'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

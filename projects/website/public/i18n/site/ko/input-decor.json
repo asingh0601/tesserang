@@ -1,0 +1,1 @@
+{"title":"플로팅 레이블, 아이콘 필드, 입력 그룹","lead":"텍스트 상자를 꾸미는 래퍼.","floatLabel":{"heading":"플로팅 레이블","intro":"컨트롤에 포커스가 있거나 값이 있으면 레이블이 떠오릅니다. 컨트롤에는 tng-filled 클래스가 필요하며, tngInputText, tngTextarea 및 폼 컴포넌트가 이를 추가합니다.","variants":"변형"},"iconField":{"heading":"아이콘 필드","startEnd":"시작 및 끝 아이콘"},"inputGroup":{"heading":"입력 그룹","addons":"애드온과 버튼"}}

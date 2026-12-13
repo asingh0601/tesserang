@@ -1,15 +1,19 @@
 import { Component, signal } from '@angular/core';
 import { TngButton, TngProgressBar, TngSkeleton } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './skeleton-page.en.json';
+
+registerEn('skeleton', en);
 
 @Component({
-  imports: [TngSkeleton, TngProgressBar, TngButton, DemoBlock],
+  imports: [TngSkeleton, TngProgressBar, TngButton, DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>Skeleton and progress bar</h1>
-    <p class="lead">Placeholders and progress indicators for loading states.</p>
+    <h1>{{ 'skeleton.title' | t }}</h1>
+    <p class="lead">{{ 'skeleton.lead' | t }}</p>
 
-    <h2>Skeleton</h2>
-    <web-demo title="Card placeholder" [code]="skeletonCode">
+    <h2>{{ 'skeleton.skeleton.heading' | t }}</h2>
+    <web-demo [title]="'skeleton.skeleton.card' | t" [code]="skeletonCode">
       <div class="card">
         <tng-skeleton shape="circle" size="3rem" />
         <div class="lines">
@@ -20,18 +24,18 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>Progress bar</h2>
-    <web-demo title="Determinate" [code]="barCode">
+    <h2>{{ 'skeleton.progress.heading' | t }}</h2>
+    <web-demo [title]="'skeleton.progress.determinate' | t" [code]="barCode">
       <div class="stack">
         <tng-progress-bar [value]="pct()" [showValue]="true" height="1.25rem" />
         <tng-progress-bar [value]="80" severity="success" />
         <tng-progress-bar [value]="45" severity="warning" />
         <tng-progress-bar [value]="20" severity="danger" />
-        <button tng-button variant="outline" size="sm" (click)="bump()">Add 15%</button>
+        <button tng-button variant="outline" size="sm" (click)="bump()">{{ 'skeleton.progress.add' | t }}</button>
       </div>
     </web-demo>
 
-    <web-demo title="Indeterminate" [code]="indetCode">
+    <web-demo [title]="'skeleton.progress.indeterminate' | t" [code]="indetCode">
       <div class="stack"><tng-progress-bar [indeterminate]="true" /></div>
     </web-demo>
 

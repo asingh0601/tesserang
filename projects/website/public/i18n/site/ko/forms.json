@@ -1,0 +1,1 @@
+{"title":"폼 통합","lead":"모든 값 컨트롤은 템플릿 기반 폼, 리액티브 폼, Angular의 Signal Forms와 함께 동작합니다. 내부적으로 값은 시그널이므로 컨트롤은 수동 변경 감지 없이 <code>OnPush</code>에서도 갱신됩니다.","signalForms":"Signal Forms","reactiveForms":"리액티브 폼","agree":"동의합니다","alerts":"알림","volume":"볼륨","size":"크기"}

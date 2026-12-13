@@ -1,58 +1,53 @@
 import { Component, inject, signal } from '@angular/core';
 import { TngAnnounce, TngButton, TngLiveAnnouncer } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteI18n, SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './live-announcer-page.en.json';
+
+registerEn('live-announcer', en);
 
 @Component({
-  imports: [TngButton, TngAnnounce, DemoBlock],
+  imports: [TngButton, TngAnnounce, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Live announcer</h1>
-    <p class="lead">
-      Tell screen reader users what changed without moving focus. <code>TngLiveAnnouncer</code> keeps one visually hidden live region
-      (created the first time it is needed), queues messages so none is lost, repeats the same text when asked to, and clears itself.
-    </p>
+    <h1>{{ 'live-announcer.title' | t }}</h1>
+    <p class="lead" [tHtml]="'live-announcer.lead'"></p>
 
-    <web-demo title="Polite and assertive messages with a visible log" [code]="basicCode" [ts]="basicTs">
+    <web-demo [title]="'live-announcer.basic.title' | t" [code]="basicCode" [ts]="basicTs">
       <div class="row">
-        <button tng-button (click)="save()">Save draft (polite)</button>
-        <button tng-button variant="danger" (click)="lost()">Connection lost (assertive)</button>
-        <button tng-button variant="outline" (click)="save()">Same message again</button>
-        <button tng-button variant="outline" (click)="burst()">Queue three</button>
+        <button tng-button (click)="save()">{{ 'live-announcer.basic.save' | t }}</button>
+        <button tng-button variant="danger" (click)="lost()">{{ 'live-announcer.basic.lost' | t }}</button>
+        <button tng-button variant="outline" (click)="save()">{{ 'live-announcer.basic.same' | t }}</button>
+        <button tng-button variant="outline" (click)="burst()">{{ 'live-announcer.basic.queue' | t }}</button>
       </div>
-      <ol class="log" aria-label="What was announced">
+      <ol class="log" [attr.aria-label]="'live-announcer.basic.logLabel' | t">
         @for (h of announcer.history(); track h.id) {
           <li [class.assertive]="h.politeness === 'assertive'">
             <span class="tag">{{ h.politeness }}</span> {{ h.message }}
           </li>
         } @empty {
-          <li class="empty">Nothing announced yet. Screen readers speak these; the list shows them to everyone.</li>
+          <li class="empty">{{ 'live-announcer.basic.empty' | t }}</li>
         }
       </ol>
-      <button tng-button variant="outline" size="sm" (click)="announcer.clearHistory()">Clear the log</button>
+      <button tng-button variant="outline" size="sm" (click)="announcer.clearHistory()">{{ 'live-announcer.basic.clear' | t }}</button>
     </web-demo>
 
-    <web-demo title="The tngAnnounce directive" [code]="directiveCode" [ts]="directiveTs">
+    <web-demo [title]="'live-announcer.directive.title' | t" [code]="directiveCode" [ts]="directiveTs">
       <div class="row">
-        <button tng-button (click)="add()">Add to cart</button>
-        <button tng-button variant="outline" (click)="reset()">Empty the cart</button>
-        <span [tngAnnounce]="status()" class="status">{{ status() || 'Cart is empty' }}</span>
+        <button tng-button (click)="add()">{{ 'live-announcer.directive.add' | t }}</button>
+        <button tng-button variant="outline" (click)="reset()">{{ 'live-announcer.directive.empty' | t }}</button>
+        <span [tngAnnounce]="status()" class="status">{{ status() || ('live-announcer.directive.cartEmpty' | t) }}</span>
       </div>
-      <p class="muted">The text changes, so it is announced; clearing it to nothing announces nothing. The log above shows each one.</p>
+      <p class="muted">{{ 'live-announcer.directive.note' | t }}</p>
     </web-demo>
 
-    <h2>How it behaves</h2>
+    <h2>{{ 'live-announcer.behaviour.heading' | t }}</h2>
     <ul>
-      <li>
-        A <code>role="status"</code> (polite) and a <code>role="alert"</code> (assertive) region are added to <code>body</code> on first use. They are
-        clipped to one pixel instead of hidden with <code>display:none</code>, so assistive technology still reads them.
-      </li>
-      <li>
-        A message stays alone in its region for 150 ms before the next queued one replaces it, so a burst is heard in order. Pass
-        <code>replace: true</code> to drop what is still waiting (the sortable list does this for rapid keyboard moves).
-      </li>
-      <li>Announcing the same text twice in a row toggles a trailing non-breaking space, so the second one is spoken too.</li>
-      <li>The region is emptied four seconds after the last message. The delays, the history size and the queue size come from <code>TNG_LIVE_ANNOUNCER_CONFIG</code>.</li>
-      <li>On the server nothing touches the document; messages are only recorded in <code>history</code>.</li>
-      <li>Use <code>assertive</code> for errors and lost connections only; it interrupts what the user is hearing.</li>
+      <li [tHtml]="'live-announcer.behaviour.regions'"></li>
+      <li [tHtml]="'live-announcer.behaviour.queue'"></li>
+      <li>{{ 'live-announcer.behaviour.repeat' | t }}</li>
+      <li [tHtml]="'live-announcer.behaviour.clear'"></li>
+      <li [tHtml]="'live-announcer.behaviour.server'"></li>
+      <li [tHtml]="'live-announcer.behaviour.assertive'"></li>
     </ul>
   `,
   styles: `
@@ -72,25 +67,26 @@ import { DemoBlock } from '../shared/demo-block';
 export class LiveAnnouncerPage {
   protected readonly announcer = inject(TngLiveAnnouncer);
   protected readonly status = signal('');
+  private readonly site = inject(SiteI18n);
   private count = 0;
 
   protected save(): void {
-    this.announcer.polite('Draft saved');
+    this.announcer.polite(this.site.t('live-announcer.messages.draftSaved'));
   }
 
   protected lost(): void {
-    this.announcer.assertive('Connection lost. Changes are kept on this device.');
+    this.announcer.assertive(this.site.t('live-announcer.messages.connectionLost'));
   }
 
   protected burst(): void {
-    this.announcer.polite('Uploading file 1 of 3');
-    this.announcer.polite('Uploading file 2 of 3');
-    this.announcer.polite('Upload complete');
+    this.announcer.polite(this.site.t('live-announcer.messages.upload1'));
+    this.announcer.polite(this.site.t('live-announcer.messages.upload2'));
+    this.announcer.polite(this.site.t('live-announcer.messages.uploadDone'));
   }
 
   protected add(): void {
     this.count++;
-    this.status.set(this.count === 1 ? '1 item in your cart' : `${this.count} items in your cart`);
+    this.status.set(this.count === 1 ? this.site.t('live-announcer.directive.one') : this.site.t('live-announcer.directive.many', { count: this.count }));
   }
 
   protected reset(): void {

@@ -1,0 +1,1 @@
+{"inputs":{"placement":"弹出框相对于其锚点的展开位置（默认 bottom-start）。","width":"弹出框的宽度，使用 CSS 长度值；未设置时按内容自适应。","ariaLabel":"弹出框的无障碍名称。","dismissable":"在外部点击时关闭。默认为 true。","offset":"锚点与面板之间的间距，单位为 px。"},"outputs":{"shown":"弹出框打开时触发。","hidden":"弹出框关闭时触发。"}}

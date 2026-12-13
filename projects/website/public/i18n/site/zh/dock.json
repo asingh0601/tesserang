@@ -1,0 +1,1 @@
+{"title":"Dock 与快速拨号","lead":"Dock 会放大指针附近的图标；快速拨号菜单则从一个圆形按钮中展开若干操作。两者都接受 <code>TngMenuItem</code> 风格的项（label、icon、disabled、command、url）。","dock":{"heading":"Dock 栏","demo":"Dock 栏","left":"Dock 位于左侧","last":"最近：{{value}}","none":"无"},"dial":{"heading":"快速拨号","demo":"方向与类型","linearUp":"线性，向上","linearRight":"线性，向右","semiCircle":"半圆","quarterCircle":"四分之一圆","circle":"圆形"}}

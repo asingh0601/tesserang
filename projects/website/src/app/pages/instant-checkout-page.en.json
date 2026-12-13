@@ -1,0 +1,115 @@
+{
+  "title": "Instant checkout",
+  "lead": "Pay buttons for Razorpay, PayPal, Stripe, Google Pay, Apple Pay and UPI behind one component. Your server creates the order, the gateway's own window or button takes the payment, and the component reports <code>paid</code>, <code>failed</code> or <code>cancelled</code>. The library never sees a card number or a secret and has no dependencies. Other gateways plug in as adapters.",
+  "security": {
+    "label": "Security",
+    "heading": "Read this before you ship",
+    "paidEvent": "<strong>The <code>paid</code> event is NOT proof of payment.</strong> It only says the gateway's browser code reported success, and anyone can fake that in the console. Verify the signature, the capture or the webhook on your server before you fulfil the order.",
+    "amount": "<strong>The amount you show is display only.</strong> Your server decides the amount when it creates the order; never trust the amount the browser sends.",
+    "secret": "<strong>Never put a secret key in the browser</strong> (not in <code>config</code>, not in the bundle). Only public keys and client ids belong there.",
+    "scripts": "Scripts load only from an allowlist of official https origins, once, with a timeout. There is no way to load a script from a URL a user supplied.",
+    "logging": "The library does not log payloads, because they can hold personal data or wallet tokens. Please do not either.",
+    "mock": "These demos run against a <strong>mock gateway</strong>. Real gateways need your own keys and a Content Security Policy that allows them (see below), so the real flows were not exercised on this page."
+  },
+  "flow": {
+    "title": "The full flow against a mock gateway",
+    "outcomeGroup": "Outcome the mock gateway will produce",
+    "nextEnds": "Next payment ends in:",
+    "outcomes": {
+      "success": "Success",
+      "decline": "Decline",
+      "cancel": "Cancel",
+      "error": "Network error",
+      "slow": "Slow (6 s)"
+    },
+    "eventLog": "Event log",
+    "clickHint": "Click a button. Try a second click while it works: nothing happens and the order is created once.",
+    "orders": "Orders created by the fake server: {{count}}. Press a button twice quickly and this still goes up by one."
+  },
+  "live": {
+    "heading": "Try the real gateway with your own test keys",
+    "intro": "This demo opens the actual Razorpay or PayPal checkout page, in test mode only. Nothing is stored or sent anywhere except to the gateway's own script. You need your own <b>Razorpay test key id</b> (starts with <code>rzp_test_</code>) or your own <b>PayPal sandbox client id</b>. Live keys are refused. Use the gateway's test cards or the sandbox buyer account; never a real card.",
+    "title": "Real Razorpay test or PayPal sandbox checkout",
+    "gateway": "Gateway",
+    "gateways": {
+      "razorpay": "Razorpay (test)",
+      "paypal": "PayPal (sandbox)"
+    },
+    "razorpayField": "Razorpay test key id",
+    "paypalField": "PayPal sandbox client id",
+    "paypalPlaceholder": "Client id of a sandbox app",
+    "sandboxOk": "This is a <b>sandbox</b> client id (from developer.paypal.com, Sandbox tab), not a live one.",
+    "enter": "Enter a key above to load the gateway.",
+    "note": "Razorpay opens in test mode without a server order, using the amount shown. PayPal creates the sandbox order in the page. Both shortcuts exist only for demos: in a shop your server creates the order and verifies the payment, and the page never decides the amount.",
+    "eventLog": "Live event log",
+    "events": "Events from the checkout appear here.",
+    "errors": {
+      "liveKey": "That is a live key. This demo accepts test keys only (rzp_test_...).",
+      "razorpayFormat": "A Razorpay test key id looks like rzp_test_ followed by letters and digits.",
+      "paypalFormat": "A PayPal client id is a long string of letters, digits, dashes and underscores."
+    }
+  },
+  "invoice": {
+    "title": "A line-item summary feeding the checkout",
+    "due": "Amount due (display only): <strong>{{value}}</strong>",
+    "paid": "Reported paid through {{gateway}}. Waiting for the server to verify it."
+  },
+  "upi": {
+    "title": "UPI for India: link, QR code and phone button",
+    "note": "This one is the real UPI adapter (it only builds a link and a QR code, it contacts nobody). The \"I have paid\" button asks a fake server to confirm.",
+    "confirmed": "Server confirmed: {{value}}",
+    "cancelled": "Cancelled",
+    "failed": "Failed: {{value}}"
+  },
+  "styles": {
+    "title": "Layouts, button style and states",
+    "stacked": "Stacked (default)",
+    "inline": "Inline",
+    "disabled": "Disabled and translated texts",
+    "unregistered": "A listed gateway nobody registered",
+    "note": "The buttons are neutral and labelled with text on purpose. They do not use any gateway's artwork. In production follow each gateway's branding guidelines or use the gateway's own rendered button: the PayPal and Google Pay adapters already do that, they draw the official button into the page for you."
+  },
+  "wiring": {
+    "heading": "Real gateway wiring",
+    "note": "Code only: this site's security headers do not allow third-party gateway scripts, and a real flow needs your keys."
+  },
+  "server": {
+    "heading": "Server-side verification (examples)",
+    "intro": "Pseudo-code for Node and Express, to show what must happen on your server. Replace the helper calls with your own, keep keys in environment variables, and treat every browser value as untrusted.",
+    "create": "Create the order (all gateways): decide the amount here",
+    "razorpay": "Razorpay: verify the signature",
+    "paypal": "PayPal: capture or check the order on the server",
+    "stripe": "Stripe: trust the webhook, not the redirect",
+    "wallet": "Google Pay and Apple Pay: charge the token on the server",
+    "upi": "UPI: confirm from the bank callback or status API"
+  },
+  "csp": {
+    "heading": "Content Security Policy entries",
+    "intro": "Add only the gateways you use. A strict policy blocks their scripts, frames and connections otherwise, and the component then shows a \"could not be loaded\" note with a retry link.",
+    "razorpay": "<strong>Razorpay:</strong> <code>script-src https://checkout.razorpay.com</code>, <code>frame-src https://api.razorpay.com https://checkout.razorpay.com</code>, <code>connect-src https://api.razorpay.com https://lumberjack.razorpay.com</code>.",
+    "paypal": "<strong>PayPal:</strong> <code>script-src https://www.paypal.com https://*.paypalobjects.com</code>, <code>frame-src https://www.paypal.com</code>, <code>connect-src https://www.paypal.com https://*.paypal.com</code>, <code>img-src https://*.paypalobjects.com</code>.",
+    "stripe": "<strong>Stripe (Checkout redirect):</strong> no script runs on your page, so no <code>script-src</code> entry. It is a full-page redirect to <code>https://checkout.stripe.com</code>; if you set <code>navigate-to</code>, allow that host, and keep the success and cancel URLs on your own origin.",
+    "google": "<strong>Google Pay:</strong> <code>script-src https://pay.google.com</code>, <code>frame-src https://pay.google.com</code>, <code>connect-src https://pay.google.com https://google.com/pay</code>, <code>img-src https://www.gstatic.com</code>.",
+    "apple": "<strong>Apple Pay:</strong> no script is loaded by the adapter; merchant validation happens on your server. Serve the domain verification file Apple asks for under <code>/.well-known/</code>.",
+    "upi": "<strong>UPI:</strong> nothing external. The QR code is drawn locally and the intent link opens the customer's UPI app."
+  },
+  "adapter": {
+    "heading": "Write your own adapter",
+    "intro": "An adapter is an object with an id, a label and either <code>open</code> (the component draws the button) or <code>render</code> (the gateway draws its own). Register it once at start-up, and allow the gateway's script origin if it needs a script."
+  },
+  "states": {
+    "heading": "States, errors and timeouts",
+    "flow": "<code>idle</code>, then <code>creating-order</code> (your <code>createOrder</code> runs), <code>awaiting-user</code> (the gateway window is open), <code>processing</code>, then <code>paid</code>, <code>failed</code> or <code>cancelled</code>. <code>stateChange</code> reports each step.",
+    "second": "A second click while busy does nothing and the same order is never created twice. <code>createOrder</code> receives an <code>idempotencyKey</code> that stays the same for one amount, currency and gateway until the payment is reported paid; pass it on to your gateway or save it with the order so a repeat cannot create a second one.",
+    "reject": "If <code>createOrder</code> rejects, the payment fails with <code>order-failed</code>; if it takes longer than <code>orderTimeout</code> it fails with <code>order-timeout</code>. The server's own error text is never shown to the customer.",
+    "blocked": "Blocked, timed-out or missing scripts show a plain note with a \"Retry loading\" link, and a method the device cannot use (Apple Pay on Chrome, say) is hidden.",
+    "destroyed": "Callbacks that arrive after the component is destroyed are ignored."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "group": "The group has an accessible name and <code>aria-busy</code> while a payment runs. A polite live region announces every step and the failure reason.",
+    "buttons": "Buttons are real buttons: Tab to reach them, Enter or Space to press. While busy they stay focusable and say <code>aria-disabled</code> instead of vanishing. Focus returns to the pressed button when the flow ends.",
+    "upi": "The UPI panel moves focus to \"I have paid\", and its QR code has a text name. Gateway-drawn buttons (PayPal, Google Pay) follow those gateways' own accessibility.",
+    "targets": "Targets are at least 44 px high, and the layout works at 390 px width. Colours come from the <code>--tng-*</code> tokens, so dark mode follows the theme."
+  }
+}

@@ -1,36 +1,37 @@
 import { Component } from '@angular/core';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, registerEn } from '../shared/site-i18n';
+import en from './shell-page.en.json';
+
+registerEn('shell', en);
 
 @Component({
-  imports: [DemoBlock],
+  imports: [DemoBlock, SiteTranslatePipe],
   template: `
-    <h1>App shell</h1>
-    <p class="lead">
-      The frame of an app: header, sidebar, body and footer, plus the tools people expect in the header. This
-      whole site is built with it.
-    </p>
+    <h1>{{ 'shell.title' | t }}</h1>
+    <p class="lead">{{ 'shell.lead' | t }}</p>
 
-    <web-demo title="Putting it together" [code]="shell">
-      <p class="muted">Look at this page: header on top, sidebar on the left (a drawer on phones), footer below.</p>
+    <web-demo [title]="'shell.demos.together' | t" [code]="shell">
+      <p class="muted">{{ 'shell.demos.togetherNote' | t }}</p>
     </web-demo>
 
-    <web-demo title="Navigation data" [code]="nav">
-      <p class="muted">Entries grouped by category. Hide what a person may not open with the <code>visible</code> function; empty groups and headings disappear on their own.</p>
+    <web-demo [title]="'shell.demos.nav' | t" [code]="nav">
+      <p class="muted">{{ 'shell.demos.navBefore' | t }} <code>visible</code> {{ 'shell.demos.navAfter' | t }}</p>
     </web-demo>
 
-    <h2>Header tools</h2>
+    <h2>{{ 'shell.tools.heading' | t }}</h2>
     <table>
-      <thead><tr><th>Component</th><th>Purpose</th><th>Main API</th></tr></thead>
+      <thead><tr><th>{{ 'shell.tools.component' | t }}</th><th>{{ 'shell.tools.purpose' | t }}</th><th>{{ 'shell.tools.api' | t }}</th></tr></thead>
       <tbody>
-        <tr><td>tng-search</td><td>Search box with keyboard results</td><td>items, filter, (selected), query</td></tr>
-        <tr><td>tng-notification-bell</td><td>Unread badge and list</td><td>items, count, (itemClicked), (markAllRead)</td></tr>
-        <tr><td>tng-color-mode-switch</td><td>Light, dark or system</td><td>variant: segmented | button</td></tr>
-        <tr><td>tng-theme-changer</td><td>Brand colour palette</td><td>themes, TngTheme.setBrand()</td></tr>
-        <tr><td>tng-text-zoom</td><td>Page text size</td><td>min, max, step</td></tr>
-        <tr><td>tng-language-switcher</td><td>Language list, stored choice</td><td>languages, [(value)], (changed)</td></tr>
+        <tr><td>tng-search</td><td>{{ 'shell.tools.search' | t }}</td><td>items, filter, (selected), query</td></tr>
+        <tr><td>tng-notification-bell</td><td>{{ 'shell.tools.bell' | t }}</td><td>items, count, (itemClicked), (markAllRead)</td></tr>
+        <tr><td>tng-color-mode-switch</td><td>{{ 'shell.tools.colorMode' | t }}</td><td>variant: segmented | button</td></tr>
+        <tr><td>tng-theme-changer</td><td>{{ 'shell.tools.theme' | t }}</td><td>themes, TngTheme.setBrand()</td></tr>
+        <tr><td>tng-text-zoom</td><td>{{ 'shell.tools.zoom' | t }}</td><td>min, max, step</td></tr>
+        <tr><td>tng-language-switcher</td><td>{{ 'shell.tools.language' | t }}</td><td>languages, [(value)], (changed)</td></tr>
       </tbody>
     </table>
-    <p class="muted">Every label has an input with an English default, so you can pass translated text.</p>
+    <p class="muted">{{ 'shell.tools.note' | t }}</p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

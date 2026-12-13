@@ -1,0 +1,1 @@
+{"inputs":{"threshold":"Distância de rolagem em px antes de o botão aparecer.","behavior":"Animação de rolagem usada ao voltar ao topo: smooth (padrão) ou auto.","position":"Lado da tela onde fica o botão: start ou end (padrão).","ariaLabel":"Rótulo acessível do botão."}}

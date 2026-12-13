@@ -1,0 +1,1 @@
+{"inputs":{"text":"O texto da dica. Um texto vazio não mostra nada.","position":"Lado do gatilho em que o tooltip é posicionado: top (padrão), bottom, left ou right.","showDelay":"Milissegundos antes de exibir. O padrão é 250.","hideDelay":"Milissegundos de espera antes de ocultar. O padrão é 0.","disabled":"Desabilita o tooltip para que nunca seja exibido."}}

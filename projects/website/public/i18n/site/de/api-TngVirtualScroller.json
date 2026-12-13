@@ -1,0 +1,1 @@
+{"inputs":{"items":"Die vollständige Liste der Einträge; nur die sichtbaren Zeilen werden gerendert.","itemSize":"Höhe jeder Zeile in Pixeln.","height":"CSS-Höhe des Scrollbereichs.","buffer":"Zusätzliche Zeilen, die über und unter den sichtbaren gerendert werden.","ariaLabel":"Zugänglicher Name der scrollbaren Liste."}}

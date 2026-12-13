@@ -1,0 +1,20 @@
+{
+  "title": "Dock and speed dial",
+  "lead": "A dock magnifies icons near the pointer; a speed dial fans a few actions out of one round button. Both take <code>TngMenuItem</code>-style items (label, icon, disabled, command, url).",
+  "dock": {
+    "heading": "Dock",
+    "demo": "Dock",
+    "left": "Dock on the left",
+    "last": "Last: {{value}}",
+    "none": "none"
+  },
+  "dial": {
+    "heading": "Speed dial",
+    "demo": "Directions and types",
+    "linearUp": "Linear, up",
+    "linearRight": "Linear, right",
+    "semiCircle": "Semi circle",
+    "quarterCircle": "Quarter circle",
+    "circle": "Circle"
+  }
+}

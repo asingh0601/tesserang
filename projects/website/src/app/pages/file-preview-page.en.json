@@ -1,0 +1,68 @@
+{
+  "title": "File preview",
+  "lead": "Shows a file from an address, a <code>Blob</code> or a <code>File</code>: pictures, PDFs in the browser's own viewer, text and code, JSON (pretty-printed), CSV as a table, audio and video, and a download card for everything else. The type comes from the MIME type, then from the file extension. Content is only ever shown as text, never run or inserted as HTML.",
+  "demos": {
+    "samples": {
+      "title": "One component, many kinds of file",
+      "group": "Sample files"
+    },
+    "pick": {
+      "title": "Preview a file from the user's computer",
+      "input": "Choose a file to preview"
+    },
+    "url": {
+      "title": "From an address, including a missing file and an unsafe address",
+      "group": "Addresses",
+      "picture": "Picture at a blob: address",
+      "missing": "A file that is missing (404)",
+      "unsafe": "A javascript: address"
+    },
+    "limits": {
+      "title": "Size limits: maxSize and maxTextSize",
+      "group": "Limits",
+      "long": "A long text, first 600 bytes",
+      "big": "A file over the 2 KB limit"
+    },
+    "texts": {
+      "title": "Translated texts and no header"
+    }
+  },
+  "samples": {
+    "text": "Text",
+    "code": "Code",
+    "json": "JSON",
+    "csv": "CSV",
+    "pdf": "PDF",
+    "image": "Picture",
+    "audio": "Audio",
+    "video": "Video (records 3 s)",
+    "hostile": "Hostile text",
+    "empty": "0-byte file",
+    "zip": "Unknown type",
+    "binary": "Binary named .txt"
+  },
+  "status": {
+    "recording": "Recording a 3 second clip in your browser...",
+    "noRecorder": "This browser cannot record a demo clip.",
+    "loaded": "loaded: {{kind}}, {{name}}",
+    "loadedSize": "loaded: {{kind}}, {{name}}, {{size}} bytes",
+    "loadedNoName": "loaded: {{kind}}, no name",
+    "loadedNoNameSize": "loaded: {{kind}}, no name, {{size}} bytes",
+    "failed": "failed: {{reason}}"
+  },
+  "behaviour": {
+    "title": "Behaviour worth knowing",
+    "detection": "Type detection: the MIME type first (a <code>File</code> from a picker has one), then the extension. A MIME type of <code>application/octet-stream</code> or an empty one falls back to the extension. For an address the extension decides; the response's Content-Type is used only when the address has no known extension. Use <code>type</code> or <code>name</code> to override.",
+    "text": "Text, code, JSON and CSV are read as UTF-8 up to <code>maxTextSize</code> bytes and shown as text in a <code>pre</code>; HTML, SVG and script files are shown as source, never rendered. A file with NUL bytes is treated as binary and not shown as text. Bad bytes become the replacement character.",
+    "json": "JSON is re-printed with two-space indentation (very large numbers lose precision, as in any <code>JSON.parse</code>); invalid or cut JSON is shown as plain text with a note.",
+    "pdf": "PDFs open in an <code>object</code> element with a download link inside it as the fallback. There is no PDF engine in the library, so a browser or phone without a built-in viewer shows the link.",
+    "revoked": "Object addresses made for a <code>Blob</code> are revoked when the source changes or the component is destroyed. Only <code>http</code>, <code>https</code>, <code>blob</code> and relative addresses are accepted, plus <code>data:</code> for pictures, audio, video and text.",
+    "cors": "Reading an address as text uses <code>fetch</code>, so it needs the server's CORS headers if it is on another origin; pictures, audio, video and PDFs are handed to the browser without fetch. The <code>loaded</code> and <code>failed</code> outputs report the result with a reason (<code>too-large</code>, <code>empty</code>, <code>binary</code>, <code>unsupported</code>, <code>invalid-url</code>, <code>network</code>, <code>media</code>)."
+  },
+  "a11y": {
+    "title": "Accessibility and keyboard",
+    "region": "The component is a <code>region</code> named after the file. The scrolling text and table areas are focusable regions, so the arrow keys, Page Up and Page Down scroll them from the keyboard.",
+    "table": "CSV uses a real <code>table</code> with column headers. Loading is announced with <code>role=\"status\"</code>, errors with <code>role=\"alert\"</code>; audio and video use the browser's own controls.",
+    "labels": "Every text is replaceable through <code>labels</code>. Colours come from the <code>--tng-*</code> tokens, so dark mode follows the theme."
+  }
+}

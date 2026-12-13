@@ -1,6 +1,10 @@
 import { Component, computed, signal } from '@angular/core';
 import { TngAiMessage, TngChatComposer, TngChatMessage, TngChatSend, TngChatThread, TngCitation, TngCitations, TngPromptSuggestion, TngPromptSuggestions, TngTypingIndicator } from 'tesserang/chat';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './chat-page.en.json';
+
+registerEn('chat', en);
 
 const FENCE = '`'.repeat(3);
 
@@ -42,15 +46,12 @@ async function* fakeStream(text: string, signal: AbortSignal, delay = 28): Async
 }
 
 @Component({
-  imports: [TngChatThread, TngChatComposer, TngAiMessage, TngTypingIndicator, TngPromptSuggestions, TngCitations, DemoBlock],
+  imports: [TngChatThread, TngChatComposer, TngAiMessage, TngTypingIndicator, TngPromptSuggestions, TngCitations, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Chat and AI messages</h1>
-    <p class="lead">
-      Six parts that build an assistant chat: a message thread, a prompt composer with attachments, a streaming Markdown message, a typing indicator, suggested
-      prompts and source citations. They are independent, so use the whole set or only the part you need.
-    </p>
+    <h1>{{ 'chat.title' | t }}</h1>
+    <p class="lead">{{ 'chat.lead' | t }}</p>
 
-    <web-demo title="A full conversation with a streaming assistant" [code]="chatCode" [ts]="chatTs">
+    <web-demo [title]="'chat.full.title' | t" [code]="chatCode" [ts]="chatTs">
       <div class="chat">
         <tng-chat-thread class="chat__thread" [messages]="messages()" [busy]="busy() && !streamingNow()" (retry)="retry($event)" (regenerate)="regenerate()" />
         @if (!hasUserMessage()) {
@@ -66,10 +67,10 @@ async function* fakeStream(text: string, signal: AbortSignal, delay = 28): Async
           (stop)="stopAnswer()"
         />
       </div>
-      <p class="muted">Ask anything: the assistant is a script that streams one canned answer. Use Stop while it writes, or Regenerate afterwards.</p>
+      <p class="muted">{{ 'chat.full.note' | t }}</p>
     </web-demo>
 
-    <web-demo title="Composer: attachments, limits and states" [code]="composerCode" [ts]="composerTs">
+    <web-demo [title]="'chat.composer.title' | t" [code]="composerCode" [ts]="composerTs">
       <div class="narrow">
         <tng-chat-composer
           [(value)]="note"
@@ -82,57 +83,57 @@ async function* fakeStream(text: string, signal: AbortSignal, delay = 28): Async
           sendOn="mod-enter"
           (send)="sent.set($event.text + ' + ' + $event.files.length + ' file(s)')"
         />
-        <p class="muted">Last send: {{ sent() }}. This one sends with Ctrl+Enter (Enter adds a line).</p>
+        <p class="muted">{{ 'chat.composer.lastSend' | t: { value: sent() || ('chat.composer.nothingYet' | t) } }}</p>
         <tng-chat-composer value="Read only text" [readonly]="true" />
         <tng-chat-composer [disabled]="true" placeholder="Disabled" />
         <tng-chat-composer [busy]="true" value="Working" />
       </div>
     </web-demo>
 
-    <web-demo title="AI message: streaming, thinking, code and sources" [code]="aiCode" [ts]="aiTs">
+    <web-demo [title]="'chat.ai.title' | t" [code]="aiCode" [ts]="aiTs">
       <div class="narrow">
-        <p><button type="button" class="btn" (click)="restart()">{{ running() ? 'Restart the stream' : 'Stream the answer again' }}</button></p>
+        <p><button type="button" class="btn" (click)="restart()">{{ (running() ? 'chat.ai.restart' : 'chat.ai.again') | t }}</button></p>
         <tng-ai-message [content]="stream()" thinking="The user asks how to avoid a request per keystroke. Debounce plus switchMap is the standard answer." [citations]="sources" />
       </div>
     </web-demo>
 
-    <web-demo title="Typing indicator" [code]="typingCode">
+    <web-demo [title]="'chat.typing.title' | t" [code]="typingCode">
       <p class="row"><tng-typing-indicator /> <tng-typing-indicator label="Maya is writing" [showLabel]="true" /></p>
     </web-demo>
 
-    <web-demo title="Prompt suggestions" [code]="suggestCode" [ts]="suggestTs">
+    <web-demo [title]="'chat.suggest.title' | t" [code]="suggestCode" [ts]="suggestTs">
       <div class="narrow">
         <tng-prompt-suggestions [items]="prompts" (pick)="picked.set($event.prompt)" />
         <tng-prompt-suggestions [items]="cards" layout="cards" ariaLabel="Starter prompts" (pick)="picked.set($event.prompt)" />
-        <p class="muted">Picked: {{ picked() || 'nothing yet' }}</p>
+        <p class="muted">{{ 'chat.suggest.picked' | t: { value: picked() || ('chat.suggest.nothingYet' | t) } }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Citations: chips and list" [code]="citeCode">
+    <web-demo [title]="'chat.cite.title' | t" [code]="citeCode">
       <div class="narrow">
         <tng-citations [items]="sources" (pick)="cited.set($event.number)" />
         <tng-citations [items]="sources" variant="list" label="References" />
-        <p class="muted">Last source activated: {{ cited() || 'none' }}. Hover or focus a chip to read its snippet; Escape closes it.</p>
+        <p class="muted">{{ 'chat.cite.lastActivated' | t: { value: cited() || ('chat.cite.none' | t) } }}</p>
       </div>
     </web-demo>
 
-    <web-demo title="Roles, error state and 5,000 messages" [code]="threadCode" [ts]="threadTs">
+    <web-demo [title]="'chat.thread.title' | t" [code]="threadCode" [ts]="threadTs">
       <div class="row">
-        <button type="button" class="btn" (click)="fill(5000)">Load 5,000 messages</button>
-        <button type="button" class="btn" (click)="fill(0)">Reset</button>
+        <button type="button" class="btn" (click)="fill(5000)">{{ 'chat.thread.load' | t }}</button>
+        <button type="button" class="btn" (click)="fill(0)">{{ 'chat.thread.reset' | t }}</button>
       </div>
       <tng-chat-thread class="big" [messages]="threadMessages()" (retry)="fixError($event)" />
-      <p class="muted">{{ threadMessages().length }} messages in the model; only the newest 100 are in the page, older ones load when you scroll up.</p>
+      <p class="muted">{{ 'chat.thread.count' | t: { count: threadMessages().length } }}</p>
     </web-demo>
 
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'chat.a11y.heading' | t }}</h2>
     <ul>
-      <li>The thread is a scrollable <code>role="log"</code> region you can focus and scroll with the arrow keys. It does not announce itself; one separate polite live region reads a short summary (author and the first 200 characters) when a reply is complete, never chunk by chunk while it streams.</li>
-      <li>Messages are articles named by author and time; day dividers are separators. The jump to latest button, retry buttons and message actions are real buttons in the tab order.</li>
-      <li>The composer: Enter sends and Shift+Enter inserts a line (set <code>sendOn="mod-enter"</code> for the opposite). Enter pressed to confirm an IME candidate never sends. Over the character limit the counter turns red, the box is marked invalid and a status message is spoken. Refused files show an alert with the reason.</li>
-      <li>Suggestions are one tab stop; arrow keys, Home and End move between them, Enter or Space picks. Citation chips are links (http and https only) or buttons; the snippet popover opens on hover and focus and closes with Escape, and an inline marker such as [1] moves focus to its chip.</li>
-      <li>The typing indicator is a status with screen-reader text and no motion when the visitor prefers reduced motion; the streaming cursor stops blinking too.</li>
-      <li>Message Markdown is built as DOM nodes, never <code>innerHTML</code>: raw HTML stays visible as text and link addresses pass the same protocol allowlist as the Markdown editor.</li>
+      <li [tHtml]="'chat.a11y.thread'"></li>
+      <li [tHtml]="'chat.a11y.messages'"></li>
+      <li [tHtml]="'chat.a11y.composer'"></li>
+      <li [tHtml]="'chat.a11y.suggestions'"></li>
+      <li [tHtml]="'chat.a11y.typing'"></li>
+      <li [tHtml]="'chat.a11y.markdown'"></li>
     </ul>
   `,
   styles: `
@@ -226,7 +227,7 @@ export class ChatPage {
 
   // ---- composer
   protected readonly note = signal('');
-  protected readonly sent = signal('nothing yet');
+  protected readonly sent = signal('');
 
   // ---- standalone ai message
   private streamCtl: AbortController | null = null;

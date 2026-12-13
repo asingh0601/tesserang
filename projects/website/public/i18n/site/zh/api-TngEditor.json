@@ -1,0 +1,1 @@
+{"inputs":{"placeholder":"编辑器为空时显示的占位文字。","ariaLabel":"编辑区域的无障碍名称。","minHeight":"编辑区域的最小 CSS 高度。","readonly":"将控件设为只读：值可显示但无法修改。","disabled":"禁用该控件，使其无法获得焦点或被修改。","invalid":"将控件标记为无效并显示错误样式。","fluid":"使控件撑满其容器的宽度。"},"outputs":{"changed":"每次编辑后，携带已净化的 HTML 触发。"}}

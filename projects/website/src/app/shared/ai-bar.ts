@@ -5,30 +5,34 @@ import { TngCopyButton, TngIcon } from 'tesserang';
 import { filter } from 'rxjs';
 import { AI_PAGES } from './ai-pages.generated';
 import { AI_SITE, aiSlug } from './ai-links';
+import { SiteTranslatePipe, registerEn } from './site-i18n';
+import en from './ai-bar.en.json';
+
+registerEn('aiBar', en);
 
 /** "For AI agents" bar of a docs page: copy the page as Markdown, open the file, or hand its link to ChatGPT or Claude. */
 @Component({
   selector: 'web-ai-bar',
-  imports: [RouterLink, TngCopyButton, TngIcon],
+  imports: [RouterLink, TngCopyButton, TngIcon, SiteTranslatePipe],
   template: `
     @if (slug(); as s) {
-      <div class="ai" role="group" aria-label="For AI agents">
-        <span class="ai__label"><tng-icon name="zap" /> For AI agents</span>
+      <div class="ai" role="group" [attr.aria-label]="'aiBar.forAgents' | t">
+        <span class="ai__label"><tng-icon name="zap" /> {{ 'aiBar.forAgents' | t }}</span>
         <tng-copy-button
           class="ai__copy"
           variant="text"
           [value]="markdown"
-          label="Copy page as Markdown"
-          copiedLabel="Copied"
-          errorLabel="Copy failed"
-          ariaLabel="Copy this page as Markdown"
+          [label]="'aiBar.copyMarkdown' | t"
+          [copiedLabel]="'aiBar.copied' | t"
+          [errorLabel]="'aiBar.copyFailed' | t"
+          [ariaLabel]="'aiBar.copyAria' | t"
           [showIcon]="false"
         />
-        <a class="ai__link" [href]="path()" target="_blank" rel="noopener">View Markdown</a>
-        <a class="ai__link" [href]="chatgpt()" target="_blank" rel="noopener noreferrer">Open in ChatGPT</a>
-        <a class="ai__link" [href]="claude()" target="_blank" rel="noopener noreferrer">Open in Claude</a>
+        <a class="ai__link" [href]="path()" target="_blank" rel="noopener">{{ 'aiBar.viewMarkdown' | t }}</a>
+        <a class="ai__link" [href]="chatgpt()" target="_blank" rel="noopener noreferrer">{{ 'aiBar.openChatgpt' | t }}</a>
+        <a class="ai__link" [href]="claude()" target="_blank" rel="noopener noreferrer">{{ 'aiBar.openClaude' | t }}</a>
         @if (s !== 'ai') {
-          <a class="ai__link ai__more" routerLink="/ai">About AI support</a>
+          <a class="ai__link ai__more" routerLink="/ai">{{ 'aiBar.aboutAi' | t }}</a>
         }
       </div>
     }

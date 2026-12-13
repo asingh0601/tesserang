@@ -1,0 +1,1 @@
+{"title":"चयन बटन","lead":"एक मान से, या multiple के साथ एक ऐरे से बंधे टॉगल बटनों की पंक्ति।","demos":{"single":"एकल","multiple":"एकाधिक","custom":"कस्टम आइटम और अक्षम विकल्प"},"footer":"आउटपुट: changed, optionClicked। टेम्पलेट: <code>#item</code>, विकल्प को implicit और index के साथ।"}

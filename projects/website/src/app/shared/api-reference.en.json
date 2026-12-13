@@ -1,0 +1,19 @@
+{
+  "title": "API reference",
+  "intro": "Generated from the library source, so it always matches the code. Every input is a signal input; two-way members work with <code>[(name)]</code>.",
+  "copy": "Copy",
+  "copyAria": "Copy import statement",
+  "inputs": "Inputs",
+  "twoWay": "Two-way bindings",
+  "slots": "Template slots",
+  "outputs": "Outputs",
+  "required": "required",
+  "th": {
+    "name": "Name",
+    "type": "Type",
+    "default": "Default",
+    "description": "Description",
+    "slot": "Slot",
+    "payload": "Payload"
+  }
+}

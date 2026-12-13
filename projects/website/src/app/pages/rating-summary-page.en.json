@@ -1,0 +1,20 @@
+{
+  "title": "Rating summary",
+  "lead": "The \"4.4 out of 5\" block of a review section: the average with partly filled stars, the number of ratings and a histogram of star bars. The bars are buttons that filter, and the whole summary reads as one sentence for screen readers.",
+  "demos": {
+    "full": "Full layout with filtering",
+    "compact": "Compact",
+    "list": "From a list of ratings",
+    "edge": "Locale, zero ratings and bad counts"
+  },
+  "filter": "Filter:",
+  "all": "all",
+  "shownOf": "{{shown}} of {{total}} reviews",
+  "ignored": "Ratings outside 1 to 5, text and other bad values are ignored.",
+  "a11y": {
+    "heading": "Accessibility",
+    "headline": "The headline is one image-like element named \"4.4 out of 5 from 1,204 ratings; 58% five star\". The wording is an input (<code>summaryLabel</code>), as are the bar names (<code>barLabel</code>) and the words for \"rating\" and \"ratings\".",
+    "bars": "Each bar is a real <code>button</code> with <code>aria-pressed</code> and a full name (\"5 stars: 704 ratings, 58%\"); a bar with no ratings is disabled. Clicking the selected bar again clears the filter, which emits <code>null</code>.",
+    "numbers": "Numbers use <code>Intl.NumberFormat</code> with the <code>locale</code> input."
+  }
+}

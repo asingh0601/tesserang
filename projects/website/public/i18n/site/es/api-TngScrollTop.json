@@ -1,0 +1,1 @@
+{"inputs":{"threshold":"Distancia de desplazamiento en px antes de que aparezca el botón.","behavior":"Animación de desplazamiento al volver al inicio: smooth (predeterminada) o auto.","position":"Lado de la pantalla donde se coloca el botón: start o end (predeterminado).","ariaLabel":"Etiqueta accesible del botón."}}

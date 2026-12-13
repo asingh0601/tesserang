@@ -1,0 +1,41 @@
+{
+  "title": "Terminal, virtual scroller, editor and helper directives",
+  "lead": "A command console, a windowed list for huge arrays, a small safe rich-text editor, and a set of directives for scroll animation, ripples, focus handling, input filtering and full-width forms.",
+  "terminal": {
+    "title": "Terminal"
+  },
+  "virtual": {
+    "title": "Virtual scroller",
+    "rowNumber": "Row number",
+    "scrollTo": "Scroll to row",
+    "info": "<code>{{count}}</code> rows, only about twenty exist in the DOM."
+  },
+  "editor": {
+    "title": "Editor",
+    "model": "Model (sanitised HTML):"
+  },
+  "aos": {
+    "title": "Animate on scroll",
+    "note": "Scroll inside the box. Each card fades in when it enters view (shown at once with reduced motion).",
+    "scrollDown": "Scroll down"
+  },
+  "ripple": {
+    "title": "Ripple"
+  },
+  "focus": {
+    "title": "Focus trap and auto focus",
+    "open": "Open the trapped panel",
+    "close": "Close the trapped panel",
+    "panel": "Trapped panel",
+    "done": "Done",
+    "note": "Tab and Shift+Tab stay inside. Closing returns focus to the opener."
+  },
+  "keyFilter": {
+    "title": "Key filter",
+    "note": "Pasting keeps only the allowed characters. Values: <code>{{int}}</code> · <code>{{hex}}</code> · <code>{{letters}}</code>"
+  },
+  "fluid": {
+    "title": "Fluid"
+  },
+  "editorNote": "The editor keeps only <code>p, br, b, strong, i, em, u, s, ul, ol, li, a, h1 to h4, blockquote, code, pre, div</code>. Links must be http, https, mailto, tel or relative."
+}

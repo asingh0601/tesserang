@@ -1,0 +1,10 @@
+{
+  "title": "Select button",
+  "lead": "A row of toggle buttons bound to one value, or to an array with multiple.",
+  "demos": {
+    "single": "Single",
+    "multiple": "Multiple",
+    "custom": "Custom item and disabled option"
+  },
+  "footer": "Outputs: changed, optionClicked. Template: <code>#item</code> with the option as implicit and index."
+}

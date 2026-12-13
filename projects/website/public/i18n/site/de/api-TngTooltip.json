@@ -1,0 +1,1 @@
+{"inputs":{"text":"Der Hinweistext. Ein leerer Text zeigt nichts an.","position":"Seite des Auslösers, auf der der Tooltip platziert wird: top (Standard), bottom, left oder right.","showDelay":"Millisekunden bis zum Anzeigen. Standard 250.","hideDelay":"Millisekunden Wartezeit vor dem Ausblenden. Standard 0.","disabled":"Deaktiviert den Tooltip, sodass er nie erscheint."}}

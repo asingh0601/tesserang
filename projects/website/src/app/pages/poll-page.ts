@@ -1,62 +1,63 @@
 import { Component, signal } from '@angular/core';
 import { TngPoll, TngPollOption, tngPollPercents } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
+import { SiteTranslatePipe, SiteHtml, registerEn } from '../shared/site-i18n';
+import en from './poll-page.en.json';
+
+registerEn('poll', en);
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 @Component({
-  imports: [TngPoll, DemoBlock],
+  imports: [TngPoll, DemoBlock, SiteTranslatePipe, SiteHtml],
   template: `
-    <h1>Poll</h1>
-    <p class="lead">
-      A poll with single or multiple choice. After voting it shows result bars with counts and percentages that always add up to 100. It can show
-      results before the vote, allow a changed vote, count down to a closing time, and list voters by name.
-    </p>
+    <h1>{{ 'poll.title' | t }}</h1>
+    <p class="lead">{{ 'poll.lead' | t }}</p>
 
-    <web-demo title="Single choice with a saving error" [code]="singleCode" [ts]="singleTs">
+    <web-demo [title]="'poll.demos.single' | t" [code]="singleCode" [ts]="singleTs">
       <div class="stack">
-        <label class="check"><input type="checkbox" [checked]="fail()" (change)="fail.set(!fail())" /> Make the server fail (the vote is undone)</label>
+        <label class="check"><input type="checkbox" [checked]="fail()" (change)="fail.set(!fail())" /> {{ 'poll.failServer' | t }}</label>
         <tng-poll question="Which day suits the team offsite?" [(options)]="single" [(myVote)]="singleVote" [allowChange]="true" [voteHandler]="save" />
       </div>
     </web-demo>
 
-    <web-demo title="Multiple choice, up to 2, results visible first" [code]="multiCode" [ts]="multiTs">
+    <web-demo [title]="'poll.demos.multi' | t" [code]="multiCode" [ts]="multiTs">
       <tng-poll question="Which topics should the next workshop cover?" [multiple]="true" [maxChoices]="2" [showResultsBeforeVote]="true" [(options)]="multi" />
     </web-demo>
 
-    <web-demo title="Closing time and a closed poll" [code]="closeCode" [ts]="closeTs">
+    <web-demo [title]="'poll.demos.close' | t" [code]="closeCode" [ts]="closeTs">
       <div class="row">
         <tng-poll question="Pick the lunch spot (closes in 2 minutes)" [options]="lunch" [closesAt]="soon" [allowChange]="true" />
         <tng-poll question="Logo vote" [options]="logo" [myVote]="['b']" [closesAt]="past" />
       </div>
     </web-demo>
 
-    <web-demo title="Named voters" [code]="namedCode" [ts]="namedTs">
+    <web-demo [title]="'poll.demos.named' | t" [code]="namedCode" [ts]="namedTs">
       <tng-poll question="Who takes the on-call shift?" [anonymous]="false" currentUserName="Priya Nair" [(options)]="named" [maxVoterNames]="3" [showResultsBeforeVote]="true" />
     </web-demo>
 
-    <web-demo title="Rounding and edge cases" [code]="edgeCode" [ts]="edgeTs">
+    <web-demo [title]="'poll.demos.edge' | t" [code]="edgeCode" [ts]="edgeTs">
       <div class="row">
         <tng-poll question="Three-way tie (34, 33, 33)" [options]="tie" [showResultsBeforeVote]="true" [myVote]="['x']" />
         <tng-poll question="No votes yet" [options]="empty" [showResultsBeforeVote]="true" />
       </div>
-      <p class="muted">Percent check: <code>tngPollPercents([1, 1, 1])</code> gives <code>{{ pct }}</code>.</p>
+      <p class="muted" [tHtml]="'poll.percentCheck'" [tHtmlParams]="{ pct: pct }"></p>
     </web-demo>
 
-    <h2>Notes</h2>
+    <h2>{{ 'poll.notes.heading' | t }}</h2>
     <ul>
-      <li><code>options</code> and <code>myVote</code> are two-way. A vote updates both at once; with <code>voteHandler</code> a rejected promise puts both back and shows an error.</li>
-      <li>Percentages use the largest remainder method so they sum to 100; ties go to the earlier option. Percent is the share of all votes cast (in a multiple choice poll one voter counts once per option).</li>
-      <li>The closing time comes from <code>closesAt</code> (or force it with <code>closed</code>). A closed poll shows results only. The countdown updates every second in the last hour.</li>
-      <li>Option labels are rendered as text. Option ids must be unique: <code>myVote</code> holds ids.</li>
-      <li>Poll with 2 to 20 options works; zero votes shows 0% everywhere.</li>
+      <li [tHtml]="'poll.notes.twoWay'"></li>
+      <li>{{ 'poll.notes.percent' | t }}</li>
+      <li [tHtml]="'poll.notes.closing'"></li>
+      <li [tHtml]="'poll.notes.labels'"></li>
+      <li>{{ 'poll.notes.range' | t }}</li>
     </ul>
-    <h2>Accessibility and keyboard</h2>
+    <h2>{{ 'poll.a11y.heading' | t }}</h2>
     <ul>
-      <li>A single choice poll is a group of native radio buttons (arrow keys move and select), a multiple choice poll a group of checkboxes (Space toggles). Tab reaches the Vote button.</li>
-      <li>Every result is real text (label, count, percent, "Your vote"); the bars are decoration. The saved, failed and closed states are announced politely.</li>
-      <li>The countdown has <code>role="timer"</code>, so it is not announced every second.</li>
-      <li>All texts are inputs.</li>
+      <li>{{ 'poll.a11y.inputs' | t }}</li>
+      <li>{{ 'poll.a11y.results' | t }}</li>
+      <li [tHtml]="'poll.a11y.timer'"></li>
+      <li>{{ 'poll.a11y.texts' | t }}</li>
     </ul>
   `,
   styles: `
