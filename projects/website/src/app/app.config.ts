@@ -1,5 +1,5 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, withEnabledBlockingInitialNavigation, withInMemoryScrolling } from '@angular/router';
 import { provideTngI18n } from 'tesserang';
 import { provideTesseraIcons } from 'tesserang-icons';
 import { routes } from './app.routes';
@@ -10,8 +10,9 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // the optional icon pack (a separate package, tesserang-icons) so the docs can show it
     provideTesseraIcons({ baseUrl: '/icons' }),
+    // the first navigation (including the lazy page chunk) finishes before the app replaces the prerendered HTML, so the page does not flash empty
     // every navigation starts at the top of the page; Back and Forward restore the old position
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }), withEnabledBlockingInitialNavigation()),
     // keeps <link rel="alternate" type="text/markdown"> in the head pointing at the current page's Markdown file
     provideAppInitializer(() => {
       inject(AiLinks);

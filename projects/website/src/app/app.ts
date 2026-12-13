@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RoutePreload } from './shared/route-preload';
 import { Seo } from './shared/seo';
 import { docsRedirect, isDocsHost } from './shared/site-host';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -111,6 +112,7 @@ export class App {
 
   constructor() {
     this.seo.start();
+    inject(RoutePreload).start();
     // tesserang.com is only the landing page (its home route); every other path belongs to tesserang.dev. tesserang.dev opens on the docs.
     if (typeof location !== 'undefined') {
       const target = docsRedirect(location.hostname, location.pathname, location.search, location.hash);
