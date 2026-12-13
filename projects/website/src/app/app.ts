@@ -76,6 +76,10 @@ export class App {
   ]);
 
   constructor() {
+    // tesserang.com shows the landing page; tesserang.dev opens straight on the docs.
+    if (typeof location !== 'undefined' && location.hostname.endsWith('tesserang.dev') && location.pathname === '/') {
+      void this.router.navigateByUrl('/components', { replaceUrl: true });
+    }
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
