@@ -100,7 +100,7 @@ export class Settings {
 
 ## Components
 
-More than 110 components and directives, each documented with live demos, copyable HTML and TypeScript, and a generated API reference.
+More than 260 components and directives, each documented with live demos, copyable HTML and TypeScript, and a generated API reference.
 
 | Category | What is in it |
 |---|---|
@@ -114,6 +114,44 @@ More than 110 components and directives, each documented with live demos, copyab
 | **Helpers** | Animate on scroll, auto focus, focus trap, key filter, ripple, fluid sizing |
 
 Browse them all at **https://tesserang.dev**.
+
+## Entry points
+
+The core package `tesserang` holds the everyday components (forms, overlays, navigation, layout, the app shell). The larger families live in their own entry
+points of the same package, so an app only pays for what it imports. There is nothing extra to install.
+
+| Import from | What is inside |
+|---|---|
+| `tesserang` | Forms, overlays, navigation, layout, display, helpers, theming, translation, the app shell |
+| `tesserang/editors` | Rich text, Markdown and code editors, file preview, comment editor, changelog |
+| `tesserang/chat` | Chat and AI conversation components |
+| `tesserang/messaging` | Email, WhatsApp and SMS message builders |
+| `tesserang/data` | Data grid, spreadsheet and import wizard |
+| `tesserang/planning` | Gantt, scheduler and resource timeline |
+| `tesserang/viz` | Extra charts, network graph, heatmap, donut, KPI grid, progress rings, mind map |
+| `tesserang/media` | Media player, lightbox and image cropper |
+| `tesserang/files` | File manager |
+| `tesserang/diagrams` | Flow editor and organization chart |
+| `tesserang/geo` | Maps and geographic components |
+| `tesserang/blocks` | Ready-made account blocks and marketing site blocks |
+| `tesserang/payments` | Instant checkout, payment inputs and line items |
+| `tesserang/forms` | Form builder, form wizard and filter builder |
+| `tesserang/chart` | Charts built on `@angx/ngx-chart-kit` (optional peer) |
+| `tesserang/captcha` | Captcha built on `@angx/ngx-easy-captcha` (optional peer) |
+
+```ts
+import { TngButton } from 'tesserang';
+import { TngDataGrid } from 'tesserang/data';
+import { TngGantt } from 'tesserang/planning';
+```
+
+The docs site shows the exact import line for every component, and `ai/manifest.json` lists the import path of each one.
+
+## Icons
+
+`tesserang-icons` is an optional add-on: about 160 original line icons plus the major open-source sets (Lucide, Tabler, Heroicons, Bootstrap Icons,
+Material, Phosphor and more), all used as `<tng-icon name="home" />`. Add it with `ng add tesserang --icons`, or `npm install tesserang-icons` and
+`provideTesseraIcons()`.
 
 ## Signals, not decorators
 
@@ -265,7 +303,7 @@ i18n? Skip `provideTngI18n` and bind the switcher yourself with `[languages]`, `
 - Focus is trapped in dialogs and returned afterwards; visible focus rings throughout.
 - Charts include a text equivalent table.
 
-A full accessibility audit of every component has not been run yet; see the status note at the top.
+A full accessibility audit of every component has not been run yet; report anything you find as an issue.
 
 ## For AI coding agents
 
@@ -295,52 +333,15 @@ Browsers: current evergreen browsers (the styles use `color-mix()` and other mod
 | https://tesserang.dev | Documentation of the newest major version |
 | `https://v1.tesserang.dev` | Documentation frozen at v1 (and `v2`, and so on as they are released) |
 
-The version picker in the site header switches between them. How a new major is cut is described in [docs/VERSIONING.md](docs/VERSIONING.md).
-
-## Repository layout
-
-```
-projects/tesserang/        the library (selector prefix tng-, tokens --tng-*)
-projects/tesserang/chart/  the optional chart entry point
-projects/website/          the documentation site (static Angular app)
-tools/                     generators and build helpers
-docs/                      versioning and maintenance notes
-```
-
-## Develop
-
-```bash
-npm ci
-npx ng serve website --port 4300   # docs site, reads the library source
-npm run build:lib                  # library -> dist/tesserang, plus dist/tesserang/styles/tesserang.css
-npx ng build website               # docs site -> dist/website/browser
-npm run gen                        # refresh the generated API reference and selector map
-```
-
-The API reference on the docs site is generated from the library source (`tools/gen-api.mjs`): put a one-line `/** ... */` comment above each
-`input()`, `output()` or `model()` and it appears as the description.
-
-The docs site is a static Angular app, prerendered at build time (every route gets its own HTML file); any static host works. On Cloudflare
-Pages use the build command `npm ci && npm run build:site` and the output directory `dist/website/browser`. No server or Pages Function is needed.
-
-### Versioned docs (for example `v1.tesserang.dev`)
-
-Cloudflare Pages deploys every push to every branch, so an old version needs nothing more than a branch:
-
-1. When v2 ships, keep the old docs on a branch: `git branch v1 <last-v1-commit>` and `git push origin v1`. Each push to `v1` auto-deploys to
-   `v1.tesserang.pages.dev` (the branch alias).
-2. In Cloudflare, open the Pages project, Custom domains, and add `v1.tesserang.dev`. In the `tesserang.dev` DNS add a proxied CNAME
-   `v1` pointing to `v1.tesserang.pages.dev`.
-3. Nothing else is needed for search: `npm run build:site` runs `tools/mark-version-build.mjs`, which on any branch other than `main`
-   (Cloudflare sets `CF_PAGES_BRANCH`) writes `Disallow: /` into `robots.txt`, drops the sitemap and adds `X-Robots-Tag: noindex`. The canonical links
-   still point at the latest docs on `tesserang.dev`.
-
-Fixes to an old version go on its branch and deploy by themselves. The `*.pages.dev` address of the main site redirects to `tesserang.dev`
-(a Bulk Redirect without subdomains, so branch aliases keep working).
+The version picker in the site header switches between them.
 
 ## Author
 
 Designed and built by [Abhishek Singh](https://coderabhi.in).
+
+- Portfolio and other libraries: [coderabhi.in](https://coderabhi.in)
+- Also by the author: [AI Translate](https://aitranslate.in), document translation, OCR and text erasure
+- Follow on X: [@only_abhishek](https://x.com/only_abhishek)
 
 TesseraNG is free and open source. If it saves you time, you can support its development on [Patreon](https://patreon.com/coderabhi) or [Buy Me a Coffee](https://buymeacoffee.com/coderabhi).
 
