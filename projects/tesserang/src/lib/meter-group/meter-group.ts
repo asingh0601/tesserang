@@ -19,7 +19,14 @@ const PALETTE = [
   'color-mix(in srgb, var(--tng-text) 45%, var(--tng-surface))',
 ];
 
-/** A multi-value meter: one bar split into coloured segments, plus a legend. */
+/**
+ * A multi-value meter: one bar split into coloured segments, plus a legend.
+ *
+ * @example
+ * ```html
+ * <tng-meter-group [value]="usage" [showPercent]="true" />
+ * ```
+ */
 @Component({
   selector: 'tng-meter-group',
   imports: [TngIcon],
@@ -76,12 +83,19 @@ const PALETTE = [
   `,
 })
 export class TngMeterGroup {
+  /** Meter segments, each with a label, value and optional color. */
   readonly value = input<TngMeterItem[]>([]);
+  /** Value that represents a full bar; segment values are measured against it. */
   readonly max = input(100, { transform: numberAttribute });
+  /** Direction of the bar: horizontal (default) or vertical. */
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  /** Shows the legend of segments when true (default). */
   readonly showLegend = input(true);
+  /** Where the legend sits relative to the bar: start or end (default). */
   readonly legendPosition = input<'start' | 'end'>('end');
+  /** Shows each segment's percentage in the legend when true. */
   readonly showPercent = input(false);
+  /** Accessible name of the meter group. */
   readonly ariaLabel = input('Meter');
 
   protected readonly total = computed(() => this.value().reduce((a, i) => a + Math.max(0, i.value), 0));

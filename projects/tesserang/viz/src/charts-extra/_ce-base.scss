@@ -1,0 +1,141 @@
+// Shared by waterfall, candlestick, bullet and radar.
+@use '../viz/viz-base' as *;
+
+:root {
+  --tng-ce-up: #15803d;
+  --tng-ce-down: #c2410c;
+  --tng-ce-neutral: #475569;
+  --tng-ce-grid: color-mix(in srgb, var(--tng-text) 12%, transparent);
+  --tng-ce-axis: var(--tng-text-muted);
+}
+
+:root[data-tng-mode='dark'] {
+  --tng-ce-up: #4ade80;
+  --tng-ce-down: #fb923c;
+  --tng-ce-neutral: #94a3b8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] {
+    --tng-ce-up: #4ade80;
+    --tng-ce-down: #fb923c;
+    --tng-ce-neutral: #94a3b8;
+  }
+}
+
+@mixin ce-host($name) {
+  .#{$name} {
+    @include viz-host;
+    width: 100%;
+  }
+
+  .#{$name}__svg {
+    display: block;
+    max-width: 100%;
+    overflow: visible;
+    font-family: var(--tng-font);
+    outline: none;
+    border-radius: var(--tng-radius-sm);
+
+    &:focus-visible {
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  .#{$name}__axis {
+    font-size: 11px;
+    fill: var(--tng-ce-axis);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$name}__grid {
+    stroke: var(--tng-ce-grid);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+
+  .#{$name}__empty {
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    color: var(--tng-text-muted);
+    text-align: center;
+  }
+
+  .#{$name}__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--tng-text-muted);
+    font-size: 0.75rem;
+  }
+
+  .#{$name}__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .#{$name}__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @include viz-sr($name);
+}
+
+// A tooltip that can hold several lines.
+@mixin ce-tip($name) {
+  .#{$name}__tip {
+    position: absolute;
+    z-index: 5;
+    min-width: 6rem;
+    max-width: 16rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-text);
+    color: var(--tng-bg);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+
+    &--below {
+      transform: translate(-50%, 0);
+    }
+
+    b {
+      font-weight: 700;
+    }
+  }
+
+  :root[data-tng-mode='dark'] .#{$name}__tip {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@mixin ce-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes tng-ce-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,452 @@
+.tng-flow {
+  --tng-flow-edge: color-mix(in srgb, var(--tng-text) 42%, var(--tng-bg));
+  --tng-flow-edge-selected: var(--tng-primary);
+  --tng-flow-dot: color-mix(in srgb, var(--tng-text) 22%, transparent);
+  --tng-flow-node-bg: var(--tng-surface);
+  --tng-flow-canvas: color-mix(in srgb, var(--tng-surface-raised) 60%, var(--tng-bg));
+  --tng-flow-port: var(--tng-surface);
+  --tng-flow-port-border: var(--tng-border-strong, var(--tng-border));
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--tng-flow-height, 28rem);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background-color: var(--tng-flow-canvas);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &--dots {
+      background-image: radial-gradient(circle, var(--tng-flow-dot) 1.2px, transparent 1.6px);
+      background-size: var(--tng-flow-bg-size) var(--tng-flow-bg-size);
+      background-position: var(--tng-flow-bg-x) var(--tng-flow-bg-y);
+    }
+    &--grid {
+      background-image:
+        linear-gradient(var(--tng-flow-dot) 1px, transparent 1px),
+        linear-gradient(90deg, var(--tng-flow-dot) 1px, transparent 1px);
+      background-size: var(--tng-flow-bg-size) var(--tng-flow-bg-size);
+      background-position: var(--tng-flow-bg-x) var(--tng-flow-bg-y);
+    }
+    &--panning {
+      cursor: grabbing;
+    }
+    &--space {
+      cursor: grab;
+    }
+    &--connecting {
+      cursor: crosshair;
+    }
+  }
+
+  &__world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  &__edges {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  &__edge {
+    &-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: var(--tng-flow-hit, 18px);
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+    &-line {
+      fill: none;
+      stroke: var(--tng-flow-edge);
+      stroke-width: 2;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+    &:hover &-line {
+      stroke: color-mix(in srgb, var(--tng-flow-edge-selected) 60%, var(--tng-flow-edge));
+    }
+    &--selected &-line {
+      stroke: var(--tng-flow-edge-selected);
+      stroke-width: 2.6;
+    }
+    &--animated &-line {
+      stroke-dasharray: 6 5;
+      animation: tng-flow-dash 700ms linear infinite;
+    }
+    &-label {
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--tng-text-muted);
+      paint-order: stroke;
+      stroke: var(--tng-flow-canvas);
+      stroke-width: 5px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    &--selected &-label {
+      fill: var(--tng-text);
+    }
+  }
+
+  &__arrow {
+    fill: var(--tng-flow-edge);
+    &--sel {
+      fill: var(--tng-flow-edge-selected);
+    }
+  }
+
+  &__preview {
+    fill: none;
+    stroke: var(--tng-flow-edge-selected);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+    pointer-events: none;
+    &--invalid {
+      stroke: var(--tng-danger);
+    }
+  }
+
+  &__node {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--tng-border-strong, var(--tng-border));
+    border-radius: var(--tng-radius);
+    background: var(--tng-flow-node-bg);
+    color: var(--tng-text);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    cursor: default;
+    outline: none;
+    contain: layout style;
+    transition: box-shadow var(--tng-transition), border-color var(--tng-transition);
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--tng-primary) 55%, var(--tng-border));
+    }
+    &:focus-visible {
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+      border-color: var(--tng-primary);
+    }
+    &--selected {
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--tng-primary) 45%, transparent), 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+    &--target {
+      border-color: var(--tng-success);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--tng-success) 45%, transparent);
+    }
+    &--input {
+      border-left: 3px solid var(--tng-success);
+    }
+    &--output {
+      border-right: 3px solid var(--tng-warning);
+    }
+    &--custom {
+      display: block;
+    }
+
+    &-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 1rem;
+    }
+    &-icon {
+      flex: none;
+      display: inline-flex;
+      color: var(--tng-primary);
+      font-size: 1.1rem;
+    }
+    &-title {
+      min-width: 0;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__port-label {
+    position: absolute;
+    transform: translateY(-50%);
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.7rem;
+    color: var(--tng-text-muted);
+    pointer-events: none;
+    &--in {
+      left: 0.7rem;
+    }
+    &--out {
+      right: 0.7rem;
+    }
+  }
+
+  &__port {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    box-sizing: border-box;
+    border: 2px solid var(--tng-flow-port-border);
+    border-radius: 50%;
+    background: var(--tng-flow-port);
+    cursor: crosshair;
+    transition: transform var(--tng-transition), background-color var(--tng-transition), border-color var(--tng-transition);
+
+    // Larger invisible hit area for fingers.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -9px;
+      border-radius: 50%;
+    }
+    &--in {
+      left: 0;
+    }
+    &--out {
+      left: 100%;
+    }
+    &:hover,
+    &--active {
+      transform: scale(1.3);
+      border-color: var(--tng-primary);
+      background: var(--tng-primary);
+    }
+    &--valid {
+      transform: scale(1.5);
+      border-color: var(--tng-success);
+      background: var(--tng-success);
+    }
+    &--invalid {
+      transform: scale(1.5);
+      border-color: var(--tng-danger);
+      background: var(--tng-danger);
+      cursor: not-allowed;
+    }
+  }
+
+  &__box {
+    position: absolute;
+    border: 1px solid var(--tng-primary);
+    background: color-mix(in srgb, var(--tng-primary) 14%, transparent);
+    pointer-events: none;
+  }
+
+  &__panel {
+    position: absolute;
+    z-index: 3;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: color-mix(in srgb, var(--tng-surface) 94%, transparent);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    cursor: default;
+  }
+
+  &__controls {
+    left: 0.6rem;
+    bottom: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--tng-border);
+    background: transparent;
+    color: var(--tng-text);
+    cursor: pointer;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+    svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    &:hover:not(:disabled) {
+      background: var(--tng-surface-raised);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--tng-primary);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    &[aria-pressed='true'] {
+      color: var(--tng-primary);
+      background: color-mix(in srgb, var(--tng-primary) 14%, transparent);
+    }
+  }
+
+  &__minimap {
+    right: 0.6rem;
+    bottom: 0.6rem;
+    width: 10rem;
+    height: 7rem;
+    overflow: hidden;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  &__mini-node {
+    fill: color-mix(in srgb, var(--tng-text) 28%, var(--tng-surface));
+    &--selected {
+      fill: var(--tng-primary);
+    }
+  }
+
+  &__mini-view {
+    fill: color-mix(in srgb, var(--tng-bg) 62%, transparent);
+    stroke: var(--tng-primary);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__zoom {
+    position: absolute;
+    left: 0.7rem;
+    top: 0.5rem;
+    font-size: 0.7rem;
+    color: var(--tng-text-muted);
+    pointer-events: none;
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &--readonly &__port {
+    cursor: default;
+    pointer-events: none;
+  }
+}
+
+@keyframes tng-flow-dash {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+
+@media (max-width: 480px) {
+  .tng-flow {
+    &__btn {
+      width: 1.9rem;
+      height: 1.9rem;
+    }
+    &__minimap {
+      width: 6.5rem;
+      height: 4.6rem;
+    }
+    &__controls {
+      left: 0.4rem;
+      bottom: 0.4rem;
+    }
+    &__minimap {
+      right: 0.4rem;
+      bottom: 0.4rem;
+    }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-flow {
+  --tng-flow-dot: rgba(255, 255, 255, 0.16);
+  --tng-flow-node-bg: var(--tng-surface-raised);
+  --tng-flow-canvas: color-mix(in srgb, var(--tng-bg) 88%, var(--tng-surface));
+  --tng-flow-edge: color-mix(in srgb, var(--tng-text) 55%, var(--tng-bg));
+
+  .tng-flow__node {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+  .tng-flow__node--selected {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tng-primary) 55%, transparent), 0 2px 10px rgba(0, 0, 0, 0.55);
+  }
+  .tng-flow__panel {
+    background: color-mix(in srgb, var(--tng-surface) 92%, transparent);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-flow {
+    --tng-flow-dot: rgba(255, 255, 255, 0.16);
+    --tng-flow-node-bg: var(--tng-surface-raised);
+    --tng-flow-canvas: color-mix(in srgb, var(--tng-bg) 88%, var(--tng-surface));
+    --tng-flow-edge: color-mix(in srgb, var(--tng-text) 55%, var(--tng-bg));
+
+    .tng-flow__node {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+    .tng-flow__panel {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-flow *,
+  .tng-flow *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}

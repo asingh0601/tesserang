@@ -1,0 +1,312 @@
+.tng-kanban {
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__board {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    overflow-x: auto;
+    padding: 0.25rem 0.25rem 0.75rem;
+    scroll-padding-inline: 0.25rem;
+    overscroll-behavior-x: contain;
+  }
+
+  &__col {
+    --tng-kanban-accent: var(--tng-border-strong, var(--tng-border));
+    flex: 0 0 var(--tng-kanban-column-width, 18rem);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.7rem 0.6rem 0.6rem;
+    border: 1px solid var(--tng-border);
+    border-top: 3px solid var(--tng-kanban-accent);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface-raised);
+    transition: box-shadow var(--tng-transition), border-color var(--tng-transition);
+  }
+
+  &__col--target {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tng-primary) 55%, transparent);
+  }
+
+  &__col--over {
+    border-color: color-mix(in srgb, var(--tng-warning) 60%, var(--tng-border));
+    border-top-color: var(--tng-warning);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.25rem;
+  }
+
+  &__title,
+  &__head-custom {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  &__count {
+    flex: none;
+    min-width: 1.6rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text) 9%, transparent);
+    color: var(--tng-text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    &--full {
+      background: color-mix(in srgb, var(--tng-warning) 20%, transparent);
+      color: var(--tng-text);
+    }
+
+    &--over {
+      background: var(--tng-warning);
+      color: #1b1200;
+    }
+  }
+
+  &__warn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    border-radius: var(--tng-radius-sm);
+    background: color-mix(in srgb, var(--tng-warning) 16%, transparent);
+    color: var(--tng-text);
+    font-size: 0.8rem;
+
+    svg {
+      flex: none;
+      color: var(--tng-warning);
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.15rem;
+    list-style: none;
+    overflow-y: auto;
+    max-height: var(--tng-kanban-column-max-height, none);
+    min-height: 0.5rem;
+  }
+
+  &__item {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &--dragging {
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      margin-block: -0.25rem;
+    }
+  }
+
+  &__card {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    cursor: grab;
+    touch-action: pan-x pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    outline: none;
+    overflow-wrap: anywhere;
+    transition: box-shadow var(--tng-transition), border-color var(--tng-transition);
+
+    &:hover {
+      border-color: var(--tng-border-strong, var(--tng-border));
+    }
+
+    &:focus-visible {
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    &--grabbed {
+      border-color: var(--tng-primary);
+      box-shadow:
+        0 0 0 3px var(--tng-focus-ring),
+        0 6px 16px rgba(15, 23, 42, 0.18);
+    }
+  }
+
+  &__ph {
+    margin: 0;
+    border: 2px dashed color-mix(in srgb, var(--tng-primary) 70%, transparent);
+    border-radius: var(--tng-radius-sm);
+    background: color-mix(in srgb, var(--tng-primary) 10%, transparent);
+    list-style: none;
+  }
+
+  &__ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1100;
+    pointer-events: none;
+    will-change: transform;
+
+    .tng-kanban__card {
+      cursor: grabbing;
+      border-color: var(--tng-primary);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+    }
+  }
+
+  &--dragging {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+
+    .tng-kanban__card {
+      cursor: grabbing;
+    }
+  }
+
+  &--disabled &__card {
+    cursor: default;
+    opacity: 0.75;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 0.75rem 0.5rem;
+    border: 1px dashed var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    color: var(--tng-text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  &__add {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.6rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: none;
+    color: var(--tng-text-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-text) 8%, transparent);
+      color: var(--tng-text);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &__text {
+    display: block;
+    line-height: 1.4;
+  }
+}
+
+// Stacked layout: columns one under the other when the board itself is narrow.
+@container (max-width: 40rem) {
+  .tng-kanban__board {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-x: visible;
+  }
+
+  .tng-kanban__col {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-kanban {
+  .tng-kanban__card {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  .tng-kanban__card--grabbed {
+    box-shadow:
+      0 0 0 3px var(--tng-focus-ring),
+      0 8px 20px rgba(0, 0, 0, 0.55);
+  }
+
+  .tng-kanban__ghost .tng-kanban__card {
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+  }
+
+  .tng-kanban__ph {
+    background: color-mix(in srgb, var(--tng-primary) 16%, transparent);
+  }
+
+  .tng-kanban__col {
+    background: color-mix(in srgb, var(--tng-surface-raised) 85%, var(--tng-bg));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-kanban {
+    .tng-kanban__card {
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .tng-kanban__ghost .tng-kanban__card {
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .tng-kanban__ph {
+      background: color-mix(in srgb, var(--tng-primary) 16%, transparent);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-kanban *,
+  .tng-kanban *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}

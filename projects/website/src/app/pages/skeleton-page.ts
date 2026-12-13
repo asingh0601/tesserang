@@ -35,19 +35,7 @@ import { DemoBlock } from '../shared/demo-block';
       <div class="stack"><tng-progress-bar [indeterminate]="true" /></div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Input</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>tng-skeleton</td><td>shape: 'rectangle' | 'circle'</td><td>'rectangle'</td></tr>
-        <tr><td></td><td>animation: 'pulse' | 'none'</td><td>'pulse'</td></tr>
-        <tr><td></td><td>width, height, size, borderRadius (CSS lengths)</td><td>100%, 1rem</td></tr>
-        <tr><td>tng-progress-bar</td><td>value, max</td><td>0, 100</td></tr>
-        <tr><td></td><td>indeterminate, showValue</td><td>false</td></tr>
-        <tr><td></td><td>severity: 'primary' | 'success' | 'warning' | 'danger'</td><td>'primary'</td></tr>
-        <tr><td></td><td>height (CSS length), ariaLabel</td><td>0.75rem</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

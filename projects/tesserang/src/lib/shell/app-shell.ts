@@ -1,14 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, model, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input, model, ViewEncapsulation } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
+import { TngScrollTop } from '../scroll-top/scroll-top';
 
 /**
- * The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>`.
+ * The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>`. The footer sits under the body, beside the sidebar, so a sticky sidebar keeps its full height to the end of the page.
  * Below 900px the sidebar is a drawer, opened by the header's menu button.
  *
+ * Add `scrollTop` for a back-to-top button on every page.
+ *
  * ```html
- * <tng-app-shell>
+ * <tng-app-shell scrollTop>
  *   <tng-header>...</tng-header>
  *   <tng-sidebar [items]="nav" />
  *   <tng-body><router-outlet /></tng-body>
@@ -18,6 +21,7 @@ import { filter } from 'rxjs';
  */
 @Component({
   selector: 'tng-app-shell',
+  imports: [TngScrollTop],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -32,9 +36,14 @@ import { filter } from 'rxjs';
       @if (menuOpen()) {
         <div class="tng-shell__scrim" (click)="menuOpen.set(false)"></div>
       }
-      <main class="tng-shell__main"><ng-content /></main>
+      <div class="tng-shell__col">
+        <main class="tng-shell__main"><ng-content /></main>
+        <ng-content select="tng-footer" />
+      </div>
     </div>
-    <ng-content select="tng-footer" />
+    @if (scrollTop()) {
+      <tng-scroll-top [threshold]="scrollTopThreshold()" [ariaLabel]="scrollTopLabel()" />
+    }
   `,
   styles: `
     .tng-shell {
@@ -49,6 +58,12 @@ import { filter } from 'rxjs';
     .tng-shell__row {
       display: flex;
       flex: 1;
+      min-width: 0;
+    }
+    .tng-shell__col {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
       min-width: 0;
     }
     .tng-shell__main {
@@ -71,6 +86,13 @@ import { filter } from 'rxjs';
 })
 export class TngAppShell {
   /** Whether the phone drawer is open. Two way bindable. */
+  /** Shows a back-to-top button on every page of the shell, after the page has been scrolled past `scrollTopThreshold`. */
+  readonly scrollTop = input(false, { transform: booleanAttribute });
+  /** Pixels scrolled before the back-to-top button appears. */
+  readonly scrollTopThreshold = input(400);
+  /** Accessible name of the back-to-top button. */
+  readonly scrollTopLabel = input('Back to top');
+
   readonly menuOpen = model(false);
 
   constructor() {

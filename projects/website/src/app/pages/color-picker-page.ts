@@ -25,18 +25,7 @@ import { DemoBlock } from '../shared/demo-block';
       <p class="muted">Value: <code>{{ inlineColor() }}</code></p>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>inline</td><td>boolean</td><td>Show the picker in the page instead of a popup</td></tr>
-        <tr><td>showValue, showInputs</td><td>boolean</td><td>Hex text on the trigger; hex and RGB inputs in the panel</td></tr>
-        <tr><td>swatches</td><td>string[]</td><td>Preset hex colours</td></tr>
-        <tr><td>disabled, invalid, inputId, ariaLabel</td><td></td><td></td></tr>
-        <tr><td>panelLabel, areaLabel, hueLabel, swatchesLabel</td><td>string</td><td>Accessible names (English defaults)</td></tr>
-        <tr><td>(changed) (opened) (closed)</td><td>outputs</td><td><code>changed</code> carries <code>{{ '{ value }' }}</code> as lower case hex</td></tr>
-      </tbody>
-    </table>
+
     <p>Keyboard: arrows move the thumb in the area (Shift for bigger steps); arrows, Home and End move the hue slider; Escape closes the popup.</p>
   `,
 })

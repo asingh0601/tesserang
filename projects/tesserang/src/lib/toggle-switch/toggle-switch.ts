@@ -1,10 +1,8 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   forwardRef,
-  inject,
   input,
   output,
   signal,
@@ -17,7 +15,14 @@ export interface TngSwitchChange {
   checked: boolean;
 }
 
-/** `<tng-toggle-switch [(ngModel)]="on" />` binds a boolean. */
+/**
+ * `<tng-toggle-switch [(ngModel)]="on" />` binds a boolean.
+ *
+ * @example
+ * ```html
+ * <tng-toggle-switch [formField]="f.alerts" />
+ * ```
+ */
 @Component({
   selector: 'tng-toggle-switch',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +39,7 @@ export interface TngSwitchChange {
       type="checkbox"
       role="switch"
       class="tng-switch__input"
-      [id]="inputId() || null"
+      [attr.id]="inputId() || null"
       [checked]="model() === true"
       [disabled]="isDisabled()"
       [attr.aria-label]="ariaLabel() || null"
@@ -45,12 +50,15 @@ export interface TngSwitchChange {
   `,
 })
 export class TngToggleSwitch implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
 
+  /** The id applied to the inner input so an external label can point at it. */
   readonly inputId = input<string>();
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
+  /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
+  /** Emits the new state when the user flips the switch. */
   readonly changed = output<TngSwitchChange>();
 
   protected readonly model = signal<boolean | null>(null);
@@ -62,7 +70,6 @@ export class TngToggleSwitch implements ControlValueAccessor {
 
   writeValue(v: unknown): void {
     this.model.set(v === true);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -72,7 +79,6 @@ export class TngToggleSwitch implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 
   protected toggle(e: Event): void {

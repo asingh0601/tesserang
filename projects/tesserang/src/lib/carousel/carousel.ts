@@ -29,6 +29,13 @@ export interface TngCarouselBreakpoint {
  * A horizontally sliding set of items. Several items per view (optionally responsive to its own width),
  * previous / next buttons, page indicators, looping, autoplay (paused on hover and focus, off with
  * reduced motion) and touch swipe or mouse drag. Supply `<ng-template #item let-item let-index="index">`.
+ *
+ * @example
+ * ```html
+ * <tng-carousel [value]="items" [autoplayInterval]="3500" [circular]="true" [showNavigators]="false">
+ *   <ng-template #item let-p>...</ng-template>
+ * </tng-carousel>
+ * ```
  */
 @Component({
   selector: 'tng-carousel',
@@ -123,8 +130,11 @@ export class TngCarousel {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** The items to show as slides. */
   readonly value = input<unknown[]>([]);
+  /** Number of items visible at once. */
   readonly numVisible = input(1, { transform: numberAttribute });
+  /** Number of items to move on each step. */
   readonly numScroll = input(1, { transform: numberAttribute });
   /** Overrides `numVisible` / `numScroll` by the carousel's own width. */
   readonly responsiveOptions = input<TngCarouselBreakpoint[]>([]);
@@ -132,16 +142,24 @@ export class TngCarousel {
   readonly circular = input(false);
   /** Milliseconds between automatic slides. 0 turns autoplay off. */
   readonly autoplayInterval = input(0, { transform: numberAttribute });
+  /** Shows the previous and next buttons. */
   readonly showNavigators = input(true);
+  /** Shows the page indicators below the slides. */
   readonly showIndicators = input(true);
   /** The index of the first visible item. */
   readonly index = model(0);
+  /** Accessible name of the carousel. */
   readonly ariaLabel = input('');
+  /** Accessible text of the previous button. */
   readonly prevLabel = input('Previous');
+  /** Accessible text of the next button. */
   readonly nextLabel = input('Next');
+  /** Accessible name of the indicator group. */
   readonly pagesLabel = input('Slides');
+  /** Accessible text prefix of each indicator button. */
   readonly pageLabel = input('Go to slide');
 
+  /** Template for each slide. Context: `$implicit` is the item, `index` its position. */
   readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
 
   protected readonly hover = signal(false);
@@ -155,7 +173,8 @@ export class TngCarousel {
     const hit = this.responsiveOptions()
       .filter((o) => w > 0 && w <= o.maxWidth)
       .sort((a, b) => a.maxWidth - b.maxWidth)[0];
-    return { visible: Math.max(1, hit?.numVisible ?? this.numVisible()), scroll: Math.max(1, hit?.numScroll ?? this.numScroll()) };
+    const atLeastOne = (n: number) => (Number.isFinite(n) ? Math.max(1, n) : 1);
+    return { visible: atLeastOne(hit?.numVisible ?? this.numVisible()), scroll: atLeastOne(hit?.numScroll ?? this.numScroll()) };
   });
   protected readonly visible = computed(() => this.responsive().visible);
   protected readonly maxIndex = computed(() => Math.max(0, this.value().length - this.visible()));

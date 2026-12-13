@@ -2,17 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TngCarousel, TngCarouselBreakpoint, TngGalleria, TngGalleriaImage, TngImage, TngImageCompare } from 'tesserang';
 import { DemoBlock } from '../shared/demo-block';
 
-/** A generated landscape picture as an SVG data URI, so the demos need no image files. */
-function art(hue: number, title: string, w = 640, h = 400): string {
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,62%)"/><stop offset="1" stop-color="hsl(${(hue + 50) % 360},65%,38%)"/></linearGradient></defs>` +
-    `<rect width="${w}" height="${h}" fill="url(#g)"/>` +
-    `<circle cx="${w * 0.72}" cy="${h * 0.3}" r="${h * 0.12}" fill="rgba(255,255,255,.55)"/>` +
-    `<path d="M0 ${h} L${w * 0.28} ${h * 0.55} L${w * 0.5} ${h * 0.8} L${w * 0.72} ${h * 0.5} L${w} ${h * 0.85} V${h} Z" fill="rgba(0,0,0,.28)"/>` +
-    `<text x="24" y="${h - 24}" font-family="sans-serif" font-size="${h * 0.075}" font-weight="700" fill="#fff">${title}</text></svg>`;
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-}
+/** Sample photographs in public/images/gallery (from picsum.photos, Unsplash licence). */
+const photo = (n: number, size: 'big' | 'small' = 'big') => `images/gallery/${size}-${n}.jpg`;
 
 interface Product {
   name: string;
@@ -26,14 +17,14 @@ interface Product {
     <h1>Image, image compare, carousel and galleria</h1>
     <p class="lead">
       Four ways to show pictures. All are keyboard operable and touch friendly: swipe the carousel and galleria,
-      drag the comparison handle. The demo pictures are generated in code.
+      drag the comparison handle. The demo photographs are real pictures served from the site.
     </p>
 
     <h2>Image</h2>
     <web-demo title="Image with preview" [code]="imageCode">
       <div class="row">
         <tng-image [src]="pics[0]" alt="Mountain lake" width="240px" />
-        <tng-image [src]="pics[1]" [previewSrc]="large" alt="Desert dunes" width="240px" [preview]="true" />
+        <tng-image [src]="pics[1]" [previewSrc]="large" alt="Snowy peaks" width="240px" [preview]="true" />
       </div>
       <p class="muted">The second image opens a viewer: zoom with the buttons, the wheel or + and -, rotate with R, drag to pan, Escape closes.</p>
     </web-demo>
@@ -76,26 +67,7 @@ interface Product {
       <tng-galleria [value]="images" thumbnailsPosition="left" [showFullscreenButton]="false" style="max-width: 720px; height: 22rem" />
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input / output</th><th>Type</th><th>Applies to</th></tr></thead>
-      <tbody>
-        <tr><td>src, previewSrc, alt, width, height, lazy</td><td>string</td><td>image</td></tr>
-        <tr><td>preview, [(opened)], (previewClosed)</td><td>boolean</td><td>image</td></tr>
-        <tr><td>minScale, maxScale</td><td>number</td><td>image</td></tr>
-        <tr><td>before, after, beforeAlt, afterAlt</td><td>string</td><td>image-compare</td></tr>
-        <tr><td>[(position)], step, orientation</td><td>number, 'horizontal' | 'vertical'</td><td>image-compare</td></tr>
-        <tr><td>value, numVisible, numScroll</td><td>unknown[], number</td><td>carousel</td></tr>
-        <tr><td>responsiveOptions</td><td>{{ '{' }} maxWidth, numVisible, numScroll? {{ '}' }}[] (by the carousel's own width)</td><td>carousel</td></tr>
-        <tr><td>circular, autoplayInterval, showNavigators, showIndicators, [(index)]</td><td>boolean, ms, boolean, number</td><td>carousel</td></tr>
-        <tr><td>#item</td><td>ng-template, context: $implicit, index</td><td>carousel, galleria (stage)</td></tr>
-        <tr><td>value</td><td>{{ '{' }} src, thumb?, alt?, title?, description? {{ '}' }}[]</td><td>galleria</td></tr>
-        <tr><td>[(activeIndex)], [(fullscreen)], circular, autoplayInterval</td><td></td><td>galleria</td></tr>
-        <tr><td>showThumbnails, thumbnailsPosition, showIndicators, showNavigators, showCaption, showFullscreenButton</td><td>boolean, 'bottom' | 'top' | 'left' | 'right'</td><td>galleria</td></tr>
-        <tr><td>#thumbnail</td><td>ng-template</td><td>galleria</td></tr>
-        <tr><td>*Label inputs</td><td>string (all texts have English defaults)</td><td>all</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
@@ -105,30 +77,30 @@ interface Product {
   `,
 })
 export class MediaPage {
-  protected readonly pics = [art(200, 'Lake'), art(30, 'Dunes')];
-  protected readonly large = art(30, 'Dunes (large)', 1600, 1000);
-  protected readonly beforeImg = art(210, 'Before');
-  protected readonly afterImg = art(340, 'After');
+  protected readonly pics = [photo(1, 'small'), photo(2, 'small')];
+  protected readonly large = photo(2);
+  protected readonly beforeImg = photo(1);
+  protected readonly afterImg = 'images/gallery/big-1-gray.jpg';
   protected readonly pos = signal(50);
 
-  protected readonly products: Product[] = ['Desk lamp', 'Notebook', 'Backpack', 'Water bottle', 'Headphones', 'Keyboard', 'Plant pot', 'Mug'].map((name, i) => ({
+  protected readonly products: Product[] = ['Mountain lake', 'Snowy peaks', 'City street', 'Studio', 'Old town', 'Hazy hills'].map((name, i) => ({
     name,
     price: '$' + (12 + i * 7) + '.00',
-    image: art((i * 47) % 360, name),
+    image: photo(i + 1),
   }));
   protected readonly breakpoints: TngCarouselBreakpoint[] = [
     { maxWidth: 560, numVisible: 1 },
     { maxWidth: 900, numVisible: 2 },
   ];
-  protected readonly images: TngGalleriaImage[] = ['Harbour', 'Forest', 'City', 'Canyon', 'Meadow', 'Glacier'].map((t, i) => ({
-    src: art((i * 61) % 360, t, 1200, 750),
-    thumb: art((i * 61) % 360, t, 160, 100),
+  protected readonly images: TngGalleriaImage[] = ['Mountain lake', 'Snowy peaks', 'City street', 'Studio', 'Old town', 'Hazy hills'].map((t, i) => ({
+    src: photo(i + 1),
+    thumb: photo(i + 1, 'small'),
     alt: t,
     title: t,
     description: 'Picture ' + (i + 1) + ' of 6',
   }));
 
-  protected readonly imageCode = `<tng-image [src]="thumb" alt="Desert dunes" width="240px" [preview]="true" [previewSrc]="large" />`;
+  protected readonly imageCode = `<tng-image [src]="thumb" alt="Snowy peaks" width="240px" [preview]="true" [previewSrc]="large" />`;
   protected readonly compareCode = `<tng-image-compare [before]="beforeUrl" [after]="afterUrl" [(position)]="pos" />`;
   protected readonly carouselCode = `<tng-carousel [value]="products" [numVisible]="3" [numScroll]="1" [responsiveOptions]="breakpoints" [circular]="true">
   <ng-template #item let-p>

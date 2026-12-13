@@ -1,0 +1,502 @@
+import { DOCUMENT } from '@angular/common';
+import {
+  afterNextRender,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  forwardRef,
+  inject,
+  input,
+  model,
+  OnDestroy,
+  signal,
+  TemplateRef,
+  viewChild,
+  ViewContainerRef,
+  ViewEncapsulation,
+} from '@angular/core';
+import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
+import { scrollIntoContainer } from '../common/list-utils';
+import { TngControlSize } from '../input-text/input-text';
+import { TngOverlayPanel, tngUid } from '../overlay/overlay';
+import {
+  TNG_COUNTRIES,
+  TngCountry,
+  tngCaretAfterDigits,
+  tngDigitsBefore,
+  tngFindCountry,
+  tngFlagEmoji,
+  tngFormatNational,
+  tngParsePhone,
+  tngPlausible,
+  tngRegionOfLocale,
+} from './phone-data';
+
+/** The model when `valueType` is `object`. */
+export interface TngPhoneValue {
+  /** E.164 string, for example `+14155552671`. */
+  e164: string;
+  /** ISO2 of the selected country. */
+  country: string;
+  /** Calling code without the plus sign. */
+  callingCode: string;
+  /** National significant digits. */
+  nationalNumber: string;
+  /** True when the length is plausible for the country (not carrier verification). */
+  valid: boolean;
+}
+
+/**
+ * A phone number field with a searchable country picker and a national number box that groups digits as you
+ * type. The model is the number in E.164 form (`+14155552671`) or an object, `null` while empty. Validation is a
+ * plausibility check on the digit count of the country; it cannot tell whether the number is assigned or reachable.
+ *
+ * @example
+ * ```html
+ * <tng-phone-input formControlName="mobile" valueType="object" country="GB" />
+ * ```
+ */
+@Component({
+  selector: 'tng-phone-input',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styleUrls: ['../common/list.scss', './phone-input.scss'],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngPhoneInput), multi: true },
+    { provide: NG_VALIDATORS, useExisting: forwardRef(() => TngPhoneInput), multi: true },
+  ],
+  host: {
+    class: 'tng-phone-input',
+    '[class.tng-phone-input--sm]': 'tngSize() === "small"',
+    '[class.tng-phone-input--lg]': 'tngSize() === "large"',
+    '[class.tng-focus]': 'focused() || open()',
+    '[class.tng-disabled]': 'isDisabled()',
+    '[class.tng-invalid]': 'invalid() || showInvalid()',
+    '[class.tng-fluid]': 'fluid()',
+    '[class.tng-filled]': 'digits().length > 0',
+  },
+  template: `
+    <button
+      #trigger
+      type="button"
+      class="tng-phone-input__country"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="open()"
+      [attr.aria-label]="triggerLabel()"
+      [disabled]="isDisabled() || readonly()"
+      (click)="toggle()"
+      (keydown)="onTriggerKey($event)"
+      (focus)="focused.set(true)"
+      (blur)="focused.set(false)"
+    >
+      @if (current(); as c) {
+        @if (showFlags()) {
+          <span class="tng-phone-input__flag" aria-hidden="true">{{ flagOf(c) }}</span>
+        } @else {
+          <span class="tng-phone-input__iso" aria-hidden="true">{{ c.iso2 }}</span>
+        }
+        <span class="tng-phone-input__dial" aria-hidden="true">+{{ c.dial }}</span>
+      } @else {
+        <span class="tng-phone-input__dial" aria-hidden="true">+</span>
+      }
+      <svg class="tng-phone-input__chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
+    </button>
+    <input
+      #num
+      type="tel"
+      class="tng-phone-input__number"
+      inputmode="tel"
+      autocomplete="tel-national"
+      [attr.id]="inputId() || null"
+      [attr.name]="name() || null"
+      [attr.placeholder]="placeholderText() || null"
+      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-invalid]="invalid() || showInvalid() ? 'true' : null"
+      [disabled]="isDisabled()"
+      [readOnly]="readonly()"
+      [value]="text()"
+      (input)="onInput($event)"
+      (focus)="focused.set(true)"
+      (blur)="onBlur()"
+    />
+    <span class="tng-phone-input__sr" role="status" aria-live="polite">{{ showInvalid() ? reasonText() : '' }}</span>
+
+    <ng-template #panelTpl>
+      <div class="tng-list-panel tng-phone-input__panel" (mousedown)="onPanelMouseDown($event)">
+        <div class="tng-list-panel__header">
+          <input
+            #search
+            type="text"
+            class="tng-list-panel__filter"
+            role="combobox"
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            [id]="searchId"
+            [attr.aria-controls]="listId"
+            [attr.aria-activedescendant]="activeOptId()"
+            [attr.aria-label]="searchLabel()"
+            [placeholder]="searchLabel()"
+            [value]="query()"
+            (input)="onSearch($event)"
+            (keydown)="onSearchKey($event)"
+          />
+        </div>
+        <div #scroll class="tng-list-panel__scroll" style="max-height: 15rem">
+          <ul class="tng-list-panel__list" role="listbox" [id]="listId" [attr.aria-label]="countryLabel()">
+            @for (c of items(); track c.iso2 + c.dial; let i = $index) {
+              <li
+                class="tng-list-panel__option tng-phone-input__option"
+                [class.tng-phone-input__option--split]="i === preferredCount() - 1 && i < items().length - 1"
+                [class.tng-focus]="i === activeIdx()"
+                role="option"
+                [id]="optId(i)"
+                [attr.aria-selected]="c.iso2 === country()"
+                (click)="pick(c)"
+                (mouseenter)="activeIdx.set(i)"
+              >
+                @if (showFlags()) {
+                  <span class="tng-phone-input__flag" aria-hidden="true">{{ flagOf(c) }}</span>
+                }
+                <span class="tng-phone-input__name">{{ c.name }}</span>
+                <span class="tng-phone-input__code">{{ showFlags() ? '' : c.iso2 + ' ' }}+{{ c.dial }}</span>
+              </li>
+            } @empty {
+              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ emptyMessage() }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </ng-template>
+  `,
+})
+export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly doc = inject(DOCUMENT);
+  private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly num = viewChild.required<ElementRef<HTMLInputElement>>('num');
+  private readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
+  private readonly panelTpl = viewChild<TemplateRef<unknown>>('panelTpl');
+
+  /** ISO2 code of the selected country (two-way). Picking a country or pasting a `+` number updates it. */
+  readonly country = model<string | null>(null);
+  /** Replaces the built-in country list. */
+  readonly countries = input<readonly TngCountry[] | null | undefined>();
+  /** ISO2 codes shown first in the picker, in this order. */
+  readonly preferredCountries = input<readonly string[]>([]);
+  /** What the model holds: the E.164 string, or an object with the parts. */
+  readonly valueType = input<'e164' | 'object'>('e164');
+  /** Picks the country from the browser language (`navigator.language`) when none is set. Does nothing during server rendering. */
+  readonly autoDetect = input(false, { transform: booleanAttribute });
+  /** Draws flag emoji; when false the ISO code is shown as text (some systems draw flag emoji as letters). */
+  readonly showFlags = input(true, { transform: booleanAttribute });
+  /** Hint text of the number box; the default is an example in the country's national format. */
+  readonly placeholder = input<string | null | undefined>();
+  /** Accessible name of the country button (the current country is appended) and of the country list. */
+  readonly countryLabel = input('Country');
+  /** Placeholder and accessible name of the search box in the country list. */
+  readonly searchLabel = input('Search countries');
+  /** Text shown when no country matches the search. */
+  readonly emptyMessage = input('No countries found');
+  /** Text announced when the number is too short, too long or has no country. */
+  readonly messages = input<{ tooShort: string; tooLong: string; noCountry: string }>({
+    tooShort: 'Phone number is too short',
+    tooLong: 'Phone number is too long',
+    noCountry: 'Choose a country',
+  });
+  /** The name attribute of the number input. */
+  readonly name = input<string | null | undefined>();
+  /** Shows the number without letting the user change it. */
+  readonly readonly = input(false, { transform: booleanAttribute });
+  /** Disables the control so the user cannot interact with it. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
+  readonly invalid = input(false, { transform: booleanAttribute });
+  /** Visual size of the control: small, medium or large. */
+  readonly tngSize = input<TngControlSize>();
+  /** Makes the control fill the width of its container. */
+  readonly fluid = input(false, { transform: booleanAttribute });
+  /** The id set on the number input, so an external label can point at it. */
+  readonly inputId = input<string | null | undefined>();
+  /** Accessible name for the number input when there is no visible label. */
+  readonly ariaLabel = input<string | null | undefined>();
+
+  protected readonly digits = signal('');
+  protected readonly focused = signal(false);
+  protected readonly open = signal(false);
+  protected readonly query = signal('');
+  protected readonly activeIdx = signal(0);
+  private readonly touched = signal(false);
+  private readonly cvaDisabled = signal(false);
+  protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
+
+  private readonly list = computed<readonly TngCountry[]>(() => this.countries() ?? TNG_COUNTRIES);
+  protected readonly current = computed(() => tngFindCountry(this.country(), this.list()));
+  protected readonly text = computed(() => tngFormatNational(this.digits(), this.current()?.pattern ?? ''));
+
+  /** The number as parsed from the current digits and country. */
+  readonly parsed = computed(() => {
+    const c = this.current();
+    const d = this.digits();
+    if (!d) return { country: c?.iso2 ?? null, callingCode: c?.dial ?? null, nationalNumber: '', e164: null as string | null, formatted: '', valid: false, reason: 'empty' as 'empty' | 'noCountry' | 'tooShort' | 'tooLong' | null };
+    if (!c) return { country: null, callingCode: null, nationalNumber: d, e164: null as string | null, formatted: tngFormatNational(d, ''), valid: false, reason: 'noCountry' as 'empty' | 'noCountry' | 'tooShort' | 'tooLong' | null };
+    const reason = tngPlausible(d, c) ?? (c.dial.length + d.length > 15 ? ('tooLong' as const) : null);
+    return { country: c.iso2, callingCode: c.dial, nationalNumber: d, e164: `+${c.dial}${d}` as string | null, formatted: this.text(), valid: reason === null, reason: reason as 'empty' | 'noCountry' | 'tooShort' | 'tooLong' | null };
+  });
+  /** True while the field is empty or the number is plausible for its country (a length check, not carrier verification). */
+  readonly valid = computed(() => !this.digits() || this.parsed().valid);
+  protected readonly showInvalid = computed(() => this.touched() && !this.valid());
+  protected readonly reasonText = computed(() => {
+    const r = this.parsed().reason;
+    const m = this.messages();
+    return r === 'tooShort' ? m.tooShort : r === 'tooLong' ? m.tooLong : r === 'noCountry' ? m.noCountry : '';
+  });
+  protected readonly placeholderText = computed(() => {
+    const p = this.placeholder();
+    if (p) return p;
+    const c = this.current();
+    return c ? (c.example ?? tngFormatNational('2345678901234567'.slice(0, c.max), c.pattern)) : '';
+  });
+  protected readonly triggerLabel = computed(() => {
+    const c = this.current();
+    return c ? `${this.countryLabel()}: ${c.name} +${c.dial}` : this.countryLabel();
+  });
+
+  protected readonly searchId = tngUid('tng-phone-q');
+  protected readonly listId = tngUid('tng-phone-list');
+  private readonly uid = tngUid('tng-phone-opt');
+  protected optId(i: number): string {
+    return `${this.uid}-${i}`;
+  }
+
+  private readonly rows = computed(() => {
+    const q = this.query().trim().toLowerCase().replace(/^\+/, '');
+    const all = this.list();
+    const pref = this.preferredCountries()
+      .map((p) => tngFindCountry(p, all))
+      .filter((c): c is TngCountry => !!c);
+    const match = (c: TngCountry) => !q || c.name.toLowerCase().includes(q) || c.iso2.toLowerCase() === q || c.dial.startsWith(q);
+    if (q) return { items: all.filter(match), preferred: 0 };
+    const rest = all.filter((c) => !pref.includes(c));
+    return { items: [...pref, ...rest], preferred: pref.length };
+  });
+  protected readonly items = computed(() => this.rows().items);
+  protected readonly preferredCount = computed(() => this.rows().preferred);
+  protected readonly activeOptId = computed(() => (this.open() && this.items().length ? this.optId(this.activeIdx()) : null));
+
+  private readonly panel = new TngOverlayPanel(inject(ViewContainerRef), () => this.host.nativeElement, {
+    template: () => this.panelTpl(),
+    onOutside: () => this.close(false),
+    onAutoClose: () => this.open.set(false),
+    matchWidth: false,
+  });
+
+  private onModelChange: (v: unknown) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
+  private onValidatorChange: () => void = () => undefined;
+
+  constructor() {
+    afterNextRender(() => {
+      if (this.autoDetect() && !this.country()) {
+        const nav = this.doc.defaultView?.navigator;
+        const region = [nav?.language, ...(nav?.languages ?? [])].map((l) => tngRegionOfLocale(l)).find((r) => r && tngFindCountry(r, this.list()));
+        if (region) {
+          this.country.set(region);
+          this.emit();
+        }
+      }
+    });
+  }
+
+  writeValue(v: unknown): void {
+    const s = typeof v === 'string' ? v : v && typeof v === 'object' ? ((v as Partial<TngPhoneValue>).e164 ?? '') : '';
+    if (!s) {
+      this.digits.set('');
+      return;
+    }
+    const p = tngParsePhone(s, this.country(), this.list());
+    if (p.country) this.country.set(p.country);
+    this.digits.set(p.nationalNumber);
+  }
+  registerOnChange(fn: (v: unknown) => void): void {
+    this.onModelChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(d: boolean): void {
+    this.cvaDisabled.set(d);
+  }
+  registerOnValidatorChange(fn: () => void): void {
+    this.onValidatorChange = fn;
+  }
+  /** Adds the error `tngPhone` (with a `reason`) when the number is not plausible for its country. */
+  validate(control: AbstractControl): ValidationErrors | null {
+    const v = control.value;
+    const s = typeof v === 'string' ? v : v && typeof v === 'object' ? ((v as Partial<TngPhoneValue>).e164 ?? '') : '';
+    if (!s) return null;
+    const p = tngParsePhone(s, this.country(), this.list());
+    return p.valid ? null : { tngPhone: { reason: p.reason } };
+  }
+  ngOnDestroy(): void {
+    this.panel.close();
+  }
+
+  /** Moves focus to the number box. */
+  focus(): void {
+    this.num().nativeElement.focus();
+  }
+
+  protected flagOf(c: TngCountry): string {
+    return tngFlagEmoji(c.iso2);
+  }
+
+  private emit(): void {
+    const p = this.parsed();
+    let out: unknown = null;
+    if (p.e164 && p.country && p.callingCode) {
+      out = this.valueType() === 'object' ? ({ e164: p.e164, country: p.country, callingCode: p.callingCode, nationalNumber: p.nationalNumber, valid: p.valid } satisfies TngPhoneValue) : p.e164;
+    }
+    this.onModelChange(out);
+    this.onValidatorChange();
+  }
+
+  protected onInput(e: Event): void {
+    const el = e.target as HTMLInputElement;
+    const raw = el.value;
+    let caretDigits = tngDigitsBefore(raw, el.selectionStart ?? raw.length);
+    const plus = raw.indexOf('+');
+    if (plus >= 0 || raw.startsWith('00')) {
+      const p = tngParsePhone(plus >= 0 ? raw.slice(plus) : raw, this.country(), this.list());
+      const c = tngFindCountry(p.country, this.list());
+      if (c) {
+        this.country.set(c.iso2);
+        this.digits.set(p.nationalNumber.slice(0, c.max));
+        caretDigits = this.digits().length;
+      } else {
+        this.digits.set(raw.replace(/\D/g, '').slice(0, 15));
+        caretDigits = this.digits().length;
+      }
+    } else {
+      const c = this.current();
+      let d = raw.replace(/\D/g, '');
+      const before = d.length;
+      if (c?.trunk && d.startsWith(c.trunk) && d.length > c.trunk.length) d = d.slice(c.trunk.length);
+      caretDigits = Math.max(0, caretDigits - (before - d.length));
+      d = d.slice(0, c?.max ?? 15);
+      this.digits.set(d);
+      caretDigits = Math.min(caretDigits, d.length);
+    }
+    const formatted = this.text();
+    el.value = formatted;
+    if (this.doc.activeElement === el) {
+      const pos = tngCaretAfterDigits(formatted, caretDigits);
+      el.setSelectionRange(pos, pos);
+    }
+    this.emit();
+  }
+
+  protected onBlur(): void {
+    this.focused.set(false);
+    this.touched.set(true);
+    this.onTouched();
+  }
+
+  // ---- country picker -------------------------------------------------------------------------
+
+  protected toggle(): void {
+    if (this.open()) this.close(true);
+    else this.openPanel();
+  }
+
+  private openPanel(): void {
+    if (this.open() || this.isDisabled() || this.readonly()) return;
+    this.query.set('');
+    const at = this.items().findIndex((c) => c.iso2 === this.country());
+    this.activeIdx.set(Math.max(0, at));
+    this.open.set(true);
+    this.panel.open();
+    queueMicrotask(() => {
+      this.doc.getElementById(this.searchId)?.focus();
+      this.scrollActive();
+    });
+  }
+
+  private close(returnFocus: boolean): void {
+    if (!this.open()) return;
+    this.panel.close();
+    this.open.set(false);
+    if (returnFocus) this.trigger().nativeElement.focus();
+  }
+
+  protected pick(c: TngCountry): void {
+    this.country.set(c.iso2);
+    this.digits.update((d) => d.slice(0, c.max));
+    this.close(false);
+    this.focus();
+    this.emit();
+  }
+
+  protected onPanelMouseDown(e: MouseEvent): void {
+    // keep focus in the search box when clicking inside the panel, except on the box itself
+    if ((e.target as HTMLElement).tagName !== 'INPUT') e.preventDefault();
+  }
+
+  protected onSearch(e: Event): void {
+    this.query.set((e.target as HTMLInputElement).value);
+    this.activeIdx.set(0);
+    queueMicrotask(() => this.panel.position());
+  }
+
+  private scrollActive(): void {
+    scrollIntoContainer(this.scroll()?.nativeElement, this.doc.getElementById(this.optId(this.activeIdx())));
+  }
+
+  protected onSearchKey(e: KeyboardEvent): void {
+    const n = this.items().length;
+    switch (e.key) {
+      case 'ArrowDown':
+      case 'ArrowUp':
+        e.preventDefault();
+        if (n) this.activeIdx.set((this.activeIdx() + (e.key === 'ArrowDown' ? 1 : -1) + n) % n);
+        this.scrollActive();
+        break;
+      case 'Home':
+      case 'End':
+        if (e.ctrlKey || !this.query()) {
+          e.preventDefault();
+          this.activeIdx.set(e.key === 'Home' ? 0 : Math.max(0, n - 1));
+          this.scrollActive();
+        }
+        break;
+      case 'PageDown':
+      case 'PageUp':
+        e.preventDefault();
+        this.activeIdx.set(Math.max(0, Math.min(n - 1, this.activeIdx() + (e.key === 'PageDown' ? 8 : -8))));
+        this.scrollActive();
+        break;
+      case 'Enter': {
+        e.preventDefault();
+        const c = this.items()[this.activeIdx()];
+        if (c) this.pick(c);
+        break;
+      }
+      case 'Escape':
+        e.preventDefault();
+        this.close(true);
+        break;
+      case 'Tab':
+        this.close(false);
+        break;
+    }
+  }
+
+  protected onTriggerKey(e: KeyboardEvent): void {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      this.openPanel();
+    }
+  }
+}

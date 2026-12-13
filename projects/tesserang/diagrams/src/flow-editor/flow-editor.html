@@ -1,0 +1,184 @@
+<div
+  #canvas
+  class="tng-flow__canvas"
+  role="application"
+  tabindex="0"
+  [attr.aria-label]="ariaLabel() || text().canvas"
+  [attr.aria-readonly]="readonly() || null"
+  [class.tng-flow__canvas--dots]="background() === 'dots'"
+  [class.tng-flow__canvas--grid]="background() === 'grid'"
+  [class.tng-flow__canvas--panning]="panning()"
+  [class.tng-flow__canvas--space]="spaceDown()"
+  [class.tng-flow__canvas--connecting]="!!preview()"
+  [style.--tng-flow-bg-size.px]="canvasVars().size"
+  [style.--tng-flow-bg-x.px]="canvasVars().x"
+  [style.--tng-flow-bg-y.px]="canvasVars().y"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerLeaveCancel($event)"
+  (keydown)="onKeyDown($event)"
+  (keyup)="onKeyUp($event)"
+  (blur)="onBlur()"
+>
+  <div class="tng-flow__world" [style.transform]="worldTransform()" [style.--tng-flow-hit]="canvasVars().hit + 'px'">
+    <svg class="tng-flow__edges" width="1" height="1" aria-hidden="true">
+      <defs>
+        <marker [attr.id]="uid + '-arrow'" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+          <path class="tng-flow__arrow" d="M1 1.5L9 5L1 8.5z" />
+        </marker>
+        <marker [attr.id]="uid + '-arrow-sel'" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+          <path class="tng-flow__arrow tng-flow__arrow--sel" d="M1 1.5L9 5L1 8.5z" />
+        </marker>
+      </defs>
+      @for (v of edgeViews(); track v.edge.id) {
+        <g
+          class="tng-flow__edge"
+          [class.tng-flow__edge--selected]="selectedEdges().has(v.edge.id)"
+          [class.tng-flow__edge--animated]="v.edge.animated"
+          [attr.data-edge]="v.edge.id"
+        >
+          <path class="tng-flow__edge-hit" [attr.d]="v.d" />
+          <path class="tng-flow__edge-line" [attr.d]="v.d" [attr.marker-end]="markerEnd(selectedEdges().has(v.edge.id))" />
+          @if (v.edge.label) {
+            <text class="tng-flow__edge-label" [attr.x]="v.lx" [attr.y]="v.ly" text-anchor="middle" dominant-baseline="central">{{ v.edge.label }}</text>
+          }
+        </g>
+      }
+      @if (preview(); as p) {
+        <path class="tng-flow__preview" [class.tng-flow__preview--invalid]="!p.valid" [attr.d]="p.d" [attr.marker-end]="markerEnd(false)" />
+      }
+    </svg>
+
+    @for (v of nodeViews(); track v.node.id) {
+      <div
+        class="tng-flow__node"
+        role="group"
+        aria-roledescription="node"
+        tabindex="0"
+        data-node
+        [attr.data-node-id]="v.node.id"
+        [attr.aria-label]="nodeAria(v.node)"
+        [ngClass]="v.node.type ? 'tng-flow__node--' + v.node.type : ''"
+        [class.tng-flow__node--selected]="isSelected(v.node.id)"
+        [class.tng-flow__node--target]="kbConnect()?.candidates?.[kbConnect()!.index]?.nodeId === v.node.id"
+        [class.tng-flow__node--custom]="!!nodeTpl()"
+        [style.transform]="'translate(' + v.node.x + 'px,' + v.node.y + 'px)'"
+        [style.width.px]="v.width"
+        [style.height.px]="v.height"
+      >
+        @if (nodeTpl(); as tpl) {
+          <ng-container *ngTemplateOutlet="tpl; context: { $implicit: v.node, selected: isSelected(v.node.id) }" />
+        } @else {
+          <div class="tng-flow__node-body">
+            @if (v.node.icon) {
+              <span class="tng-flow__node-icon"><tng-icon [name]="v.node.icon" /></span>
+            }
+            <span class="tng-flow__node-title">{{ v.node.label || v.node.id }}</span>
+          </div>
+          @for (p of v.inputs; track p.port.id) {
+            @if (p.port.label) {
+              <span class="tng-flow__port-label tng-flow__port-label--in" [style.top.%]="p.top">{{ p.port.label }}</span>
+            }
+          }
+          @for (p of v.outputs; track p.port.id) {
+            @if (p.port.label) {
+              <span class="tng-flow__port-label tng-flow__port-label--out" [style.top.%]="p.top">{{ p.port.label }}</span>
+            }
+          }
+        }
+        @for (p of v.inputs; track p.port.id) {
+          <span
+            class="tng-flow__port tng-flow__port--in"
+            data-port
+            data-side="input"
+            [attr.data-node-id]="v.node.id"
+            [attr.data-port-id]="p.port.id"
+            [ngClass]="portClass(v.node.id, p.port.id, 'input')"
+            [style.top.%]="p.top"
+          ></span>
+        }
+        @for (p of v.outputs; track p.port.id) {
+          <span
+            class="tng-flow__port tng-flow__port--out"
+            data-port
+            data-side="output"
+            [attr.data-node-id]="v.node.id"
+            [attr.data-port-id]="p.port.id"
+            [ngClass]="portClass(v.node.id, p.port.id, 'output')"
+            [style.top.%]="p.top"
+          ></span>
+        }
+      </div>
+    }
+
+    @if (boxRect(); as b) {
+      <div class="tng-flow__box" [style.left.px]="b.x" [style.top.px]="b.y" [style.width.px]="b.width" [style.height.px]="b.height"></div>
+    }
+  </div>
+
+  @if (controls()) {
+    <div class="tng-flow__panel tng-flow__controls" role="toolbar" aria-orientation="vertical" [attr.aria-label]="text().canvas">
+      <button type="button" class="tng-flow__btn" [attr.aria-label]="text().zoomIn" [title]="text().zoomIn" [disabled]="viewport().zoom >= maxZoom()" (click)="zoomIn()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+      <button type="button" class="tng-flow__btn" [attr.aria-label]="text().zoomOut" [title]="text().zoomOut" [disabled]="viewport().zoom <= minZoom()" (click)="zoomOut()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+      </button>
+      <button type="button" class="tng-flow__btn" [attr.aria-label]="text().fitView" [title]="text().fitView" (click)="fitView()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+      </button>
+      @if (!readonly()) {
+        <button type="button" class="tng-flow__btn" [attr.aria-label]="text().undo" [title]="text().undo" [disabled]="!canUndo() || locked()" (click)="undo()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0 -3)" /></svg>
+        </button>
+        <button type="button" class="tng-flow__btn" [attr.aria-label]="text().redo" [title]="text().redo" [disabled]="!canRedo() || locked()" (click)="redo()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 12" transform="translate(0 -3)" /></svg>
+        </button>
+        <button type="button" class="tng-flow__btn" [attr.aria-label]="locked() ? text().unlock : text().lock" [attr.aria-pressed]="locked()" [title]="locked() ? text().unlock : text().lock" (click)="toggleLock()">
+          @if (locked()) {
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3" /></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 017.5-2" /></svg>
+          }
+        </button>
+      }
+    </div>
+  }
+
+  @if (minimap()) {
+    <svg
+      #minimapSvg
+      class="tng-flow__panel tng-flow__minimap"
+      role="img"
+      [attr.aria-label]="text().minimap"
+      [attr.viewBox]="minimapView().box"
+      preserveAspectRatio="xMidYMid meet"
+      (pointerdown)="onMinimapDown($event)"
+      (pointermove)="onMinimapMove($event)"
+    >
+      @for (v of nodeViews(); track v.node.id) {
+        <rect
+          class="tng-flow__mini-node"
+          [class.tng-flow__mini-node--selected]="isSelected(v.node.id)"
+          [attr.x]="v.node.x"
+          [attr.y]="v.node.y"
+          [attr.width]="v.width"
+          [attr.height]="v.height"
+          rx="6"
+        />
+      }
+      <path
+        class="tng-flow__mini-view"
+        fill-rule="evenodd"
+        [attr.d]="
+          'M' + minimapView().ux + ' ' + minimapView().uy + 'h' + minimapView().uw + 'v' + minimapView().uh + 'h' + -minimapView().uw + 'z' +
+          'M' + minimapView().vx + ' ' + minimapView().vy + 'h' + minimapView().vw + 'v' + minimapView().vh + 'h' + -minimapView().vw + 'z'
+        "
+      />
+    </svg>
+  }
+
+  <div class="tng-flow__zoom" aria-hidden="true">{{ zoomPercent() }}%</div>
+  <div class="tng-flow__sr" aria-live="polite" role="status">{{ live() }}</div>
+</div>

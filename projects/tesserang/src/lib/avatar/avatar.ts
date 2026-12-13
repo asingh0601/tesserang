@@ -1,14 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal, ViewEncapsulation } from '@angular/core';
 
-/** A round avatar: an image, or the initials of `label`. */
+/**
+ * A round avatar: an image, or the initials of `label`.
+ *
+ * @example
+ * ```html
+ * <tng-avatar label="Asha Rao" image="/assets/asha.jpg" size="lg" />
+ * ```
+ */
 @Component({
   selector: 'tng-avatar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { '[class]': '"tng-avatar tng-avatar--" + size()', role: 'img', '[attr.aria-label]': 'label()' },
+  host: { '[class]': '"tng-avatar tng-avatar--" + size()', role: 'img', '[attr.aria-label]': 'label() || null' },
   template: `
     @if (image(); as src) {
-      <img [src]="src" [alt]="label()" />
+      @if (failed() !== src) {
+        <img [src]="src" alt="" (error)="failed.set(src)" />
+      } @else {
+        {{ initials() }}
+      }
     } @else {
       {{ initials() }}
     }
@@ -33,16 +44,22 @@ import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation 
   `,
 })
 export class TngAvatar {
+  /** Text shown in the avatar, usually initials. */
   readonly label = input('');
+  /** URL of the picture to show instead of the label. */
   readonly image = input<string | null>(null);
+  /** Size of the avatar: sm, md (default) or lg. */
   readonly size = input<'sm' | 'md' | 'lg'>('md');
+
+  /** The picture URL that failed to load, so the initials show instead of a broken image. */
+  protected readonly failed = signal<string | null>(null);
 
   protected readonly initials = computed(() =>
     this.label()
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
-      .map((w) => w[0].toUpperCase())
+      .map((w) => (Array.from(w)[0] ?? '').toUpperCase())
       .join(''),
   );
 }

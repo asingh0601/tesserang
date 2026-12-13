@@ -61,19 +61,7 @@ function files(): TngTreeNode[] {
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Member</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>value</td><td>TngTreeNode[]: label, icon, children, expanded, selectable, disabled, data, key</td></tr>
-        <tr><td>selectionMode</td><td>null (default, clicking toggles expansion) | 'single' | 'multiple' | 'checkbox'</td></tr>
-        <tr><td>[(selection)]</td><td>The node (single) or an array of nodes (multiple, checkbox). In checkbox mode a parent is in the array when all its children are.</td></tr>
-        <tr><td>expand(node), collapse(node), toggle(node), expandAll(), collapseAll()</td><td>Methods.</td></tr>
-        <tr><td>nodeExpand, nodeCollapse, nodeSelect, nodeUnselect</td><td>Outputs, each with the node.</td></tr>
-        <tr><td>ariaLabel, emptyMessage</td><td>Tree label, text when there are no nodes.</td></tr>
-        <tr><td>&lt;ng-template #node let-node&gt;</td><td>Replaces a node's content.</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

@@ -2,7 +2,14 @@ import { afterNextRender, booleanAttribute, DestroyRef, Directive, ElementRef, i
 import { NgControl } from '@angular/forms';
 import { TngControlSize } from '../input-text/input-text';
 
-/** `<textarea tngTextarea>`. With `autoResize` it grows with its text. */
+/**
+ * `<textarea tngTextarea>`. With `autoResize` it grows with its text.
+ *
+ * @example
+ * ```html
+ * <textarea tngTextarea fluid rows="3" [(ngModel)]="notes"></textarea>
+ * ```
+ */
 @Directive({
   selector: 'textarea[tngTextarea]',
   host: {
@@ -19,15 +26,21 @@ export class TngTextarea {
   private readonly el = inject<ElementRef<HTMLTextAreaElement>>(ElementRef);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
 
+  /** Grows the textarea height to fit its content. */
   readonly autoResize = input(false, { transform: booleanAttribute });
+  /** Size of the control: small, medium (default) or large. */
   readonly tngSize = input<TngControlSize>();
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
 
   constructor() {
-    const sub = this.ngControl?.control?.valueChanges?.subscribe(() => this.refresh());
+    let sub: { unsubscribe(): void } | undefined;
     inject(DestroyRef).onDestroy(() => sub?.unsubscribe());
     afterNextRender(() => {
+      // [formControl] only gets its control after construction, so subscribe once the view exists.
+      sub = this.ngControl?.control?.valueChanges?.subscribe(() => this.refresh());
       this.refresh();
       setTimeout(() => this.refresh(), 0);
     });

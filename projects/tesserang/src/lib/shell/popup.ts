@@ -3,6 +3,11 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, input, model, V
 /**
  * A trigger plus a floating panel that closes on an outside click or Escape.
  * `<tng-popup #p><button trigger [attr.aria-expanded]="p.open()">Open</button> panel content</tng-popup>`
+ *
+ * @example
+ * ```html
+ * <tng-popup />
+ * ```
  */
 @Component({
   selector: 'tng-popup',
@@ -53,8 +58,11 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, input, model, V
 export class TngPopup {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Two-way open state of the popup. */
   readonly open = model(false);
+  /** Edge of the trigger the popup aligns to: start or end (default). */
   readonly align = input<'start' | 'end'>('end');
+  /** Width of the popup as a CSS length; sized to its content when unset. */
   readonly width = input<string>();
 
   toggle(): void {
@@ -62,7 +70,12 @@ export class TngPopup {
   }
 
   close(): void {
+    const el = this.host.nativeElement;
+    const active = el.ownerDocument.activeElement;
+    // focus sat inside the panel that is about to be removed: return it to the trigger so it is not lost
+    const restore = this.open() && !!active && active !== el && el.contains(active) && !!el.querySelector('.tng-popup__panel')?.contains(active);
     this.open.set(false);
+    if (restore) el.querySelector<HTMLElement>('.tng-popup__trigger button, .tng-popup__trigger [tabindex]')?.focus();
   }
 
   protected onDocumentClick(e: Event): void {

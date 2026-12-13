@@ -1,0 +1,81 @@
+.tng-mention {
+  display: inline-block;
+  min-width: 16rem;
+  max-width: 100%;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  color: var(--tng-text);
+
+  &.tng-fluid {
+    display: block;
+  }
+}
+
+.tng-mention__wrap {
+  position: relative;
+}
+
+.tng-mention__input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--tng-border-strong, var(--tng-border));
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+  transition:
+    border-color var(--tng-transition),
+    box-shadow var(--tng-transition);
+
+  &::placeholder {
+    color: var(--tng-text-muted);
+  }
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--tng-primary) 55%, var(--tng-border));
+  }
+  &:focus {
+    outline: 0;
+    border-color: var(--tng-primary);
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+.tng-mention.tng-invalid .tng-mention__input {
+  border-color: var(--tng-danger);
+}
+
+/* A 1px box at the caret; the suggestion list is placed under it. */
+.tng-mention__anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1em;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.tng-mention__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tng-mention__panel {
+  min-width: 12rem;
+  max-width: min(24rem, calc(100vw - 1rem));
+}

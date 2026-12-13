@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
 
-/** A line between content. Put text or an icon inside to label it. */
+/**
+ * A line between content. Put text or an icon inside to label it.
+ *
+ * @example
+ * ```html
+ * <tng-divider align="start" type="dashed">Start</tng-divider>
+ * ```
+ */
 @Component({
   selector: 'tng-divider',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,7 +26,9 @@ import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@a
   template: '<span class="tng-divider__content"><ng-content /></span>',
 })
 export class TngDivider {
+  /** Direction of the line: horizontal (default) or vertical. */
   readonly layout = input<'horizontal' | 'vertical'>('horizontal');
+  /** Line style: solid (default), dashed or dotted. */
   readonly type = input<'solid' | 'dashed' | 'dotted'>('solid');
   /** Where the content sits along the line. */
   readonly align = input<'start' | 'center' | 'end'>('center');

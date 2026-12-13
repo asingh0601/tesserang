@@ -1,18 +1,18 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
   forwardRef,
-  inject,
   input,
   numberAttribute,
   output,
   signal,
   viewChild,
   ViewEncapsulation,
+  DestroyRef,
+  inject,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -24,6 +24,11 @@ export interface TngSliderChange {
 /**
  * A slider. A number model for a single handle; with `range` the model is `[low, high]`.
  * Keyboard: arrows step, PageUp/PageDown step by ten, Home and End jump to the ends.
+ *
+ * @example
+ * ```html
+ * <tng-slider [(ngModel)]="opacity" [min]="0" [max]="1" [step]="0.1" />
+ * ```
  */
 @Component({
   selector: 'tng-slider',
@@ -64,18 +69,27 @@ export interface TngSliderChange {
   `,
 })
 export class TngSlider implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
+  private dragOff: (() => void) | null = null;
+  private readonly dragCleanup = inject(DestroyRef).onDestroy(() => this.dragOff?.());
   private readonly trackRef = viewChild.required<ElementRef<HTMLElement>>('track');
 
+  /** Lowest selectable value. */
   readonly min = input(0, { transform: numberAttribute });
+  /** Highest selectable value. */
   readonly max = input(100, { transform: numberAttribute });
+  /** Increment between selectable values. */
   readonly step = input(1, { transform: numberAttribute });
   /** Two handles; the model is `[low, high]`. */
   readonly range = input(false, { transform: booleanAttribute });
+  /** Lays the slider out vertically instead of horizontally. */
   readonly vertical = input(false, { transform: booleanAttribute });
+  /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
 
   /** Fires while dragging or on key presses. */
@@ -137,7 +151,6 @@ export class TngSlider implements ControlValueAccessor {
   writeValue(v: unknown): void {
     if (Array.isArray(v)) this.model.set([Number(v[0]), Number(v[1])]);
     else this.model.set(v === null || v === undefined ? this.min() : Number(v));
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -147,7 +160,6 @@ export class TngSlider implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 
   protected onBlur(): void {
@@ -206,16 +218,22 @@ export class TngSlider implements ControlValueAccessor {
     handle?.focus();
     this.active.set(index);
     const doc = el.ownerDocument;
+    this.dragOff?.();
     const move = (ev: PointerEvent) => {
       const v = this.valueAt(ev);
       this.commit(index, v, ev, false);
     };
-    const up = (ev: PointerEvent) => {
+    const off = () => {
       doc.removeEventListener('pointermove', move);
       doc.removeEventListener('pointerup', up);
       doc.removeEventListener('pointercancel', up);
+      this.dragOff = null;
+    };
+    const up = (ev: PointerEvent) => {
+      off();
       this.changed.emit({ originalEvent: ev, value: this.model() });
     };
+    this.dragOff = off;
     doc.addEventListener('pointermove', move);
     doc.addEventListener('pointerup', up);
     doc.addEventListener('pointercancel', up);

@@ -44,7 +44,16 @@ interface Timer {
 
 let nextId = 1;
 
-/** Shows toasts. Place one `<tng-toast />` in the app, then call `add()` from anywhere. */
+/**
+ * Shows toasts. Place one `<tng-toast />` in the app, then call `add()` from anywhere.
+ *
+ * @example
+ * ```ts
+ * toast = inject(TngToast);
+ * toast.add({ severity: 'success', summary: 'Saved', detail: 'Your changes were stored.' });
+ * toast.add({ severity: 'error', summary: 'Upload failed', life: 8000 });
+ * ```
+ */
 @Injectable({ providedIn: 'root' })
 export class TngToast {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -96,7 +105,8 @@ export class TngToast {
     const t = this.timers.get(id);
     if (!t || t.handle) return;
     t.started = Date.now();
-    t.handle = setTimeout(() => this.remove(id), t.remaining);
+    // setTimeout fires at once for delays above 2^31-1 ms, so clamp very long lives.
+    t.handle = setTimeout(() => this.remove(id), Math.min(t.remaining, 2147483647));
   }
 }
 
@@ -107,7 +117,14 @@ const ICONS: Record<TngToastSeverity, string> = {
   error: 'M9 9l6 6M15 9l-6 6M3 12a9 9 0 1018 0 9 9 0 10-18 0',
 };
 
-/** The toast stack. Pointer over a toast pauses its countdown. */
+/**
+ * The toast stack. Pointer over a toast pauses its countdown.
+ *
+ * @example
+ * ```html
+ * <tng-toast position="bottom-center" />
+ * ```
+ */
 @Component({
   selector: 'tng-toast',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -150,15 +167,19 @@ const ICONS: Record<TngToastSeverity, string> = {
 export class TngToastHost {
   protected readonly service = inject(TngToast);
 
+  /** Screen corner or edge where toasts appear. */
   readonly position = input<TngToastPosition>('top-right');
+  /** Accessible name of the notifications region. */
   readonly label = input('Notifications');
+  /** Accessible name of the dismiss button on each toast. */
   readonly closeLabel = input('Dismiss');
   /** Maximum toasts shown at once (newest kept). Default 6. */
   readonly max = input(6);
 
   protected readonly items = computed(() => {
     const all = this.service.messages();
-    const out = all.slice(-this.max());
+    const max = Math.floor(this.max());
+    const out = all.slice(-(max >= 1 ? max : 6));
     return this.position().startsWith('bottom') ? out : [...out].reverse();
   });
 

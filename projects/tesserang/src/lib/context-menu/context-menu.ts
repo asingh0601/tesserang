@@ -18,6 +18,11 @@ import { TngMenu, TngMenuItem } from '../menu/menu';
  * `ElementRef`, or `'document'` for the whole page.
  *
  *     <div>Right-click me <tng-context-menu [items]="items" /></div>
+ *
+ * @example
+ * ```html
+ * <tng-context-menu target="document" [items]="items" />
+ * ```
  */
 @Component({
   selector: 'tng-context-menu',
@@ -47,17 +52,22 @@ export class TngContextMenu {
   private readonly doc = inject(DOCUMENT);
   private readonly menu = viewChild.required(TngMenu);
 
+  /** The menu items to show. */
   readonly items = input<TngMenuItem[]>([]);
   /** Element, `ElementRef` or `'document'`. Default: the parent element. */
   readonly target = input<HTMLElement | ElementRef<HTMLElement> | 'document' | null>(null);
+  /** Accessible name of the menu. */
   readonly ariaLabel = input<string>();
   /** Open on a long press of this many milliseconds on touch screens; 0 turns it off. */
   readonly longPress = input(600);
   /** Leave the browser's own menu alone while this is true. */
   readonly disabled = input(false);
 
+  /** Emits the item the user chooses. */
   readonly itemSelected = output<TngMenuItem>();
+  /** Emits when the menu opens. */
   readonly shown = output<void>();
+  /** Emits when the menu closes. */
   readonly hidden = output<void>();
 
   constructor() {

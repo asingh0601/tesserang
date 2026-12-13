@@ -23,6 +23,14 @@ export type TngPopoverPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 
  * button's click handler. Closes on outside press, Escape, resize and when the anchor scrolls away.
  *
  * `<button (click)="pop.toggle($event)">Open</button> <tng-popover #pop>content</tng-popover>`
+ *
+ * @example
+ * ```html
+ * <tng-popover #pop width="16rem" ariaLabel="Account">
+ *   <strong>Signed in</strong>
+ *   <button tng-button size="sm" (click)="pop.hide()">Close</button>
+ * </tng-popover>
+ * ```
  */
 @Component({
   selector: 'tng-popover',
@@ -50,15 +58,20 @@ export class TngPopover implements OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly tpl = viewChild.required<TemplateRef<unknown>>('tpl');
 
+  /** Where the popover opens relative to its anchor (default bottom-start). */
   readonly placement = input<TngPopoverPlacement>('bottom-start');
+  /** Width of the popover as a CSS length; sized to its content when unset. */
   readonly width = input<string>();
+  /** Accessible name of the popover. */
   readonly ariaLabel = input<string>();
   /** Close when a press lands outside. Default true. */
   readonly dismissable = input(true, { transform: booleanAttribute });
   /** Gap between anchor and panel in px. */
   readonly offset = input(8);
 
+  /** Emits when the popover opens. */
   readonly shown = output<void>();
+  /** Emits when the popover closes. */
   readonly hidden = output<void>();
 
   /** Whether the panel is open. */
@@ -100,7 +113,11 @@ export class TngPopover implements OnDestroy {
     this.target.setAttribute('aria-expanded', 'true');
     this.target.setAttribute('aria-controls', this.id);
     const pane = this.panel.element;
-    if (pane) pane.id = this.id;
+    if (pane) {
+      pane.id = this.id;
+      // Keyboard users start inside the panel so Tab reaches its content; Escape gives focus back.
+      if (this.opener && this.opener !== this.doc.body) pane.querySelector<HTMLElement>('.tng-popover')?.focus({ preventScroll: true });
+    }
     this.shown.emit();
   }
 

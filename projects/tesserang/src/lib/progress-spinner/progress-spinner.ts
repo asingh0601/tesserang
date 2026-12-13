@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, numberAttribute, ViewEncapsulation } from '@angular/core';
 
-/** A circular progress indicator: indeterminate (spinning) or determinate (`value` 0 to 100). */
+/**
+ * A circular progress indicator: indeterminate (spinning) or determinate (`value` 0 to 100).
+ *
+ * @example
+ * ```html
+ * <tng-progress-spinner [value]="68" size="4rem" />
+ * ```
+ */
 @Component({
   selector: 'tng-progress-spinner',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,11 +61,12 @@ import { ChangeDetectionStrategy, Component, computed, input, numberAttribute, V
 })
 export class TngProgressSpinner {
   /** Determinate value 0 to 100. Leave `null` for an indeterminate spinner. */
-  readonly value = input<number | null, unknown>(null, { transform: (v) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)) });
+  readonly value = input<number | null, unknown>(null, { transform: (v) => (v === null || v === undefined || v === '' || Number.isNaN(numberAttribute(v)) ? null : numberAttribute(v)) });
   /** Stroke width in a 100 unit box. */
   readonly strokeWidth = input(8, { transform: numberAttribute });
   /** Any CSS length. */
   readonly size = input('2.5rem');
+  /** Accessible label announced to screen readers (default Loading). */
   readonly label = input('Loading');
 
   protected readonly indeterminate = computed(() => this.value() === null);

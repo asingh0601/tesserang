@@ -2,7 +2,6 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   contentChild,
@@ -47,6 +46,11 @@ interface Item {
  * An always visible list that picks one value, or several with `multiple`. Options are plain values or
  * objects (`optionLabel`, `optionValue`). Keyboard: arrows, Home, End, Enter or Space, Ctrl+A selects all,
  * Shift+arrows extends a selection. Use `<ng-template #item let-option>` to draw options.
+ *
+ * @example
+ * ```html
+ * <tng-listbox [options]="cities" optionLabel="name" optionValue="code" [(ngModel)]="one" />
+ * ```
  */
 @Component({
   selector: 'tng-listbox',
@@ -172,36 +176,58 @@ interface Item {
   `,
 })
 export class TngListbox implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
 
+  /** Options to list: plain values or objects, or groups when group is set. */
   readonly options = input<readonly unknown[] | null | undefined>();
+  /** Property name that holds the option text. */
   readonly optionLabel = input<string | null | undefined>();
+  /** Property name that holds the option value; the whole option is used when empty. */
   readonly optionValue = input<string | null | undefined>();
+  /** Property name whose truthy value disables an option. */
   readonly optionDisabled = input<string | null | undefined>();
+  /** Property name of a group heading. */
   readonly optionGroupLabel = input('label');
+  /** Property name of the options inside a group. */
   readonly optionGroupChildren = input('items');
+  /** Treats the options as groups with headings. */
   readonly group = input(false, { transform: booleanAttribute });
   /** The model is an array. Clicking toggles an option. */
   readonly multiple = input(false, { transform: booleanAttribute });
   /** With `multiple`, shows a check box before each option. */
   readonly checkbox = input(false, { transform: booleanAttribute });
+  /** Shows a search field above the list. */
   readonly filter = input(false, { transform: booleanAttribute });
+  /** Property name searched by the filter; defaults to the option label. */
   readonly filterBy = input<string | null | undefined>();
+  /** Placeholder text of the search field. */
   readonly filterPlaceholder = input('Search');
+  /** Text shown when there are no options. */
   readonly emptyMessage = input('No options available');
+  /** Text shown when the filter matches nothing. */
   readonly emptyFilterMessage = input('No results found');
+  /** Disables the control so it cannot be focused or changed. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Property name that identifies an option, used to compare values. */
   readonly dataKey = input<string | null | undefined>();
+  /** Id set on the inner input element, so an external label can point to it. */
   readonly inputId = input<string | null | undefined>();
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string | null | undefined>();
+  /** Tab order index of the list. */
   readonly tabindex = input(0, { transform: numberAttribute });
+  /** Largest CSS height of the list before it scrolls. */
   readonly scrollHeight = input('14rem');
 
+  /** Emits the new selection when the user changes it. */
   readonly changed = output<TngListboxChange>();
+  /** Emits the search text when the user types in the filter. */
   readonly filtered = output<string>();
 
+  /** Template for each option. Context: `$implicit` is the option, `index` its position. */
   private readonly itemRef = contentChild('item', { read: TemplateRef });
   protected readonly itemTpl = computed(() => this.itemRef() ?? null);
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
@@ -267,7 +293,6 @@ export class TngListbox implements ControlValueAccessor {
 
   writeValue(v: unknown): void {
     this.value.set(v ?? null);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -277,7 +302,6 @@ export class TngListbox implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 
   focus(): void {

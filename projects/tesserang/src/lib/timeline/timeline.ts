@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, contentChild, input, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, contentChild, input, TemplateRef, ViewEncapsulation } from '@angular/core';
 
 export interface TngTimelineEvent {
   title?: string;
@@ -16,6 +16,13 @@ export interface TngTimelineEvent {
 /**
  * Events along a line. Vertical or horizontal; the content can sit on the left, right, top, bottom or
  * alternate. Templates: `#content` (the card), `#opposite` (the other side), `#marker` (the dot).
+ *
+ * @example
+ * ```html
+ * <tng-timeline [value]="events" layout="horizontal" align="bottom">
+ *   <ng-template #content let-e><strong>{{ e.title }}</strong></ng-template>
+ * </tng-timeline>
+ * ```
  */
 @Component({
   selector: 'tng-timeline',
@@ -27,7 +34,7 @@ export interface TngTimelineEvent {
   },
   template: `
     <ol class="tng-timeline__list" [attr.aria-label]="ariaLabel() || null">
-      @for (e of value(); track $index; let i = $index; let odd = $odd) {
+      @for (e of events(); track $index; let i = $index; let odd = $odd) {
         <li class="tng-timeline__event" [class.tng-timeline__event--flip]="align() === 'alternate' && odd">
           <div class="tng-timeline__opposite">
             @if (oppositeTpl(); as t) {
@@ -40,7 +47,7 @@ export interface TngTimelineEvent {
             @if (markerTpl(); as t) {
               <ng-container *ngTemplateOutlet="t; context: { $implicit: e, index: i }" />
             } @else {
-              <span class="tng-timeline__marker" [style.background]="e.color || null" [style.border-color]="e.color || null">{{ e.marker }}</span>
+              <span class="tng-timeline__marker" [style.background-color]="e.color || null" [style.border-color]="e.color || null">{{ e.marker }}</span>
             }
             @if (!$last) {
               <span class="tng-timeline__connector"></span>
@@ -111,13 +118,21 @@ export interface TngTimelineEvent {
   `,
 })
 export class TngTimeline {
+  /** Events to display, in order. */
   readonly value = input<TngTimelineEvent[]>([]);
+  /** The events as an array: null or undefined (data not loaded yet) and empty entries are skipped. */
+  protected readonly events = computed<TngTimelineEvent[]>(() => (Array.isArray(this.value()) ? this.value().filter((e) => !!e) : []));
+  /** Direction of the timeline: vertical (default) or horizontal. */
   readonly layout = input<'vertical' | 'horizontal'>('vertical');
   /** Which side the content sits on. `left`/`top` and `right`/`bottom` are interchangeable per layout. */
   readonly align = input<'left' | 'right' | 'top' | 'bottom' | 'alternate'>('right');
+  /** Accessible name of the timeline. */
   readonly ariaLabel = input('');
 
+  /** Template for an entry's content. Context: `$implicit` is the entry, `index` its position. */
   readonly contentTpl = contentChild<TemplateRef<unknown>>('content');
+  /** Template for the opposite side of an entry. Context: `$implicit` is the entry, `index` its position. */
   readonly oppositeTpl = contentChild<TemplateRef<unknown>>('opposite');
+  /** Template for an entry's marker. Context: `$implicit` is the entry, `index` its position. */
   readonly markerTpl = contentChild<TemplateRef<unknown>>('marker');
 }

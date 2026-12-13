@@ -1,18 +1,18 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
   forwardRef,
-  inject,
   input,
   numberAttribute,
   output,
   signal,
   viewChild,
   ViewEncapsulation,
+  DestroyRef,
+  inject,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -21,11 +21,16 @@ export interface TngKnobChange {
   value: number;
 }
 
-const START = 135; // degrees, measured clockwise from 12 o'clock
+const START = 225; // degrees, measured clockwise from 12 o'clock
 const SWEEP = 270;
 
 /**
  * A circular value dial. Drag around the ring (or use arrow keys) to change the value; the model is a number.
+ *
+ * @example
+ * ```html
+ * <tng-knob [(ngModel)]="temp" [min]="-20" [max]="40" [size]="120" valueTemplate="{value}°C" />
+ * ```
  */
 @Component({
   selector: 'tng-knob',
@@ -108,25 +113,36 @@ const SWEEP = 270;
   `,
 })
 export class TngKnob implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
+  private dragOff: (() => void) | null = null;
+  private readonly dragCleanup = inject(DestroyRef).onDestroy(() => this.dragOff?.());
   private readonly svg = viewChild.required<ElementRef<SVGElement>>('svg');
 
+  /** Smallest value of the knob. */
   readonly min = input(0, { transform: numberAttribute });
+  /** Largest value of the knob. */
   readonly max = input(100, { transform: numberAttribute });
+  /** Amount the value changes per keyboard step. */
   readonly step = input(1, { transform: numberAttribute });
   /** Diameter in px. */
   readonly size = input(100, { transform: numberAttribute });
+  /** Width of the arc in px. */
   readonly strokeWidth = input(12, { transform: numberAttribute });
+  /** Shows the value text in the centre. */
   readonly showValue = input(true, { transform: booleanAttribute });
   /** Text for the centre; `{value}` is replaced by the number. */
   readonly valueTemplate = input('{value}');
   /** CSS colour for the value arc; defaults to the primary colour. */
   readonly valueColor = input<string>();
+  /** Makes the control read-only: the value shows but cannot be changed. */
   readonly readonly = input(false, { transform: booleanAttribute });
+  /** Disables the control so it cannot be focused or changed. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
 
+  /** Emits the new value when the user changes it. */
   readonly changed = output<TngKnobChange>();
 
   protected readonly value = signal(0);
@@ -191,12 +207,15 @@ export class TngKnob implements ControlValueAccessor {
     this.svg().nativeElement.focus();
     this.set(this.fromPointer(e), e);
     const doc = this.svg().nativeElement.ownerDocument;
+    this.dragOff?.();
     const move = (ev: PointerEvent) => this.set(this.fromPointer(ev), ev);
     const up = () => {
       doc.removeEventListener('pointermove', move);
       doc.removeEventListener('pointerup', up);
       doc.removeEventListener('pointercancel', up);
+      this.dragOff = null;
     };
+    this.dragOff = up;
     doc.addEventListener('pointermove', move);
     doc.addEventListener('pointerup', up);
     doc.addEventListener('pointercancel', up);
@@ -225,7 +244,6 @@ export class TngKnob implements ControlValueAccessor {
   writeValue(v: unknown): void {
     const n = Number(v);
     this.value.set(v === null || v === undefined || isNaN(n) ? this.min() : n);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -235,6 +253,5 @@ export class TngKnob implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 }

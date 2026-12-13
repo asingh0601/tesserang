@@ -1,0 +1,220 @@
+@use './ce-base' as *;
+@use '../viz/viz-base' as viz;
+
+@include ce-host('tng-candlestick');
+@include viz.viz-btn('tng-candlestick');
+
+.tng-candlestick {
+  --tng-cs-up: var(--tng-ce-up);
+  --tng-cs-down: var(--tng-ce-down);
+  --tng-cs-flat: var(--tng-ce-neutral);
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0 0 0.5rem;
+  }
+
+  &__btn {
+    min-width: 1.75rem;
+    justify-content: center;
+    font-size: 1rem;
+    line-height: 1;
+
+    &--text {
+      font-size: 0.8125rem;
+    }
+  }
+
+  &__readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.9rem;
+    margin: 0 0 0.35rem;
+    min-height: 1.4rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__when {
+    font-weight: 700;
+  }
+
+  &__item i {
+    margin-right: 0.2rem;
+    color: var(--tng-text-muted);
+    font-style: normal;
+  }
+
+  &__chg {
+    font-weight: 700;
+
+    &.is-up {
+      color: var(--tng-cs-up);
+    }
+
+    &.is-down {
+      color: var(--tng-cs-down);
+    }
+  }
+
+  &__svg {
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &.is-drag {
+      cursor: grabbing;
+    }
+  }
+
+  &__tick {
+    stroke: var(--tng-ce-axis);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+
+  &__wick,
+  &__ohlc {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: butt;
+    shape-rendering: crispEdges;
+  }
+
+  &__body {
+    stroke-width: 1.5;
+  }
+
+  // up = hollow body, down = filled body (and a heavier OHLC bar): not colour alone
+  &__c {
+    animation: tng-ce-in 0.3s ease-out both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+
+    &.is-up {
+      .tng-candlestick__wick,
+      .tng-candlestick__ohlc,
+      .tng-candlestick__body {
+        stroke: var(--tng-cs-up);
+      }
+
+      .tng-candlestick__body {
+        fill: var(--tng-surface);
+      }
+
+      .tng-candlestick__vol {
+        fill: color-mix(in srgb, var(--tng-cs-up) 22%, var(--tng-surface));
+        stroke: var(--tng-cs-up);
+      }
+    }
+
+    &.is-down {
+      .tng-candlestick__wick,
+      .tng-candlestick__ohlc,
+      .tng-candlestick__body {
+        stroke: var(--tng-cs-down);
+      }
+
+      .tng-candlestick__ohlc {
+        stroke-width: 2.75;
+      }
+
+      .tng-candlestick__body {
+        fill: var(--tng-cs-down);
+      }
+
+      .tng-candlestick__vol {
+        fill: var(--tng-cs-down);
+        stroke: var(--tng-cs-down);
+      }
+    }
+
+    &.is-flat {
+      .tng-candlestick__wick,
+      .tng-candlestick__ohlc,
+      .tng-candlestick__body {
+        stroke: var(--tng-cs-flat);
+      }
+
+      .tng-candlestick__body {
+        fill: var(--tng-cs-flat);
+      }
+
+      .tng-candlestick__vol {
+        fill: var(--tng-cs-flat);
+      }
+    }
+
+    &.is-active {
+      .tng-candlestick__wick,
+      .tng-candlestick__ohlc,
+      .tng-candlestick__body {
+        stroke: var(--tng-text);
+      }
+    }
+  }
+
+  &__vol {
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+
+  &__ma {
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  &__cross {
+    stroke: var(--tng-text-muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    pointer-events: none;
+    shape-rendering: crispEdges;
+  }
+
+  &__tag {
+    fill: var(--tng-text);
+    pointer-events: none;
+  }
+
+  &__tag-text {
+    fill: var(--tng-bg);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  &__sw {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 3px;
+    border: 2px solid transparent;
+
+    &--up {
+      border-color: var(--tng-cs-up);
+      background: var(--tng-surface);
+    }
+
+    &--down {
+      border-color: var(--tng-cs-down);
+      background: var(--tng-cs-down);
+    }
+  }
+
+  &__line {
+    display: inline-block;
+    width: 1.1rem;
+    height: 3px;
+    border-radius: 2px;
+  }
+}

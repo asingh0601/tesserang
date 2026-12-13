@@ -76,19 +76,7 @@ const TASKS: Task[] = [
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input / output</th><th>Type</th><th>Applies to</th></tr></thead>
-      <tbody>
-        <tr><td>[(value)], [(selection)], field, header, height, controlsPosition, dragdrop</td><td>unknown[], string</td><td>order-list</td></tr>
-        <tr><td>(reordered), #item, labels</td><td></td><td>order-list</td></tr>
-        <tr><td>[(source)], [(target)], field, sourceHeader, targetHeader, height, dragdrop</td><td>unknown[], string</td><td>pick-list</td></tr>
-        <tr><td>(moved), #item, labels</td><td>{{ '{' }} items, to {{ '}' }}</td><td>pick-list</td></tr>
-        <tr><td>label, icon, image, imageAlt, removable, disabled, (removed)</td><td>string, boolean</td><td>chip</td></tr>
-        <tr><td>value, strokeWidth, size, label</td><td>number | null (null spins), number, CSS length, string</td><td>progress-spinner</td></tr>
-        <tr><td>items, max, size, ariaLabel</td><td>{{ '{' }} label, image? {{ '}' }}[], number, 'sm' | 'md' | 'lg'</td><td>avatar-group</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }

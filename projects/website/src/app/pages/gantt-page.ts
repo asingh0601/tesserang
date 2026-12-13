@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { TngGantt, TngGanttChange, TngGanttTask } from 'tesserang';
+import { TngGantt, TngGanttChange, TngGanttTask } from 'tesserang/planning';
 import { DemoBlock } from '../shared/demo-block';
 
 /** Dates relative to today so the demo always shows the today line. */
@@ -52,23 +52,7 @@ function day(offset: number): string {
       </tbody>
     </table>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>[(tasks)]</td><td>TngGanttTask[]</td><td>required</td></tr>
-        <tr><td>[(scale)]</td><td>'day' | 'week' | 'month'</td><td>'day'</td></tr>
-        <tr><td>[(selected)]</td><td>id | null</td><td>null</td></tr>
-        <tr><td>rowHeight</td><td>number (px)</td><td>40</td></tr>
-        <tr><td>labelWidth</td><td>CSS width</td><td>'14rem'</td></tr>
-        <tr><td>height</td><td>CSS max-height</td><td>none</td></tr>
-        <tr><td>toolbar</td><td>boolean</td><td>true</td></tr>
-        <tr><td>readonly</td><td>boolean</td><td>false</td></tr>
-        <tr><td>labels, locale</td><td>Partial&lt;TngGanttLabels&gt;, string</td><td>English</td></tr>
-        <tr><td>(taskClick)</td><td>TngGanttTask</td><td></td></tr>
-        <tr><td>(taskChange)</td><td>TngGanttChange</td><td>After a move or resize.</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     .full { flex: 1 1 100%; min-width: 0; }

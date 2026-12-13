@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { Seo } from './shared/seo';
+import { docsRedirect, isDocsHost } from './shared/site-host';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import {
   TngAppShell,
@@ -8,23 +10,33 @@ import {
   TngColorModeSwitch,
   TngFooter,
   TngHeader,
-  TngLanguage,
   TngLanguageSwitcher,
   TngNotification,
   TngNotificationBell,
   TngSearch,
-  TngSearchItem,
+  TngShortcutEntry,
+  TngShortcutsDialog,
+  TngSkipLink,
+  TngSkipLinks,
   TngSidebar,
   TngTextZoom,
   TngThemeChanger,
 } from 'tesserang';
-import { COMPONENTS, NAV } from './nav';
+import { NAV } from './nav';
+import { ApiReference } from './shared/api-reference';
+import { Pager } from './shared/pager';
 import { Crumbs } from './shared/crumbs';
+import { AiBar } from './shared/ai-bar';
 import { LogoMark } from './shared/logo-mark';
+import { VersionPicker } from './shared/version-picker';
 import { Toc } from './shared/toc';
 
+import { SiteTranslator } from './shared/site-translator';
+import { SupportMenu } from './shared/support-menu';
+import { SiteSearch } from './shared/site-search.service';
+
 @Component({
-  imports: [
+  imports: [SupportMenu, 
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -34,6 +46,8 @@ import { Toc } from './shared/toc';
     TngBody,
     TngFooter,
     TngSearch,
+    TngSkipLinks,
+    TngShortcutsDialog,
     TngColorModeSwitch,
     TngThemeChanger,
     TngTextZoom,
@@ -41,7 +55,11 @@ import { Toc } from './shared/toc';
     TngNotificationBell,
     LogoMark,
     Crumbs,
+    AiBar,
     Toc,
+    Pager,
+    ApiReference,
+    VersionPicker,
   ],
   selector: 'web-root',
   styleUrl: './app.scss',
@@ -57,17 +75,8 @@ export class App {
   /** The landing page has no sidebar and no table of contents. */
   protected readonly home = computed(() => this.url() === '/');
 
-  protected readonly searchItems: TngSearchItem[] = [
-    ...NAV.filter((n) => n.link && n.category !== 'Components' || n.link === '/components').map((n) => ({ label: n.label, link: n.link, icon: n.icon, badge: n.category })),
-    ...COMPONENTS.map((c) => ({ label: c.label, link: c.link, description: c.desc, keywords: c.tags.join(' '), icon: 'grid', badge: c.category })),
-  ];
-
-  protected readonly languages: TngLanguage[] = [
-    { key: 'en', label: 'English' },
-    { key: 'es', label: 'Español' },
-    { key: 'hi', label: 'हिन्दी' },
-  ];
-  protected readonly language = signal<string | undefined>(undefined);
+  /** Site search: pages, headings inside pages and API members (see shared/site-search.ts). */
+  protected readonly search = inject(SiteSearch);
 
   protected readonly notifications = signal<TngNotification[]>([
     { id: 1, title: 'Welcome to TesseraNG', text: 'This bell is a demo with sample data.', time: 'Just now' },
@@ -75,17 +84,62 @@ export class App {
     { id: 3, title: 'Dark mode', text: 'Try light, dark or system.', time: 'Yesterday', read: true },
   ]);
 
+  /** Skip links: the first thing Tab reaches. Links whose target is not on the page (no sidebar on the landing page) are left out. */
+  protected readonly skipLinks: TngSkipLink[] = [
+    { label: 'Skip to main content', target: 'main-content' },
+    { label: 'Skip to navigation', target: '.tng-sidebar .tng-nav__link' },
+    { label: 'Skip to search', target: 'tng-search input' },
+  ];
+
+  /** The shortcuts of this site, for the cheat sheet (the `?` key opens it). */
+  protected readonly siteShortcuts: TngShortcutEntry[] = [
+    { keys: 'Tab', description: 'On a fresh page: show the skip links', group: 'Navigation' },
+    { keys: '/', description: 'Focus the search box', group: 'Search' },
+    { keys: 'mod+k', description: 'Focus the search box, also while typing', group: 'Search' },
+    { keys: 'arrowdown', description: 'Next search result', group: 'Search' },
+    { keys: 'arrowup', description: 'Previous search result', group: 'Search' },
+    { keys: 'enter', description: 'Open the highlighted search result', group: 'Search' },
+    { keys: 'escape', description: 'Leave the search box, close menus and dialogs', group: 'General' },
+    { keys: 'space', description: 'Pick up or drop the focused card or list item (kanban, sortable list)', group: 'Boards and lists' },
+    { keys: 'arrowdown', description: 'Move a picked-up item; with nothing picked up, move focus', group: 'Boards and lists' },
+  ];
+
+  protected readonly shortcutsOpen = signal(false);
+
+  private readonly siteTranslator = inject(SiteTranslator);
+  private readonly seo = inject(Seo);
+
   constructor() {
-    // tesserang.com shows the landing page; tesserang.dev opens straight on the docs.
-    if (typeof location !== 'undefined' && location.hostname.endsWith('tesserang.dev') && location.pathname === '/') {
-      void this.router.navigateByUrl('/components', { replaceUrl: true });
+    this.seo.start();
+    // tesserang.com is only the landing page (its home route); every other path belongs to tesserang.dev. tesserang.dev opens on the docs.
+    if (typeof location !== 'undefined') {
+      const target = docsRedirect(location.hostname, location.pathname, location.search, location.hash);
+      if (target) location.replace(target);
+      else if (isDocsHost(location.hostname) && location.pathname === '/') void this.router.navigateByUrl('/components', { replaceUrl: true });
     }
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.url.set(this.router.url.split(/[?#]/)[0]));
+      .subscribe(() => {
+        this.url.set(this.router.url.split(/[?#]/)[0]);
+        // a link clicked on tesserang.com that leaves the landing page opens on tesserang.dev
+        if (typeof location !== 'undefined') {
+          const target = docsRedirect(location.hostname, location.pathname, location.search, location.hash);
+          if (target) location.replace(target);
+        }
+      });
+
+    // A new page starts at the top, at once: the stylesheet's smooth scrolling would otherwise glide up from wherever the reader was.
+    // Back and Forward (popstate) keep the router's position restore, and a link to a heading (#fragment) scrolls to that heading.
+    let fresh = false;
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (e instanceof NavigationStart) fresh = e.navigationTrigger !== 'popstate';
+      else if (e instanceof NavigationEnd && fresh && typeof window !== 'undefined' && !this.router.parseUrl(e.urlAfterRedirects).fragment) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+    });
   }
 
   protected markAllRead(): void {

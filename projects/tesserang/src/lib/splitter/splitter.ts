@@ -17,6 +17,14 @@ import {
  * arrow keys resize by `keyStep` percent, Home and End push to the limits. Give the splitter a height.
  *
  *     <tng-splitter style="height: 240px"><tng-splitter-panel [size]="30">A</tng-splitter-panel><tng-splitter-panel>B</tng-splitter-panel></tng-splitter>
+ *
+ * @example
+ * ```html
+ * <tng-splitter layout="vertical" style="height: 100%">
+ *   <tng-splitter-panel [size]="60">Editor</tng-splitter-panel>
+ *   <tng-splitter-panel [minSize]="10">Terminal</tng-splitter-panel>
+ * </tng-splitter>
+ * ```
  */
 @Component({
   selector: 'tng-splitter',
@@ -31,6 +39,7 @@ import {
 export class TngSplitter {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Direction the panels are split in: horizontal (default) or vertical. */
   readonly layout = input<'horizontal' | 'vertical'>('horizontal');
   /** Percent moved per arrow key press. */
   readonly keyStep = input(2);
@@ -120,7 +129,14 @@ export class TngSplitter {
   }
 }
 
-/** One pane of a {@link TngSplitter}. */
+/**
+ * One pane of a {@link TngSplitter}.
+ *
+ * @example
+ * ```html
+ * <tng-splitter-panel [size]="30" [minSize]="15">Navigation</tng-splitter-panel>
+ * ```
+ */
 @Component({
   selector: 'tng-splitter-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,

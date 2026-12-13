@@ -1,7 +1,6 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   contentChild,
@@ -31,6 +30,12 @@ export interface TngSelectButtonOptionClick {
 /**
  * A row of toggle buttons bound to one value (or an array with `multiple`).
  * Provide `<ng-template #item let-option let-index="index">` to draw each button's content.
+ *
+ * @example
+ * ```html
+ * <tng-select-button [(ngModel)]="view" [options]="views"
+ *   optionLabel="label" optionValue="value" [allowEmpty]="false" />
+ * ```
  */
 @Component({
   selector: 'tng-select-button',
@@ -43,6 +48,7 @@ export interface TngSelectButtonOptionClick {
     class: 'tng-select-button',
     role: 'group',
     '[attr.aria-labelledby]': 'ariaLabelledBy() || null',
+    '[attr.aria-label]': 'ariaLabel() || null',
     '[class.tng-invalid]': 'invalid()',
     '[class.tng-disabled]': 'isDisabled()',
   },
@@ -70,24 +76,37 @@ export interface TngSelectButtonOptionClick {
   `,
 })
 export class TngSelectButton implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** List of options to show as buttons. */
   readonly options = input<readonly unknown[]>();
+  /** Property of an option object used as its label; plain values are shown as they are. */
   readonly optionLabel = input<string>();
+  /** Property of an option object used as its value; the whole option is used when unset. */
   readonly optionValue = input<string>();
+  /** Property of an option object that marks it as disabled. */
   readonly optionDisabled = input<string>();
   /** When false the last selected option cannot be switched off. */
   readonly allowEmpty = input(true, { transform: booleanAttribute });
+  /** Allows several options to be selected at once when true. */
   readonly multiple = input(false, { transform: booleanAttribute });
+  /** Disables the whole control when true. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Property that uniquely identifies an option object, used to compare values. */
   readonly dataKey = input<string>();
+  /** Id of the element that labels the group. */
   readonly ariaLabelledBy = input<string>();
+  /** Accessible name of the group when there is no visible label. */
+  readonly ariaLabel = input<string>();
 
+  /** Emits the new value when the user changes the selection. */
   readonly changed = output<TngSelectButtonChange>();
+  /** Emits the clicked option and the originating event when the user clicks an option. */
   readonly optionClicked = output<TngSelectButtonOptionClick>();
 
+  /** Template for each option. Context: `$implicit` is the option, `index` its position. */
   protected readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
 
   protected readonly model = signal<unknown>(null);
@@ -107,7 +126,6 @@ export class TngSelectButton implements ControlValueAccessor {
 
   writeValue(v: unknown): void {
     this.model.set(v ?? null);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -117,7 +135,6 @@ export class TngSelectButton implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
   protected touch(): void {
     this.onModelTouched();

@@ -40,16 +40,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Input</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>tng-tabs</td><td>value (two way, key of the selected tab)</td><td>first enabled tab</td></tr>
-        <tr><td>tng-tab</td><td>value (required), label, disabled</td><td>-</td></tr>
-        <tr><td>tng-accordion</td><td>value (two way, array of open keys), multiple</td><td>[], false</td></tr>
-        <tr><td>tng-accordion-panel</td><td>value (required), header, disabled</td><td>-</td></tr>
-      </tbody>
-    </table>
+
     <p>Outputs: tng-tabs changed; tng-accordion toggled.</p>
   `,
   styles: `

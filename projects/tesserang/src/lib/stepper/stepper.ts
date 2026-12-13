@@ -14,7 +14,17 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 
-/** One step. Its content is the step's panel and shows while the step is active. */
+/**
+ * One step. Its content is the step's panel and shows while the step is active.
+ *
+ * @example
+ * ```html
+ * <tng-step value="1" label="Account" description="Your details">
+ *   <p>Create your account.</p>
+ *   <button tng-button size="sm" (click)="s.next()">Next</button>
+ * </tng-step>
+ * ```
+ */
 @Component({
   selector: 'tng-step',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,10 +32,13 @@ import { NgTemplateOutlet } from '@angular/common';
   template: '<ng-template><ng-content /></ng-template>',
 })
 export class TngStep {
+  /** Identifier of the step, used to match the active value. */
   readonly value = input.required<string | number>();
+  /** Title shown in the step header. */
   readonly label = input('');
   /** A second line under the label. */
   readonly description = input('');
+  /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Marks the step as failed. */
   readonly invalid = input(false, { transform: booleanAttribute });
@@ -35,6 +48,14 @@ export class TngStep {
 /**
  * A step by step flow. Steps are `<tng-step value label>` children; the active one shows its content.
  * `next()` and `prev()` move through the steps, for example from buttons inside a step.
+ *
+ * @example
+ * ```html
+ * <tng-stepper #v orientation="vertical" [linear]="true" [(value)]="step">
+ *   <tng-step value="a" label="Details">...</tng-step>
+ *   <tng-step value="b" label="Review">...</tng-step>
+ * </tng-stepper>
+ * ```
  */
 @Component({
   selector: 'tng-stepper',
@@ -96,10 +117,12 @@ export class TngStep {
 export class TngStepper {
   /** The active step's `value`. Defaults to the first step. */
   readonly value = model<string | number | undefined>();
+  /** Layout of the step headers: horizontal (default) or vertical. */
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   /** In linear mode the header buttons only go back; use next() to move forward. */
   readonly linear = input(false, { transform: booleanAttribute });
 
+  /** Emits the new active step value when the user changes step. */
   readonly changed = output<string | number>();
 
   protected readonly steps = contentChildren(forwardRef(() => TngStep));

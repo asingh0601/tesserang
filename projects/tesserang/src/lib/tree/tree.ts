@@ -46,6 +46,11 @@ interface Row {
  * A tree with expand and collapse, single, multiple or checkbox selection and keyboard navigation
  * (arrows, Home, End, Enter or Space, `*` expands siblings).
  * Supply `<ng-template #node let-node>` to render a node's content yourself.
+ *
+ * @example
+ * ```html
+ * <tng-tree #tree [value]="nodes" selectionMode="single" [(selection)]="selected" ariaLabel="Project files" />
+ * ```
  */
 @Component({
   selector: 'tng-tree',
@@ -120,18 +125,27 @@ interface Row {
 export class TngTree {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** The tree nodes to display. */
   readonly value = input<TngTreeNode[]>([]);
+  /** Selection behaviour: single, multiple, checkbox or null for none (default). */
   readonly selectionMode = input<TngTreeSelectionMode | null>(null);
   /** The selected node (single), or the selected nodes (multiple and checkbox). */
   readonly selection = model<TngTreeNode | TngTreeNode[] | null>(null);
+  /** Accessible name of the tree. */
   readonly ariaLabel = input<string>();
+  /** Text shown when there is nothing to display. */
   readonly emptyMessage = input('No items');
 
+  /** Emits the node when the user expands it. */
   readonly nodeExpand = output<TngTreeNode>();
+  /** Emits the node when the user collapses it. */
   readonly nodeCollapse = output<TngTreeNode>();
+  /** Emits the node when it becomes selected. */
   readonly nodeSelect = output<TngTreeNode>();
+  /** Emits the node when it is deselected. */
   readonly nodeUnselect = output<TngTreeNode>();
 
+  /** Template for each node's label. Context: `$implicit` is the node, `level` its depth. */
   readonly nodeTemplate = contentChild<TemplateRef<unknown>>('node');
 
   protected readonly focusedNode = linkedSignal<TngTreeNode[], TngTreeNode | null>({
@@ -140,12 +154,15 @@ export class TngTree {
   });
   private readonly expandedSet = linkedSignal(() => {
     const set = new Set<TngTreeNode>();
+    const seen = new Set<TngTreeNode>(); // guards against cyclic input
     const walk = (list: TngTreeNode[]) =>
       list.forEach((n) => {
+        if (seen.has(n)) return;
+        seen.add(n);
         if (n.expanded && n.children?.length) set.add(n);
         if (n.children) walk(n.children);
       });
-    walk(this.value());
+    walk(this.value() ?? []);
     return set;
   });
 
@@ -161,24 +178,28 @@ export class TngTree {
     const map = new Map<TngTreeNode, TngTreeNode | null>();
     const walk = (list: TngTreeNode[], parent: TngTreeNode | null) =>
       list.forEach((n) => {
+        if (map.has(n)) return; // cyclic or shared node: keep the first parent
         map.set(n, parent);
         if (n.children) walk(n.children, n);
       });
-    walk(this.value(), null);
+    walk(this.value() ?? [], null);
     return map;
   });
 
   protected readonly rows = computed<Row[]>(() => {
     const out: Row[] = [];
     const exp = this.expandedSet();
+    const seen = new Set<TngTreeNode>(); // a node shown twice (or a cycle) is skipped the second time
     const walk = (list: TngTreeNode[], level: number) =>
       list.forEach((node, i) => {
+        if (seen.has(node)) return;
+        seen.add(node);
         const hasChildren = !!node.children?.length;
         const expanded = hasChildren && exp.has(node);
         out.push({ node, id: this.idOf(node), level, pos: i + 1, size: list.length, hasChildren, expanded });
         if (expanded) walk(node.children!, level + 1);
       });
-    walk(this.value(), 0);
+    walk(this.value() ?? [], 0);
     return out;
   });
 
@@ -200,7 +221,13 @@ export class TngTree {
   protected isPartial(n: TngTreeNode): boolean {
     if (this.selectionMode() !== 'checkbox' || this.selectedSet().has(n)) return false;
     const set = this.selectedSet();
-    const any = (list: TngTreeNode[]): boolean => list.some((c) => set.has(c) || (c.children ? any(c.children) : false));
+    const seen = new Set<TngTreeNode>();
+    const any = (list: TngTreeNode[]): boolean =>
+      list.some((c) => {
+        if (seen.has(c)) return false;
+        seen.add(c);
+        return set.has(c) || (c.children ? any(c.children) : false);
+      });
     return !!n.children && any(n.children);
   }
 
@@ -231,10 +258,11 @@ export class TngTree {
     const set = new Set<TngTreeNode>();
     const walk = (list: TngTreeNode[]) =>
       list.forEach((n) => {
+        if (set.has(n)) return;
         if (n.children?.length) set.add(n);
         if (n.children) walk(n.children);
       });
-    walk(this.value());
+    walk(this.value() ?? []);
     this.expandedSet.set(set);
   }
 
@@ -259,7 +287,10 @@ export class TngTree {
     } else {
       const on = !(this.selectedSet().has(n));
       const set = new Set(this.selectedSet());
+      const done = new Set<TngTreeNode>();
       const apply = (x: TngTreeNode) => {
+        if (done.has(x)) return;
+        done.add(x);
         if (x.disabled || x.selectable === false) return;
         if (on) set.add(x);
         else set.delete(x);
@@ -267,7 +298,9 @@ export class TngTree {
       };
       apply(n);
       const parents = this.parents();
-      for (let p = parents.get(n) ?? null; p; p = parents.get(p) ?? null) {
+      const climbed = new Set<TngTreeNode>();
+      for (let p = parents.get(n) ?? null; p && !climbed.has(p); p = parents.get(p) ?? null) {
+        climbed.add(p);
         const all = p.children!.every((c) => c.selectable === false || c.disabled || set.has(c));
         if (all) set.add(p);
         else set.delete(p);
@@ -330,7 +363,7 @@ export class TngTree {
       case '*': {
         e.preventDefault();
         const parent = this.parents().get(r.node);
-        (parent ? parent.children! : this.value()).forEach((n) => this.expand(n));
+        (parent ? parent.children! : (this.value() ?? [])).forEach((n) => this.expand(n));
         return;
       }
     }

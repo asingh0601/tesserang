@@ -1,0 +1,14 @@
+[
+  ["form-wizard", "form-wizard", [["TngFormWizard", "tng-form-wizard"], ["TngAutosaveIndicator", "tng-autosave-indicator"]], "form-wizard", "FormWizardPage", "Form wizard with autosave", "Form", "A multi step form with per step validation, draft autosave and a saved status indicator."],
+  ["address-book", "address-book", [["TngAddressBook", "tng-address-book"]], "address-book", "AddressBookPage", "Address book", "Form", "Pick, add, edit and delete saved addresses, with a default address."],
+  ["permission-tags", "permission-tags", [["TngPermissionTags", "tng-permission-tags"]], "permission-tags", "PermissionTagsPage", "Permission tags", "Form", "Edit a set of permissions as tags with grouped suggestions and implied permissions."],
+  ["kpi-grid", "kpi-grid", [["TngKpiGrid", "tng-kpi-grid"]], "kpi-grid", "KpiGridPage", "KPI grid", "Data", "A grid of KPI cards you reorder by drag or keyboard."],
+  ["donut-chart", "donut-chart", [["TngDonutChart", "tng-donut-chart"]], "donut-chart", "DonutChartPage", "Drillable donut chart", "Data", "A donut chart with a legend that drills into a slice."],
+  ["progress-rings", "progress-rings", [["TngProgressRings", "tng-progress-rings"]], "progress-rings", "ProgressRingsPage", "Goal progress rings", "Data", "Concentric rings that show progress towards several goals."],
+  ["comment-editor", "comment-editor", [["TngCommentEditor", "tng-comment-editor"], ["TngReactions", "tng-reactions"]], "comment-editor", "CommentEditorPage", "Comment editor and reactions", "Form", "A comment box with mentions, attachments, and emoji reactions for a message."],
+  ["poll", "poll", [["TngPoll", "tng-poll"]], "poll", "PollPage", "Poll", "Display", "A poll with single or multiple choice, results bars and a closing time."],
+  ["changelog", "changelog", [["TngChangelog", "tng-changelog"]], "changelog", "ChangelogPage", "Changelog", "Display", "A release notes timeline with versions, change types and filters."],
+  ["dashboard-grid", "dashboard-grid", [["TngDashboardGrid", "tng-dashboard-grid"]], "dashboard-grid", "DashboardGridPage", "Dashboard grid", "Layout", "A grid of widgets you drag and resize, with layout save and restore."],
+  ["compare-split", "compare-split", [["TngCompareSplit", "tng-compare-split"]], "compare-split", "CompareSplitPage", "Compare split", "Layout", "Show two pieces of content side by side with a draggable divider."],
+  ["bottom-sheet", "bottom-sheet", [["TngBottomSheet", "tng-bottom-sheet"]], "bottom-sheet", "BottomSheetPage", "Bottom sheet", "Overlay", "A sheet that slides up from the bottom with snap points, built for phones."]
+]

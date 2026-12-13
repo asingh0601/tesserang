@@ -39,13 +39,16 @@
   }
 
   // ----- over (default): label floats above the box, inside the control's top padding
+  // flush with the box's left edge, sitting just above it
   &--over:has(:focus-within, .tng-filled) > label {
-    top: -0.55rem;
-    left: 0.6rem;
-    padding: 0 0.3rem;
-    background: var(--tng-surface);
+    top: -0.65rem;
+    left: 0;
+    max-width: 100%;
+    padding: 0;
+    background: transparent;
     color: var(--tng-primary);
     font-size: 0.75rem;
+    font-weight: 600;
   }
   &--over:has(.tng-filled:not(:focus-within)) > label {
     color: var(--tng-text-muted);

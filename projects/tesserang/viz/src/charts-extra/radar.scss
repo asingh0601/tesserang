@@ -1,0 +1,141 @@
+@use './ce-base' as *;
+@use '../viz/viz-base' as viz;
+
+@include ce-host('tng-radar');
+@include ce-tip('tng-radar');
+
+.tng-radar {
+  &__ring {
+    fill: none;
+    stroke: var(--tng-ce-grid);
+    stroke-width: 1;
+
+    &:last-of-type {
+      stroke: color-mix(in srgb, var(--tng-text) 28%, transparent);
+    }
+  }
+
+  &__spoke {
+    stroke: var(--tng-ce-grid);
+    stroke-width: 1;
+  }
+
+  &__ring-text {
+    font-size: 10px;
+    fill: var(--tng-text-muted);
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: var(--tng-surface);
+    stroke-width: 3px;
+    pointer-events: none;
+  }
+
+  &__axis {
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--tng-text);
+
+    &.is-active {
+      fill: var(--tng-primary);
+      text-decoration: underline;
+    }
+  }
+
+  &__series {
+    transition: opacity var(--tng-transition);
+
+    &.is-dim {
+      opacity: 0.25;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__area {
+    fill: none;
+    stroke: var(--tng-rd-c);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    cursor: pointer;
+
+    &.is-filled {
+      fill: var(--tng-rd-c);
+    }
+  }
+
+  &__series.is-hot &__area {
+    stroke-width: 3.25;
+  }
+
+  &__marks {
+    fill: var(--tng-surface);
+    stroke: var(--tng-rd-c);
+    stroke-width: 1.75;
+    pointer-events: none;
+  }
+
+  &__hit {
+    fill: transparent;
+    cursor: default;
+  }
+
+  &__focus {
+    fill: none;
+    stroke: var(--tng-text);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+    padding: 0 0.65rem;
+    border: 1px solid var(--tng-rd-c);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-rd-c) 12%, var(--tng-surface));
+    color: var(--tng-text);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    &.is-off {
+      border-style: dashed;
+      background: transparent;
+      color: var(--tng-text-muted);
+      text-decoration: line-through;
+    }
+  }
+
+  &__chip-mark {
+    flex: none;
+
+    path {
+      fill: var(--tng-surface);
+      stroke: var(--tng-rd-c);
+      stroke-width: 1.75;
+    }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-radar__chip {
+  background: color-mix(in srgb, var(--tng-rd-c) 18%, var(--tng-surface));
+}

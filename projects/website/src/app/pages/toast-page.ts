@@ -28,16 +28,7 @@ import { DemoBlock } from '../shared/demo-block';
 
     <tng-toast [position]="position()" />
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Member</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>TngToast.add(message)</td><td>severity ('info' | 'success' | 'warn' | 'error'), summary, detail, life (ms, default 4000), sticky, closable. Returns an id.</td></tr>
-        <tr><td>TngToast.addAll / remove(id) / clear()</td><td>Several at once, dismiss one, dismiss all.</td></tr>
-        <tr><td>tng-toast position</td><td>'top-right' (default), 'top-left', 'top-center', 'bottom-right', 'bottom-left', 'bottom-center'</td></tr>
-        <tr><td>tng-toast max, label, closeLabel</td><td>Most toasts shown at once (6), region label and close button label.</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

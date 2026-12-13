@@ -49,19 +49,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Input</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>tng-badge</td><td>value: string | number</td><td>''</td></tr>
-        <tr><td></td><td>severity: 'primary' | 'neutral' | 'success' | 'warning' | 'danger'</td><td>'primary'</td></tr>
-        <tr><td></td><td>size: 'small' | 'medium' | 'large'</td><td>'medium'</td></tr>
-        <tr><td></td><td>dot, overlay</td><td>false</td></tr>
-        <tr><td>tng-divider</td><td>layout: 'horizontal' | 'vertical'</td><td>'horizontal'</td></tr>
-        <tr><td></td><td>type: 'solid' | 'dashed' | 'dotted'</td><td>'solid'</td></tr>
-        <tr><td></td><td>align: 'start' | 'center' | 'end'</td><td>'center'</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

@@ -1,6 +1,13 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
 
-/** The page content area: padded, and capped to a readable width unless `fluid`. */
+/**
+ * The page content area: padded, and capped to a readable width unless `fluid`.
+ *
+ * @example
+ * ```html
+ * <tng-body><router-outlet /></tng-body>
+ * ```
+ */
 @Component({
   selector: 'tng-body',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,5 +32,6 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncaps
   `,
 })
 export class TngBody {
+  /** Removes the maximum content width so the body fills the page when true. */
   readonly fluid = input(false, { transform: booleanAttribute });
 }

@@ -1,0 +1,278 @@
+@use 'chat-mixins' as *;
+
+.tng-composer {
+  position: relative;
+  display: block;
+  min-width: 0;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.55rem 0.6rem 0.45rem 0.85rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: calc(var(--tng-radius) + 6px);
+    background: var(--tng-surface);
+    transition: border-color var(--tng-transition), box-shadow var(--tng-transition);
+
+    &:focus-within {
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &--over &__box {
+    border-color: var(--tng-danger);
+  }
+
+  &__input {
+    display: block;
+    width: 100%;
+    min-height: 1.5rem;
+    margin: 0;
+    padding: 0.15rem 0;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.5;
+    overflow-y: hidden;
+
+    &::placeholder {
+      color: var(--tng-text-muted);
+      opacity: 0.85;
+    }
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  &__picker {
+    @include tng-chat-sr;
+  }
+
+  &__btn,
+  &__send,
+  &__remove {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+
+    svg {
+      width: 1.15rem;
+      height: 1.15rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    &:focus-visible {
+      @include tng-chat-focus;
+    }
+  }
+
+  &__btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tng-text-muted);
+
+    &:hover {
+      background: var(--tng-surface-raised);
+      color: var(--tng-text);
+    }
+  }
+
+  &__send {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--tng-primary);
+    color: var(--tng-on-primary);
+    transition: background var(--tng-transition), opacity var(--tng-transition);
+
+    &:hover:not(:disabled) {
+      background: var(--tng-primary-hover);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    &--stop svg {
+      fill: currentColor;
+    }
+  }
+
+  &__count {
+    color: var(--tng-text-muted);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+
+    &--near {
+      color: var(--tng-warning);
+    }
+
+    &--over {
+      color: var(--tng-danger);
+      font-weight: 700;
+    }
+  }
+
+  // ---- attachments
+  &__files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__file {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: min(16rem, 100%);
+    padding: 0.3rem 0.3rem 0.3rem 0.3rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface-raised);
+  }
+
+  &__thumb {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--tng-radius-sm);
+    object-fit: cover;
+
+    &--doc {
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--tng-primary) 18%, var(--tng-surface));
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+  }
+
+  &__file-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  &__file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  &__file-size {
+    color: var(--tng-text-muted);
+    font-size: 0.75rem;
+  }
+
+  &__remove {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tng-text-muted);
+
+    svg {
+      width: 0.9rem;
+      height: 0.9rem;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-danger) 15%, transparent);
+      color: var(--tng-danger);
+    }
+  }
+
+  &__issue {
+    margin: 0 0 0.5rem;
+    color: var(--tng-danger);
+    font-size: 0.85rem;
+  }
+
+  &__hint {
+    margin: 0.35rem 0.4rem 0;
+    color: var(--tng-text-muted);
+    font-size: 0.78rem;
+  }
+
+  &__sr {
+    @include tng-chat-sr;
+  }
+
+  &__drop {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--tng-primary);
+    border-radius: calc(var(--tng-radius) + 6px);
+    background: color-mix(in srgb, var(--tng-primary) 14%, var(--tng-surface));
+    color: var(--tng-text);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  &--disabled &__box {
+    opacity: 0.6;
+    background: var(--tng-surface-raised);
+  }
+
+  &--disabled &__input {
+    cursor: not-allowed;
+  }
+
+  &--readonly &__box {
+    background: var(--tng-surface-raised);
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-composer {
+  .tng-composer__box {
+    background: var(--tng-surface-raised);
+    border-color: var(--tng-border-strong);
+  }
+
+  .tng-composer__file {
+    background: var(--tng-surface);
+  }
+
+  .tng-composer__btn:hover {
+    background: color-mix(in srgb, var(--tng-surface-raised) 70%, white);
+  }
+
+  .tng-composer__drop {
+    background: color-mix(in srgb, var(--tng-primary) 22%, var(--tng-surface));
+  }
+}

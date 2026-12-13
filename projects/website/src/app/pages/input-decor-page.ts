@@ -52,15 +52,7 @@ import { DemoBlock } from '../shared/demo-block';
       </tng-input-group>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Input</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>tng-float-label</td><td>variant: 'over' | 'in' | 'on'</td><td>'over'</td></tr>
-        <tr><td>tng-input-icon</td><td>name (tng-icon name), position: 'start' | 'end'</td><td>- / 'start'</td></tr>
-        <tr><td>tng-icon-field, tng-input-group, tng-input-group-addon</td><td>none (content projection)</td><td>-</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

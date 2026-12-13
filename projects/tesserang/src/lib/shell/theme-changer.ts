@@ -8,19 +8,28 @@ export interface TngThemeChoice {
   color: string;
 }
 
-/** Accent colours, each dark enough to carry white button text. */
+/** Sober, professional accent colours, each dark enough to carry white button text. */
 export const TNG_DEFAULT_THEMES: TngThemeChoice[] = [
-  { name: 'Navy', color: '#1e3a8a' },
-  { name: 'Indigo', color: '#4338ca' },
   { name: 'Ocean', color: '#0369a1' },
-  { name: 'Teal', color: '#0d9488' },
-  { name: 'Forest', color: '#15803d' },
-  { name: 'Claret', color: '#9f1239' },
-  { name: 'Violet', color: '#7c3aed' },
+  { name: 'Navy', color: '#1e3a8a' },
+  { name: 'Slate', color: '#334155' },
+  { name: 'Teal', color: '#0f766e' },
+  { name: 'Forest', color: '#166534' },
+  { name: 'Claret', color: '#881337' },
   { name: 'Umber', color: '#92400e' },
 ];
 
-/** A palette button that re-brands the whole app and remembers the choice. */
+/**
+ * A palette button that re-brands the whole app and remembers the choice.
+ *
+ * @example
+ * ```html
+ * <tng-theme-changer [themes]="[
+ *   { name: 'Ocean', color: '#0369a1' },
+ *   { name: 'Forest', color: '#166534' },
+ * ]" />
+ * ```
+ */
 @Component({
   selector: 'tng-theme-changer',
   imports: [TngIcon, TngPopup],
@@ -93,7 +102,9 @@ export const TNG_DEFAULT_THEMES: TngThemeChoice[] = [
 export class TngThemeChanger {
   protected readonly theme = inject(TngTheme);
 
+  /** Theme colors the user can choose from. */
   readonly themes = input<TngThemeChoice[]>(TNG_DEFAULT_THEMES);
+  /** Accessible name of the theme control. */
   readonly label = input('Theme colour');
 
   protected isCurrent(t: TngThemeChoice): boolean {

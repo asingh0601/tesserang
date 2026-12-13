@@ -59,17 +59,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Inputs, outputs and methods</th></tr></thead>
-      <tbody>
-        <tr><td>tng-menubar</td><td>items (TngMenuItem[]), ariaLabel, toggleLabel; itemSelected. Slots <code>tngMenubarStart</code> / <code>tngMenubarEnd</code>. Collapses behind a button under 40rem.</td></tr>
-        <tr><td>tng-tiered-menu</td><td>items, popup, placement, ariaLabel; itemSelected, shown, hidden; toggle(e) / show(e) / showAt(x, y) / hide()</td></tr>
-        <tr><td>tng-context-menu</td><td>items, target (element, ElementRef or 'document'; default the parent), longPress (ms, 0 = off), disabled, ariaLabel; itemSelected, shown, hidden; show(mouseEvent) / showAt / hide</td></tr>
-        <tr><td>tng-mega-menu</td><td>items (TngMegaMenuItem[]: label, icon, url, command, columns of {{ '{' }}label, items{{ '}' }}), orientation 'horizontal' | 'vertical', ariaLabel; itemSelected</td></tr>
-        <tr><td>tng-panel-menu</td><td>items (nested), expanded (two-way, the open items), multiple (default true), ariaLabel; itemSelected; toggle(item, open?)</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

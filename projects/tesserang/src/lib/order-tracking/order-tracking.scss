@@ -1,0 +1,307 @@
+.tng-track {
+  display: block;
+  container-type: inline-size;
+  container-name: tng-track;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1.75rem;
+
+    div {
+      min-width: 0;
+      padding: 0.7rem 0.9rem 0.8rem;
+      border: 1px solid var(--tng-border);
+      border-radius: var(--tng-radius, 10px);
+      background: var(--tng-surface-raised, var(--tng-surface));
+    }
+    // the delivery date is the answer people come for, so its tile carries the accent
+    div:has(.tng-track__eta) {
+      border-color: color-mix(in srgb, var(--tng-primary) 40%, var(--tng-border));
+      background: color-mix(in srgb, var(--tng-primary) 8%, var(--tng-surface));
+    }
+    dt {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tng-text-muted);
+    }
+    dd {
+      margin: 0.3rem 0 0;
+      font-size: 1rem;
+      font-weight: 650;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+  }
+  &__eta {
+    color: var(--tng-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  &__code {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.9375rem;
+    letter-spacing: 0.02em;
+    user-select: all;
+  }
+
+  &__steps {
+    --tng-track-m: 2.25rem;
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__step {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    text-align: center;
+
+    // connector to the next step
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: calc(var(--tng-track-m) / 2 - 2px);
+      left: calc(50% + var(--tng-track-m) / 2 + 0.35rem);
+      right: calc(-50% + var(--tng-track-m) / 2 + 0.35rem);
+      height: 4px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--tng-text) 12%, transparent);
+    }
+    &--done:not(:last-child)::after {
+      background: var(--tng-primary);
+    }
+  }
+
+  &__marker {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--tng-track-m);
+    height: var(--tng-track-m);
+    box-sizing: border-box;
+    border: 2px solid var(--tng-border-strong);
+    border-radius: 50%;
+    background: var(--tng-surface);
+    color: var(--tng-on-primary, #fff);
+
+    svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+  &__step--done &__marker {
+    background: var(--tng-primary);
+    border-color: var(--tng-primary);
+  }
+  &__step--current &__marker {
+    border-color: var(--tng-primary);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--tng-primary) 20%, transparent);
+  }
+  &__step--current:last-child:not(.tng-track__step--problem) &__marker {
+    background: var(--tng-success, var(--tng-primary));
+    border-color: var(--tng-success, var(--tng-primary));
+  }
+  &__step--problem &__marker {
+    background: var(--tng-danger);
+    border-color: var(--tng-danger);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tng-danger) 25%, transparent);
+  }
+  &__pulse {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--tng-primary);
+    animation: tng-track-pulse 1.6s ease-in-out infinite;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  &__label {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  &__step--current &__label {
+    color: var(--tng-primary);
+    font-weight: 700;
+  }
+  &__step--problem &__label {
+    color: var(--tng-danger);
+  }
+  &__step:not(.tng-track__step--done):not(.tng-track__step--current) &__label {
+    color: var(--tng-text-muted);
+    font-weight: 500;
+  }
+  &__when {
+    font-size: 0.8125rem;
+    color: var(--tng-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__events {
+    margin-top: 1.75rem;
+  }
+  &__heading {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+  }
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 2px solid var(--tng-border);
+  }
+  &__event {
+    position: relative;
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    padding: 0 0 1rem 1.1rem;
+
+    // the dot is centred on the 2px line of the list (its left edge), whatever the dot size
+    &::before,
+    &:first-child::after {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 0.4rem;
+      width: 0.75rem;
+      height: 0.75rem;
+      box-sizing: border-box;
+      border-radius: 50%;
+      transform: translateX(-50%);
+    }
+    &::before {
+      background: var(--tng-border-strong);
+      border: 2px solid var(--tng-surface);
+    }
+    &:first-child::before {
+      background: var(--tng-primary);
+      z-index: 1;
+    }
+    // the current event sends a ripple out from its dot
+    &:first-child::after {
+      background: var(--tng-primary);
+      animation: tng-track-ripple 2s ease-out infinite;
+    }
+  }
+  &__time {
+    font-size: 0.8125rem;
+    color: var(--tng-text-muted);
+    padding-top: 0.15rem;
+  }
+  &__what {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  &__where,
+  &__detail {
+    font-size: 0.875rem;
+    color: var(--tng-text-muted);
+  }
+  &__none {
+    margin: 0;
+    color: var(--tng-text-muted);
+  }
+}
+
+@keyframes tng-track-ripple {
+  from {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateX(-50%) scale(3);
+    opacity: 0;
+  }
+}
+
+@keyframes tng-track-pulse {
+  50% {
+    transform: scale(0.55);
+    opacity: 0.6;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-track {
+  &__step--problem .tng-track__label {
+    color: color-mix(in srgb, var(--tng-danger) 70%, white);
+  }
+  &__step--current .tng-track__label {
+    color: color-mix(in srgb, var(--tng-primary) 65%, white);
+  }
+}
+
+// Narrow space: the steps run top to bottom
+@container tng-track (max-width: 36rem) {
+  .tng-track {
+    &__steps {
+      flex-direction: column;
+    }
+    &__step {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding-bottom: 1.25rem;
+      text-align: left;
+
+      &:not(:last-child)::after {
+        top: var(--tng-track-m);
+        bottom: -0.1rem;
+        left: calc(var(--tng-track-m) / 2 - 2px);
+        right: auto;
+        width: 4px;
+        height: auto;
+      }
+    }
+    &__text {
+      padding-top: 0.2rem;
+    }
+    &__event {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-track__pulse,
+  .tng-track__event:first-child::after {
+    animation: none;
+  }
+  .tng-track__event:first-child::after {
+    display: none;
+  }
+}

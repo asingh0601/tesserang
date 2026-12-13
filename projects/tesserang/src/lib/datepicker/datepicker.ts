@@ -10,6 +10,7 @@ import {
   Injector,
   input,
   LOCALE_ID,
+  numberAttribute,
   OnDestroy,
   output,
   signal,
@@ -21,6 +22,8 @@ import {
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
+import { TngTimeSpinner } from '../time-picker/time-spinner';
+import { tngParseTime, tngTimeFromDate, TngTimeParts } from '../time-picker/time-utils';
 
 export type TngDateSelectionMode = 'single' | 'range';
 export type TngDateRange = [Date | null, Date | null];
@@ -41,6 +44,10 @@ interface Cell {
   aria: string;
 }
 
+/** A time at the end of typed text: `14:30`, `2:30 pm`, `9 pm`. The first group is the time, the match starts at its separator. */
+const TIME_TAIL = /(?:^|[\s,T])(\d{1,2}(?:[:.]\d{2}){1,2}\s*(?:[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?)\s*$/i;
+
+const hourFormatAttr = (v: unknown): 12 | 24 => (+(v as number) === 12 ? 12 : 24);
 const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const same = (a: Date | null, b: Date | null) => !!a && !!b && a.getTime() === b.getTime();
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -63,12 +70,20 @@ function asDate(v: unknown): Date | null {
 /**
  * A calendar for picking a date or a date range, as an input with a popup or inline.
  * Works with `ngModel` and reactive forms (value is a `Date`, or `[start, end]` in range mode).
+ * With `showTime` the `Date` carries a time of day picked with spinner columns under the calendar; with `timeOnly` only
+ * the spinner is shown. Time applies to single selection only.
  * Keyboard: arrows move by day or week, Home and End by week, PageUp and PageDown by month (Shift: year),
  * Enter or Space picks, Escape closes.
+ *
+ * @example
+ * ```html
+ * <tng-datepicker [(ngModel)]="d" [min]="min" [max]="max"
+ *   [disabledDays]="[0, 6]" [weekStart]="1" />
+ * ```
  */
 @Component({
   selector: 'tng-datepicker',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTimeSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './datepicker.scss',
@@ -92,7 +107,7 @@ function asDate(v: unknown): Date | null {
           aria-haspopup="dialog"
           [attr.aria-expanded]="isOpen()"
           [attr.aria-label]="ariaLabel() || null"
-          [id]="inputId() || null"
+          [attr.id]="inputId() || null"
           [placeholder]="placeholder()"
           [value]="display()"
           [readOnly]="selectionMode() === 'range'"
@@ -119,11 +134,13 @@ function asDate(v: unknown): Date | null {
       <div
         class="tng-datepicker__panel"
         [class.tng-datepicker__panel--inline]="inline()"
+        [class.tng-datepicker__panel--time]="timeOnlyOn()"
         [attr.data-tng-dp]="uid"
         role="dialog"
         [attr.aria-label]="ariaLabel() || 'Calendar'"
         (keydown)="onPanelKey($event)"
       >
+        @if (!timeOnlyOn()) {
         <div class="tng-datepicker__head">
           <button type="button" class="tng-datepicker__nav" [attr.aria-label]="prevLabel()" (click)="step(-1)">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -215,14 +232,40 @@ function asDate(v: unknown): Date | null {
             </div>
           }
         }
+        }
 
-        @if (showToday() || showClear()) {
+        @if (timeOn()) {
+          <div class="tng-datepicker__time">
+            <tng-time-spinner
+              [time]="time()"
+              (timeChange)="onTime($event)"
+              [hourFormat]="hourFormat()"
+              [showSeconds]="showSeconds()"
+              [stepHour]="stepHour()"
+              [stepMinute]="stepMinute()"
+              [stepSecond]="stepSecond()"
+              [disabled]="isDisabled()"
+              [groupLabel]="timeLabel()"
+              [hourLabel]="hourLabel()"
+              [minuteLabel]="minuteLabel()"
+              [secondLabel]="secondLabel()"
+              [meridiemLabel]="meridiemLabel()"
+              [amLabel]="amLabel()"
+              [pmLabel]="pmLabel()"
+            />
+          </div>
+        }
+
+        @if (showTodayBtn() || showClear() || (timeOn() && !inline())) {
           <div class="tng-datepicker__foot">
-            @if (showToday()) {
+            @if (showTodayBtn()) {
               <button type="button" class="tng-datepicker__link" [disabled]="todayDisabled()" (click)="pickToday()">{{ todayLabel() }}</button>
             }
             @if (showClear()) {
               <button type="button" class="tng-datepicker__link" (click)="clear()">{{ clearLabel() }}</button>
+            }
+            @if (timeOn() && !inline()) {
+              <button type="button" class="tng-datepicker__link" (click)="close(true)">{{ doneLabel() }}</button>
             }
           </div>
         }
@@ -238,35 +281,87 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   private readonly panelTpl = viewChild<TemplateRef<unknown>>('panel');
   private readonly field = viewChild<ElementRef<HTMLElement>>('field');
 
+  /** What the user picks: single (default), multiple or range. */
   readonly selectionMode = input<TngDateSelectionMode>('single');
   /** Show the calendar in the page instead of a popup. */
   readonly inline = input(false, { transform: booleanAttribute });
+  /** Earliest selectable date. */
   readonly min = input<Date | null>(null);
+  /** Latest selectable date. */
   readonly max = input<Date | null>(null);
+  /** Specific dates that cannot be picked. */
   readonly disabledDates = input<Date[]>([]);
   /** Weekdays that cannot be picked, 0 = Sunday. */
   readonly disabledDays = input<number[]>([]);
   /** First day of the week, 0 = Sunday. Defaults to the locale's. */
   readonly weekStart = input<number | undefined>(undefined);
+  /** Locale used for month and day names and formats. */
   readonly locale = input<string | undefined>(undefined);
   /** How the value is shown in the input. */
   readonly format = input<Intl.DateTimeFormatOptions>({ year: 'numeric', month: '2-digit', day: '2-digit' });
+  /** Hint text shown while no date is chosen. */
   readonly placeholder = input('');
+  /** Accessible name for assistive technology when there is no visible label. */
   readonly ariaLabel = input<string>();
+  /** The id set on the inner input, so an external label can point at it. */
   readonly inputId = input<string>();
+  /** Disables the control so the user cannot interact with it. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Makes the control fill the width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Shows a button that jumps to today. */
   readonly showToday = input(true, { transform: booleanAttribute });
+  /** Shows a button that clears the current value. */
   readonly showClear = input(true, { transform: booleanAttribute });
+  /** Text of the today button. */
   readonly todayLabel = input('Today');
+  /** Accessible text of the clear button. */
   readonly clearLabel = input('Clear');
+  /** Accessible text of the previous button. */
   readonly prevLabel = input('Previous');
+  /** Accessible text of the next button. */
   readonly nextLabel = input('Next');
+  /** Accessible text of the button that opens the calendar. */
   readonly toggleLabel = input('Choose date');
 
+  /** Adds spinner columns for a time of day under the calendar (single selection only). The value is a `Date` with that time. */
+  readonly showTime = input(false, { transform: booleanAttribute });
+  /** Shows only the time spinner, no calendar (single selection only). The value is a `Date`; its date part is kept or today's. */
+  readonly timeOnly = input(false, { transform: booleanAttribute });
+  /** 12 or 24 hour clock for the time. */
+  readonly hourFormat = input<12 | 24, unknown>(24, { transform: hourFormatAttr });
+  /** Includes seconds in the time. */
+  readonly showSeconds = input(false, { transform: booleanAttribute });
+  /** Hour step of the time spinner. */
+  readonly stepHour = input(1, { transform: numberAttribute });
+  /** Minute step of the time spinner. */
+  readonly stepMinute = input(1, { transform: numberAttribute });
+  /** Second step of the time spinner. */
+  readonly stepSecond = input(1, { transform: numberAttribute });
+  /** Accessible name of the time spinner group. */
+  readonly timeLabel = input('Time');
+  /** Accessible name of the hours column. */
+  readonly hourLabel = input('Hours');
+  /** Accessible name of the minutes column. */
+  readonly minuteLabel = input('Minutes');
+  /** Accessible name of the seconds column. */
+  readonly secondLabel = input('Seconds');
+  /** Accessible name of the AM/PM column. */
+  readonly meridiemLabel = input('AM or PM');
+  /** Text for AM. */
+  readonly amLabel = input('AM');
+  /** Text for PM. */
+  readonly pmLabel = input('PM');
+  /** Text of the button that closes the popup when a time is shown. */
+  readonly doneLabel = input('Done');
+
+  /** Emits the new date value when the user picks or clears a date. */
   readonly changed = output<TngDateValue>();
+  /** Emits when the calendar popup opens. */
   readonly opened = output<void>();
+  /** Emits when the calendar popup closes. */
   readonly closed = output<void>();
 
   protected readonly uid = tngUid('tng-dp');
@@ -278,6 +373,7 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
 
   private readonly single = signal<Date | null>(null);
   private readonly range = signal<TngDateRange>([null, null]);
+  protected readonly time = signal<TngTimeParts>({ h: new Date().getHours(), m: new Date().getMinutes(), s: 0 });
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = () => this.disabled() || this.cvaDisabled();
 
@@ -288,6 +384,22 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   private readonly loc = computed(() => this.locale() || this.defaultLocale);
   private readonly today = day0(new Date());
 
+  /** Time is picked (single selection with `showTime` or `timeOnly`). */
+  protected readonly timeOn = computed(() => (this.showTime() || this.timeOnly()) && this.selectionMode() === 'single');
+  /** Only the time is picked, no calendar. */
+  protected readonly timeOnlyOn = computed(() => this.timeOnly() && this.selectionMode() === 'single');
+  protected readonly showTodayBtn = computed(() => this.showToday() && !this.timeOnlyOn());
+
+  private readonly timeFormat = computed(
+    () =>
+      new Intl.DateTimeFormat(this.loc(), {
+        hour: this.hourFormat() === 12 ? 'numeric' : '2-digit',
+        minute: '2-digit',
+        second: this.showSeconds() ? '2-digit' : undefined,
+        hourCycle: this.hourFormat() === 12 ? 'h12' : 'h23',
+      }),
+  );
+
   protected readonly display = computed(() => {
     const f = new Intl.DateTimeFormat(this.loc(), this.format());
     if (this.selectionMode() === 'range') {
@@ -295,8 +407,16 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
       return a ? `${f.format(a)}${b ? ` – ${f.format(b)}` : ' – '}` : '';
     }
     const v = this.single();
-    return v ? f.format(v) : '';
+    if (!v) return '';
+    if (this.timeOnlyOn()) return this.timeFormat().format(this.withTime(v));
+    if (this.timeOn()) return `${f.format(v)} ${this.timeFormat().format(this.withTime(v))}`;
+    return f.format(v);
   });
+
+  private withTime(d: Date): Date {
+    const t = this.time();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), t.h, t.m, this.showSeconds() ? t.s : 0);
+  }
 
   protected readonly monthName = computed(() =>
     new Intl.DateTimeFormat(this.loc(), { month: 'long' }).format(this.viewMonth()),
@@ -304,7 +424,7 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
 
   private readonly firstDay = computed(() => {
     const ws = this.weekStart();
-    if (ws !== undefined) return ((ws % 7) + 7) % 7;
+    if (ws !== undefined && Number.isFinite(+ws)) return ((Math.trunc(+ws) % 7) + 7) % 7;
     try {
       const info = (new Intl.Locale(this.loc()) as unknown as { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } });
       const fd = (info.getWeekInfo?.() ?? info.weekInfo)?.firstDay;
@@ -420,6 +540,9 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     } else {
       this.single.set(asDate(v));
       this.range.set([null, null]);
+      const raw = v instanceof Date ? v : typeof v === 'string' || typeof v === 'number' ? new Date(v) : null;
+      const t = raw ? tngTimeFromDate(raw) : null;
+      if (t) this.time.set(t);
     }
     const shown = this.single() ?? this.range()[0];
     if (shown) this.goTo(shown);
@@ -435,7 +558,8 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   }
 
   private commit(): void {
-    const v: TngDateValue = this.selectionMode() === 'range' ? this.range() : this.single();
+    const s = this.single();
+    const v: TngDateValue = this.selectionMode() === 'range' ? this.range() : s && this.timeOn() ? this.withTime(s) : s;
     this.onChange(v);
     this.changed.emit(v);
   }
@@ -471,7 +595,7 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     this.panel.open();
     this.isOpen.set(true);
     this.opened.emit();
-    this.focusCell('.tng-datepicker__day[tabindex="0"]');
+    this.focusCell(this.timeOnlyOn() ? '[data-tng-spin]' : '.tng-datepicker__day[tabindex="0"]');
   }
 
   close(focusInput: boolean): void {
@@ -504,7 +628,8 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     if (this.selectionMode() === 'single') {
       this.single.set(d);
       this.commit();
-      this.close(true);
+      // with a time the popup stays open so the time can be set; Done, Escape or an outside press closes it
+      if (!this.timeOn()) this.close(true);
       return;
     }
     const [a, b] = this.range();
@@ -561,14 +686,40 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     }
   }
 
+  /** The time picked in the spinner: remembered, and written to the value when a time is shown. */
+  protected onTime(p: TngTimeParts): void {
+    this.time.set(p);
+    if (!this.timeOn()) return;
+    this.single.set(this.single() ?? (this.timeOnlyOn() ? this.today : this.focusDay()));
+    this.commit();
+  }
+
   protected onTyped(e: Event): void {
     const input = e.target as HTMLInputElement;
-    const parsed = this.parse(input.value);
-    if (parsed === undefined || (parsed && this.isDateDisabled(parsed))) {
+    const text = input.value.trim();
+    let parsed: Date | null | undefined;
+    let tp: TngTimeParts | null = null;
+    if (this.timeOnlyOn() && text) {
+      tp = tngParseTime(text);
+      parsed = tp ? (this.single() ?? this.today) : undefined;
+    } else if (this.timeOn() && text) {
+      const m = TIME_TAIL.exec(text);
+      if (m) {
+        tp = tngParseTime(m[1]);
+        parsed = tp ? this.parse(text.slice(0, m.index)) : undefined;
+        if (parsed === null) parsed = this.single() ?? this.today; // a time alone keeps the date
+      } else {
+        parsed = this.parse(text);
+      }
+    } else {
+      parsed = this.parse(input.value);
+    }
+    if (parsed === undefined || (parsed && !this.timeOnlyOn() && this.isDateDisabled(parsed))) {
       input.value = this.display();
       return;
     }
     this.single.set(parsed);
+    if (tp) this.time.set(tp);
     if (parsed) this.goTo(parsed);
     this.commit();
   }
@@ -617,8 +768,20 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
       e.preventDefault();
       e.stopPropagation();
       this.close(true);
-    } else if (e.key === 'Tab' && !this.inline()) {
+    } else if (e.key === 'Enter' && !this.inline() && (e.target as HTMLElement).hasAttribute('data-tng-spin')) {
+      e.preventDefault();
       this.close(true);
+    } else if (e.key === 'Tab' && !this.inline()) {
+      if (!this.timeOn()) {
+        this.close(true);
+        return;
+      }
+      // with a time there is more to tab through: close only when leaving the panel at either end
+      const panel = e.currentTarget as HTMLElement;
+      const stops = Array.from(
+        panel.querySelectorAll<HTMLElement>('button:not(:disabled):not([tabindex="-1"]), [data-tng-spin], .tng-datepicker__day[tabindex="0"]'),
+      );
+      if (e.target === (e.shiftKey ? stops[0] : stops[stops.length - 1])) this.close(true);
     }
   }
 

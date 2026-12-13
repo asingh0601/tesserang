@@ -1,0 +1,484 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tesserang.dev/tesserang.manifest.schema.json",
+  "title": "TesseraNG manifest",
+  "description": "Machine-readable catalogue of every TesseraNG component, generated from the library source and the docs site.",
+  "type": "object",
+  "required": [
+    "name",
+    "version",
+    "angular",
+    "entryPoints",
+    "setup",
+    "theming",
+    "i18n",
+    "forms",
+    "pages",
+    "components"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "homepage": {
+      "type": "string"
+    },
+    "llms": {
+      "type": "string"
+    },
+    "llmsFull": {
+      "type": "string"
+    },
+    "agentsGuide": {
+      "type": "string"
+    },
+    "angular": {
+      "type": "object",
+      "required": [
+        "peer",
+        "standalone"
+      ],
+      "properties": {
+        "peer": {
+          "type": "string"
+        },
+        "standalone": {
+          "type": "boolean"
+        },
+        "signals": {
+          "type": "boolean"
+        },
+        "changeDetection": {
+          "type": "string"
+        },
+        "ngModules": {
+          "type": "boolean"
+        }
+      }
+    },
+    "entryPoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "importPath",
+          "description"
+        ],
+        "properties": {
+          "importPath": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "requiresPackages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "setup": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "step",
+          "title"
+        ],
+        "properties": {
+          "step": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "theming": {
+      "type": "object",
+      "required": [
+        "tokenPrefix",
+        "darkModeAttribute"
+      ],
+      "properties": {
+        "tokenPrefix": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "darkModeAttribute": {
+          "type": "string"
+        },
+        "darkModeValues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "i18n": {
+      "type": "object",
+      "required": [
+        "approach"
+      ],
+      "properties": {
+        "approach": {
+          "type": "string"
+        }
+      }
+    },
+    "forms": {
+      "type": "object",
+      "required": [
+        "supports"
+      ],
+      "properties": {
+        "supports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "conventions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "counts": {
+      "type": "object"
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "slug",
+          "title",
+          "kind",
+          "category",
+          "url",
+          "markdownUrl",
+          "markdownPath",
+          "classNames"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "component",
+              "guide"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "markdownUrl": {
+            "type": "string"
+          },
+          "markdownPath": {
+            "type": "string"
+          },
+          "classNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "selector",
+          "selectors",
+          "className",
+          "classNames",
+          "kind",
+          "importPath",
+          "category",
+          "description",
+          "synonyms",
+          "standalone",
+          "inputs",
+          "models",
+          "outputs",
+          "slots",
+          "methods",
+          "examples",
+          "formControl",
+          "requiresPackages",
+          "docsUrl",
+          "related"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          },
+          "selectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "className": {
+            "type": "string"
+          },
+          "classNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "enum": [
+              "component",
+              "directive",
+              "service",
+              "pipe"
+            ]
+          },
+          "importPath": {
+            "enum": [
+              "tesserang",
+              "tesserang/chart",
+              "tesserang/captcha",
+              "tesserang/editors",
+              "tesserang/chat",
+              "tesserang/messaging",
+              "tesserang/data",
+              "tesserang/planning",
+              "tesserang/viz",
+              "tesserang/media",
+              "tesserang/files",
+              "tesserang/diagrams",
+              "tesserang/geo",
+              "tesserang/blocks",
+              "tesserang/payments",
+              "tesserang/forms"
+            ]
+          },
+          "importStatement": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "synonyms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "standalone": {
+            "const": true
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/input"
+            }
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/input"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/member"
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/member"
+            }
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/member"
+            }
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "html",
+                "ts"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "html": {
+                  "type": "string"
+                },
+                "ts": {
+                  "type": "string"
+                },
+                "tsGenerated": {
+                  "type": "boolean"
+                },
+                "source": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "formControl": {
+            "type": "boolean"
+          },
+          "requiresPackages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docsUrl": {
+            "type": "string"
+          },
+          "markdownUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "page": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "slug",
+                "title"
+              ],
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "input": {
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "default",
+        "required",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "default": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "member": {
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

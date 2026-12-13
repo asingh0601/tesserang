@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { TngMenuItem } from '../menu/menu';
 import { TngIcon } from '../shell/icon';
+import { tngSafeUrl } from '../menu/safe-url';
 
 /** A column of a mega menu panel: an optional heading and a flat list of links. */
 export interface TngMegaMenuColumn {
@@ -37,6 +38,11 @@ export interface TngMegaMenuItem {
  * the panel, inside it Up and Down walk a column, Left and Right jump columns, Escape closes.
  *
  *     <tng-mega-menu [items]="items" />
+ *
+ * @example
+ * ```html
+ * <tng-mega-menu orientation="vertical" [items]="mega" />
+ * ```
  */
 @Component({
   selector: 'tng-mega-menu',
@@ -48,19 +54,21 @@ export interface TngMegaMenuItem {
     class: 'tng-mega',
     '[class.tng-mega--vertical]': 'orientation() === "vertical"',
     '(document:pointerdown)': 'onDocDown($event)',
+    '(focusout)': 'onFocusOut($event)',
   },
   template: `
     <ul class="tng-mega__list" role="menubar" [attr.aria-orientation]="orientation()" [attr.aria-label]="ariaLabel() || null">
       @for (it of items(); track $index) {
         @if (it.visible !== false) {
           <li class="tng-mega__entry" role="none">
-            @if (it.url && !it.columns && !it.disabled) {
+            @if (safeUrl(it.url) && !it.columns && !it.disabled) {
               <a
                 class="tng-mega__top"
                 role="menuitem"
                 [attr.data-i]="$index"
-                [attr.href]="it.url"
+                [attr.href]="safeUrl(it.url)"
                 [attr.target]="it.target || null"
+                [attr.rel]="it.target === '_blank' ? 'noopener noreferrer' : null"
                 [tabindex]="$index === tabStop() ? 0 : -1"
                 (click)="select(it, $event)"
                 (keydown)="onTopKey($event, $index, it)"
@@ -106,13 +114,14 @@ export interface TngMegaMenuItem {
                         @if (ci.visible !== false) {
                           @if (ci.separator) {
                             <div class="tng-mega__sep" role="separator"></div>
-                          } @else if (ci.url && !ci.disabled) {
+                          } @else if (safeUrl(ci.url) && !ci.disabled) {
                             <a
                               class="tng-mega__link"
                               role="menuitem"
                               tabindex="-1"
-                              [attr.href]="ci.url"
+                              [attr.href]="safeUrl(ci.url)"
                               [attr.target]="ci.target || null"
+                              [attr.rel]="ci.target === '_blank' ? 'noopener noreferrer' : null"
                               (click)="chooseChild(ci, $event)"
                             >
                               @if (ci.icon) {
@@ -153,8 +162,11 @@ export class TngMegaMenu {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
+  /** Top-level menu items with their columns. */
   readonly items = input<TngMegaMenuItem[]>([]);
+  /** Direction of the menu bar: horizontal (default) or vertical. */
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  /** Accessible name of the menu. */
   readonly ariaLabel = input<string>();
   /** A link inside a panel (or a top level link) was chosen. */
   readonly itemSelected = output<TngMenuItem | TngMegaMenuItem>();
@@ -163,6 +175,10 @@ export class TngMegaMenu {
   protected readonly tabStop = signal(0);
   protected readonly alignEnd = signal(false);
 
+  protected safeUrl(u?: string): string | null {
+    return tngSafeUrl(u);
+  }
+
   private tops(): HTMLElement[] {
     return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.tng-mega__top:not(:disabled)'));
   }
@@ -170,6 +186,11 @@ export class TngMegaMenu {
     return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.tng-mega__col')).map((c) =>
       Array.from(c.querySelectorAll<HTMLElement>('.tng-mega__link:not(:disabled)')),
     );
+  }
+
+  protected onFocusOut(e: FocusEvent): void {
+    const to = e.relatedTarget as Node | null;
+    if (this.openIndex() >= 0 && to && !this.host.nativeElement.contains(to)) this.openIndex.set(-1);
   }
 
   protected onDocDown(e: Event): void {

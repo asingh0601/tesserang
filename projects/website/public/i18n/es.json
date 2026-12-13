@@ -1,0 +1,8 @@
+{
+  "demo": {
+    "title": "Traduce sin paquetes adicionales",
+    "greeting": "Hola {{name}}, bienvenido a TesseraNG.",
+    "items": "Tienes {{count}} mensajes nuevos.",
+    "actions": { "save": "Guardar cambios", "cancel": "Cancelar" }
+  }
+}

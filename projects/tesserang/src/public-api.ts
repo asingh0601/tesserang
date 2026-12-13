@@ -3,6 +3,9 @@
  */
 
 export * from './lib/theme/theme.service';
+export * from './lib/theme/tokens-export';
+export * from './lib/theme/provide';
+export type { TesserangOptions } from './lib/theme/theme-defaults';
 export * from './lib/button/button';
 export * from './lib/input-text/input-text';
 export * from './lib/textarea/textarea';
@@ -10,8 +13,13 @@ export * from './lib/checkbox/checkbox';
 export * from './lib/radio-button/radio-button';
 export * from './lib/toggle-switch/toggle-switch';
 
+// Translation
+export * from './lib/i18n/i18n';
+
 // App shell
 export * from './lib/shell/icon';
+export * from './lib/icons/icon-registry';
+export * from './lib/icons/core-icons';
 export * from './lib/shell/popup';
 export * from './lib/shell/app-shell';
 export * from './lib/shell/header';
@@ -27,10 +35,6 @@ export * from './lib/shell/notification-bell';
 
 // Data
 export * from './lib/paginator/paginator';
-export * from './lib/data-grid/grid-types';
-export * from './lib/data-grid/data-grid';
-export * from './lib/gantt/gantt-types';
-export * from './lib/gantt/gantt';
 
 // Display
 export * from './lib/tag/tag';
@@ -101,7 +105,6 @@ export * from './lib/image/image';
 export * from './lib/image-compare/image-compare';
 export * from './lib/carousel/carousel';
 export * from './lib/galleria/galleria';
-export * from './lib/organization-chart/organization-chart';
 export * from './lib/order-list/order-list';
 export * from './lib/pick-list/pick-list';
 export * from './lib/data-view/data-view';
@@ -122,3 +125,90 @@ export * from './lib/toolbar/toolbar';
 export * from './lib/message/message';
 export * from './lib/confirm-popup/confirm-popup';
 export * from './lib/block-ui/block-ui';
+
+// Console, editor and helpers
+export * from './lib/terminal/terminal';
+export * from './lib/virtual-scroller/virtual-scroller';
+export * from './lib/editor/editor';
+export * from './lib/animate-on-scroll/animate-on-scroll';
+export * from './lib/ripple/ripple';
+export * from './lib/focus-trap/focus-trap';
+export * from './lib/auto-focus/auto-focus';
+export * from './lib/key-filter/key-filter';
+export * from './lib/fluid/fluid';
+export * from './lib/split-button/split-button';
+export * from './lib/ifta-label/ifta-label';
+export * from './lib/style-class/style-class';
+export * from './lib/dynamic-dialog/dynamic-dialog';
+export * from './lib/command-palette/command-palette';
+export * from './lib/time-picker/time-picker';
+export * from './lib/mention/mention';
+export * from './lib/kanban/kanban';
+export * from './lib/signature-pad/signature-pad';
+export * from './lib/tour/tour';
+export * from './lib/empty-state/empty-state';
+export * from './lib/sparkline/sparkline';
+export * from './lib/sparkline/gauge';
+export * from './lib/qr-code/qr-code';
+export { tngEncodeQr, TngQrError } from './lib/qr-code/qr-encoder';
+export type { TngQrErrorCorrection, TngQrMatrix, TngQrOptions } from './lib/qr-code/qr-encoder';
+export * from './lib/time-picker/time-spinner';
+export * from './lib/time-picker/time-utils';
+export * from './lib/pricing-table/pricing-table';
+export * from './lib/comment-thread/comment-thread';
+export * from './lib/notification-list/notification-list';
+export * from './lib/activity-feed/activity-feed';
+export * from './lib/hotkey/hotkey';
+export * from './lib/hotkey/hotkey-utils';
+export * from './lib/copy-button/copy-button';
+export * from './lib/highlight/highlight';
+export * from './lib/infinite-scroll/infinite-scroll';
+export * from './lib/masonry/masonry';
+export * from './lib/window/window';
+export * from './lib/diff-viewer/diff-viewer';
+export * from './lib/tag-input/tag-input';
+export * from './lib/phone-input/phone-input';
+export * from './lib/phone-input/phone-data';
+export * from './lib/currency-input/currency-input';
+export * from './lib/currency-input/currency-math';
+export * from './lib/address-autocomplete/address-autocomplete';
+export * from './lib/cookie-consent/cookie-consent';
+export * from './lib/whats-new/whats-new';
+export * from './lib/status-banner/status-banner';
+export * from './lib/selection-toolbar/selection-toolbar';
+export * from './lib/saved-views/saved-views';
+export * from './lib/countdown/countdown';
+export * from './lib/countdown/countdown-math';
+export * from './lib/rating-summary/rating-summary';
+export * from './lib/rating-summary/rating-summary-math';
+export * from './lib/date-range-slider/date-range-slider';
+export * from './lib/date-range-slider/range-slider-math';
+export * from './lib/print-report/print-report';
+export * from './lib/print-report/print-report-math';
+export * from './lib/print-report/page-break';
+export * from './lib/json-viewer/json-viewer';
+export * from './lib/cron-builder/cron-builder';
+export * from './lib/regex-tester/regex-tester';
+export * from './lib/recurrence-editor/recurrence-editor';
+export * from './lib/export-dialog/export-dialog';
+export * from './lib/permissions-matrix/permissions-matrix';
+export * from './lib/checkout-stepper/checkout-stepper';
+export * from './lib/order-tracking/order-tracking';
+export * from './lib/quantity-stepper/quantity-stepper';
+export * from './lib/quantity-stepper/quantity-math';
+export * from './lib/slot-picker/slot-picker';
+export * from './lib/availability-grid/availability-grid';
+export * from './lib/live-announcer/live-announcer';
+export * from './lib/skip-links/skip-links';
+export * from './lib/shortcuts-dialog/shortcuts-dialog';
+export * from './lib/sortable-list/sortable-list';
+export * from './lib/contrast-checker/contrast-checker';
+export * from './lib/address-book/address-book';
+export * from './lib/permission-tags/permission-tags';
+export * from './lib/poll/poll';
+export * from './lib/dashboard-grid/dashboard-grid';
+export * from './lib/dashboard-grid/dashboard-grid-engine';
+export * from './lib/compare-split/compare-split';
+export * from './lib/bottom-sheet/bottom-sheet';
+export { tngTimeMs, tngRelativeTime, tngFullDate } from './lib/common/relative-time';
+export { tngSafeUrl as tngSafeHref } from './lib/menu/safe-url';

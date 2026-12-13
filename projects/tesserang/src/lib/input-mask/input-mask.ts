@@ -25,6 +25,11 @@ const TESTS: Record<string, RegExp> = { '9': /^[0-9]$/, a: /^[A-Za-z]$/, '*': /^
  * A mask is a string of slots (`9` digit, `a` letter, `*` letter or digit) and literals, for example
  * `(999) 999-9999`. The component keeps only the typed characters and renders them into the slots, so typing,
  * backspace, delete, cut and paste are all "edit the typed text, render again, put the caret back".
+ *
+ * @example
+ * ```html
+ * <tng-input-mask [(ngModel)]="phone" mask="(999) 999-9999" placeholder="(555) 123-4567" />
+ * ```
  */
 @Component({
   selector: 'tng-input-mask',
@@ -67,26 +72,40 @@ const TESTS: Record<string, RegExp> = { '9': /^[0-9]$/, a: /^[A-Za-z]$/, '*': /^
   `,
 })
 export class TngInputMask implements ControlValueAccessor {
+  /** Mask pattern, for example "(999) 999-9999". */
   readonly mask = input<string>('');
+  /** Character shown in place of an unfilled mask slot. */
   readonly slotChar = input('_');
   /** Clears a partly typed value on blur. */
   readonly autoClear = input(true, { transform: booleanAttribute });
   /** Model holds only the typed characters, without the mask literals. */
   readonly unmask = input(false, { transform: booleanAttribute });
+  /** Placeholder text shown while the control is empty. */
   readonly placeholder = input<string>();
+  /** Id set on the inner input element, so an external label can point to it. */
   readonly inputId = input<string>();
+  /** Name set on the inner input element. */
   readonly name = input<string>();
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
+  /** Visual size of the control: small, medium or large. */
   readonly tngSize = input<TngControlSize>();
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Makes the control read-only: the value shows but cannot be changed. */
   readonly readonly = input(false, { transform: booleanAttribute });
+  /** Disables the control so it cannot be focused or changed. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
+  /** Emits the focus event when the input gets focus. */
   readonly focused = output<Event>();
+  /** Emits the blur event when the input loses focus. */
   readonly blurred = output<Event>();
   /** Every slot is filled. */
   readonly completed = output<void>();
+  /** Emits the change event when the user commits a new value. */
   readonly changed = output<Event>();
 
   protected readonly raw = signal('');
@@ -255,6 +274,16 @@ export class TngInputMask implements ControlValueAccessor {
   private extract(text: string): string {
     const cells = this.cells();
     const slots = this.slotIdx();
+    // A value that is already a fully rendered mask (literals in place): read only the slot positions, so a literal
+    // digit such as the "1" in "+1 999" is not taken for typed input.
+    if (text.length === cells.length && slots.length && cells.every((c, i) => c.test || c.ch === text[i])) {
+      let picked = '';
+      for (const i of slots) {
+        if (cells[i].test?.test(text[i])) picked += text[i];
+        else break;
+      }
+      return picked;
+    }
     let out = '';
     for (const ch of text) {
       if (out.length >= slots.length) break;

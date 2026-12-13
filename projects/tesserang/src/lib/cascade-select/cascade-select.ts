@@ -1,7 +1,6 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
@@ -39,6 +38,15 @@ interface Cell {
  * A dropdown of nested option columns: choosing a parent opens its children in the next column, and only
  * leaf options can be selected. `optionChildren` names the field that holds the children (default `children`).
  * Keyboard: arrows move, Right opens a branch, Left goes back, Enter selects, Escape closes.
+ *
+ * @example
+ * ```html
+ * <tng-cascade-select
+ *   [options]="countries"
+ *   optionLabel="name"
+ *   optionValue="code"
+ *   [(ngModel)]="place" />
+ * ```
  */
 @Component({
   selector: 'tng-cascade-select',
@@ -68,7 +76,7 @@ interface Cell {
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="open() ? panelId : null"
       [attr.aria-activedescendant]="activeId()"
-      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-label]="ariaLabel() || placeholder() || null"
       [attr.aria-disabled]="isDisabled() || null"
       [attr.tabindex]="isDisabled() ? -1 : tabindex()"
       (keydown)="onKeydown($event)"
@@ -150,32 +158,49 @@ interface Cell {
   `,
 })
 export class TngCascadeSelect implements ControlValueAccessor, OnDestroy {
+  /** The option tree to choose from. */
   readonly options = input<readonly unknown[] | null | undefined>();
+  /** Field to show as the option text. */
   readonly optionLabel = input<string | null | undefined>();
+  /** Field to use as the option value. */
   readonly optionValue = input<string | null | undefined>();
+  /** Field that marks an option as disabled. */
   readonly optionDisabled = input<string | null | undefined>();
   /** Field holding an option's children. */
   readonly optionChildren = input('children');
+  /** Hint text shown while the field is empty. */
   readonly placeholder = input<string | null | undefined>();
+  /** Shows a button that clears the current value. */
   readonly showClear = input(false, { transform: booleanAttribute });
+  /** Accessible text of the clear button. */
   readonly clearLabel = input('Clear');
+  /** Disables the control so the user cannot interact with it. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Makes the control fill the width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Field that identifies an option, used to match the selected value. */
   readonly dataKey = input<string | null | undefined>();
+  /** The id set on the inner input, so an external label can point at it. */
   readonly inputId = input<string | null | undefined>();
+  /** Accessible name for assistive technology when there is no visible label. */
   readonly ariaLabel = input<string | undefined>();
+  /** Tab order of the control. */
   readonly tabindex = input(0, { transform: numberAttribute });
+  /** Size of the control: small, large or the default. */
   readonly size = input<'small' | 'large' | null | undefined>();
 
+  /** Emits the new selection when the user picks an option. */
   readonly changed = output<TngCascadeSelectChange>();
+  /** Emits when the overlay opens. */
   readonly opened = output<void>();
+  /** Emits when the overlay closes. */
   readonly closed = output<void>();
 
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
   private readonly panelTpl = viewChild<TemplateRef<unknown>>('panelTpl');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly cdr = inject(ChangeDetectorRef);
   protected readonly panelId = tngUid('tng-cascade-panel');
   private readonly uid = tngUid('tng-cascade-opt');
 
@@ -248,7 +273,6 @@ export class TngCascadeSelect implements ControlValueAccessor, OnDestroy {
 
   writeValue(v: unknown): void {
     this.value.set(v ?? null);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -258,7 +282,6 @@ export class TngCascadeSelect implements ControlValueAccessor, OnDestroy {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {

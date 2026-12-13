@@ -35,9 +35,9 @@ import { DemoBlock } from '../shared/demo-block';
     </web-demo>
 
     <web-demo title="Knob" [code]="knobCode">
-      <tng-knob [(ngModel)]="knob" />
-      <tng-knob [(ngModel)]="temp" [min]="-20" [max]="40" [size]="120" valueTemplate="{value}°C" />
-      <tng-knob [ngModel]="35" [readonly]="true" [size]="80" [showValue]="false" />
+      <tng-knob ariaLabel="Level" [(ngModel)]="knob" />
+      <tng-knob ariaLabel="Temperature" [(ngModel)]="temp" [min]="-20" [max]="40" [size]="120" valueTemplate="{value}°C" />
+      <tng-knob ariaLabel="Read-only level" [ngModel]="35" [readonly]="true" [size]="80" [showValue]="false" />
       <p class="muted">Drag around the ring or use the arrow keys. <code>{{ knob() }}</code> · <code>{{ temp() }}</code></p>
     </web-demo>
 
@@ -48,21 +48,7 @@ import { DemoBlock } from '../shared/demo-block';
       <p class="muted">Subscribed: <code>{{ on() }}</code> · grid: <code>{{ grid() }}</code></p>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Applies to</th></tr></thead>
-      <tbody>
-        <tr><td>min, max, step</td><td>number</td><td>slider, knob</td></tr>
-        <tr><td>range, vertical, fluid</td><td>boolean</td><td>slider</td></tr>
-        <tr><td>stars, allowHalf, showClear, clearLabel</td><td>number, boolean, string</td><td>rating</td></tr>
-        <tr><td>size, strokeWidth, showValue, valueTemplate, valueColor</td><td>number, string</td><td>knob</td></tr>
-        <tr><td>onLabel, offLabel, onIcon, offIcon, size, fluid</td><td>string, 'small' | 'large'</td><td>toggle-button</td></tr>
-        <tr><td>readonly</td><td>boolean</td><td>rating, knob</td></tr>
-        <tr><td>disabled, invalid, ariaLabel</td><td></td><td>all</td></tr>
-        <tr><td>(sliding) (changed)</td><td>TngSliderChange</td><td>slider (sliding fires while dragging)</td></tr>
-        <tr><td>(changed)</td><td>TngRatingChange, TngKnobChange, TngToggleButtonChange</td><td>rating, knob, toggle-button</td></tr>
-      </tbody>
-    </table>
+
     <p>The model is a <code>number</code> (slider, rating, knob), a <code>[number, number]</code> for a range slider and a <code>boolean</code> for the toggle button.</p>
   `,
 })

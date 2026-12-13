@@ -1,0 +1,172 @@
+.tng-sparkline {
+  --tng-spark-color: var(--tng-primary);
+  --tng-spark-fill: color-mix(in srgb, var(--tng-spark-color) 18%, transparent);
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  vertical-align: middle;
+  color: var(--tng-spark-color);
+  border-radius: var(--tng-radius-sm);
+
+  &--fluid {
+    display: block;
+    width: 100%;
+  }
+
+  &--up {
+    --tng-spark-color: var(--tng-success);
+  }
+
+  &--down {
+    --tng-spark-color: var(--tng-danger);
+  }
+
+  &--flat {
+    --tng-spark-color: var(--tng-text-muted);
+  }
+
+  &--interactive {
+    outline: none;
+    cursor: crosshair;
+
+    &:focus-visible {
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  &--fluid &__svg {
+    width: 100%;
+  }
+
+  &__base {
+    stroke: var(--tng-border-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+
+  &__line {
+    fill: none;
+    stroke: var(--tng-spark-color);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__area {
+    fill: var(--tng-spark-fill);
+    stroke: none;
+  }
+
+  &__pt,
+  &__last {
+    fill: var(--tng-spark-color);
+    stroke: var(--tng-surface);
+    stroke-width: 1.5;
+  }
+
+  &__mark {
+    stroke: var(--tng-surface);
+    stroke-width: 1.5;
+
+    &--max {
+      fill: var(--tng-success);
+    }
+
+    &--min {
+      fill: var(--tng-danger);
+    }
+  }
+
+  &__guide {
+    stroke: var(--tng-border-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__active {
+    fill: var(--tng-surface);
+    stroke: var(--tng-spark-color);
+    stroke-width: 2;
+  }
+
+  &__bar {
+    fill: var(--tng-spark-color);
+
+    &--win {
+      fill: var(--tng-success);
+    }
+
+    &--loss {
+      fill: var(--tng-danger);
+    }
+
+    &--draw {
+      fill: var(--tng-text-muted);
+    }
+
+    &--max {
+      fill: var(--tng-success);
+    }
+
+    &--min {
+      fill: var(--tng-danger);
+    }
+
+    &--dim {
+      opacity: 0.45;
+    }
+
+    &.is-active {
+      opacity: 1;
+      stroke: var(--tng-text);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  &__tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    z-index: 5;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-text);
+    color: var(--tng-bg);
+    font-family: var(--tng-font);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+
+    &--start {
+      transform: translateX(-12px);
+    }
+
+    &--end {
+      transform: translateX(calc(-100% + 12px));
+    }
+  }
+
+  &__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-sparkline__tip {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}

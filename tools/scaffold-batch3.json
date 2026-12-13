@@ -1,0 +1,16 @@
+[
+  ["rich-text-editor", "rich-text-editor", [["TngRichTextEditor", "tng-rich-text-editor"]], "rich-text-editor", "RichTextEditorPage", "Rich text editor", "Form", "A WYSIWYG editor with tables, images, links and clean paste."],
+  ["spreadsheet", "spreadsheet", [["TngSpreadsheet", "tng-spreadsheet"]], "spreadsheet", "SpreadsheetPage", "Spreadsheet", "Data", "Cells with ranges, copy and paste, fill handle and formulas."],
+  ["selection-toolbar", "selection-toolbar", [["TngSelectionToolbar", "tng-selection-toolbar"]], "selection-toolbar", "SelectionToolbarPage", "Selection toolbar", "Data", "A bulk action bar that appears when rows are selected."],
+  ["saved-views", "saved-views", [["TngSavedViews", "tng-saved-views"]], "saved-views", "SavedViewsPage", "Saved views", "Data", "Save, name, share and restore grid filters, sorts and columns."],
+  ["charts-extra", "waterfall", [["TngWaterfall", "tng-waterfall"], ["TngCandlestick", "tng-candlestick"], ["TngBullet", "tng-bullet"], ["TngRadar", "tng-radar"]], "charts-extra", "ChartsExtraPage", "Waterfall, candlestick, bullet and radar", "Data", "Four more chart types drawn as SVG."],
+  ["geo", "choropleth", [["TngChoropleth", "tng-choropleth"], ["TngLocationPicker", "tng-location-picker"]], "geo", "GeoPage", "Map and location picker", "Data", "A coloured region map and a latitude and longitude picker."],
+  ["media-player", "media-player", [["TngMediaPlayer", "tng-media-player"]], "media-player", "MediaPlayerPage", "Media player", "Media", "Audio and video with captions, speed control and a waveform."],
+  ["image-cropper", "image-cropper", [["TngImageCropper", "tng-image-cropper"]], "image-cropper", "ImageCropperPage", "Image cropper", "Media", "Crop, rotate and zoom an image before upload."],
+  ["blocks-auth", "login-card", [["TngLoginCard", "tng-login-card"], ["TngOtpVerify", "tng-otp-verify"], ["TngProfileMenu", "tng-profile-menu"], ["TngApiKeyList", "tng-api-key-list"], ["TngSessionList", "tng-session-list"]], "auth-blocks", "AuthBlocksPage", "Account blocks", "Display", "Login card, code verification, profile menu, API keys and sessions."],
+  ["blocks-site", "hero", [["TngHero", "tng-hero"], ["TngFeatureGrid", "tng-feature-grid"], ["TngFaq", "tng-faq"], ["TngTestimonials", "tng-testimonials"], ["TngSiteFooter", "tng-site-footer"], ["TngDocsLayout", "tng-docs-layout"]], "site-blocks", "SiteBlocksPage", "Page blocks", "Layout", "Hero, feature grid, FAQ, testimonials, footer and a docs layout."],
+  ["countdown", "countdown", [["TngCountdown", "tng-countdown"]], "countdown", "CountdownPage", "Countdown", "Display", "Count down to a date, or time a task, with callbacks."],
+  ["rating-summary", "rating-summary", [["TngRatingSummary", "tng-rating-summary"]], "rating-summary", "RatingSummaryPage", "Rating summary", "Display", "Average, count and a histogram of star ratings."],
+  ["date-range-slider", "date-range-slider", [["TngDateRangeSlider", "tng-date-range-slider"]], "date-range-slider", "DateRangeSliderPage", "Range slider", "Form", "Pick a number or date range by dragging two handles."],
+  ["print-report", "print-report", [["TngPrintReport", "tng-print-report"]], "print-report", "PrintReportPage", "Print report", "Layout", "A paged layout with headers, footers and page breaks for printing."]
+]

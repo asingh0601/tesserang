@@ -31,18 +31,7 @@ import { DemoBlock } from '../shared/demo-block';
       <p class="muted">Enter or Escape leaves the edit; the close button does too.</p>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Applies to</th></tr></thead>
-      <tbody>
-        <tr><td>legend, toggleable, [(collapsed)]</td><td>string, boolean</td><td>fieldset</td></tr>
-        <tr><td>(toggled)</td><td>output</td><td>fieldset</td></tr>
-        <tr><td>[(active)], disabled, closable, closeLabel, ariaLabel</td><td></td><td>inplace</td></tr>
-        <tr><td>(activated) (deactivated)</td><td>outputs</td><td>inplace</td></tr>
-        <tr><td>[legend] slot</td><td>content</td><td>fieldset (custom legend content)</td></tr>
-        <tr><td>[display] and [content] slots</td><td>content</td><td>inplace</td></tr>
-      </tbody>
-    </table>
+
   `,
 })
 export class FieldsetInplacePage {

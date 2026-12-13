@@ -17,6 +17,11 @@ const ARROW = {
  * bottom with the buttons, drag them with the mouse, or press Alt + Up / Alt + Down. Two way
  * binding on `value` keeps your array in the new order. Supply `<ng-template #item let-item>` to
  * draw an item.
+ *
+ * @example
+ * ```html
+ * <tng-order-list [(value)]="queue" [(selection)]="selected" field="title" header="Priorities" height="15rem" />
+ * ```
  */
 @Component({
   selector: 'tng-order-list',
@@ -65,7 +70,9 @@ const ARROW = {
     .tng-order__btn:disabled { opacity: 0.4; cursor: default; }
     .tng-order__panel { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--tng-border); border-radius: var(--tng-radius); background: var(--tng-surface); }
     .tng-order__header { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--tng-border); background: var(--tng-surface-raised); font-weight: 700; font-size: 0.875rem; }
-    .tng-order__list { flex: 1; min-height: 0; overflow: auto; }
+    .tng-order__list { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    /* the list box scrolls itself; the host only sets the height, so there is one scrollbar, not two */
+    .tng-order__list .tng-listbox__scroll { flex: 1 1 auto; min-height: 0; max-height: none !important; }
     @media (max-width: 560px) {
       .tng-order, .tng-order--controls-end { flex-direction: column; }
       .tng-order--controls-end { flex-direction: column-reverse; }
@@ -80,20 +87,31 @@ export class TngOrderList {
 
   /** The items, in order. Two way bindable. */
   readonly value = model<unknown[]>([]);
+  /** Two-way list of the selected items. */
   readonly selection = model<unknown[]>([]);
   /** Dotted path of the text to show for each item (default: the item itself). */
   readonly field = input('');
+  /** Header text above the list. */
   readonly header = input('');
+  /** Accessible name of the list. */
   readonly ariaLabel = input('');
+  /** Text shown when the list is empty. */
   readonly emptyMessage = input('No items');
+  /** Height of the list as a CSS length, or null for automatic height (default 18rem). */
   readonly height = input<string | null>('18rem');
+  /** Side of the list where the reorder buttons sit: start (default) or end. */
   readonly controlsPosition = input<'start' | 'end'>('start');
+  /** Allows items to be reordered by dragging when true (default). */
   readonly dragdrop = input(true);
+  /** Accessible name of the group of reorder buttons. */
   readonly controlsLabel = input('Reorder');
+  /** Labels of the move to top, up, down and bottom buttons. */
   readonly labels = input<Record<'top' | 'up' | 'down' | 'bottom', string>>({ top: 'Move to top', up: 'Move up', down: 'Move down', bottom: 'Move to bottom' });
 
+  /** Emits the new item order after the user moves items. */
   readonly reordered = output<unknown[]>();
 
+  /** Template for each item. Context: `$implicit` is the item, `index` its position. */
   readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
 
   protected canMove(dir: 'top' | 'up' | 'down' | 'bottom'): boolean {

@@ -17,6 +17,14 @@ export type TngAccordionKey = string | number;
  * Stacked panels that expand and collapse. `value` holds the open panel keys (an array, also in single mode).
  *
  *     <tng-accordion [(value)]="open"><tng-accordion-panel value="a" header="First">...</tng-accordion-panel></tng-accordion>
+ *
+ * @example
+ * ```html
+ * <tng-accordion [multiple]="true" [value]="['x']">
+ *   <tng-accordion-panel value="x" header="First">...</tng-accordion-panel>
+ *   <tng-accordion-panel value="y" header="Second">...</tng-accordion-panel>
+ * </tng-accordion>
+ * ```
  */
 @Component({
   selector: 'tng-accordion',
@@ -31,6 +39,7 @@ export class TngAccordion {
   readonly value = model<TngAccordionKey[]>([]);
   /** Allow several panels open at once. */
   readonly multiple = input(false, { transform: booleanAttribute });
+  /** Emits the panel key and its new open state when a panel is toggled. */
   readonly toggled = output<{ value: TngAccordionKey; open: boolean }>();
 
   isOpen(key: TngAccordionKey): boolean {
@@ -46,7 +55,14 @@ export class TngAccordion {
   }
 }
 
-/** One panel of a {@link TngAccordion}. */
+/**
+ * One panel of a {@link TngAccordion}.
+ *
+ * @example
+ * ```html
+ * <tng-accordion-panel value="2" header="Is it themeable?">...</tng-accordion-panel>
+ * ```
+ */
 @Component({
   selector: 'tng-accordion-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,8 +98,11 @@ export class TngAccordionPanel {
   protected readonly accordion = inject(TngAccordion);
   protected readonly uid = tngUid('tng-acc');
 
+  /** Key that identifies the panel. */
   readonly value = input.required<TngAccordionKey>();
+  /** Text shown in the panel header. */
   readonly header = input('');
+  /** Prevents the panel from being toggled. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   protected readonly open = computed(() => this.accordion.isOpen(this.value()));

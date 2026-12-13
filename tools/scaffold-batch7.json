@@ -1,0 +1,3 @@
+[
+  ["instant-checkout", "instant-checkout", [["TngInstantCheckout", "tng-instant-checkout"], ["TngPaymentGateways", "service"]], "instant-checkout", "InstantCheckoutPage", "Instant checkout", "Form", "Pay buttons for Razorpay, PayPal, Stripe, Google Pay, Apple Pay and UPI, with your server creating and verifying the order."]
+]

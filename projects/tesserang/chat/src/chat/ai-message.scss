@@ -1,0 +1,399 @@
+@use 'chat-mixins' as *;
+
+.tng-ai {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  line-height: 1.6;
+
+  &__sr {
+    @include tng-chat-sr;
+  }
+
+  // ---- body (Markdown)
+  &__body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    p,
+    ul,
+    ol,
+    blockquote,
+    table,
+    .tng-ai__code {
+      margin: 0 0 0.75em;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin: 1em 0 0.4em;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 1.35em;
+    }
+
+    h2 {
+      font-size: 1.2em;
+    }
+
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-size: 1.05em;
+    }
+
+    ul,
+    ol {
+      padding-inline-start: 1.5em;
+    }
+
+    li > p {
+      margin: 0 0 0.3em;
+    }
+
+    blockquote {
+      padding: 0.1em 0 0.1em 0.9em;
+      border-inline-start: 3px solid var(--tng-border-strong);
+      color: var(--tng-text-muted);
+    }
+
+    hr {
+      margin: 1em 0;
+      border: 0;
+      border-top: 1px solid var(--tng-border);
+    }
+
+    a {
+      color: var(--tng-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    code {
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+      background: var(--tng-surface-raised);
+      border: 1px solid var(--tng-border);
+      font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 0.35em 0.7em;
+      border: 1px solid var(--tng-border);
+      text-align: start;
+    }
+
+    th {
+      background: var(--tng-surface-raised);
+    }
+
+    .tng-md__a-center {
+      text-align: center;
+    }
+
+    .tng-md__a-right {
+      text-align: end;
+    }
+
+    &--plain {
+      white-space: pre-wrap;
+    }
+  }
+
+  // ---- code blocks
+  &__code {
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface-raised);
+    overflow: hidden;
+
+    pre {
+      margin: 0;
+      padding: 0.75rem 0.9rem;
+      overflow-x: auto;
+      tab-size: 2;
+    }
+  }
+
+  // The body's inline `code` chip must never reach code inside a block: the selectors are more specific than the chip rules on purpose.
+  .tng-ai__body .tng-ai__code pre {
+    background: transparent;
+  }
+
+  .tng-ai__body .tng-ai__code pre code {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    white-space: pre;
+    overflow-wrap: normal;
+    color: var(--tng-text);
+  }
+
+  &__code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.4rem 0.25rem 0.9rem;
+    border-bottom: 1px solid var(--tng-border);
+    background: color-mix(in srgb, var(--tng-text) 4%, transparent);
+    color: var(--tng-text-muted);
+    font-size: 0.78rem;
+  }
+
+  &__code-lang {
+    font-family: ui-monospace, Consolas, monospace;
+    text-transform: lowercase;
+  }
+
+  &__code-copy {
+    min-height: 1.75rem;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tng-border);
+      background: var(--tng-surface);
+    }
+
+    &:focus-visible {
+      @include tng-chat-focus;
+    }
+  }
+
+  // ---- inline citation marker
+  &__cite {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.2rem;
+    height: 1.2rem;
+    margin: 0 0.1rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-primary) 16%, var(--tng-surface));
+    color: var(--tng-text);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: 0.2em;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-primary) 30%, var(--tng-surface));
+    }
+
+    &:focus-visible {
+      @include tng-chat-focus;
+    }
+  }
+
+  // ---- cursor
+  &__cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 1.05em;
+    margin-inline-start: 0.1em;
+    vertical-align: text-bottom;
+    border-radius: 2px;
+    background: var(--tng-primary);
+    animation: tng-ai-blink 1s steps(2, start) infinite;
+  }
+
+  // ---- thinking
+  &__think {
+    margin: 0 0 0.6rem;
+  }
+
+  &__think-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.5rem 0.15rem 0.2rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--tng-text);
+    }
+
+    &:focus-visible {
+      @include tng-chat-focus;
+    }
+
+    &[aria-expanded='true'] .tng-ai__chev {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__chev {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform var(--tng-transition);
+  }
+
+  &__think-body {
+    margin-top: 0.25rem;
+    padding: 0.3rem 0 0.3rem 0.8rem;
+    border-inline-start: 2px solid var(--tng-border-strong);
+    color: var(--tng-text-muted);
+    font-size: 0.88rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  // ---- sources + actions
+  &__sources {
+    margin-top: 0.8rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem;
+    margin-top: 0.5rem;
+    margin-inline-start: -0.4rem;
+  }
+
+  &__act {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+    transition: background var(--tng-transition), color var(--tng-transition);
+
+    svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    &:hover {
+      background: var(--tng-surface-raised);
+      color: var(--tng-text);
+    }
+
+    &:focus-visible {
+      @include tng-chat-focus;
+    }
+
+    &--on {
+      color: var(--tng-primary);
+
+      svg {
+        fill: color-mix(in srgb, var(--tng-primary) 25%, transparent);
+      }
+    }
+  }
+
+  &__flip {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes tng-ai-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-ai__cursor {
+    animation: none;
+  }
+
+  .tng-ai__chev {
+    transition: none;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-ai {
+  .tng-ai__body a {
+    color: var(--tng-brand-300, var(--tng-primary));
+  }
+
+  .tng-ai__code,
+  .tng-ai__body th {
+    background: color-mix(in srgb, var(--tng-bg) 70%, var(--tng-surface));
+  }
+
+  .tng-ai__body :not(pre) > code {
+    background: color-mix(in srgb, var(--tng-bg) 70%, var(--tng-surface));
+  }
+
+  .tng-ai__body .tng-ai__code pre code {
+    background: none;
+  }
+
+  .tng-ai__code-copy:hover {
+    background: var(--tng-surface-raised);
+  }
+
+  .tng-ai__cite {
+    background: color-mix(in srgb, var(--tng-primary) 30%, var(--tng-surface));
+  }
+}

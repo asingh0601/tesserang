@@ -1,6 +1,17 @@
 import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
 
-/** A bordered surface with an optional title bar and footer. */
+/**
+ * A bordered surface with an optional title bar and footer.
+ *
+ * @example
+ * ```html
+ * <tng-card title="Invoice 1042" subtitle="Due 30 June">
+ *   <button actions tng-button variant="outline" size="sm">Edit</button>
+ *   <p>Design retainer for June.</p>
+ *   <div footer><tng-tag severity="warn">Pending</tng-tag></div>
+ * </tng-card>
+ * ```
+ */
 @Component({
   selector: 'tng-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +58,8 @@ import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@a
   `,
 })
 export class TngCard {
+  /** Title shown in the card header. */
   readonly title = input('');
+  /** Secondary line shown under the title. */
   readonly subtitle = input('');
 }

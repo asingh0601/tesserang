@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, numberAttribute, signal, ViewEncapsulation } from '@angular/core';
 
-/** A before / after comparison: drag the handle (or use the arrow keys) to reveal more of either image. */
+/**
+ * A before / after comparison: drag the handle (or use the arrow keys) to reveal more of either image.
+ *
+ * @example
+ * ```html
+ * <tng-image-compare [before]="beforeUrl" [after]="afterUrl" [(position)]="pos" />
+ * ```
+ */
 @Component({
   selector: 'tng-image-compare',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,8 +26,8 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input
       [attr.aria-valuenow]="rounded()"
       [attr.aria-orientation]="orientation()"
       [class.is-active]="active()"
-      [style.left.%]="orientation() === 'horizontal' ? position() : null"
-      [style.top.%]="orientation() === 'vertical' ? position() : null"
+      [style.left.%]="orientation() === 'horizontal' ? pos() : null"
+      [style.top.%]="orientation() === 'vertical' ? pos() : null"
       (pointerdown)="start($event)"
       (pointermove)="move($event)"
       (pointerup)="end($event)"
@@ -57,23 +64,38 @@ export class TngImageCompare {
 
   /** The image shown on the left (or top). */
   readonly before = input.required<string>();
+  /** URL of the image shown on the right or bottom of the slider. */
   readonly after = input.required<string>();
+  /** Alternative text of the before image. */
   readonly beforeAlt = input('Before');
+  /** Alternative text of the after image. */
   readonly afterAlt = input('After');
+  /** Accessible name of the slider handle. */
   readonly label = input('Comparison position');
+  /** Direction of the split: horizontal (default) or vertical. */
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   /** The divider position, 0 to 100. */
   readonly position = model(50);
+  /** Percentage the handle moves per arrow key press. */
   readonly step = input(2, { transform: numberAttribute });
 
   protected readonly active = signal(false);
-  protected readonly rounded = computed(() => Math.round(this.position()));
+  /** The position kept inside 0 to 100; a bound NaN or out of range value cannot break the layout. */
+  protected readonly pos = computed(() => {
+    const p = Number(this.position());
+    return Number.isFinite(p) ? Math.min(100, Math.max(0, p)) : 50;
+  });
+  protected readonly rounded = computed(() => Math.round(this.pos()));
   protected readonly clip = computed(() =>
-    this.orientation() === 'horizontal' ? `inset(0 ${100 - this.position()}% 0 0)` : `inset(0 0 ${100 - this.position()}% 0)`,
+    this.orientation() === 'horizontal' ? `inset(0 ${100 - this.pos()}% 0 0)` : `inset(0 0 ${100 - this.pos()}% 0)`,
   );
 
   protected start(e: PointerEvent): void {
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* the pointer is no longer active; dragging still works without capture */
+    }
     this.active.set(true);
     this.update(e);
   }
@@ -90,15 +112,17 @@ export class TngImageCompare {
   private update(e: PointerEvent): void {
     const r = this.el.nativeElement.getBoundingClientRect();
     const p = this.orientation() === 'horizontal' ? ((e.clientX - r.left) / r.width) * 100 : ((e.clientY - r.top) / r.height) * 100;
+    if (!Number.isFinite(p)) return; // a hidden or zero sized box has no meaningful position
     this.position.set(Math.min(100, Math.max(0, p)));
   }
 
   protected onKey(e: KeyboardEvent): void {
     const dec = this.orientation() === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
     const inc = this.orientation() === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
-    let v = this.position();
-    if (e.key === dec || e.key === (this.orientation() === 'horizontal' ? 'ArrowDown' : 'ArrowLeft')) v -= this.step() * (e.shiftKey ? 5 : 1);
-    else if (e.key === inc || e.key === (this.orientation() === 'horizontal' ? 'ArrowUp' : 'ArrowRight')) v += this.step() * (e.shiftKey ? 5 : 1);
+    const st = Number.isFinite(this.step()) ? this.step() : 2;
+    let v = this.pos();
+    if (e.key === dec || e.key === (this.orientation() === 'horizontal' ? 'ArrowDown' : 'ArrowLeft')) v -= st * (e.shiftKey ? 5 : 1);
+    else if (e.key === inc || e.key === (this.orientation() === 'horizontal' ? 'ArrowUp' : 'ArrowRight')) v += st * (e.shiftKey ? 5 : 1);
     else if (e.key === 'Home') v = 0;
     else if (e.key === 'End') v = 100;
     else if (e.key === 'PageDown') v -= 10;

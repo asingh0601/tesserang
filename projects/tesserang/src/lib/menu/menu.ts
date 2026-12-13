@@ -18,6 +18,7 @@ import {
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { TngOverlayPanel } from '../overlay/overlay';
 import { TngIcon } from '../shell/icon';
+import { tngSafeUrl } from './safe-url';
 
 export interface TngMenuItem {
   label?: string;
@@ -47,6 +48,11 @@ export interface TngMenuCommandEvent {
  * A list of actions. Inline by default; with `popup` it floats next to a button
  * (`menu.toggle($event)`) or at the pointer (`menu.showAt(x, y)` / `(contextmenu)="menu.onContextMenu($event)"`).
  * Arrow keys move, Right and Left open and close sub menus, Home and End jump, typing a letter finds an item.
+ *
+ * @example
+ * ```html
+ * <tng-menu #menu [popup]="true" [items]="items" (itemSelected)="onPick($event)" />
+ * ```
  */
 @Component({
   selector: 'tng-menu',
@@ -78,13 +84,14 @@ export interface TngMenuCommandEvent {
               <li class="tng-menu__sep" role="separator"></li>
             } @else {
               <li class="tng-menu__li" role="none" (mouseenter)="hover($event, it, depth)">
-                @if (it.url && !it.items && !it.disabled) {
+                @if (safeUrl(it.url) && !it.items && !it.disabled) {
                   <a
                     class="tng-menu__item"
                     role="menuitem"
                     tabindex="-1"
-                    [attr.href]="it.url"
+                    [attr.href]="safeUrl(it.url)"
                     [attr.target]="it.target || null"
+                    [attr.rel]="it.target === '_blank' ? 'noopener noreferrer' : null"
                     [class.tng-menu__item--danger]="it.danger"
                     (click)="activate($event, it)"
                     (keydown)="onKey($event, it, depth)"
@@ -99,16 +106,16 @@ export interface TngMenuCommandEvent {
                     [tabindex]="isEntry(it) ? 0 : -1"
                     [disabled]="it.disabled"
                     [class.tng-menu__item--danger]="it.danger"
-                    [class.tng-menu__item--open]="isOpen(it)"
+                    [class.tng-menu__item--open]="isOpen(it, depth)"
                     [attr.aria-haspopup]="it.items ? 'menu' : null"
-                    [attr.aria-expanded]="it.items ? isOpen(it) : null"
+                    [attr.aria-expanded]="it.items ? isOpen(it, depth) : null"
                     (click)="activate($event, it, depth)"
                     (keydown)="onKey($event, it, depth)"
                   >
                     <ng-container *ngTemplateOutlet="content; context: { $implicit: it }" />
                   </button>
                 }
-                @if (it.items && isOpen(it)) {
+                @if (it.items && isOpen(it, depth)) {
                   <div class="tng-menu__sub" [class.tng-menu__sub--flip]="flip()">
                     <div class="tng-menu tng-menu--sub">
                       <ng-container *ngTemplateOutlet="list; context: { $implicit: it.items, depth: depth + 1 }" />
@@ -141,15 +148,20 @@ export class TngMenu implements OnDestroy {
   private readonly injector = inject(Injector);
   private readonly popupTpl = viewChild<TemplateRef<unknown>>('popupTpl');
 
+  /** Menu entries to show, including separators and nested items. */
   readonly items = input<TngMenuItem[]>([]);
   /** Float next to a trigger instead of rendering inline. */
   readonly popup = input(false, { transform: booleanAttribute });
+  /** Accessible name of the menu. */
   readonly ariaLabel = input<string>();
+  /** Where the popup menu opens relative to its trigger, for example bottom-start (default) or top-end. */
   readonly placement = input<'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'right' | 'left'>('bottom-start');
 
   /** An item without a sub menu was chosen. */
   readonly itemSelected = output<TngMenuItem>();
+  /** Emits when the popup menu opens. */
   readonly shown = output<void>();
+  /** Emits when the popup menu closes. */
   readonly hidden = output<void>();
 
   protected readonly openItems = signal<TngMenuItem[]>([]);
@@ -164,8 +176,13 @@ export class TngMenu implements OnDestroy {
   private typed = '';
   private typedAt = 0;
 
-  protected isOpen(it: TngMenuItem): boolean {
-    return this.openItems().includes(it);
+  protected safeUrl(u?: string): string | null {
+    return tngSafeUrl(u);
+  }
+
+  /** True when `it` is the open branch at this depth (by position in the open path, so a cyclic model cannot recurse forever). */
+  protected isOpen(it: TngMenuItem, depth: number): boolean {
+    return this.openItems()[depth] === it;
   }
   /** The first item is the tab stop of an inline menu. */
   protected isEntry(it: TngMenuItem): boolean {
@@ -221,6 +238,10 @@ export class TngMenu implements OnDestroy {
     });
     this.panel.open();
     this.isOpenPopup.set(true);
+    if (el !== this.ownAnchor) {
+      el.setAttribute('aria-haspopup', 'menu');
+      el.setAttribute('aria-expanded', 'true');
+    }
     this.shown.emit();
     afterNextRender(() => this.focusFirst(this.panel?.element ?? null), { injector: this.injector });
   }
@@ -232,6 +253,7 @@ export class TngMenu implements OnDestroy {
     this.openItems.set([]);
     this.ownAnchor?.remove();
     this.ownAnchor = null;
+    this.anchor?.removeAttribute('aria-expanded');
     this.anchor = null;
     const o = this.opener;
     this.opener = null;
@@ -245,6 +267,7 @@ export class TngMenu implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.anchor?.removeAttribute('aria-expanded');
     this.panel?.close();
     this.ownAnchor?.remove();
   }

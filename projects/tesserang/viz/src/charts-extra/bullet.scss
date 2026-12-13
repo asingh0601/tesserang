@@ -1,0 +1,109 @@
+@use './ce-base' as *;
+
+@include ce-host('tng-bullet');
+@include ce-tip('tng-bullet');
+
+.tng-bullet {
+  --tng-bl-b0: color-mix(in srgb, var(--tng-text) 34%, var(--tng-surface));
+  --tng-bl-b1: color-mix(in srgb, var(--tng-text) 21%, var(--tng-surface));
+  --tng-bl-b2: color-mix(in srgb, var(--tng-text) 10%, var(--tng-surface));
+  --tng-bl-bar: var(--tng-primary);
+
+  &__hit {
+    fill: transparent;
+  }
+
+  &__band {
+    &--0 {
+      fill: var(--tng-bl-b0);
+    }
+
+    &--1 {
+      fill: var(--tng-bl-b1);
+    }
+
+    &--2 {
+      fill: var(--tng-bl-b2);
+    }
+  }
+
+  &__actual {
+    fill: var(--tng-bl-bar);
+    stroke: var(--tng-surface);
+    stroke-width: 1;
+    animation: tng-ce-in 0.4s ease-out both;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__target {
+    stroke: var(--tng-text);
+    stroke-width: 3;
+    stroke-linecap: butt;
+  }
+
+  &__row.is-active &__actual {
+    stroke: var(--tng-text);
+    stroke-width: 2;
+  }
+
+  &__label {
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--tng-text);
+    pointer-events: none;
+  }
+
+  &__sub {
+    font-size: 11px;
+    fill: var(--tng-text-muted);
+    pointer-events: none;
+  }
+
+  &__val {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--tng-text);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  &__sw {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 3px;
+
+    &.tng-bullet__band--0 {
+      background: var(--tng-bl-b0);
+    }
+
+    &.tng-bullet__band--1 {
+      background: var(--tng-bl-b1);
+    }
+
+    &.tng-bullet__band--2 {
+      background: var(--tng-bl-b2);
+    }
+
+    &--actual {
+      height: 0.4rem;
+      background: var(--tng-bl-bar);
+    }
+
+    &--target {
+      width: 3px;
+      height: 1rem;
+      border-radius: 0;
+      background: var(--tng-text);
+    }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-bullet {
+  --tng-bl-b0: color-mix(in srgb, var(--tng-text) 30%, var(--tng-surface));
+  --tng-bl-b1: color-mix(in srgb, var(--tng-text) 19%, var(--tng-surface));
+  --tng-bl-b2: color-mix(in srgb, var(--tng-text) 9%, var(--tng-surface));
+}

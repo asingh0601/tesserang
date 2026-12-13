@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { TngIcon } from '../shell/icon';
+import { TngMenu, TngMenuItem } from '../menu/menu';
 
 export interface TngBreadcrumbItem {
   label: string;
@@ -8,21 +9,47 @@ export interface TngBreadcrumbItem {
   link?: string;
 }
 
-/** The path to the current page, e.g. Data / Data grid. */
+interface Crumb {
+  item?: TngBreadcrumbItem;
+  more?: TngMenuItem[];
+  last: boolean;
+}
+
+function toMaxItems(v: unknown): number {
+  const n = Number(v);
+  return v === null || v === undefined || v === '' || !Number.isFinite(n) ? Number.POSITIVE_INFINITY : Math.max(2, Math.floor(n));
+}
+
+/**
+ * The path to the current page, e.g. Data / Data grid. With `maxItems`, the middle items collapse into an
+ * ellipsis button that opens a menu of the hidden items.
+ *
+ * @example
+ * ```html
+ * <tng-breadcrumb [items]="trail" [maxItems]="2" moreLabel="Show the pages in between" />
+ * ```
+ */
 @Component({
   selector: 'tng-breadcrumb',
-  imports: [RouterLink, TngIcon],
+  imports: [RouterLink, TngIcon, TngMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-breadcrumb', role: 'navigation', 'aria-label': 'Breadcrumb' },
   template: `
-    @for (i of items(); track $index; let last = $last) {
-      @if (i.link && !last) {
-        <a [routerLink]="i.link">{{ i.label }}</a>
-      } @else {
-        <span [class.is-current]="last" [attr.aria-current]="last ? 'page' : null">{{ i.label }}</span>
+    @for (c of crumbs(); track $index) {
+      @if (c.more) {
+        <button type="button" class="tng-breadcrumb__more" aria-haspopup="menu" [attr.aria-label]="moreLabel()" (click)="m.toggle($event)">
+          <span aria-hidden="true">&hellip;</span>
+        </button>
+        <tng-menu #m [popup]="true" [items]="c.more" [ariaLabel]="moreLabel()" />
+      } @else if (c.item; as i) {
+        @if (i.link && !c.last) {
+          <a [routerLink]="i.link">{{ i.label }}</a>
+        } @else {
+          <span [class.is-current]="c.last" [attr.aria-current]="c.last ? 'page' : null">{{ i.label }}</span>
+        }
       }
-      @if (!last) {
+      @if (!c.last) {
         <tng-icon name="chevron-right" />
       }
     }
@@ -33,8 +60,40 @@ export interface TngBreadcrumbItem {
     .tng-breadcrumb a:hover { color: var(--tng-text); }
     .tng-breadcrumb .tng-icon { width: 0.85rem; height: 0.85rem; }
     .tng-breadcrumb .is-current { color: var(--tng-primary); font-weight: 600; }
+    .tng-breadcrumb__more {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; height: 1.5rem; padding: 0 0.35rem;
+      border: 1px solid transparent; border-radius: var(--tng-radius-sm); background: transparent; color: inherit;
+      font: inherit; line-height: 1; cursor: pointer;
+    }
+    .tng-breadcrumb__more:hover { background: var(--tng-surface-raised); color: var(--tng-text); }
+    .tng-breadcrumb__more:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--tng-focus-ring); }
   `,
 })
 export class TngBreadcrumb {
+  private readonly router = inject(Router);
+
+  /** The trail of breadcrumb items, from root to current page. */
   readonly items = input.required<TngBreadcrumbItem[]>();
+  /** Most items shown at once (at least 2); the first and the last stay, the middle ones collapse into an ellipsis menu. Unlimited by default. */
+  readonly maxItems = input<number, unknown>(Number.POSITIVE_INFINITY, { transform: toMaxItems });
+  /** Accessible name of the ellipsis button and of the menu of hidden items. */
+  readonly moreLabel = input('Show hidden items');
+
+  protected readonly crumbs = computed<Crumb[]>(() => {
+    const all = this.items();
+    const max = this.maxItems();
+    if (all.length <= max) return all.map((item, i) => ({ item, last: i === all.length - 1 }));
+    const tail = max - 1;
+    const hidden = all.slice(1, all.length - tail);
+    const menu: TngMenuItem[] = hidden.map((h) => ({
+      label: h.label,
+      disabled: !h.link,
+      command: () => {
+        if (h.link) void this.router.navigateByUrl(h.link);
+      },
+    }));
+    const out: Crumb[] = [{ item: all[0], last: false }, { more: menu, last: false }];
+    all.slice(all.length - tail).forEach((item, i, a) => out.push({ item, last: i === a.length - 1 }));
+    return out;
+  });
 }

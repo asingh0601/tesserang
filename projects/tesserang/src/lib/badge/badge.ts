@@ -5,6 +5,11 @@ export type TngBadgeSeverity = 'primary' | 'neutral' | 'success' | 'warning' | '
 /**
  * A small count or status mark. `<tng-badge value="3" />`, or `dot` for a bare dot.
  * Set `overlay` and put it inside a `position: relative` element to pin it to the top right corner.
+ *
+ * @example
+ * ```html
+ * <tng-badge value="4" severity="danger" [overlay]="true" size="small" />
+ * ```
  */
 @Component({
   selector: 'tng-badge',
@@ -29,9 +34,14 @@ export type TngBadgeSeverity = 'primary' | 'neutral' | 'success' | 'warning' | '
   `,
 })
 export class TngBadge {
+  /** Text or number shown in the badge. */
   readonly value = input<string | number>('');
+  /** Colour role of the badge. */
   readonly severity = input<TngBadgeSeverity>('primary');
+  /** Size of the badge: small, medium (default) or large. */
   readonly size = input<'small' | 'medium' | 'large'>('medium');
+  /** Shows a small dot instead of the value. */
   readonly dot = input(false, { transform: booleanAttribute });
+  /** Positions the badge over the corner of the host element. */
   readonly overlay = input(false, { transform: booleanAttribute });
 }

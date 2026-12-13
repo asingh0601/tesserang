@@ -35,6 +35,11 @@ function optNumber(v: unknown): number | undefined {
 /**
  * A numeric text box with locale aware formatting (`Intl.NumberFormat`), min / max, step buttons and
  * arrow key spinning. The model is a `number | null`.
+ *
+ * @example
+ * ```html
+ * <tng-input-number [(ngModel)]="price" mode="currency" currency="USD" locale="en-US" />
+ * ```
  */
 @Component({
   selector: 'tng-input-number',
@@ -118,39 +123,68 @@ function optNumber(v: unknown): number | undefined {
   `,
 })
 export class TngInputNumber implements ControlValueAccessor {
+  /** Number format: decimal (default) or currency. */
   readonly mode = input<'decimal' | 'currency'>('decimal');
+  /** ISO 4217 currency code such as "USD"; needed in currency mode. */
   readonly currency = input<string>();
+  /** How the currency is shown: symbol (default), code, name or narrowSymbol. */
   readonly currencyDisplay = input<'symbol' | 'code' | 'name' | 'narrowSymbol'>('symbol');
+  /** BCP 47 locale used for formatting, such as "en" or "de-DE". */
   readonly locale = input<string>();
+  /** Smallest number of fraction digits shown. */
   readonly minFractionDigits = input<number | undefined, unknown>(undefined, { transform: optNumber });
+  /** Largest number of fraction digits kept. */
   readonly maxFractionDigits = input<number | undefined, unknown>(undefined, { transform: optNumber });
+  /** Shows thousands separators. */
   readonly useGrouping = input(true, { transform: booleanAttribute });
+  /** Smallest allowed value; the input is clamped to it. */
   readonly min = input<number | undefined, unknown>(undefined, { transform: optNumber });
+  /** Largest allowed value; the input is clamped to it. */
   readonly max = input<number | undefined, unknown>(undefined, { transform: optNumber });
+  /** Amount added or removed per step. */
   readonly step = input(1, { transform: numberAttribute });
+  /** Shows the increment and decrement buttons. */
   readonly showButtons = input(false, { transform: booleanAttribute });
+  /** Placement of the buttons: stacked (default), horizontal or vertical. */
   readonly buttonLayout = input<TngInputNumberButtonLayout>('stacked');
+  /** Text shown before the number. */
   readonly prefix = input<string>();
+  /** Text shown after the number. */
   readonly suffix = input<string>();
+  /** Id set on the inner input element, so an external label can point to it. */
   readonly inputId = input<string>();
+  /** Name set on the inner input element. */
   readonly name = input<string>();
+  /** Placeholder text shown while the control is empty. */
   readonly placeholder = input<string>();
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
+  /** Accessible label of the increment button. */
   readonly incrementLabel = input('Increase');
+  /** Accessible label of the decrement button. */
   readonly decrementLabel = input('Decrease');
+  /** Visual size of the control: small, medium or large. */
   readonly tngSize = input<TngControlSize>();
+  /** Makes the control read-only: the value shows but cannot be changed. */
   readonly readonly = input(false, { transform: booleanAttribute });
+  /** Disables the control so it cannot be focused or changed. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
   /** When false an emptied box becomes 0 on blur. */
   readonly allowEmpty = input(true, { transform: booleanAttribute });
   /** When false the box shows the plain number without grouping, prefix or suffix. */
   readonly format = input(true, { transform: booleanAttribute });
 
+  /** Emits the new value when the user changes it. */
   readonly changed = output<TngInputNumberChange>();
+  /** Emits the blur event when the input loses focus. */
   readonly blurred = output<Event>();
+  /** Emits the focus event when the input gets focus. */
   readonly focused = output<Event>();
+  /** Emits the keyboard event on each key press in the input. */
   readonly keyDown = output<KeyboardEvent>();
 
   protected readonly value = signal<number | null>(null);

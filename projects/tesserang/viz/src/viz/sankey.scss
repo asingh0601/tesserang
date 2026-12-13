@@ -1,0 +1,70 @@
+@use './viz-base' as *;
+
+.tng-sankey {
+  @include viz-host;
+
+  &__svg {
+    display: block;
+    max-width: 100%;
+    overflow: visible;
+    font-family: var(--tng-font);
+  }
+
+  &__link {
+    fill-opacity: 0.32;
+    transition: fill-opacity var(--tng-transition);
+
+    &.is-hot {
+      fill-opacity: 0.62;
+    }
+
+    &.is-dim {
+      fill-opacity: 0.1;
+    }
+  }
+
+  &__node {
+    outline: none;
+    cursor: default;
+
+    &.is-dim {
+      opacity: 0.45;
+    }
+
+    &:focus-visible .tng-sankey__bar {
+      stroke: var(--tng-text);
+      stroke-width: 2.5;
+    }
+  }
+
+  &__bar {
+    stroke: var(--tng-surface);
+    stroke-width: 1;
+  }
+
+  &__label {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--tng-text);
+    paint-order: stroke;
+    stroke: var(--tng-surface);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  &__val {
+    font-weight: 500;
+    fill: var(--tng-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-sankey__link {
+    transition: none;
+  }
+}
+
+@include viz-tip('tng-sankey');
+@include viz-sr('tng-sankey');

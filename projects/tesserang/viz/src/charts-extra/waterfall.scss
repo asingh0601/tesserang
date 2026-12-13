@@ -1,0 +1,109 @@
+@use './ce-base' as *;
+
+@include ce-host('tng-waterfall');
+@include ce-tip('tng-waterfall');
+
+.tng-waterfall {
+  --tng-wf-up: var(--tng-ce-up);
+  --tng-wf-down: var(--tng-ce-down);
+  --tng-wf-total: var(--tng-ce-neutral);
+
+  &__zero {
+    stroke: var(--tng-text-muted);
+    stroke-width: 1.5;
+    shape-rendering: crispEdges;
+  }
+
+  &__conn {
+    stroke: var(--tng-text-muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    shape-rendering: crispEdges;
+  }
+
+  &__hatch-bg {
+    fill: color-mix(in srgb, var(--tng-wf-down) 16%, var(--tng-surface));
+  }
+
+  &__hatch-line {
+    stroke: var(--tng-wf-down);
+    stroke-width: 3;
+  }
+
+  &__bar {
+    stroke-width: 1.5;
+    animation: tng-ce-in 0.4s ease-out both;
+
+    &--increase {
+      fill: var(--tng-wf-up);
+      stroke: var(--tng-wf-up);
+    }
+
+    &--decrease {
+      stroke: var(--tng-wf-down);
+    }
+
+    &--total {
+      fill: var(--tng-wf-total);
+      stroke: var(--tng-wf-total);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__step {
+    cursor: default;
+
+    &.is-active .tng-waterfall__bar {
+      stroke: var(--tng-text);
+      stroke-width: 2.5;
+    }
+  }
+
+  &__val {
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--tng-text);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  &__cat {
+    font-size: 11px;
+    fill: var(--tng-text-muted);
+    pointer-events: none;
+  }
+
+  &__sw {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 3px;
+    border: 1.5px solid transparent;
+
+    &--increase {
+      background: var(--tng-wf-up);
+      border-color: var(--tng-wf-up);
+    }
+
+    &--decrease {
+      border-color: var(--tng-wf-down);
+      background: repeating-linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--tng-wf-down) 16%, var(--tng-surface)) 0 2.5px,
+        var(--tng-wf-down) 2.5px 5px
+      );
+    }
+
+    &--total {
+      background: var(--tng-wf-total);
+      border-color: var(--tng-wf-total);
+    }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-waterfall__hatch-bg {
+  fill: color-mix(in srgb, var(--tng-wf-down) 22%, var(--tng-surface));
+}

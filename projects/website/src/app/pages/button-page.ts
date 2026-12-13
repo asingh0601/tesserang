@@ -26,15 +26,7 @@ import { DemoBlock } from '../shared/demo-block';
       <button tng-button disabled>Disabled</button>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>variant</td><td>'solid' | 'outline' | 'text' | 'danger'</td><td>'solid'</td></tr>
-        <tr><td>size</td><td>'sm' | 'md' | 'lg'</td><td>'md'</td></tr>
-        <tr><td>loading</td><td>boolean</td><td>false</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

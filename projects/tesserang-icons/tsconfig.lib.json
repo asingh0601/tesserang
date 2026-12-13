@@ -1,0 +1,13 @@
+/* The library builds against the built tesserang package (dist/tesserang), not its sources: run `ng build tesserang` first. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "types": [],
+    "paths": {
+      "tesserang": ["../../dist/tesserang"]
+    }
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["**/*.spec.ts"]
+}

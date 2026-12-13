@@ -1,0 +1,233 @@
+.tng-tour-host {
+  display: contents;
+}
+
+.tng-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  color: var(--tng-text);
+  opacity: 0;
+
+  &--ready {
+    opacity: 1;
+    transition: opacity 160ms ease-out;
+  }
+
+  &__mask {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  &__dim {
+    fill: rgba(2, 6, 23, 0.62);
+    // The even-odd hole is not painted, so clicks on the target reach the page.
+    pointer-events: auto;
+  }
+  &__ring {
+    position: absolute;
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px var(--tng-brand-500);
+    pointer-events: none;
+    transition:
+      left 200ms ease,
+      top 200ms ease,
+      width 200ms ease,
+      height 200ms ease;
+
+    &--block {
+      pointer-events: auto;
+    }
+  }
+
+  &__card {
+    position: absolute;
+    box-sizing: border-box;
+    width: min(22rem, calc(100vw - 16px));
+    padding: 1rem 1.1rem 0.9rem;
+    border: 1px solid var(--tng-border);
+    border-radius: calc(var(--tng-radius) + 4px);
+    background: var(--tng-surface);
+    box-shadow:
+      0 18px 48px rgba(2, 6, 23, 0.38),
+      0 0 0 1px color-mix(in srgb, var(--tng-text) 6%, transparent);
+    pointer-events: auto;
+    outline: none;
+  }
+  &--ready &__card {
+    animation: tng-tour-pop 180ms ease-out;
+  }
+
+  &__arrow {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--tng-surface);
+    border: 1px solid var(--tng-border);
+    transform: rotate(45deg);
+  }
+  &__card[data-placement='bottom'] &__arrow {
+    top: -7px;
+    left: calc(var(--tng-tour-arrow) - 6px);
+    border-right: 0;
+    border-bottom: 0;
+  }
+  &__card[data-placement='top'] &__arrow {
+    bottom: -7px;
+    left: calc(var(--tng-tour-arrow) - 6px);
+    border-left: 0;
+    border-top: 0;
+  }
+  &__card[data-placement='right'] &__arrow {
+    left: -7px;
+    top: calc(var(--tng-tour-arrow) - 6px);
+    border-top: 0;
+    border-right: 0;
+  }
+  &__card[data-placement='left'] &__arrow {
+    right: -7px;
+    top: calc(var(--tng-tour-arrow) - 6px);
+    border-bottom: 0;
+    border-left: 0;
+  }
+
+  &__progress {
+    margin-bottom: 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--tng-text-muted);
+  }
+  &__title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  &__content {
+    margin-top: 0.4rem;
+    line-height: 1.5;
+    color: var(--tng-text-muted);
+    overflow-wrap: anywhere;
+  }
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+  &__dots {
+    display: flex;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: var(--tng-border-strong);
+      transition:
+        background-color var(--tng-transition),
+        transform var(--tng-transition);
+    }
+    li.tng-tour__dot--on {
+      background: var(--tng-primary);
+      transform: scale(1.3);
+    }
+  }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-inline-start: auto;
+  }
+
+  &__btn {
+    min-height: 2rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--tng-transition),
+      border-color var(--tng-transition);
+
+    &:hover {
+      background: var(--tng-surface-raised);
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &--text {
+      border-color: transparent;
+      color: var(--tng-text-muted);
+    }
+    &--primary {
+      border-color: var(--tng-primary);
+      background: var(--tng-primary);
+      color: var(--tng-on-primary);
+
+      &:hover {
+        background: var(--tng-primary-hover);
+        border-color: var(--tng-primary-hover);
+      }
+    }
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@keyframes tng-tour-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-tour__dim {
+  fill: rgba(0, 0, 0, 0.72);
+}
+:root[data-tng-mode='dark'] .tng-tour__ring {
+  box-shadow: 0 0 0 2px var(--tng-brand-300);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-tour__dim {
+    fill: rgba(0, 0, 0, 0.72);
+  }
+  :root[data-tng-mode='system'] .tng-tour__ring {
+    box-shadow: 0 0 0 2px var(--tng-brand-300);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-tour--ready,
+  .tng-tour__ring,
+  .tng-tour__dots li {
+    transition: none;
+  }
+  .tng-tour--ready .tng-tour__card {
+    animation: none;
+  }
+}

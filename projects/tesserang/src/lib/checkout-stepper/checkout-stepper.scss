@@ -1,0 +1,342 @@
+.tng-co {
+  display: block;
+  container-type: inline-size;
+  container-name: tng-co;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__nav {
+    margin-bottom: 1.5rem;
+  }
+  &__steps {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__step {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 1.1rem;
+      left: calc(50% + 1.4rem);
+      right: calc(-50% + 1.4rem);
+      height: 2px;
+      background: var(--tng-border-strong);
+    }
+    &--done:not(:last-child)::after {
+      background: var(--tng-primary);
+    }
+  }
+  &__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.2rem 0.25rem 0.35rem;
+    border: 0;
+    border-radius: var(--tng-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tng-primary);
+      outline-offset: 2px;
+    }
+    &:hover:not(:disabled) .tng-co__marker {
+      border-color: var(--tng-primary);
+    }
+  }
+  &__marker {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    box-sizing: border-box;
+    border: 2px solid var(--tng-border-strong);
+    border-radius: 50%;
+    background: var(--tng-surface);
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--tng-text-muted);
+
+    svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+  &__step--done &__marker {
+    background: var(--tng-primary);
+    border-color: var(--tng-primary);
+    color: var(--tng-on-primary, #fff);
+  }
+  &__step--current &__marker {
+    border-color: var(--tng-primary);
+    color: var(--tng-primary);
+    box-shadow: 0 0 0 4px var(--tng-focus-ring);
+  }
+  &__step--invalid &__marker {
+    border-color: var(--tng-danger);
+    color: var(--tng-danger);
+  }
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  &__label {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  &__step--current &__label {
+    color: var(--tng-primary);
+  }
+  &__desc {
+    font-size: 0.8125rem;
+    color: var(--tng-text-muted);
+  }
+  &__position {
+    display: none;
+    margin: 0.75rem 0 0;
+    color: var(--tng-text-muted);
+
+    strong {
+      color: var(--tng-text);
+    }
+  }
+
+  &__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  &__main {
+    min-width: 0;
+  }
+  &__panel[hidden] {
+    display: none;
+  }
+  &__title {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+    outline: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--tng-border);
+  }
+  &__spacer {
+    flex: 1;
+  }
+  &__hint {
+    font-size: 0.8125rem;
+    color: var(--tng-text-muted);
+    text-align: right;
+  }
+  &__btn {
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &:hover:not(:disabled) {
+      border-color: var(--tng-primary);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tng-primary);
+      outline-offset: 2px;
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    &[hidden] {
+      display: none;
+    }
+    &--primary {
+      background: var(--tng-primary);
+      border-color: var(--tng-primary);
+      color: var(--tng-on-primary, #fff);
+    }
+  }
+  &--busy &__btn--primary {
+    cursor: progress;
+  }
+
+  &__aside {
+    min-width: 0;
+    background: var(--tng-surface);
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+  }
+  &__summary-toggle {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+
+    &:focus-visible {
+      outline: 2px solid var(--tng-primary);
+      outline-offset: -2px;
+    }
+    span {
+      flex: 1;
+    }
+  }
+  &__chev {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: transform var(--tng-transition);
+  }
+  &__aside--open &__chev {
+    transform: rotate(180deg);
+  }
+  &__summary {
+    padding: 1rem;
+  }
+  &__summary-title {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-co {
+  &__step--invalid .tng-co__marker {
+    color: color-mix(in srgb, var(--tng-danger) 70%, white);
+  }
+  &__step--current .tng-co__label,
+  &__step--current .tng-co__marker {
+    color: color-mix(in srgb, var(--tng-primary) 65%, white);
+  }
+  &__step--done .tng-co__marker {
+    color: var(--tng-on-primary, #fff);
+  }
+}
+
+// Wide: summary beside the steps, sticky
+@container tng-co (min-width: 48rem) {
+  .tng-co--has-summary .tng-co__body {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+  .tng-co__aside {
+    position: sticky;
+    top: var(--tng-co-sticky-top, 1rem);
+  }
+}
+
+// Narrow: compact step header, collapsible summary above the form
+@container tng-co (max-width: 47.99rem) {
+  .tng-co {
+    &__body {
+      display: flex;
+      flex-direction: column;
+    }
+    &__aside {
+      order: -1;
+    }
+    &__summary-toggle {
+      display: flex;
+    }
+    &__summary {
+      display: none;
+      border-top: 1px solid var(--tng-border);
+    }
+    &__summary-title {
+      display: none !important;
+    }
+    &__aside--open &__summary {
+      display: block;
+    }
+  }
+}
+@container tng-co (max-width: 40rem) {
+  .tng-co {
+    &__text,
+    &__step:not(:last-child)::after {
+      display: none;
+    }
+    &__position {
+      display: block;
+    }
+    &__head {
+      padding-bottom: 0.2rem;
+    }
+    &__actions {
+      flex-wrap: wrap;
+    }
+    &__hint {
+      order: 5;
+      width: 100%;
+      text-align: left;
+    }
+    &__btn {
+      flex: 1 1 0;
+    }
+    &__spacer {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-co__chev {
+    transition: none;
+  }
+}

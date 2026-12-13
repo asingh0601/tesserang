@@ -15,6 +15,15 @@ import { tngUid } from '../overlay/overlay';
  *     <tng-panel header="Details" [toggleable]="true" [(collapsed)]="c">
  *       <button tngPanelActions>...</button> body <div tngPanelFooter>...</div>
  *     </tng-panel>
+ *
+ * @example
+ * ```html
+ * <tng-panel header="Account" [toggleable]="true" [(collapsed)]="collapsed">
+ *   <button tng-button size="sm" tngPanelActions>Edit</button>
+ *   Body content
+ *   <div tngPanelFooter>Updated today</div>
+ * </tng-panel>
+ * ```
  */
 @Component({
   selector: 'tng-panel',
@@ -52,14 +61,19 @@ import { tngUid } from '../overlay/overlay';
 export class TngPanel {
   protected readonly uid = tngUid('tng-panel');
 
+  /** Header text of the panel. */
   readonly header = input('');
   /** Show the collapse button. */
   readonly toggleable = input(false, { transform: booleanAttribute });
+  /** Two-way collapsed state of the panel; the toggle button is shown when it is bound. */
   readonly collapsed = model(false);
   /** Clicking the title also toggles (needs `toggleable`). */
   readonly toggleOnTitleClick = input(false, { transform: booleanAttribute });
+  /** Accessible label of the toggle button while the panel is collapsed. */
   readonly expandLabel = input('Expand');
+  /** Accessible label of the toggle button while the panel is expanded. */
   readonly collapseLabel = input('Collapse');
+  /** Emits the new collapsed state when the user toggles the panel. */
   readonly toggled = output<boolean>();
 
   toggle(): void {

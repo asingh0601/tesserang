@@ -26,18 +26,7 @@ import { DemoBlock } from '../shared/demo-block';
       <tng-menu [items]="items" ariaLabel="Inline actions" />
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Member</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>items</td><td>TngMenuItem[]: label, icon, disabled, separator, visible, danger, command, items (sub menu), url, target</td></tr>
-        <tr><td>popup</td><td>Float next to a trigger instead of rendering inline.</td></tr>
-        <tr><td>toggle(eventOrEl) / show(...) / hide()</td><td>Open at a button or close.</td></tr>
-        <tr><td>showAt(x, y) / onContextMenu(event)</td><td>Open at viewport coordinates, for context menus.</td></tr>
-        <tr><td>placement</td><td>'bottom-start' (default), 'bottom-end', 'top-start', 'top-end', 'left', 'right'</td></tr>
-        <tr><td>itemSelected, shown, hidden</td><td>Outputs. An item's <code>command</code> also runs.</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

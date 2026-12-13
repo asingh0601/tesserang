@@ -1,0 +1,206 @@
+.tng-time-picker {
+  display: inline-block;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  color: var(--tng-text);
+
+  &.tng-fluid {
+    display: block;
+  }
+}
+
+.tng-time-picker__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 9.5rem;
+}
+
+.tng-time-picker__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--tng-control-height);
+  padding: 0 2.6rem 0 0.75rem;
+  border: 1px solid var(--tng-border-strong, var(--tng-border));
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font: inherit;
+  transition:
+    border-color var(--tng-transition),
+    box-shadow var(--tng-transition);
+
+  &::placeholder {
+    color: var(--tng-text-muted);
+  }
+  &:focus {
+    outline: 0;
+    border-color: var(--tng-primary);
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+.tng-time-picker.tng-invalid .tng-time-picker__input {
+  border-color: var(--tng-danger);
+}
+.tng-time-picker--sm .tng-time-picker__input {
+  height: 2rem;
+  font-size: 0.8125rem;
+}
+.tng-time-picker--lg .tng-time-picker__input {
+  height: 3rem;
+  font-size: 1.0625rem;
+}
+
+.tng-time-picker__toggle {
+  position: absolute;
+  right: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: var(--tng-radius-sm);
+  background: transparent;
+  color: var(--tng-text-muted);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--tng-surface-raised);
+    color: var(--tng-text);
+  }
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.tng-time-picker__panel {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  padding: 0.7rem;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  box-shadow:
+    0 14px 36px rgba(2, 6, 23, 0.24),
+    0 0 0 1px color-mix(in srgb, var(--tng-text) 5%, transparent);
+
+  &--inline {
+    display: inline-block;
+    box-shadow: none;
+  }
+}
+
+.tng-time-picker__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--tng-border);
+}
+.tng-time-picker__link {
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: var(--tng-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--tng-transition);
+
+  &:hover:not(:disabled) {
+    background: var(--tng-surface-raised);
+  }
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+// ---- spinner columns (shared with the datepicker) ----
+
+.tng-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  color: var(--tng-text);
+
+  &.tng-disabled {
+    opacity: 0.55;
+  }
+}
+.tng-time__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tng-time__sep {
+  font-weight: 700;
+  color: var(--tng-text-muted);
+}
+.tng-time__val {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  height: 2.4rem;
+  padding: 0 0.3rem;
+  box-sizing: border-box;
+  border-radius: var(--tng-radius-sm);
+  background: var(--tng-surface-raised);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    background: color-mix(in srgb, var(--tng-primary) 14%, var(--tng-surface-raised));
+  }
+}
+.tng-time__col--p {
+  margin-left: 0.4rem;
+}
+.tng-time__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: var(--tng-radius-sm);
+  background: transparent;
+  color: var(--tng-text-muted);
+  cursor: pointer;
+  transition: background-color var(--tng-transition);
+
+  &:hover:not(:disabled) {
+    background: var(--tng-surface-raised);
+    color: var(--tng-text);
+  }
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+  &:disabled {
+    cursor: not-allowed;
+  }
+}

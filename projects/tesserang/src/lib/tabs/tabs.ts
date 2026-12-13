@@ -17,7 +17,14 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { tngUid } from '../overlay/overlay';
 
-/** One tab. Its content is the tab's panel and shows while the tab is selected. */
+/**
+ * One tab. Its content is the tab's panel and shows while the tab is selected.
+ *
+ * @example
+ * ```html
+ * <tng-tab value="c" label="Disabled" [disabled]="true">...</tng-tab>
+ * ```
+ */
 @Component({
   selector: 'tng-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,8 +32,11 @@ import { tngUid } from '../overlay/overlay';
   template: '<ng-template><ng-content /></ng-template>',
 })
 export class TngTab {
+  /** Identifier of the tab, used to match the active value. */
   readonly value = input.required<string | number>();
+  /** Text shown on the tab button. */
   readonly label = input('');
+  /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly template = viewChild.required(TemplateRef);
 }
@@ -35,6 +45,15 @@ export class TngTab {
  * Tabs with a header strip and one visible panel.
  *
  *     <tng-tabs [(value)]="tab"><tng-tab value="a" label="First">...</tng-tab></tng-tabs>
+ *
+ * @example
+ * ```html
+ * <tng-tabs [(value)]="tab">
+ *   <tng-tab value="a" label="Overview"><p>Overview content.</p></tng-tab>
+ *   <tng-tab value="b" label="Activity"><p>Activity content.</p></tng-tab>
+ *   <tng-tab value="c" label="Disabled" [disabled]="true">...</tng-tab>
+ * </tng-tabs>
+ * ```
  */
 @Component({
   selector: 'tng-tabs',
@@ -54,7 +73,7 @@ export class TngTab {
           [class.tng-tabs__tab--active]="i === activeIndex()"
           [attr.id]="uid + '-tab-' + i"
           [attr.aria-selected]="i === activeIndex()"
-          [attr.aria-controls]="uid + '-panel'"
+          [attr.aria-controls]="i === activeIndex() ? uid + '-panel' : null"
           [attr.tabindex]="i === activeIndex() ? 0 : -1"
           [disabled]="t.disabled()"
           (click)="select(i)"
@@ -75,6 +94,7 @@ export class TngTabs {
 
   /** The selected tab's `value`. Defaults to the first tab. */
   readonly value = model<string | number | undefined>();
+  /** Emits the new active tab value when the user selects a tab. */
   readonly changed = output<string | number>();
 
   protected readonly tabs = contentChildren(forwardRef(() => TngTab));

@@ -2,7 +2,6 @@ import {
   afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
@@ -32,6 +31,11 @@ export interface TngTreeSelectChange {
 /**
  * A dropdown that shows a tree (the model of `tng-tree`). The model is the selected node object, or an array
  * of nodes with `selectionMode="multiple"` or `"checkbox"`. A single selection closes the panel.
+ *
+ * @example
+ * ```html
+ * <tng-tree-select [nodes]="nodes" [(ngModel)]="node" placeholder="Pick a file" [showClear]="true" />
+ * ```
  */
 @Component({
   selector: 'tng-tree-select',
@@ -61,7 +65,7 @@ export interface TngTreeSelectChange {
       [attr.id]="inputId() || null"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="open() ? panelId : null"
-      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-label]="ariaLabel() || placeholder() || null"
       [attr.aria-disabled]="isDisabled() || null"
       [attr.tabindex]="isDisabled() ? -1 : tabindex()"
       (keydown)="onKeydown($event)"
@@ -95,7 +99,7 @@ export interface TngTreeSelectChange {
       <div class="tng-list-panel tng-tree-select__panel" [id]="panelId" (keydown)="onPanelKey($event)">
         <div class="tng-list-panel__scroll tng-tree-select__scroll" [style.max-height]="scrollHeight()">
           <tng-tree
-            [value]="nodes()"
+            [value]="nodes() ?? []"
             [selectionMode]="selectionMode()"
             [selection]="value()"
             [emptyMessage]="emptyMessage()"
@@ -125,26 +129,44 @@ export interface TngTreeSelectChange {
   `,
 })
 export class TngTreeSelect implements ControlValueAccessor, OnDestroy {
+  /** The tree nodes offered for selection. */
   readonly nodes = input<TngTreeNode[]>([]);
+  /** Selection behaviour: single (default), multiple or checkbox. */
   readonly selectionMode = input<TngTreeSelectionMode>('single');
+  /** Text shown while no value is selected. */
   readonly placeholder = input<string | null | undefined>();
+  /** How multiple selections are shown in the field: comma (default) or chip. */
   readonly display = input<'comma' | 'chip'>('comma');
+  /** Shows a button that clears the selection. */
   readonly showClear = input(false, { transform: booleanAttribute });
   /** Expands every node when the panel opens (otherwise only the path to the selection and `expanded` nodes). */
   readonly expandAll = input(false, { transform: booleanAttribute });
+  /** Text shown when there is nothing to display. */
   readonly emptyMessage = input('No items');
+  /** Accessible name of the clear button. */
   readonly clearLabel = input('Clear');
+  /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** The id applied to the inner input so an external label can point at it. */
   readonly inputId = input<string | null | undefined>();
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string | undefined>();
+  /** Tab order index of the control. */
   readonly tabindex = input(0, { transform: numberAttribute });
+  /** Maximum CSS height of the dropdown before it scrolls. */
   readonly scrollHeight = input('18rem');
+  /** Size of the control: small, medium (default) or large. */
   readonly size = input<'small' | 'large' | null | undefined>();
 
+  /** Emits the new selection when the user changes it. */
   readonly changed = output<TngTreeSelectChange>();
+  /** Emits when the dropdown opens. */
   readonly opened = output<void>();
+  /** Emits when the dropdown closes. */
   readonly closed = output<void>();
 
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
@@ -152,7 +174,6 @@ export class TngTreeSelect implements ControlValueAccessor, OnDestroy {
   private readonly tree = viewChild(TngTree);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  private readonly cdr = inject(ChangeDetectorRef);
   protected readonly panelId = tngUid('tng-tree-select-panel');
 
   protected readonly value = signal<TngTreeNode | TngTreeNode[] | null>(null);
@@ -172,12 +193,15 @@ export class TngTreeSelect implements ControlValueAccessor, OnDestroy {
     const covered = (parents: TngTreeNode[]) => parents.some((p) => set.has(p));
     if (this.selectionMode() !== 'checkbox') return list.map((n) => n.label);
     const out: string[] = [];
+    const seen = new Set<TngTreeNode>(); // guards against cyclic input
     const walk = (nodes: TngTreeNode[], parents: TngTreeNode[]) =>
       nodes.forEach((n) => {
+        if (seen.has(n)) return;
+        seen.add(n);
         if (set.has(n) && !covered(parents)) out.push(n.label);
         else if (n.children) walk(n.children, [...parents, n]);
       });
-    walk(this.nodes(), []);
+    walk(this.nodes() ?? [], []);
     return out;
   });
 
@@ -190,7 +214,6 @@ export class TngTreeSelect implements ControlValueAccessor, OnDestroy {
 
   writeValue(v: unknown): void {
     this.value.set((v as TngTreeNode | TngTreeNode[] | null | undefined) ?? null);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -200,7 +223,6 @@ export class TngTreeSelect implements ControlValueAccessor, OnDestroy {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {
@@ -242,12 +264,15 @@ export class TngTreeSelect implements ControlValueAccessor, OnDestroy {
     const v = this.value();
     const sel = new Set(Array.isArray(v) ? v : v ? [v] : []);
     if (!sel.size) return;
+    const seen = new Set<TngTreeNode>();
     const walk = (nodes: TngTreeNode[], path: TngTreeNode[]): void =>
       nodes.forEach((n) => {
+        if (seen.has(n)) return;
+        seen.add(n);
         if (sel.has(n)) path.forEach((p) => tree.expand(p));
         if (n.children) walk(n.children, [...path, n]);
       });
-    walk(this.nodes(), []);
+    walk(this.nodes() ?? [], []);
   }
 
   hide(refocus = true): void {

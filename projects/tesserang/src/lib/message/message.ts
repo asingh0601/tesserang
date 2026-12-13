@@ -28,6 +28,11 @@ const ICONS: Record<TngMessageSeverity, string> = {
  * Errors and warnings are announced as alerts, the rest as status updates.
  *
  *     <tng-message severity="warn" [closable]="true">Your trial ends soon.</tng-message>
+ *
+ * @example
+ * ```html
+ * <tng-message severity="warn" text="Your trial ends in 3 days." />
+ * ```
  */
 @Component({
   selector: 'tng-message',
@@ -54,15 +59,21 @@ const ICONS: Record<TngMessageSeverity, string> = {
 export class TngMessage {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
+  /** Tone of the message: info (default), success, warn or error. */
   readonly severity = input<TngMessageSeverity>('info');
   /** Plain text; content can be projected instead or as well. */
   readonly text = input('');
+  /** Shows a close button when true. */
   readonly closable = input(false, { transform: booleanAttribute });
+  /** Shows the severity icon when true (default). */
   readonly showIcon = input(true, { transform: booleanAttribute });
   /** Milliseconds until it dismisses itself; 0 keeps it. */
   readonly life = input(0);
+  /** Accessible label of the close button. */
   readonly closeLabel = input('Close');
+  /** Two-way visibility of the message; becomes false when it is closed. */
   readonly visible = model(true);
+  /** Emits when the user closes the message. */
   readonly closed = output<void>();
 
   protected readonly path = computed(() => ICONS[this.severity()]);
@@ -88,6 +99,11 @@ export class TngMessage {
  * A compact, one line variant of {@link TngMessage} for form fields: a small icon and text, no box.
  *
  *     <tng-inline-message severity="error">Enter a valid e-mail.</tng-inline-message>
+ *
+ * @example
+ * ```html
+ * <tng-inline-message severity="error">Enter a valid e-mail address.</tng-inline-message>
+ * ```
  */
 @Component({
   selector: 'tng-inline-message',
@@ -104,7 +120,9 @@ export class TngMessage {
   `,
 })
 export class TngInlineMessage {
+  /** Tone of the inline message: error (default), info, success or warn. */
   readonly severity = input<TngMessageSeverity>('error');
+  /** Text of the inline message. */
   readonly text = input('');
 
   protected readonly path = computed(() => ICONS[this.severity()]);

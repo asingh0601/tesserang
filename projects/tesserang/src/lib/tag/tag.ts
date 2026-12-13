@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@a
 
 export type TngSeverity = 'neutral' | 'primary' | 'success' | 'warn' | 'danger';
 
-/** A small status label, e.g. "Paid" or "Draft". */
+/**
+ * A small status label, e.g. "Paid" or "Draft".
+ *
+ * @example
+ * ```html
+ * <tng-tag [rounded]="false" severity="primary">v1.4</tng-tag>
+ * ```
+ */
 @Component({
   selector: 'tng-tag',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,9 +36,15 @@ export type TngSeverity = 'neutral' | 'primary' | 'success' | 'warn' | 'danger';
     .tng-tag--success { --t: var(--tng-success); }
     .tng-tag--warn { --t: var(--tng-warning); }
     .tng-tag--danger { --t: var(--tng-danger); }
+    :root[data-tng-mode='dark'] .tng-tag { color: color-mix(in srgb, var(--t) 62%, white); }
+    @media (prefers-color-scheme: dark) {
+      :root[data-tng-mode='system'] .tng-tag { color: color-mix(in srgb, var(--t) 62%, white); }
+    }
   `,
 })
 export class TngTag {
+  /** Colour meaning of the tag, for example neutral (default), primary, success, warn or danger. */
   readonly severity = input<TngSeverity>('neutral');
+  /** Whether the tag has fully rounded (pill) corners; true by default. */
   readonly rounded = input(true);
 }

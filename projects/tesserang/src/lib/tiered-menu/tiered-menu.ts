@@ -15,6 +15,11 @@ import { TngMenu, TngMenuItem } from '../menu/menu';
  * the same: arrows move, Right opens a tier, Left or Escape closes it.
  *
  *     <tng-tiered-menu #tm [popup]="true" [items]="items" /> <button (click)="tm.toggle($event)">Open</button>
+ *
+ * @example
+ * ```html
+ * <tng-tiered-menu #tm [popup]="true" [items]="items" />
+ * ```
  */
 @Component({
   selector: 'tng-tiered-menu',
@@ -43,14 +48,20 @@ import { TngMenu, TngMenuItem } from '../menu/menu';
 export class TngTieredMenu {
   private readonly menu = viewChild.required(TngMenu);
 
+  /** Menu items; an item with children opens a nested submenu. */
   readonly items = input<TngMenuItem[]>([]);
   /** Float next to a trigger instead of rendering inline. */
   readonly popup = input(false, { transform: booleanAttribute });
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
+  /** Where a popup menu opens relative to its trigger. */
   readonly placement = input<'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'right' | 'left'>('bottom-start');
 
+  /** Emits the item the user selects. */
   readonly itemSelected = output<TngMenuItem>();
+  /** Emits when the popup menu opens. */
   readonly shown = output<void>();
+  /** Emits when the popup menu closes. */
   readonly hidden = output<void>();
 
   toggle(target: Event | HTMLElement): void {

@@ -23,6 +23,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 import { optionDisabledOf, optionLabelOf, optionValueOf, resolveField, scrollIntoContainer, valuesEqual } from '../common/list-utils';
+import { cssLengthToPx, virtualRange, virtualScrollTarget } from '../common/virtual-list';
 
 export interface TngMultiSelectChange {
   originalEvent?: Event;
@@ -35,9 +36,17 @@ interface Item {
   label: string;
   value: unknown;
   disabled: boolean;
+  pos: number;
 }
 
-/** A dropdown that picks several values; the model is an array. Selected values show as chips. */
+/**
+ * A dropdown that picks several values; the model is an array. Selected values show as chips.
+ *
+ * @example
+ * ```html
+ * <tng-multi-select [options]="options" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [(ngModel)]="ids" />
+ * ```
+ */
 @Component({
   selector: 'tng-multi-select',
   imports: [NgTemplateOutlet],
@@ -63,7 +72,7 @@ interface Item {
       [attr.id]="inputId() || null"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="open() ? listId : null"
-      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-label]="ariaLabel() || placeholder() || null"
       [attr.aria-activedescendant]="activeId()"
       [attr.tabindex]="isDisabled() ? -1 : tabindex()"
       (keydown)="onKeydown($event)"
@@ -128,28 +137,46 @@ interface Item {
             }
           </div>
         }
-        <div #listBox class="tng-list-panel__scroll" [style.max-height]="scrollHeight()">
-          <ul class="tng-list-panel__list" role="listbox" aria-multiselectable="true" [id]="listId">
-            @for (it of visible(); track it.id; let i = $index) {
+        <div
+          #listBox
+          class="tng-list-panel__scroll"
+          [style.max-height]="scrollHeight()"
+          [style.height.px]="virtualScroll() && visible().length ? viewportPx() : null"
+          (scroll)="onListScroll()"
+        >
+          <ul
+            class="tng-list-panel__list"
+            [class.tng-list-panel__list--virtual]="virtualScroll()"
+            role="listbox"
+            aria-multiselectable="true"
+            [id]="listId"
+            [style.height.px]="virtualScroll() && visible().length ? visible().length * itemSize() : null"
+          >
+            @for (w of windowed(); track w.it.id) {
               <li
                 class="tng-list-panel__option"
                 role="option"
-                [id]="it.id"
-                [class.tng-focus]="i === focusedIdx()"
-                [class.tng-disabled]="it.disabled"
-                [attr.aria-selected]="isSelected(it)"
-                (click)="toggle(it, $event)"
-                (mouseenter)="!it.disabled && focusedIdx.set(i)"
+                [id]="w.it.id"
+                [class.tng-focus]="w.i === focusedIdx()"
+                [class.tng-disabled]="w.it.disabled"
+                [attr.aria-selected]="isSelected(w.it)"
+                [attr.aria-disabled]="w.it.disabled || null"
+                [attr.aria-setsize]="virtualScroll() ? visible().length : null"
+                [attr.aria-posinset]="virtualScroll() ? w.i + 1 : null"
+                [style.top.px]="virtualScroll() ? w.i * itemSize() : null"
+                [style.height.px]="virtualScroll() ? itemSize() : null"
+                (click)="toggle(w.it, $event)"
+                (mouseenter)="!w.it.disabled && focusedIdx.set(w.i)"
               >
-                <span class="tng-list-panel__box" [class.tng-list-panel__box--on]="isSelected(it)" aria-hidden="true">
-                  @if (isSelected(it)) {
+                <span class="tng-list-panel__box" [class.tng-list-panel__box--on]="isSelected(w.it)" aria-hidden="true">
+                  @if (isSelected(w.it)) {
                     <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   }
                 </span>
                 @if (itemTpl(); as t) {
-                  <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: it.option, index: i }" />
+                  <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: w.it.option, index: w.i }" />
                 } @else {
-                  <span>{{ it.label }}</span>
+                  <span class="tng-list-panel__label">{{ w.it.label }}</span>
                 }
               </li>
             } @empty {
@@ -181,34 +208,67 @@ interface Item {
   `,
 })
 export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
+  /** List of options to choose from. */
   readonly options = input<readonly unknown[] | null | undefined>();
+  /** Property of an option object used as its label; plain values are shown as they are. */
   readonly optionLabel = input<string | null | undefined>();
+  /** Property of an option object used as its value; the whole option is used when unset. */
   readonly optionValue = input<string | null | undefined>();
+  /** Property of an option object that marks it as disabled. */
   readonly optionDisabled = input<string | null | undefined>();
+  /** Text shown when nothing is selected. */
   readonly placeholder = input<string | null | undefined>();
+  /** How selected values are shown in the field: chip (default) or comma. */
   readonly display = input<'chip' | 'comma'>('chip');
   /** Chips shown before collapsing the rest into "+n". 0 shows all. */
   readonly maxChips = input(0, { transform: numberAttribute });
+  /** Shows a button that clears the selection when true. */
   readonly showClear = input(false, { transform: booleanAttribute });
+  /** Shows a search box at the top of the list when true. */
   readonly filter = input(false, { transform: booleanAttribute });
+  /** Comma separated option fields the search text is matched against; defaults to the label. */
   readonly filterBy = input<string | null | undefined>();
+  /** Placeholder of the search box. */
   readonly filterPlaceholder = input('Search');
+  /** Shows the select-all checkbox in the list header when true (default). */
   readonly showToggleAll = input(true, { transform: booleanAttribute });
+  /** Text shown when there are no options. */
   readonly emptyMessage = input('No options available');
+  /** Text shown when the search matches no option. */
   readonly emptyFilterMessage = input('No results found');
+  /** Disables the control when true. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Stretches the control to the full width of its container when true. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Property that uniquely identifies an option object, used to compare values. */
   readonly dataKey = input<string | null | undefined>();
+  /** Id for the focusable element, so an external label can point to it. */
   readonly inputId = input<string | null | undefined>();
+  /** Accessible name of the control. */
   readonly ariaLabel = input<string | null | undefined>();
+  /** Tab order of the control (default 0). */
   readonly tabindex = input(0, { transform: numberAttribute });
+  /** Maximum height of the option list as a CSS length (default 14rem). */
   readonly scrollHeight = input('14rem');
+  /** Renders only the options in view (fixed row height `itemSize`), so lists of 100,000 options stay fast. */
+  readonly virtualScroll = input(false, { transform: booleanAttribute });
+  /** Height of one option row in pixels while `virtualScroll` is on. */
+  readonly itemSize = input(36, { transform: numberAttribute });
+  /** Filters the options by the search text (default). Turn off to filter on your side from `filterChange`, for example on a server. */
+  readonly filterLocal = input(true, { transform: booleanAttribute });
 
+  /** Emits the new selection and the originating event when the user changes the selection. */
   readonly changed = output<TngMultiSelectChange>();
+  /** Emits the search text when it changes; use it to load matching options from a server (with `filterLocal` off). */
+  readonly filterChange = output<string>();
+  /** Emits when the option list opens. */
   readonly opened = output<void>();
+  /** Emits when the option list closes. */
   readonly closed = output<void>();
 
+  /** Template for each option. Context: `$implicit` is the option, `index` its position. */
   private readonly itemRef = contentChild('item', { read: TemplateRef });
   protected readonly itemTpl = computed(() => this.itemRef() ?? null);
 
@@ -229,6 +289,11 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   protected readonly focused = signal(false);
   protected readonly filterText = signal('');
   protected readonly focusedIdx = signal(-1);
+  private readonly scrollTop = signal(0);
+  private typeBuffer = '';
+  private typeTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Options seen so far, by primitive value, so chips survive options being replaced by a server-side filter. */
+  private readonly seen = new Map<unknown, Item>();
 
   private onModelChange: (v: unknown) => void = () => undefined;
   private onModelTouched: () => void = () => undefined;
@@ -239,28 +304,65 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
     onAutoClose: () => this.afterHide(false),
   });
 
-  private readonly items = computed<Item[]>(() =>
-    (this.options() ?? []).map((o, i) => ({
+  private readonly items = computed<Item[]>(() => {
+    const out = (this.options() ?? []).map((o, i) => ({
       id: `${this.uid}-${i}`,
       option: o,
       label: optionLabelOf(o, this.optionLabel()),
       value: optionValueOf(o, this.optionValue()),
       disabled: optionDisabledOf(o, this.optionDisabled()),
-    })),
-  );
+      pos: i + 1,
+    }));
+    if (!this.filterLocal()) for (const it of out) if (it.value === null || typeof it.value !== 'object') this.seen.set(it.value, it);
+    return out;
+  });
   protected readonly visible = computed(() => {
     const q = this.filterText().trim().toLowerCase();
-    if (!q) return this.items();
+    if (!q || !this.filterLocal()) return this.items();
     const fields = (this.filterBy() ?? '').split(',').map((f) => f.trim()).filter(Boolean);
     return this.items().filter((it) => (fields.length ? fields.map((f) => String(resolveField(it.option, f) ?? '')) : [it.label]).some((t) => t.toLowerCase().includes(q)));
   });
-  protected readonly selectedItems = computed(() => this.items().filter((it) => this.value().some((v) => valuesEqual(it.value, v, this.dataKey()))));
+  /** Height of the scrolling viewport in pixels while `virtualScroll` is on. */
+  protected readonly viewportPx = computed(() => Math.min(this.visible().length * this.itemSize(), cssLengthToPx(this.scrollHeight())));
+  /** The items to draw, each with its index in the visible list: all of them, or just the visible window. */
+  protected readonly windowed = computed(() => {
+    const items = this.visible();
+    if (!this.virtualScroll()) return items.map((it, i) => ({ it, i }));
+    const { start, end } = virtualRange(this.scrollTop(), this.viewportPx(), this.itemSize(), items.length);
+    const out: { it: Item; i: number }[] = [];
+    for (let i = start; i < end; i++) out.push({ it: items[i], i });
+    return out;
+  });
+  /** Selected primitive values, for fast lookups in large lists. */
+  private readonly selectedPrimitives = computed(() => new Set(this.value().filter((v) => v === null || typeof v !== 'object')));
+  private hasValue(itemValue: unknown): boolean {
+    if (itemValue === null || typeof itemValue !== 'object') return this.selectedPrimitives().has(itemValue);
+    return this.value().some((v) => valuesEqual(itemValue, v, this.dataKey()));
+  }
+  protected readonly selectedItems = computed(() => {
+    const found = this.items().filter((it) => this.hasValue(it.value));
+    if (this.filterLocal()) return found;
+    // server-side filtering: values whose option is no longer in the list still need a chip
+    const have = new Set(found.map((it) => it.value));
+    const extra: Item[] = [];
+    this.value().forEach((v, i) => {
+      if (have.has(v) || found.some((it) => valuesEqual(it.value, v, this.dataKey()))) return;
+      const known = v !== null && typeof v === 'object' ? undefined : this.seen.get(v);
+      extra.push(known ?? { id: `${this.uid}-x${i}`, option: v, label: optionLabelOf(v, this.optionLabel()), value: v, disabled: false, pos: 0 });
+    });
+    return [...found, ...extra];
+  });
   protected readonly shownChips = computed(() => (this.maxChips() > 0 ? this.selectedItems().slice(0, this.maxChips()) : this.selectedItems()));
   protected readonly hiddenCount = computed(() => this.selectedItems().length - this.shownChips().length);
   protected readonly summary = computed(() => this.selectedItems().map((s) => s.label).join(', '));
   protected readonly allSelected = computed(() => {
-    const enabled = this.items().filter((i) => !i.disabled);
-    return enabled.length > 0 && enabled.every((i) => this.isSelected(i));
+    let any = false;
+    for (const i of this.items()) {
+      if (i.disabled) continue;
+      any = true;
+      if (!this.hasValue(i.value)) return false;
+    }
+    return any;
   });
   protected readonly activeId = computed(() => {
     const i = this.focusedIdx();
@@ -281,6 +383,7 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   }
   ngOnDestroy(): void {
     this.panel.close();
+    if (this.typeTimer) clearTimeout(this.typeTimer);
   }
 
   focus(): void {
@@ -288,7 +391,7 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   }
 
   protected isSelected(it: Item): boolean {
-    return this.value().some((v) => valuesEqual(it.value, v, this.dataKey()));
+    return this.hasValue(it.value);
   }
 
   private commit(next: unknown[], e?: Event): void {
@@ -305,7 +408,8 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   }
   protected toggleAll(): void {
     const enabled = this.items().filter((i) => !i.disabled);
-    const locked = this.value().filter((v) => this.items().some((i) => i.disabled && valuesEqual(i.value, v, this.dataKey())));
+    const disabled = this.items().filter((i) => i.disabled);
+    const locked = disabled.length ? this.value().filter((v) => disabled.some((i) => valuesEqual(i.value, v, this.dataKey()))) : [];
     this.commit(this.allSelected() ? locked : [...locked, ...enabled.map((i) => i.value)]);
   }
   protected remove(e: Event, s: Item): void {
@@ -331,6 +435,7 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   show(): void {
     if (this.open() || this.isDisabled()) return;
     this.filterText.set('');
+    this.scrollTop.set(0);
     this.focusedIdx.set(this.visible().findIndex((i) => !i.disabled));
     this.open.set(true);
     this.panel.open();
@@ -354,8 +459,13 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   }
 
   protected onFilterInput(e: Event): void {
-    this.filterText.set((e.target as HTMLInputElement).value);
+    const text = (e.target as HTMLInputElement).value;
+    this.filterText.set(text);
     this.focusedIdx.set(this.visible().findIndex((i) => !i.disabled));
+    const box = this.listBox()?.nativeElement;
+    if (box) box.scrollTop = 0;
+    this.scrollTop.set(0);
+    this.filterChange.emit(text);
     this.panel.position();
   }
 
@@ -376,14 +486,55 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
     if (t.tagName !== 'INPUT') e.preventDefault();
   }
 
+  protected onListScroll(): void {
+    if (this.virtualScroll()) this.scrollTop.set(this.listBox()?.nativeElement.scrollTop ?? 0);
+  }
+
+  private reveal(i: number): void {
+    const box = this.listBox()?.nativeElement;
+    if (!box || i < 0) return;
+    if (this.virtualScroll()) {
+      const to = virtualScrollTarget(i, box.scrollTop, this.viewportPx(), this.itemSize());
+      if (to !== null) {
+        box.scrollTop = to;
+        this.scrollTop.set(to);
+      }
+    } else scrollIntoContainer(box, this.host.nativeElement.ownerDocument.getElementById(this.visible()[i]?.id ?? ''));
+  }
+
+  private focusAt(i: number): void {
+    this.focusedIdx.set(i);
+    this.reveal(i);
+  }
+
   private move(dir: 1 | -1): void {
     const items = this.visible();
     let i = this.focusedIdx() + dir;
     while (i >= 0 && i < items.length && items[i].disabled) i += dir;
-    if (i >= 0 && i < items.length) {
-      this.focusedIdx.set(i);
-      const id = items[i].id;
-      scrollIntoContainer(this.listBox()?.nativeElement, this.host.nativeElement.ownerDocument.getElementById(id));
+    if (i >= 0 && i < items.length) this.focusAt(i);
+  }
+
+  private edge(first: boolean): void {
+    const items = this.visible();
+    let i = first ? 0 : items.length - 1;
+    while (i >= 0 && i < items.length && items[i].disabled) i += first ? 1 : -1;
+    if (i >= 0 && i < items.length) this.focusAt(i);
+  }
+
+  private typeAhead(ch: string): void {
+    this.typeBuffer += ch.toLowerCase();
+    if (this.typeTimer) clearTimeout(this.typeTimer);
+    this.typeTimer = setTimeout(() => (this.typeBuffer = ''), 600);
+    const items = this.visible();
+    const start = this.focusedIdx();
+    // one more character of the same letter cycles through the matches; otherwise match the whole buffer
+    for (let n = this.typeBuffer.length > 1 ? 0 : 1; n <= items.length; n++) {
+      const idx = (start + n + items.length) % items.length;
+      const it = items[idx];
+      if (it && !it.disabled && it.label.toLowerCase().startsWith(this.typeBuffer)) {
+        this.focusAt(idx);
+        return;
+      }
     }
   }
 
@@ -397,10 +548,20 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
         if (!this.open()) this.show();
         else this.move(e.key === 'ArrowDown' ? 1 : -1);
         break;
+      case 'Home':
+      case 'End':
+        if (inInput || !this.open()) break;
+        e.preventDefault();
+        this.edge(e.key === 'Home');
+        break;
       case 'Enter':
       case ' ': {
         if (e.key === ' ' && inInput) break;
         e.preventDefault();
+        if (e.key === ' ' && this.typeBuffer && this.open()) {
+          this.typeAhead(' ');
+          break;
+        }
         if (!this.open()) {
           this.show();
           break;
@@ -421,6 +582,11 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
       case 'Backspace':
         if (!inInput && this.value().length && !this.open()) this.commit(this.value().slice(0, -1), e);
         break;
+      default:
+        if (this.open() && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !inInput && e.key !== ' ') {
+          e.preventDefault();
+          this.typeAhead(e.key);
+        }
     }
   }
 }

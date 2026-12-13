@@ -16,6 +16,15 @@ export interface TngNotification {
 /**
  * A bell with an unread badge and a dropdown list. It holds no data of its own: pass `items`
  * and react to `itemClicked` and `markAllRead`.
+ *
+ * @example
+ * ```html
+ * <tng-notification-bell
+ *   [items]="notes()"
+ *   (itemClicked)="read($event)"
+ *   (markAllRead)="readAll()"
+ * />
+ * ```
  */
 @Component({
   selector: 'tng-notification-bell',
@@ -165,15 +174,22 @@ export interface TngNotification {
   `,
 })
 export class TngNotificationBell {
+  /** Notifications to list in the popup. */
   readonly items = input<TngNotification[]>([]);
   /** Overrides the unread count, for example when only the newest items are loaded. */
   readonly count = input<number>();
+  /** Accessible name of the bell button. */
   readonly label = input('Notifications');
+  /** Label of the button that marks all notifications as read. */
   readonly markAllLabel = input('Mark all as read');
+  /** Text shown when there are no notifications. */
   readonly emptyLabel = input('You have no notifications');
 
+  /** Emits the notification when the user clicks it. */
   readonly itemClicked = output<TngNotification>();
+  /** Emits when the user clicks the mark all as read button. */
   readonly markAllRead = output<void>();
+  /** Emits when the notification popup opens. */
   readonly opened = output<void>();
 
   protected readonly unread = computed(() => this.count() ?? this.items().filter((n) => !n.read).length);

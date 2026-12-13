@@ -21,6 +21,11 @@ export function tngFieldValue(item: unknown, field: string): unknown {
 /**
  * The selectable, draggable list that order-list and pick-list are built from. It owns focus, selection
  * (click, Ctrl or Shift click, Space, arrow keys) and the drag and drop gestures, and reports them.
+ *
+ * @example
+ * ```html
+ * <tng-list-box />
+ * ```
  */
 @Component({
   selector: 'tng-list-box',
@@ -94,18 +99,28 @@ export function tngFieldValue(item: unknown, field: string): unknown {
 export class TngListBox {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Items shown in the list. */
   readonly items = input<unknown[]>([]);
+  /** Two-way list of the selected items. */
   readonly selection = model<unknown[]>([]);
+  /** Property of an item object shown as its label; plain values are shown as they are. */
   readonly field = input('');
+  /** Accessible name of the list. */
   readonly ariaLabel = input('');
+  /** Text shown when the list is empty. */
   readonly emptyMessage = input('');
+  /** Custom template used to render each item. */
   readonly itemTpl = input<TemplateRef<unknown> | undefined>();
+  /** Allows items to be dragged out of the list when true (default). */
   readonly draggable = input(true);
   /** An id for this list; drags are accepted from lists listed in `acceptFrom` (and from itself). */
   readonly group = input('');
+  /** Ids of other lists that this list accepts dragged items from. */
   readonly acceptFrom = input<string[]>([]);
 
+  /** Emits the dragged items and the drop position when items are dropped on the list. */
   readonly dropped = output<TngListDrop>();
+  /** Emits the item when the user activates it with a double click or Enter. */
   readonly activated = output<unknown>();
   /** Alt + arrow key: ask the owner to move the selection. */
   readonly moveRequest = output<-1 | 1>();

@@ -4,6 +4,11 @@ import { TngIcon } from '../shell/icon';
 /**
  * A compact pill for a value, filter or tag. Can show an icon or a small image, and can be removable
  * (a close button, or Delete / Backspace while it has focus). Project content to replace the label.
+ *
+ * @example
+ * ```html
+ * <tng-chip [label]="tag" [removable]="true" (removed)="remove(tag)" />
+ * ```
  */
 @Component({
   selector: 'tng-chip',
@@ -73,14 +78,21 @@ import { TngIcon } from '../shell/icon';
   `,
 })
 export class TngChip {
+  /** Text shown in the chip. */
   readonly label = input('');
   /** A `tng-icon` name. */
   readonly icon = input<string>('');
+  /** URL of a picture shown at the start of the chip. */
   readonly image = input<string | null>(null);
+  /** Alternative text of the chip picture. */
   readonly imageAlt = input('');
+  /** Shows a button that removes the chip. */
   readonly removable = input(false);
+  /** Disables the chip and its remove button. */
   readonly disabled = input(false);
+  /** Accessible text of the remove button. */
   readonly removeLabel = input('Remove');
+  /** Emits when the user clicks the remove button. */
   readonly removed = output<void>();
 
   protected remove(e: Event): void {

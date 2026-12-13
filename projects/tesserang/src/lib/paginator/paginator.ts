@@ -8,7 +8,14 @@ export interface TngPageEvent {
   pageCount: number;
 }
 
-/** First, previous, page numbers, next, last, a rows-per-page picker and a "x to y of z" report. */
+/**
+ * First, previous, page numbers, next, last, a rows-per-page picker and a "x to y of z" report.
+ *
+ * @example
+ * ```html
+ * <tng-paginator />
+ * ```
+ */
 @Component({
   selector: 'tng-paginator',
   imports: [TngIcon],
@@ -109,27 +116,47 @@ export interface TngPageEvent {
   `,
 })
 export class TngPaginator {
+  /** Total number of records being paged. */
   readonly totalRecords = input(0, { transform: numberAttribute });
+  /** Two-way number of records per page (default 10). */
   readonly rows = model(10);
+  /** Two-way index of the first record on the current page. */
   readonly first = model(0);
+  /** Number of page links shown at once (default 5). */
   readonly pageLinks = input(5, { transform: numberAttribute });
+  /** Choices for the rows-per-page dropdown; the dropdown is hidden when empty. */
   readonly rowsPerPageOptions = input<number[]>([]);
+  /** Shows the "Showing x to y of z" report when true (default). */
   readonly showReport = input(true);
   /** Template with {first}, {last}, {total}, {page}, {pages}. */
   readonly reportTemplate = input('Showing {first} to {last} of {total}');
+  /** Keeps the paginator visible when there is only one page when true (default). */
   readonly alwaysShow = input(true);
 
+  /** Accessible name of the pagination navigation. */
   readonly label = input('Pagination');
+  /** Label of the rows-per-page dropdown. */
   readonly rowsLabel = input('Rows per page');
+  /** Accessible label of the first page button. */
   readonly firstLabel = input('First page');
+  /** Accessible label of the previous page button. */
   readonly prevLabel = input('Previous page');
+  /** Accessible label of the next page button. */
   readonly nextLabel = input('Next page');
+  /** Accessible label of the last page button. */
   readonly lastLabel = input('Last page');
+  /** Accessible label prefix of each page link. */
   readonly pageLabel = input('Page');
 
+  /** Emits the new page, first index and rows per page when the user changes the page or rows. */
   readonly pageChange = output<TngPageEvent>();
 
-  protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.totalRecords() / Math.max(1, this.rows()))));
+  /** Total records, with NaN, infinite and negative values treated as zero. */
+  private readonly total = computed(() => {
+    const t = this.totalRecords();
+    return Number.isFinite(t) && t > 0 ? t : 0;
+  });
+  protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / Math.max(1, this.rows()))));
   protected readonly currentPage = computed(() => Math.min(this.pageCount() - 1, Math.floor(this.first() / Math.max(1, this.rows()))));
   protected readonly isFirst = computed(() => this.currentPage() === 0);
   protected readonly isLast = computed(() => this.currentPage() >= this.pageCount() - 1);
@@ -137,7 +164,8 @@ export class TngPaginator {
 
   protected readonly links = computed(() => {
     const count = this.pageCount();
-    const size = Math.min(Math.max(1, this.pageLinks()), count);
+    const wanted = Number.isFinite(this.pageLinks()) ? this.pageLinks() : 5;
+    const size = Math.min(Math.max(1, wanted), count);
     let start = Math.max(0, this.currentPage() - Math.floor(size / 2));
     const end = Math.min(count - 1, start + size - 1);
     start = Math.max(0, end - size + 1);
@@ -145,7 +173,7 @@ export class TngPaginator {
   });
 
   protected readonly report = computed(() => {
-    const total = this.totalRecords();
+    const total = this.total();
     const first = total === 0 ? 0 : this.currentPage() * this.rows() + 1;
     const last = Math.min((this.currentPage() + 1) * this.rows(), total);
     return this.reportTemplate()
@@ -164,7 +192,7 @@ export class TngPaginator {
   protected onRows(e: Event): void {
     const rows = Number((e.target as HTMLSelectElement).value);
     if (!rows) return;
-    const page = Math.min(this.currentPage(), Math.max(0, Math.ceil(this.totalRecords() / rows) - 1));
+    const page = Math.min(this.currentPage(), Math.max(0, Math.ceil(this.total() / rows) - 1));
     this.rows.set(rows);
     this.emit(page, rows);
   }
@@ -172,6 +200,6 @@ export class TngPaginator {
   private emit(page: number, rows: number): void {
     const first = page * rows;
     this.first.set(first);
-    this.pageChange.emit({ first, rows, page, pageCount: Math.max(1, Math.ceil(this.totalRecords() / rows)) });
+    this.pageChange.emit({ first, rows, page, pageCount: Math.max(1, Math.ceil(this.total() / rows)) });
   }
 }

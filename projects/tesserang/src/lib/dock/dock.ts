@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   input,
@@ -25,6 +26,11 @@ export interface TngDockItem extends TngMenuItem {
  * side the icons grow into. Arrow keys move between items. Magnification is off with reduced motion.
  *
  *     <tng-dock [items]="apps" position="bottom" />
+ *
+ * @example
+ * ```html
+ * <tng-dock [items]="apps" ariaLabel="Applications" (itemSelected)="onOpen($event)" />
+ * ```
  */
 @Component({
   selector: 'tng-dock',
@@ -58,7 +64,7 @@ export interface TngDockItem extends TngMenuItem {
                 [attr.target]="it.target || null"
                 [attr.aria-label]="it.label"
                 [attr.data-label]="it.label"
-                [tabindex]="$index === tabStop() ? 0 : -1"
+                [tabindex]="$index === stop() ? 0 : -1"
                 (click)="select($event, it)"
                 (keydown)="onKey($event)"
                 (focus)="tabStop.set($index)"
@@ -72,7 +78,7 @@ export interface TngDockItem extends TngMenuItem {
                 [disabled]="it.disabled"
                 [attr.aria-label]="it.label"
                 [attr.data-label]="it.label"
-                [tabindex]="$index === tabStop() ? 0 : -1"
+                [tabindex]="$index === stop() ? 0 : -1"
                 (click)="select($event, it)"
                 (keydown)="onKey($event)"
                 (focus)="tabStop.set($index)"
@@ -96,7 +102,9 @@ export interface TngDockItem extends TngMenuItem {
 export class TngDock {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Dock items to display. */
   readonly items = input<TngDockItem[]>([]);
+  /** Screen edge the dock is attached to; bottom by default. */
   readonly position = input<TngDockPosition>('bottom');
   /** Size of an item at rest, in px. */
   readonly size = input(48);
@@ -104,10 +112,22 @@ export class TngDock {
   readonly magnification = input(1.6);
   /** Distance in px over which the effect fades out. */
   readonly distance = input(110);
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
+  /** Emits the dock item the user activates. */
   readonly itemSelected = output<TngDockItem>();
 
   protected readonly tabStop = signal(0);
+  /** The one entry in the tab order: the last focused one, or the first usable one when that is gone, disabled or a separator. */
+  protected readonly stop = computed(() => {
+    const list = this.items();
+    const usable = (i: number) => {
+      const it = list[i];
+      return !!it && !it.separator && it.visible !== false && !it.disabled;
+    };
+    const t = this.tabStop();
+    return usable(t) ? t : list.findIndex((_, i) => usable(i));
+  });
   protected vertical(): boolean {
     return this.position() === 'left' || this.position() === 'right';
   }

@@ -1,10 +1,8 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   forwardRef,
-  inject,
   input,
   output,
   signal,
@@ -20,6 +18,11 @@ export interface TngCheckboxChange {
 /**
  * `<tng-checkbox [binary]="true">` binds a boolean (or trueValue / falseValue).
  * `<tng-checkbox [value]="x">` adds or removes x in an array model.
+ *
+ * @example
+ * ```html
+ * <tng-checkbox [binary]="true" [formField]="f.agree" />
+ * ```
  */
 @Component({
   selector: 'tng-checkbox',
@@ -37,7 +40,7 @@ export interface TngCheckboxChange {
     <input
       type="checkbox"
       class="tng-checkbox__input"
-      [id]="inputId() || null"
+      [attr.id]="inputId() || null"
       [attr.name]="name() || null"
       [checked]="checked()"
       [disabled]="isDisabled()"
@@ -55,21 +58,33 @@ export interface TngCheckboxChange {
   `,
 })
 export class TngCheckbox implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
 
+  /** Toggles a single true/false value instead of adding to a group array. */
   readonly binary = input(false, { transform: booleanAttribute });
+  /** Value added to the group array when checked in group mode. */
   readonly value = input<unknown>();
+  /** The name attribute of the native checkbox. */
   readonly name = input<string>();
+  /** The id set on the inner input, so an external label can point at it. */
   readonly inputId = input<string>();
+  /** Accessible name for assistive technology when there is no visible label. */
   readonly ariaLabel = input<string>();
+  /** Tab order of the control. */
   readonly tabindex = input<number>();
+  /** Disables the control so the user cannot interact with it. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Model value when checked in binary mode. */
   readonly trueValue = input<unknown>(true);
+  /** Model value when unchecked in binary mode. */
   readonly falseValue = input<unknown>(false);
 
+  /** Emits when the user toggles the checkbox. */
   readonly changed = output<TngCheckboxChange>();
+  /** Emits when the checkbox receives focus. */
   readonly focused = output<FocusEvent>();
+  /** Emits when the checkbox loses focus. */
   readonly blurred = output<FocusEvent>();
 
   protected readonly model = signal<unknown>(null);
@@ -90,7 +105,6 @@ export class TngCheckbox implements ControlValueAccessor {
 
   writeValue(v: unknown): void {
     this.model.set(v);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -100,7 +114,6 @@ export class TngCheckbox implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 
   protected toggle(e: Event): void {

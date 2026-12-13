@@ -1,0 +1,227 @@
+.tng-cookie-consent-host {
+  display: contents;
+}
+
+.tng-consent {
+  box-sizing: border-box;
+  z-index: 1200;
+  display: flex;
+  gap: 1rem 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--tng-border);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  line-height: 1.5;
+  box-shadow:
+    0 14px 36px rgba(2, 6, 23, 0.24),
+    0 0 0 1px color-mix(in srgb, var(--tng-text) 5%, transparent);
+  animation: tng-consent-in 200ms ease-out;
+
+  &__text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  &__title {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  &__desc {
+    margin: 0;
+    color: var(--tng-text-muted);
+    overflow-wrap: anywhere;
+  }
+  &__link {
+    color: var(--tng-primary);
+    font-weight: 600;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: var(--tng-primary-hover);
+    }
+    &:focus-visible {
+      outline: 0;
+      border-radius: 2px;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+  &__actions {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    gap: 0.5rem;
+  }
+  // Reject and Accept share one class and one style: same size, weight and colour.
+  &__btn {
+    justify-content: center;
+    min-width: 11.5rem;
+    white-space: nowrap;
+  }
+
+  // ---- positions ----
+  &--bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    border-width: 1px 0 0;
+  }
+  &--card {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    flex-direction: column;
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    border-radius: calc(var(--tng-radius) + 4px);
+
+    .tng-consent__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  &--center {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    flex-direction: column;
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    transform: translate(-50%, -50%);
+    border-radius: calc(var(--tng-radius) + 4px);
+    animation-name: tng-consent-in-center;
+
+    .tng-consent__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  // In the page flow (docs demos, previews): no fixed positioning.
+  &--inline {
+    position: static;
+    inset: auto;
+    transform: none;
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    overflow: visible;
+    border-width: 1px;
+    border-radius: calc(var(--tng-radius) + 4px);
+    box-shadow: none;
+    animation: none;
+  }
+
+  // ---- preferences dialog ----
+  &__intro {
+    margin: 0 0 1rem;
+    color: var(--tng-text-muted);
+  }
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__cat {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--tng-border);
+
+    &:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+  &__cat-text {
+    min-width: 0;
+  }
+  &__cat-label {
+    font-weight: 600;
+  }
+  &__cat-desc {
+    margin: 0.15rem 0 0;
+    color: var(--tng-text-muted);
+    font-size: 0.875rem;
+  }
+  &__cat-switch {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  &__always {
+    color: var(--tng-text-muted);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  &__dialog-actions {
+    // The dialog footer already wraps and right-aligns; keep the three buttons the same width on a phone.
+    .tng-button {
+      justify-content: center;
+    }
+  }
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@keyframes tng-consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes tng-consent-in-center {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px));
+  }
+}
+
+// Phones: the text takes the full width and the buttons stack, each full width.
+@media (max-width: 640px) {
+  .tng-consent {
+    &--bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    &__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    &__dialog-actions {
+      justify-content: stretch;
+
+      flex-direction: column;
+
+      .tng-button {
+        width: 100%;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-consent {
+    animation: none;
+  }
+}

@@ -1,0 +1,415 @@
+<div class="tng-eb" role="group" [attr.aria-label]="ariaLabel()" [attr.data-mode]="effectiveMode()" [attr.data-tab]="tab()" [attr.data-device]="device()">
+  <div class="tng-eb__bar" role="toolbar" [attr.aria-label]="L()['toolbar']">
+    @if (effectiveMode() === 'edit') {
+      <div class="tng-eb__group">
+        <button type="button" class="tng-eb__tbtn" [disabled]="!canUndo()" [attr.aria-label]="L()['undo']" [title]="L()['undo'] + ' (Ctrl+Z)'" (click)="undo()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /></svg>
+        </button>
+        <button type="button" class="tng-eb__tbtn" [disabled]="!canRedo()" [attr.aria-label]="L()['redo']" [title]="L()['redo'] + ' (Ctrl+Y)'" (click)="redo()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" /></svg>
+        </button>
+      </div>
+      <div class="tng-eb__group">
+        <button type="button" class="tng-eb__tbtn" [disabled]="!selected() || selected()!.block.type === 'column'" [attr.aria-label]="L()['moveUp']" [title]="L()['moveUp'] + ' (Alt+Up)'" (click)="moveSelected(-1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+        </button>
+        <button type="button" class="tng-eb__tbtn" [disabled]="!selected() || selected()!.block.type === 'column'" [attr.aria-label]="L()['moveDown']" [title]="L()['moveDown'] + ' (Alt+Down)'" (click)="moveSelected(1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7" /></svg>
+        </button>
+        <button type="button" class="tng-eb__tbtn" [disabled]="!selected() || selected()!.block.type === 'column'" [attr.aria-label]="L()['duplicate']" [title]="L()['duplicate'] + ' (Ctrl+D)'" (click)="duplicateSelected()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15V4h11" /></svg>
+        </button>
+        <button type="button" class="tng-eb__tbtn" [disabled]="!selected() || selected()!.block.type === 'column'" [attr.aria-label]="L()['remove']" [title]="L()['remove'] + ' (Delete)'" (click)="deleteSelected()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+        </button>
+      </div>
+    }
+    <span class="tng-eb__grow"></span>
+    @if (!readonly()) {
+      <tng-segmented [options]="modeOptions()" [value]="mode()" (valueChange)="mode.set($event ?? 'edit')" [label]="L()['edit'] + ' / ' + L()['preview']" />
+    }
+    @if (effectiveMode() === 'preview') {
+      <tng-segmented [options]="deviceOptions()" [value]="device()" (valueChange)="device.set($event ?? 'desktop')" [label]="L()['desktop'] + ' / ' + L()['mobile']" />
+      <tng-segmented [options]="schemeOptions()" [value]="scheme()" (valueChange)="scheme.set($event ?? 'light')" [label]="L()['light'] + ' / ' + L()['dark']" />
+    }
+    @if (showExport() && !readonly()) {
+      <button type="button" class="tng-eb__export" (click)="exportNow()">{{ L()['exportBtn'] }}</button>
+    }
+  </div>
+
+  <div class="tng-eb__main">
+    @if (effectiveMode() === 'edit') {
+      <aside class="tng-eb__palette" role="tabpanel" [id]="uid + '-p-blocks'" [attr.aria-labelledby]="uid + '-t-blocks'">
+        <h2 class="tng-eb__ptitle">{{ L()['paletteTitle'] }}</h2>
+        <p class="tng-eb__hint">{{ L()['paletteHint'] }}</p>
+        <div class="tng-eb__pal" role="group" [attr.aria-label]="L()['paletteTitle']">
+          @for (t of paletteItems(); track t) {
+            <button type="button" class="tng-eb-pal" (pointerdown)="startDrag($event, 'palette', t)" (click)="onPaletteClick(t)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icon(t)" /></svg>
+              <span>{{ typeName(t) }}</span>
+            </button>
+          }
+        </div>
+      </aside>
+    }
+
+    <section class="tng-eb__canvas">
+      @if (effectiveMode() === 'edit') {
+        <div class="tng-eb__scroll" #scroller>
+          <div class="tng-eb__stage" #stage [style.background]="cs().background" (click)="onStageClick()">
+            <div
+              class="tng-eb__email"
+              role="tree"
+              data-zone="root"
+              [attr.aria-label]="L()['canvasLabel']"
+              [style.max-width.px]="cs().width"
+              [style.background]="cs().contentBackground"
+              [style.color]="cs().textColor"
+              [style.font-family]="cs().fontFamily"
+              (keydown)="onTreeKey($event)"
+            >
+              @for (b of design().blocks; track b.id) {
+                <ng-container *ngTemplateOutlet="blk; context: { $implicit: b }" />
+              }
+              @if (!design().blocks.length) {
+                <div class="tng-eb__empty">{{ L()['canvasEmpty'] }}</div>
+              }
+            </div>
+            @if (drop(); as d) {
+              <div class="tng-eb__dropline" aria-hidden="true" [style.top.px]="d.top" [style.left.px]="d.left" [style.width.px]="d.width"></div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="tng-eb__previewwrap" [attr.data-scheme]="scheme()" [attr.data-device]="device()">
+          <iframe
+            class="tng-eb__preview"
+            sandbox="allow-same-origin"
+            [attr.title]="L()['previewLabel']"
+            [srcdoc]="previewHtml()"
+            [style.height.px]="frameHeight()"
+            (load)="onFrameLoad($event)"
+          ></iframe>
+        </div>
+      }
+    </section>
+
+    @if (effectiveMode() === 'edit') {
+      <nav class="tng-eb__tabs" role="tablist" [attr.aria-label]="L()['panelsLabel']" (keydown)="onTabKey($event)">
+        <button type="button" role="tab" class="tng-eb__tab tng-eb__tab--blocks" [id]="uid + '-t-blocks'" [attr.aria-selected]="tab() === 'blocks'" [attr.aria-controls]="uid + '-p-blocks'" [attr.tabindex]="tab() === 'blocks' ? 0 : -1" (click)="tab.set('blocks')">{{ L()['blocksTab'] }}</button>
+        <button type="button" role="tab" class="tng-eb__tab" [id]="uid + '-t-design'" [attr.aria-selected]="tab() !== 'checks' && tab() !== 'blocks'" [attr.aria-controls]="uid + '-p-design'" [attr.tabindex]="tab() === 'design' ? 0 : -1" (click)="tab.set('design')">{{ L()['designTab'] }}</button>
+        <button type="button" role="tab" class="tng-eb__tab" [id]="uid + '-t-checks'" [attr.aria-selected]="tab() === 'checks'" [attr.aria-controls]="uid + '-p-checks'" [attr.tabindex]="tab() === 'checks' ? 0 : -1" (click)="tab.set('checks')">
+          {{ L()['checksTab'] }}
+          @if (issues().length) {
+            <span class="tng-eb__badge" [attr.aria-label]="fmt('checksCount', { n: issues().length })">{{ issues().length }}</span>
+          }
+        </button>
+      </nav>
+
+      <aside class="tng-eb__side" (keydown)="onPanelKey($event)">
+        @if (tab() !== 'checks') {
+          @let sel = selected();
+          <div class="tng-eb__panel" role="tabpanel" [id]="uid + '-p-design'" [attr.aria-labelledby]="uid + '-t-design'">
+            <h2 class="tng-eb__ptitle">{{ sel ? fmt('blockSettings', { type: typeName(sel.block.type) }) : L()['emailSettings'] }}</h2>
+            @if (sel && sel.block.type === 'column') {
+              <p class="tng-eb__hint">{{ L()['columnHelp'] }}</p>
+              @if (sel.parent) {
+                <button type="button" class="tng-eb__small" (click)="select(sel.parent.id); focusBlockFromPanel(sel.parent.id)">{{ L()['selectParent'] }}</button>
+              }
+            } @else {
+              @for (f of panelFields(); track f.key) {
+                <div class="tng-eb__field">
+                  <ng-container *ngTemplateOutlet="fieldTpl; context: fieldContext(f)" />
+                </div>
+              }
+            }
+          </div>
+        } @else {
+          <div class="tng-eb__panel" role="tabpanel" [id]="uid + '-p-checks'" [attr.aria-labelledby]="uid + '-t-checks'">
+            <h2 class="tng-eb__ptitle">{{ L()['checksTab'] }}</h2>
+            @if (!issues().length) {
+              <p class="tng-eb__ok">{{ L()['checksNone'] }}</p>
+            } @else {
+              <ul class="tng-eb__issues">
+                @for (i of issues(); track i.id) {
+                  <li>
+                    @if (i.blockId) {
+                      <button type="button" class="tng-eb__issue" (click)="goIssue(i)">
+                        <span class="tng-eb__issue-dot" aria-hidden="true">!</span>
+                        <span>{{ i.message }}</span>
+                      </button>
+                    } @else {
+                      <div class="tng-eb__issue is-static">
+                        <span class="tng-eb__issue-dot" aria-hidden="true">!</span>
+                        <span>{{ i.message }}</span>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </aside>
+    }
+  </div>
+
+  <div class="tng-eb__sr" role="status" aria-live="polite" aria-atomic="true">{{ live() }}</div>
+  @if (dragging()) {
+    <div class="tng-eb__ghost" aria-hidden="true" [style.left.px]="ghost().x + 14" [style.top.px]="ghost().y + 14">{{ ghost().label }}</div>
+  }
+</div>
+
+<!-- One block of the canvas; columns render their content blocks through the same template. -->
+<ng-template #blk let-b>
+  <div
+    class="tng-eb-blk"
+    role="treeitem"
+    [attr.data-block-id]="b.id"
+    [attr.data-type]="b.type"
+    [attr.aria-level]="level(b)"
+    [attr.aria-selected]="selectedId() === b.id"
+    [attr.aria-label]="blockLabel(b)"
+    [attr.tabindex]="tabStop() === b.id ? 0 : -1"
+    [class.is-selected]="selectedId() === b.id"
+    [class.is-source]="dragId() === b.id"
+    (click)="onBlockClick($event, b)"
+    (dblclick)="edit()"
+  >
+    <span class="tng-eb-blk__tag" aria-hidden="true">{{ typeName(b.type) }}</span>
+    <span class="tng-eb-blk__handle" aria-hidden="true" (pointerdown)="startDrag($event, 'block', b.type, b.id)">
+      <svg viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" /></svg>
+    </span>
+    @switch (b.type) {
+      @case ('heading') {
+        <div class="tng-eb-h" role="heading" [attr.aria-level]="num(b, 'level', 1, 1, 3)" [style.padding]="pad(b)" [style.text-align]="str(b, 'align', 'left')" [style.font-size.px]="headingSize(b)" [style.color]="color(b, 'color', cs().textColor)">
+          @for (s of segs(str(b, 'text')); track $index) {
+            @if (s.tag) {
+              <span class="tng-eb-chip" [title]="s.text">{{ chip(s.text) }}</span>
+            } @else {
+              {{ s.text }}
+            }
+          }
+        </div>
+      }
+      @case ('text') {
+        <div class="tng-eb-t" [style.padding]="pad(b)" [style.text-align]="str(b, 'align', 'left')" [style.font-size.px]="num(b, 'fontSize', 16, 10, 40)" [style.line-height]="num(b, 'lineHeight', 1.5, 1, 2.5)" [style.color]="color(b, 'color', cs().textColor)">
+          @for (r of rich(b); track $index) {
+            @if (r.kind === 'p') {
+              <p>
+                @for (run of r.items[0]; track $index) {
+                  <span [class.is-b]="run.bold" [class.is-i]="run.italic" [class.is-u]="run.underline" [class.is-a]="run.href" [style.color]="run.href ? cs().linkColor : null">
+                    @for (s of segs(run.text); track $index) {
+                      @if (s.tag) {
+                        <span class="tng-eb-chip" [title]="s.text">{{ chip(s.text) }}</span>
+                      } @else {
+                        {{ s.text }}
+                      }
+                    }
+                  </span>
+                }
+              </p>
+            } @else if (r.kind === 'ul') {
+              <ul>
+                @for (it of r.items; track $index) {
+                  <li>
+                    @for (run of it; track $index) {
+                      <span [class.is-b]="run.bold" [class.is-i]="run.italic" [class.is-u]="run.underline" [class.is-a]="run.href" [style.color]="run.href ? cs().linkColor : null">{{ run.text }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <ol>
+                @for (it of r.items; track $index) {
+                  <li>
+                    @for (run of it; track $index) {
+                      <span [class.is-b]="run.bold" [class.is-i]="run.italic" [class.is-u]="run.underline" [class.is-a]="run.href" [style.color]="run.href ? cs().linkColor : null">{{ run.text }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+          }
+        </div>
+      }
+      @case ('image') {
+        <div class="tng-eb-img" [style.padding]="pad(b)" [style.text-align]="str(b, 'align', 'center')">
+          @if (imgSrc(b); as src) {
+            <img [src]="src" [alt]="str(b, 'alt')" draggable="false" [style.width]="num(b, 'width', 0, 0, 2000) ? num(b, 'width', 0, 0, 2000) + 'px' : '100%'" />
+          } @else {
+            <div class="tng-eb-img__ph" [style.width]="num(b, 'width', 0, 0, 2000) ? num(b, 'width', 0, 0, 2000) + 'px' : '100%'">{{ L()['imagePlaceholder'] }}</div>
+          }
+        </div>
+      }
+      @case ('button') {
+        <div class="tng-eb-btnrow" [style.padding]="pad(b)" [style.text-align]="str(b, 'align', 'center')">
+          <span
+            class="tng-eb-btn"
+            [class.is-full]="flag(b, 'fullWidth')"
+            [style.background]="color(b, 'background', '#2563eb')"
+            [style.color]="color(b, 'color', '#ffffff')"
+            [style.border-radius.px]="num(b, 'radius', 6, 0, 60)"
+            [style.font-size.px]="num(b, 'fontSize', 16, 10, 32)"
+          >
+            @for (s of segs(str(b, 'label')); track $index) {
+              @if (s.tag) {
+                <span class="tng-eb-chip tng-eb-chip--on-dark" [title]="s.text">{{ chip(s.text) }}</span>
+              } @else {
+                {{ s.text }}
+              }
+            }
+          </span>
+        </div>
+      }
+      @case ('divider') {
+        <div class="tng-eb-div" [style.padding]="pad(b)">
+          <hr [style.width.%]="num(b, 'width', 100, 10, 100)" [style.border-top]="num(b, 'thickness', 1, 1, 12) + 'px solid ' + color(b, 'color', '#e2e8f0')" />
+        </div>
+      }
+      @case ('spacer') {
+        <div class="tng-eb-spacer" [style.height.px]="num(b, 'height', 24, 4, 200)"></div>
+      }
+      @case ('columns') {
+        <div class="tng-eb-cols" [style.padding]="pad(b)" [style.gap.px]="num(b, 'gap', 16, 0, 60)" [style.grid-template-columns]="'repeat(' + (b.children?.length || 2) + ', minmax(0, 1fr))'" [class.is-stack]="flag(b, 'stack')">
+          @for (col of b.children; track col.id) {
+            <div
+              class="tng-eb-col"
+              role="treeitem"
+              [attr.data-block-id]="col.id"
+              [attr.data-type]="'column'"
+              [attr.aria-level]="2"
+              [attr.aria-selected]="selectedId() === col.id"
+              [attr.aria-label]="blockLabel(col)"
+              [attr.tabindex]="tabStop() === col.id ? 0 : -1"
+              [class.is-selected]="selectedId() === col.id"
+              (click)="onBlockClick($event, col)"
+            >
+              <div class="tng-eb-col__zone" role="group" [attr.data-zone]="col.id" [attr.aria-label]="blockLabel(col)">
+                @for (c of col.children; track c.id) {
+                  <ng-container *ngTemplateOutlet="blk; context: { $implicit: c }" />
+                }
+                @if (!col.children?.length) {
+                  <div class="tng-eb-col__empty">{{ L()['columnEmpty'] }}</div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+      @case ('social') {
+        <div class="tng-eb-soc" [style.padding]="pad(b)" [style.justify-content]="str(b, 'align', 'center') === 'left' ? 'flex-start' : str(b, 'align', 'center') === 'right' ? 'flex-end' : 'center'" [style.gap.px]="num(b, 'gap', 8, 0, 40)">
+          @for (it of list(b, 'items'); track $index) {
+            <span class="tng-eb-soc__i" [style.width.px]="num(b, 'size', 32, 20, 64)" [style.height.px]="num(b, 'size', 32, 20, 64)" [style.background]="str(b, 'style') === 'mono' ? color(b, 'color', '#334155') : platform(it['platform']).color">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="platformIcon(it['platform'])" /></svg>
+            </span>
+          }
+        </div>
+      }
+      @case ('menu') {
+        <div class="tng-eb-menu" [style.padding]="pad(b)" [style.justify-content]="str(b, 'align', 'center') === 'left' ? 'flex-start' : str(b, 'align', 'center') === 'right' ? 'flex-end' : 'center'" [style.gap.px]="num(b, 'gap', 16, 0, 60)" [style.font-size.px]="num(b, 'fontSize', 14, 10, 28)" [style.color]="color(b, 'color', cs().linkColor)">
+          @for (it of list(b, 'items'); track $index) {
+            <span>{{ it['label'] }}</span>
+          }
+        </div>
+      }
+      @case ('footer') {
+        <div class="tng-eb-foot" [style.padding]="pad(b)" [style.text-align]="str(b, 'align', 'center')" [style.font-size.px]="num(b, 'fontSize', 12, 9, 20)" [style.color]="color(b, 'color', '#64748b')">
+          @if (str(b, 'legal')) {
+            <p>{{ str(b, 'legal') }}</p>
+          }
+          @if (str(b, 'address')) {
+            <p>{{ str(b, 'address') }}</p>
+          }
+          @if (str(b, 'unsubscribeLabel')) {
+            <p class="is-link">{{ str(b, 'unsubscribeLabel') }}</p>
+          }
+        </div>
+      }
+    }
+  </div>
+</ng-template>
+
+<!-- One editable property of the settings panel (also used for the entries of icon and link lists). -->
+<ng-template #fieldTpl let-f let-value="value" let-set="set" let-id="id">
+  @switch (f.kind) {
+    @case ('text') {
+      <label class="tng-eb__lbl" [attr.for]="id">{{ label(f.label) }}</label>
+      <div class="tng-eb__row">
+        <input #ti tngInputText [fluid]="true" type="text" [id]="id" [value]="value ?? ''" (input)="set(inputValue($event))" />
+        @if (f.merge) {
+          <tng-email-merge-menu [tags]="mergeTags()" [label]="L()['insertTag']" [emptyLabel]="L()['noTags']" (picked)="insertTag(ti, set, $event)" />
+        }
+      </div>
+    }
+    @case ('url') {
+      <label class="tng-eb__lbl" [attr.for]="id">{{ label(f.label) }}</label>
+      <div class="tng-eb__row">
+        <input #ui tngInputText [fluid]="true" type="text" inputmode="url" autocomplete="off" placeholder="https://" [id]="id" [value]="value ?? ''" (input)="set(inputValue($event))" />
+        @if (mergeTags().length) {
+          <tng-email-merge-menu [tags]="mergeTags()" [label]="L()['insertTag']" [emptyLabel]="L()['noTags']" (picked)="insertTag(ui, set, $event)" />
+        }
+      </div>
+    }
+    @case ('multiline') {
+      <label class="tng-eb__lbl" [attr.for]="id">{{ label(f.label) }}</label>
+      <div class="tng-eb__row tng-eb__row--top">
+        <textarea #ta tngTextarea [fluid]="true" rows="3" [id]="id" [value]="value ?? ''" (input)="set(inputValue($event))"></textarea>
+        @if (f.merge) {
+          <tng-email-merge-menu [tags]="mergeTags()" [label]="L()['insertTag']" [emptyLabel]="L()['noTags']" (picked)="insertTag(ta, set, $event)" />
+        }
+      </div>
+    }
+    @case ('color') {
+      <span class="tng-eb__lbl" [id]="id + '-l'">{{ label(f.label) }}</span>
+      <div class="tng-eb__row">
+        <tng-color-picker [ngModel]="value || fallbackColor()" (ngModelChange)="set($event)" [swatches]="swatches" [ariaLabel]="label(f.label)" />
+        @if (f.optional && value) {
+          <button type="button" class="tng-eb__small" (click)="set('')">{{ L()['useDefault'] }}</button>
+        }
+      </div>
+    }
+    @case ('number') {
+      <label class="tng-eb__lbl" [attr.for]="id">{{ label(f.label) }}</label>
+      <tng-input-number [inputId]="id" [ngModel]="value" (ngModelChange)="set($event)" [min]="f.min" [max]="f.max" [step]="f.step ?? 1" [maxFractionDigits]="f.step && f.step < 1 ? 1 : 0" [allowEmpty]="false" [showButtons]="true" [fluid]="true" [ariaLabel]="label(f.label)" />
+    }
+    @case ('slider') {
+      <span class="tng-eb__lbl" [id]="id + '-l'">{{ label(f.label) }} <output class="tng-eb__out">{{ value }}</output></span>
+      <tng-slider [ngModel]="value" (ngModelChange)="set($event)" [min]="f.min ?? 0" [max]="f.max ?? 100" [step]="f.step ?? 1" [fluid]="true" [ariaLabel]="label(f.label)" />
+    }
+    @case ('select') {
+      <label class="tng-eb__lbl" [attr.for]="id">{{ label(f.label) }}</label>
+      <tng-select [options]="options(f)" optionLabel="label" optionValue="value" [ngModel]="value" (ngModelChange)="set($event)" [inputId]="id" [fluid]="true" [ariaLabel]="label(f.label)" />
+    }
+    @case ('switch') {
+      <div class="tng-eb__row tng-eb__row--between">
+        <span class="tng-eb__lbl" [id]="id + '-l'">{{ label(f.label) }}</span>
+        <tng-toggle-switch [ngModel]="value === true" (ngModelChange)="set($event)" [ariaLabel]="label(f.label)" />
+      </div>
+    }
+    @case ('align') {
+      <span class="tng-eb__lbl" [id]="id + '-l'">{{ label(f.label) }}</span>
+      <tng-segmented [options]="alignOptions()" [value]="value ?? 'left'" (valueChange)="set($event)" [label]="label(f.label)" />
+    }
+    @case ('rich') {
+      <span class="tng-eb__lbl" [id]="id + '-l'">{{ label(f.label) }}</span>
+      <tng-email-rich-editor [rich]="rich(selected()!.block)" [mergeTags]="mergeTags()" [labels]="L()" (richChange)="set($event)" />
+    }
+    @case ('list') {
+      <span class="tng-eb__lbl" [id]="id + '-l'">{{ label(f.label) }}</span>
+      <ul class="tng-eb__list" role="list">
+        @for (item of list(selected()!.block, f.key); track $index; let i = $index) {
+          <li class="tng-eb__item" role="group" [attr.aria-label]="label(f.label) + ' ' + (i + 1)">
+            @for (sub of f.items; track sub.key) {
+              <div class="tng-eb__field">
+                <ng-container *ngTemplateOutlet="fieldTpl; context: itemContext(f, sub, item, i)" />
+              </div>
+            }
+            <button type="button" class="tng-eb__small tng-eb__small--danger" (click)="removeListItem(f, i)">{{ L()['removeItem'] }}</button>
+          </li>
+        }
+      </ul>
+      <button type="button" class="tng-eb__small" (click)="addListItem(f)">{{ L()['add'] }}</button>
+    }
+  }
+</ng-template>

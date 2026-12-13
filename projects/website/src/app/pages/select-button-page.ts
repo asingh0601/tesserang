@@ -10,17 +10,17 @@ import { DemoBlock } from '../shared/demo-block';
     <p class="lead">A row of toggle buttons bound to one value, or to an array with multiple.</p>
 
     <web-demo title="Single" [code]="single">
-      <tng-select-button [(ngModel)]="view" [options]="views" optionLabel="label" optionValue="value" [allowEmpty]="false" />
+      <tng-select-button ariaLabel="View" [(ngModel)]="view" [options]="views" optionLabel="label" optionValue="value" [allowEmpty]="false" />
       <span class="val">{{ view() }}</span>
     </web-demo>
 
     <web-demo title="Multiple" [code]="multi">
-      <tng-select-button [(ngModel)]="days" [options]="dayOptions" [multiple]="true" />
+      <tng-select-button ariaLabel="Days" [(ngModel)]="days" [options]="dayOptions" [multiple]="true" />
       <span class="val">{{ days() }}</span>
     </web-demo>
 
     <web-demo title="Custom item and disabled option" [code]="custom">
-      <tng-select-button [(ngModel)]="plan" [options]="plans" optionLabel="name" optionValue="id" optionDisabled="soon">
+      <tng-select-button ariaLabel="Plan" [(ngModel)]="plan" [options]="plans" optionLabel="name" optionValue="id" optionDisabled="soon">
         <ng-template #item let-o>
           <strong>{{ o.name }}</strong>
           <small>{{ o.price }}</small>
@@ -28,18 +28,7 @@ import { DemoBlock } from '../shared/demo-block';
       </tng-select-button>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>options</td><td>unknown[]</td><td>-</td></tr>
-        <tr><td>optionLabel / optionValue / optionDisabled</td><td>field name</td><td>label / value / disabled</td></tr>
-        <tr><td>multiple</td><td>boolean</td><td>false</td></tr>
-        <tr><td>allowEmpty</td><td>boolean</td><td>true</td></tr>
-        <tr><td>dataKey</td><td>string (compare objects by this field)</td><td>-</td></tr>
-        <tr><td>invalid, disabled</td><td>boolean</td><td>false</td></tr>
-      </tbody>
-    </table>
+
     <p>Outputs: changed, optionClicked. Template: <code>#item</code> with the option as implicit and index.</p>
   `,
   styles: `

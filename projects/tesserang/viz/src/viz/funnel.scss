@@ -1,0 +1,54 @@
+@use './viz-base' as *;
+
+.tng-funnel {
+  @include viz-host;
+
+  &__svg {
+    display: block;
+    max-width: 100%;
+    overflow: visible;
+    font-family: var(--tng-font);
+  }
+
+  &__shape {
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    transition: filter var(--tng-transition);
+  }
+
+  &__stage:hover &__shape {
+    filter: brightness(1.08);
+  }
+
+  &__text {
+    font-size: 12px;
+    fill: var(--tng-text);
+    pointer-events: none;
+
+    &.is-label {
+      font-weight: 700;
+    }
+
+    &.is-value {
+      font-size: 11px;
+      fill: var(--tng-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__conv {
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--tng-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-funnel__shape {
+    transition: none;
+  }
+}
+
+@include viz-tip('tng-funnel');
+@include viz-sr('tng-funnel');

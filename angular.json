@@ -29,7 +29,11 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/tesserang/tsconfig.spec.json"
+            "tsConfig": "projects/tesserang/tsconfig.spec.json",
+            "exclude": [
+              "**/schematics/**",
+              "**/node_modules/**"
+            ]
           }
         }
       }
@@ -49,6 +53,8 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/website/src/main.ts",
+            "server": "projects/website/src/main.server.ts",
+            "outputMode": "static",
             "tsConfig": "projects/website/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -57,15 +63,19 @@
                 "input": "projects/website/public"
               }
             ],
-            "styles": ["projects/website/src/styles.scss"]
+            "styles": [
+              "node_modules/@fontsource-variable/inter/index.css",
+              "node_modules/@fontsource-variable/plus-jakarta-sans/index.css",
+              "projects/website/src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "2.5MB",
+                  "maximumError": "3MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -97,6 +107,34 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "tesserang-icons": {
+      "projectType": "library",
+      "root": "projects/tesserang-icons",
+      "sourceRoot": "projects/tesserang-icons",
+      "prefix": "tng",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/tesserang-icons/tsconfig.lib.json"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/tesserang-icons/tsconfig.spec.json"
+          }
         }
       }
     }

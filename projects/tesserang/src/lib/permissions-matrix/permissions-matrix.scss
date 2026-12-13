@@ -1,0 +1,426 @@
+.tng-perm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  // ------------------------------------------------------------ the checkbox used everywhere
+  &__box {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--tng-primary);
+    cursor: pointer;
+    vertical-align: middle;
+
+    &:focus-visible {
+      outline: 2px solid var(--tng-primary);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--tng-focus-ring);
+    }
+    &.is-readonly {
+      cursor: default;
+      outline: 1px dashed var(--tng-border-strong, var(--tng-border));
+      outline-offset: 2px;
+    }
+    &.is-disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+    &.is-readonly:focus-visible,
+    &.is-disabled:focus-visible {
+      outline: 2px solid var(--tng-primary);
+    }
+  }
+
+  // ------------------------------------------------------------ table layout
+  &__scroll {
+    overflow: auto;
+    max-width: 100%;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    th,
+    td {
+      text-transform: none !important;
+      letter-spacing: normal !important;
+      font-size: inherit !important;
+      white-space: normal;
+      padding: 0.45rem 0.75rem;
+      border-bottom: 1px solid var(--tng-border);
+      background: var(--tng-surface);
+    }
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+  }
+
+  &__corner,
+  &__colhead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--tng-surface-raised, var(--tng-surface)) !important;
+    color: var(--tng-text);
+    font-weight: 650;
+    text-align: center;
+    vertical-align: bottom;
+    min-width: 6.5rem;
+  }
+
+  &__corner {
+    left: 0;
+    z-index: 4;
+    text-align: left;
+    min-width: 12rem;
+  }
+
+  // doubled class: a page's own `th { text-align: left }` must not pull the titles away from the centred checkboxes
+  &__colhead#{&}__colhead,
+  &__colhead#{&}__colhead > * {
+    text-align: center;
+  }
+
+  &__colhead {
+    > * {
+      display: block;
+      margin-inline: auto;
+    }
+    .tng-perm__box {
+      margin-top: 0.4rem;
+    }
+    &--all {
+      color: var(--tng-text-muted);
+      font-weight: 550;
+    }
+  }
+
+  // always one line tall, so titles and checkboxes line up across roles with and without a description
+  &__colhead &__roledesc {
+    min-height: 1.2em;
+    line-height: 1.2;
+  }
+
+  &__roledesc,
+  &__permdesc {
+    color: var(--tng-text-muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+
+  &__rowhead {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: 12rem;
+    text-align: left;
+    font-weight: 600;
+    background: var(--tng-surface) !important;
+    color: var(--tng-text);
+
+    &--perm {
+      padding-left: 2.25rem;
+      font-weight: 450;
+    }
+  }
+
+  &__permname {
+    display: block;
+  }
+  &__permdesc {
+    display: block;
+  }
+
+  &__grouprow > th,
+  &__grouprow > td {
+    background: color-mix(in srgb, var(--tng-text) 4%, var(--tng-surface)) !important;
+  }
+
+  &__cell {
+    text-align: center;
+    vertical-align: middle;
+
+    // block with auto margins, like the column headers, so a page's own `td { text-align: left }` cannot push the box aside
+    > .tng-perm__box {
+      display: block;
+      margin-inline: auto;
+    }
+  }
+
+  &__permrow:hover > td,
+  &__permrow:hover > th {
+    background: color-mix(in srgb, var(--tng-primary) 5%, var(--tng-surface)) !important;
+  }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    padding: 0.15rem 0.35rem 0.15rem 0.1rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-text) 7%, transparent);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &[aria-expanded='true'] .tng-perm__chev {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__chev {
+    flex: none;
+    transition: transform var(--tng-transition);
+  }
+
+  &__count {
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text) 9%, transparent);
+    color: var(--tng-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  // ------------------------------------------------------------ stacked (phone) layout
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__role {
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    overflow: hidden;
+  }
+
+  &__role-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem;
+    background: var(--tng-surface-raised, var(--tng-surface));
+    border-bottom: 1px solid var(--tng-border);
+  }
+
+  &__role-title {
+    flex: 1;
+    min-width: 0;
+
+    h4 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    p {
+      margin: 0;
+      color: var(--tng-text-muted);
+      font-size: 0.8rem;
+    }
+  }
+
+  &__role-head > .tng-perm__count {
+    margin-left: 0;
+  }
+
+  &__sgroup + &__sgroup {
+    border-top: 1px solid var(--tng-border);
+  }
+
+  &__sghead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    background: color-mix(in srgb, var(--tng-text) 4%, var(--tng-surface));
+  }
+
+  &__slist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__sitem {
+    border-top: 1px solid var(--tng-border);
+
+    label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.6rem 0.8rem;
+      cursor: pointer;
+    }
+    .tng-perm__box {
+      flex: none;
+      margin-top: 0.1rem;
+    }
+  }
+
+  &__sname {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    small {
+      color: var(--tng-text-muted);
+      font-size: 0.78rem;
+    }
+  }
+
+  // ------------------------------------------------------------ legend
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--tng-text-muted);
+    font-size: 0.82rem;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+  }
+
+  &__swatch {
+    position: relative;
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    box-sizing: border-box;
+    border: 1.5px solid var(--tng-border-strong, var(--tng-text-muted));
+    border-radius: 3px;
+    background: var(--tng-surface);
+
+    &.is-on {
+      background: var(--tng-primary);
+      border-color: var(--tng-primary);
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0.28rem;
+        top: 0.05rem;
+        width: 0.25rem;
+        height: 0.5rem;
+        border: solid var(--tng-on-primary, #fff);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
+    &.is-some {
+      background: var(--tng-primary);
+      border-color: var(--tng-primary);
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0.2rem;
+        right: 0.2rem;
+        top: 0.38rem;
+        height: 2px;
+        background: var(--tng-on-primary, #fff);
+      }
+    }
+    &.is-readonly {
+      outline: 1px dashed var(--tng-border-strong, var(--tng-border));
+      outline-offset: 2px;
+    }
+    &.is-disabled {
+      opacity: 0.4;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- dark
+:root[data-tng-mode='dark'] .tng-perm {
+  .tng-perm__box {
+    color-scheme: dark;
+  }
+  .tng-perm__grouprow > th,
+  .tng-perm__grouprow > td {
+    background: color-mix(in srgb, white 5%, var(--tng-surface)) !important;
+  }
+  .tng-perm__permrow:hover > td,
+  .tng-perm__permrow:hover > th {
+    background: color-mix(in srgb, var(--tng-primary) 12%, var(--tng-surface)) !important;
+  }
+  .tng-perm__sghead {
+    background: color-mix(in srgb, white 5%, var(--tng-surface));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-perm {
+    .tng-perm__box {
+      color-scheme: dark;
+    }
+    .tng-perm__grouprow > th,
+    .tng-perm__grouprow > td {
+      background: color-mix(in srgb, white 5%, var(--tng-surface)) !important;
+    }
+    .tng-perm__permrow:hover > td,
+    .tng-perm__permrow:hover > th {
+      background: color-mix(in srgb, var(--tng-primary) 12%, var(--tng-surface)) !important;
+    }
+    .tng-perm__sghead {
+      background: color-mix(in srgb, white 5%, var(--tng-surface));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-perm *,
+  .tng-perm *::before {
+    transition: none !important;
+  }
+}

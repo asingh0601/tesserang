@@ -31,6 +31,11 @@ export interface TngConfirmPopupOptions {
  * A small confirmation anchored to the button that asked, instead of a modal dialog. Place one
  * `<tng-confirm-popup #cp />`, then `if (await cp.ask($event, { message: 'Delete?' })) ...`.
  * Escape, a press outside or the reject button answer `false`; focus starts on the accept button.
+ *
+ * @example
+ * ```html
+ * <tng-confirm-popup #cp acceptLabel="Delete" rejectLabel="Cancel" />
+ * ```
  */
 @Component({
   selector: 'tng-confirm-popup',
@@ -67,6 +72,7 @@ export class TngConfirmPopup implements OnDestroy {
 
   /** Default button texts, override for other languages. */
   readonly acceptLabel = input('Yes');
+  /** Text of the reject button. */
   readonly rejectLabel = input('No');
 
   protected readonly id = tngUid('tng-confirm-popup');

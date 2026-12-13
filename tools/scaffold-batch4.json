@@ -1,0 +1,5 @@
+[
+  ["email-builder", "email-builder", [["TngEmailBuilder", "tng-email-builder"]], "email-builder", "EmailBuilderPage", "Email builder", "Data", "Drag and drop blocks to design an email and export email safe HTML."],
+  ["whatsapp-builder", "whatsapp-builder", [["TngWhatsappBuilder", "tng-whatsapp-builder"]], "whatsapp-builder", "WhatsappBuilderPage", "WhatsApp template builder", "Data", "Design a WhatsApp message template with variables and buttons, with a live preview."],
+  ["sms-builder", "sms-builder", [["TngSmsBuilder", "tng-sms-builder"]], "sms-builder", "SmsBuilderPage", "SMS composer", "Form", "Write a text message with segment counting, encoding warnings and merge fields."]
+]

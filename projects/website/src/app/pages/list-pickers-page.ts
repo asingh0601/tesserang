@@ -55,21 +55,7 @@ function files(): TngTreeNode[] {
       <p class="muted">Selected: <code>{{ place() ?? 'none' }}</code></p>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Applies to</th></tr></thead>
-      <tbody>
-        <tr><td>options, optionLabel, optionValue, optionDisabled, dataKey</td><td></td><td>listbox, cascade-select</td></tr>
-        <tr><td>multiple, checkbox, filter, filterBy, group</td><td>boolean, string</td><td>listbox</td></tr>
-        <tr><td>nodes, selectionMode, display, expandAll</td><td>TngTreeNode[], 'single' | 'multiple' | 'checkbox'</td><td>tree-select</td></tr>
-        <tr><td>optionChildren</td><td>string (default 'children')</td><td>cascade-select</td></tr>
-        <tr><td>placeholder, showClear, size</td><td></td><td>tree-select, cascade-select</td></tr>
-        <tr><td>disabled, invalid, fluid, ariaLabel, scrollHeight</td><td></td><td>all (scrollHeight not on cascade-select)</td></tr>
-        <tr><td>(changed)</td><td>outputs</td><td>all</td></tr>
-        <tr><td>(opened) (closed)</td><td>outputs</td><td>tree-select, cascade-select</td></tr>
-        <tr><td>#item</td><td>ng-template</td><td>listbox</td></tr>
-      </tbody>
-    </table>
+
   `,
 })
 export class ListPickersPage {

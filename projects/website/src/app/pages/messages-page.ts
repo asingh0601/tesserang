@@ -55,16 +55,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Inputs, outputs and methods</th></tr></thead>
-      <tbody>
-        <tr><td>tng-message</td><td>severity 'info' | 'success' | 'warn' | 'error' | 'secondary', text, closable, showIcon, life (ms), closeLabel, visible (two-way); closed. Content can be projected.</td></tr>
-        <tr><td>tng-inline-message</td><td>severity, text. Content can be projected.</td></tr>
-        <tr><td>tng-confirm-popup</td><td>acceptLabel, rejectLabel (defaults); <code>ask(eventOrElement, options): Promise&lt;boolean&gt;</code> with options message, acceptLabel, rejectLabel, acceptVariant, hideReject, placement; hide(). Escape or an outside press answers false.</td></tr>
-        <tr><td>tng-block-ui</td><td>blocked, message, label (screen reader text), spinner, fullScreen. The content is made inert while blocked.</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

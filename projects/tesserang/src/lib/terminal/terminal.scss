@@ -1,0 +1,56 @@
+.tng-terminal {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 16rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: color-mix(in srgb, var(--tng-text) 6%, var(--tng-surface));
+  color: var(--tng-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  cursor: text;
+
+  &:focus-within {
+    border-color: var(--tng-primary);
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+
+  &__screen {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  &__line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    &--info {
+      color: var(--tng-text-muted);
+    }
+  }
+  &__prompt {
+    margin-right: 0.5ch;
+    color: var(--tng-primary);
+    font-weight: 600;
+    user-select: none;
+  }
+  &__row {
+    display: flex;
+    align-items: center;
+    padding-top: 0.25rem;
+  }
+  &__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    caret-color: var(--tng-primary);
+  }
+}

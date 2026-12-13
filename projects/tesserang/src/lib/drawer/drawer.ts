@@ -17,7 +17,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { tngUid } from '../overlay/overlay';
+import { tngEscapeClaimed, tngUid } from '../overlay/overlay';
 import {
   tngFocusInitial,
   tngLockScroll,
@@ -33,13 +33,21 @@ export type TngDrawerPosition = 'left' | 'right' | 'top' | 'bottom';
 /**
  * A panel that slides in from an edge of the screen. Bind `[(visible)]`; project the body and
  * optionally `<div tngFooter>`. Traps focus, closes on Escape and restores focus on close.
+ *
+ * @example
+ * ```html
+ * <tng-drawer [(visible)]="open" position="right" header="Filters">
+ *   Content
+ *   <div tngFooter><button tng-button (click)="open.set(false)">Done</button></div>
+ * </tng-drawer>
+ * ```
  */
 @Component({
   selector: 'tng-drawer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './drawer.scss',
-  host: { class: 'tng-drawer-host', '(document:keydown.escape)': 'onEscape()' },
+  host: { class: 'tng-drawer-host', '(document:keydown.escape)': 'onEscape($event)' },
   template: `
     @if (visible()) {
       <div
@@ -79,24 +87,35 @@ export class TngDrawer implements OnDestroy {
   private readonly injector = inject(Injector);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
+  /** Two-way flag that shows or hides the drawer. */
   readonly visible = model(false);
+  /** Title text shown in the header. */
   readonly header = input('');
+  /** Edge the drawer slides in from; right by default. */
   readonly position = input<TngDrawerPosition>('right');
   /** CSS width (left/right) or height (top/bottom). Default `24rem` / `40dvh`. */
   readonly width = input<string>();
+  /** Shows a backdrop and blocks interaction with the page behind. */
   readonly modal = input(true, { transform: booleanAttribute });
+  /** Shows a close button and lets the user dismiss it. */
   readonly closable = input(true, { transform: booleanAttribute });
+  /** Closes when the user presses Escape. */
   readonly closeOnEscape = input(true, { transform: booleanAttribute });
+  /** Closes the drawer when the user clicks the backdrop. */
   readonly dismissableMask = input(true, { transform: booleanAttribute });
+  /** Accessible label of the close button. */
   readonly closeLabel = input('Close');
 
+  /** Emits after it has opened. */
   readonly opened = output<void>();
+  /** Emits after it has closed. */
   readonly closed = output<void>();
 
   protected readonly titleId = tngUid('tng-drawer-title');
   private readonly maskRef = viewChild<ElementRef<HTMLElement>>('mask');
   private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
   private active = false;
+  private locked = false;
   private opener: HTMLElement | null = null;
   private maskEl: HTMLElement | null = null;
 
@@ -122,7 +141,8 @@ export class TngDrawer implements OnDestroy {
     if (this.active || !this.browser) return;
     this.active = true;
     this.opener = this.doc.activeElement as HTMLElement | null;
-    if (this.modal()) tngLockScroll(this.doc);
+    this.locked = this.modal();
+    if (this.locked) tngLockScroll(this.doc);
     tngModalPush(this);
     afterNextRender(
       () => {
@@ -149,7 +169,8 @@ export class TngDrawer implements OnDestroy {
     this.maskEl?.remove();
     this.maskEl = null;
     tngModalPop(this);
-    if (this.modal()) tngUnlockScroll(this.doc);
+    if (this.locked) tngUnlockScroll(this.doc);
+    this.locked = false;
     const o = this.opener;
     this.opener = null;
     if (o && this.doc.contains(o)) o.focus();
@@ -162,7 +183,8 @@ export class TngDrawer implements OnDestroy {
     }
   }
 
-  protected onEscape(): void {
+  protected onEscape(e: Event): void {
+    if (tngEscapeClaimed(e)) return;
     if (this.visible() && this.closeOnEscape() && this.closable() && tngModalIsTop(this)) this.close();
   }
 

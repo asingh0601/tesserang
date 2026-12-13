@@ -1,0 +1,135 @@
+# Input adornments
+
+> Floating labels, icons inside fields and joined input groups.
+
+- Docs page: https://tesserang.dev/input-decor
+- Category: Form
+- Selectors: `tng-float-label`, `tng-icon-field`, `tng-input-group`
+- Classes: `TngFloatLabel`, `TngIconField`, `TngInputGroup`
+- Import from: `tesserang`
+
+## Overview
+
+Wrappers that decorate a text box.
+
+## When to use
+
+Use input adornments when you need this: floating labels, icons inside fields and joined input groups.
+
+## When not to use
+
+If this is not quite what you need, look at: [Ifta label](https://tesserang.dev/components/ifta-label.md) (a label that sits inside the top of the field); [Tag and email input](https://tesserang.dev/components/tag-input.md) (type values that turn into removable, validated chips); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews); [Cron builder](https://tesserang.dev/components/cron-builder.md) (build a cron expression with fields and presets, with a plain language description and next run times).
+
+## Install and import
+
+TesseraNG components are standalone: import the class into the `imports` array of your component (never an NgModule).
+
+```ts
+import { TngFloatLabel, TngIconField, TngInputGroup } from 'tesserang';
+```
+
+Setup of the package itself (`npm install tesserang`, the stylesheet, `provideTesserang`) is in AGENTS.md: https://tesserang.dev/AGENTS.md
+
+## Minimal example
+
+```html
+<tng-float-label variant="in">...</tng-float-label>
+```
+
+```ts
+import { Component } from '@angular/core';
+import { TngFloatLabel } from 'tesserang';
+
+@Component({
+  selector: 'app-example',
+  imports: [TngFloatLabel],
+  template: `
+    <tng-float-label variant="in">...</tng-float-label>
+  `,
+})
+export class Example {}
+```
+
+## More examples
+
+### Variants
+
+```html
+<tng-float-label>
+  <input tngInputText id="a" [(ngModel)]="name" />
+  <label for="a">Over</label>
+</tng-float-label>
+<tng-float-label variant="in">...</tng-float-label>
+<tng-float-label variant="on">...</tng-float-label>
+```
+
+### Start and end icons
+
+```html
+<tng-icon-field>
+  <tng-input-icon name="search" />
+  <input tngInputText placeholder="Search" />
+</tng-icon-field>
+<tng-icon-field>
+  <input tngInputText placeholder="Email" />
+  <tng-input-icon name="user" position="end" />
+</tng-icon-field>
+```
+
+### Addons and buttons
+
+```html
+<tng-input-group>
+  <tng-input-group-addon>https://</tng-input-group-addon>
+  <input tngInputText placeholder="example.com" />
+  <button tng-button>Go</button>
+</tng-input-group>
+```
+
+## API
+
+Generated from the library source. Inputs are signal inputs; two-way models use `[(name)]`.
+
+### TngFloatLabel (`tng-float-label`)
+
+Import: `import { TngFloatLabel } from 'tesserang';`
+
+Wraps one control and its `<label>`. The label floats up when the control has focus or a value; the control must carry `tng-filled` when it has a value (`tngInputText`, `tngTextarea` and the form components do), or have a non empty `placeholder=" "`. <tng-float-label><input tngInputText id="a" /><label for="a">Name</label></tng-float-label>
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'over' \| 'in' \| 'on'` | `'over'` | over: label sits above the border line; in: label stays inside the box; on: label sits on the top border. |
+
+### TngIconField (`tng-icon-field`)
+
+Import: `import { TngIconField } from 'tesserang';`
+
+Puts an icon inside a text box: <tng-icon-field><tng-input-icon name="search" /><input tngInputText /></tng-icon-field>
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` |  | A tng-icon name (or an icon font class). |
+| `position` | `'start' \| 'end'` | `'start'` | Side of the field where the icon sits: start (default) or end. |
+
+### TngInputGroup (`tng-input-group`)
+
+Import: `import { TngInputGroup } from 'tesserang';`
+
+Joins inputs, buttons and addons into one bar with shared borders: <tng-input-group><tng-input-group-addon>$</tng-input-group-addon><input tngInputText /></tng-input-group>
+
+No inputs, outputs or public methods.
+
+## Related
+
+- [Ifta label](https://tesserang.dev/components/ifta-label.md): A label that sits inside the top of the field.
+- [Tag and email input](https://tesserang.dev/components/tag-input.md): Type values that turn into removable, validated chips.
+- [Chips and file upload](https://tesserang.dev/components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews.
+- [Cron builder](https://tesserang.dev/components/cron-builder.md): Build a cron expression with fields and presets, with a plain language description and next run times.
+
+---
+
+Source of truth: https://tesserang.dev/input-decor (this file is generated by `tools/gen-llm.mjs`).

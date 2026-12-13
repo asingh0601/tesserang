@@ -25,6 +25,11 @@ const NONE: Thumb = { size: 0, offset: 0, visible: false };
  * a height (and a width if it should scroll sideways).
  *
  *     <tng-scroll-panel style="height: 200px">long content</tng-scroll-panel>
+ *
+ * @example
+ * ```html
+ * <tng-scroll-panel />
+ * ```
  */
 @Component({
   selector: 'tng-scroll-panel',

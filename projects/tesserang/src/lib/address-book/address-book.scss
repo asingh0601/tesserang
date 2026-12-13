@@ -1,0 +1,280 @@
+.tng-addrbook {
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  &__limit {
+    color: var(--tng-text-muted);
+    font-size: 0.85rem;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  &__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    transition:
+      border-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+
+    &:hover {
+      border-color: var(--tng-border-strong);
+    }
+    &--selected {
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 1px var(--tng-primary);
+      background: color-mix(in srgb, var(--tng-primary) 6%, var(--tng-surface));
+    }
+  }
+
+  &__pick {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 0.7rem;
+    padding: 0.85rem 0.85rem 0.5rem;
+    min-width: 0;
+    cursor: pointer;
+  }
+  &__pick:not(label) {
+    cursor: default;
+  }
+
+  &__radio {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+  &__mark {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.15rem;
+    border: 2px solid var(--tng-border-strong);
+    border-radius: 50%;
+    background: var(--tng-surface);
+    transition:
+      border-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+  }
+  &__radio:checked ~ &__mark {
+    border-color: var(--tng-primary);
+    box-shadow: inset 0 0 0 3px var(--tng-surface), inset 0 0 0 10px var(--tng-primary);
+  }
+  &__radio:focus-visible ~ &__mark {
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+  &__radio:checked:focus-visible ~ &__mark {
+    box-shadow: inset 0 0 0 3px var(--tng-surface), inset 0 0 0 10px var(--tng-primary), 0 0 0 3px var(--tng-focus-ring);
+  }
+  &__radio:disabled ~ * {
+    opacity: 0.6;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.1rem;
+  }
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    margin-bottom: 0.2rem;
+  }
+  &__name {
+    overflow-wrap: anywhere;
+  }
+  &__type,
+  &__badge {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  &__type {
+    background: color-mix(in srgb, var(--tng-text) 9%, transparent);
+    color: var(--tng-text-muted);
+  }
+  &__badge {
+    background: color-mix(in srgb, var(--tng-primary) 16%, transparent);
+    color: var(--tng-primary);
+  }
+  &__line {
+    color: var(--tng-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem;
+    padding: 0 0.4rem 0.45rem;
+  }
+  &__delete {
+    color: var(--tng-danger);
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    border: 1px dashed var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    color: var(--tng-text-muted);
+    text-align: center;
+  }
+  &__empty-title {
+    margin: 0.5rem 0 0;
+    color: var(--tng-text);
+    font-weight: 650;
+  }
+  &__empty-text {
+    margin: 0.25rem 0 0;
+  }
+
+  &__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+  }
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    &--wide {
+      grid-column: 1 / -1;
+    }
+  }
+  &__select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--tng-control-height);
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+  &__error {
+    color: var(--tng-danger);
+    font-size: 0.8rem;
+  }
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+
+    input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--tng-primary);
+    }
+  }
+  &__warn {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--tng-warning) 55%, var(--tng-border));
+    border-radius: var(--tng-radius);
+    background: color-mix(in srgb, var(--tng-warning) 14%, var(--tng-surface));
+    font-size: 0.875rem;
+  }
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  &__confirm {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 34rem) {
+  .tng-addrbook__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tng-addrbook__footer > * {
+    flex: 1;
+  }
+}
+
+:root[data-tng-mode='dark'] {
+  .tng-addrbook__badge {
+    color: color-mix(in srgb, var(--tng-primary) 60%, white);
+  }
+  .tng-addrbook__delete {
+    color: color-mix(in srgb, var(--tng-danger) 65%, white);
+  }
+  .tng-addrbook__error {
+    color: color-mix(in srgb, var(--tng-danger) 65%, white);
+  }
+  .tng-addrbook__warn {
+    background: color-mix(in srgb, var(--tng-warning) 18%, var(--tng-surface));
+  }
+  .tng-addrbook__card--selected {
+    background: color-mix(in srgb, var(--tng-primary) 14%, var(--tng-surface));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-addrbook__card,
+  .tng-addrbook__mark {
+    transition: none;
+  }
+}

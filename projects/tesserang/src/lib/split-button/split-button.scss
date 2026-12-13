@@ -1,0 +1,53 @@
+.tng-split-button {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  max-width: 100%;
+
+  // the two buttons share one outline: square the inner corners and overlap the border
+  > .tng-split-button__main {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    min-width: 0;
+  }
+  > .tng-split-button__trigger {
+    margin-left: -1px;
+    padding: 0 0.55rem;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+
+    svg {
+      transition: transform var(--tng-transition);
+    }
+  }
+  &--open > .tng-split-button__trigger svg {
+    transform: rotate(180deg);
+  }
+
+  > .tng-button:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+
+  // a thin divider keeps the solid and danger halves apart
+  > .tng-button--solid.tng-split-button__trigger,
+  > .tng-button--danger.tng-split-button__trigger {
+    border-left-color: color-mix(in srgb, var(--tng-on-primary) 35%, transparent);
+  }
+  > .tng-button--danger.tng-split-button__trigger {
+    border-left-color: rgba(255, 255, 255, 0.4);
+  }
+  > .tng-button--text.tng-split-button__trigger {
+    border-left-color: var(--tng-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-split-button > .tng-split-button__trigger svg {
+    transition: none;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-split-button > .tng-button--solid.tng-split-button__trigger {
+  border-left-color: rgba(3, 26, 43, 0.35);
+}

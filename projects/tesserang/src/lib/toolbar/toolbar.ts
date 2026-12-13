@@ -5,6 +5,15 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, input, ViewEnca
  * Home and End jump to the first and last; Tab still reaches everything.
  *
  *     <tng-toolbar><button tngToolbarStart>New</button><span tngToolbarCenter>Title</span><button tngToolbarEnd>Save</button></tng-toolbar>
+ *
+ * @example
+ * ```html
+ * <tng-toolbar ariaLabel="Document actions">
+ *   <button tng-button size="sm" tngToolbarStart>New</button>
+ *   <strong tngToolbarCenter>Quarterly report</strong>
+ *   <button tng-button size="sm" tngToolbarEnd>Save</button>
+ * </tng-toolbar>
+ * ```
  */
 @Component({
   selector: 'tng-toolbar',
@@ -25,6 +34,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, input, ViewEnca
 })
 export class TngToolbar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Accessible name of the toolbar. */
   readonly ariaLabel = input<string>();
 
   protected onKey(e: KeyboardEvent): void {

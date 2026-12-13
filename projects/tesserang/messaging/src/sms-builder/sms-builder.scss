@@ -1,0 +1,482 @@
+.tng-sms {
+  --tng-sms-pad: 0.6rem 0.75rem;
+  --tng-sms-line: 1.5;
+  --tng-sms-chip: color-mix(in srgb, var(--tng-primary) 22%, transparent);
+  --tng-sms-chip-bad: color-mix(in srgb, var(--tng-danger) 26%, transparent);
+  --tng-sms-warn-bg: color-mix(in srgb, var(--tng-warning) 12%, var(--tng-surface));
+  --tng-sms-warn-border: color-mix(in srgb, var(--tng-warning) 45%, transparent);
+  --tng-sms-err-bg: color-mix(in srgb, var(--tng-danger) 10%, var(--tng-surface));
+  --tng-sms-info-bg: color-mix(in srgb, var(--tng-primary) 8%, var(--tng-surface));
+  --tng-sms-bubble: #e9e9eb;
+  --tng-sms-bubble-text: #111418;
+  --tng-sms-phone: var(--tng-surface-raised);
+
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  color: var(--tng-text);
+
+  &__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  &__toolbar {
+    display: flex;
+    margin-bottom: 0.4rem;
+  }
+
+  &__menu-wrap {
+    position: relative;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--tng-border-strong, var(--tng-border));
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition:
+      background-color var(--tng-transition),
+      border-color var(--tng-transition);
+
+    &:hover:not(:disabled) {
+      border-color: var(--tng-primary);
+      background: var(--tng-surface-raised);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+      border-color: var(--tng-primary);
+    }
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    &[aria-pressed='true'] {
+      border-color: var(--tng-primary);
+      background: var(--tng-sms-info-bg);
+    }
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 4px);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    min-width: min(16rem, 80vw);
+    max-width: 90vw;
+    max-height: 16rem;
+    overflow: auto;
+    padding: 0.25rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.35);
+  }
+
+  &__menu-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.4rem 0.6rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background: color-mix(in srgb, var(--tng-primary) 14%, transparent);
+    }
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--tng-primary);
+    }
+  }
+
+  &__menu-token {
+    font-size: 0.8125rem;
+    color: var(--tng-text-muted);
+  }
+
+  &__field {
+    position: relative;
+    border: 1px solid var(--tng-border-strong, var(--tng-border));
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    transition:
+      border-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+
+    &:hover {
+      border-color: var(--tng-primary);
+    }
+    &.is-focus {
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__mirror,
+  &__textarea {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--tng-sms-pad);
+    border: 0;
+    font: inherit;
+    line-height: var(--tng-sms-line);
+    letter-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    tab-size: 4;
+    scrollbar-gutter: stable;
+  }
+
+  &__mirror {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: transparent;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  &__textarea {
+    position: relative;
+    display: block;
+    min-height: calc(var(--tng-sms-line) * 1em + 1.2rem);
+    max-height: calc(var(--tng-sms-rows, 12) * var(--tng-sms-line) * 1em + 1.2rem);
+    overflow-y: auto;
+    resize: none;
+    background: transparent;
+    color: var(--tng-text);
+    caret-color: var(--tng-text);
+    outline: none;
+    border-radius: inherit;
+
+    &::placeholder {
+      color: var(--tng-text-muted);
+      opacity: 0.8;
+    }
+  }
+
+  &__chip {
+    padding: 0;
+    border-radius: 4px;
+    background: var(--tng-sms-chip);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--tng-primary) 45%, transparent);
+    color: transparent;
+
+    &--unknown {
+      background: var(--tng-sms-chip-bad);
+      box-shadow: 0 0 0 1px var(--tng-danger);
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--tng-text-muted);
+  }
+
+  &__count.is-over {
+    color: var(--tng-danger);
+    font-weight: 600;
+  }
+
+  &__encoding {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--tng-border);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.75rem;
+
+    &.is-ucs {
+      border-color: var(--tng-sms-warn-border);
+      background: var(--tng-sms-warn-bg);
+      color: var(--tng-text);
+    }
+  }
+
+  &__range {
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--tng-text-muted);
+  }
+
+  &__msg {
+    margin: 0.6rem 0 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0;
+    }
+    p + p {
+      margin-top: 0.4rem;
+    }
+
+    &--warn {
+      border-color: var(--tng-sms-warn-border);
+      background: var(--tng-sms-warn-bg);
+    }
+    &--error {
+      border-color: var(--tng-danger);
+      background: var(--tng-sms-err-bg);
+    }
+    &--info {
+      background: var(--tng-sms-info-bg);
+    }
+  }
+
+  &__chars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  &__char {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+    font-size: 0.8125rem;
+
+    code {
+      color: var(--tng-text-muted);
+      font-size: 0.75rem;
+    }
+  }
+
+  &__char-glyph {
+    font-size: 1rem;
+  }
+
+  &__fixes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+  }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    input {
+      flex: none;
+      width: 1.05rem;
+      height: 1.05rem;
+      margin: 0.15rem 0 0;
+      accent-color: var(--tng-primary);
+    }
+    input:focus-visible {
+      outline: 2px solid var(--tng-primary);
+      outline-offset: 2px;
+    }
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__preview {
+    margin-top: 0.9rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    overflow: hidden;
+  }
+
+  &__preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--tng-border);
+    background: var(--tng-surface-raised);
+  }
+
+  &__preview-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__preview-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  &__phone {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 0.75rem;
+    background: var(--tng-sms-phone);
+  }
+
+  &__bubble-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    max-width: 85%;
+  }
+
+  &__bubble {
+    padding: 0.5rem 0.8rem;
+    border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+    background: var(--tng-sms-bubble);
+    color: var(--tng-sms-bubble-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  &__bubble-meta {
+    padding-left: 0.5rem;
+    font-size: 0.6875rem;
+    color: var(--tng-text-muted);
+  }
+
+  &__bubble-empty {
+    margin: 0;
+    color: var(--tng-text-muted);
+    font-style: italic;
+  }
+
+  &__cost {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 0.75rem 0 0;
+  }
+
+  &__cost-label {
+    font-size: 0.8125rem;
+    color: var(--tng-text-muted);
+  }
+
+  &__cost-value {
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__cost-note {
+    flex-basis: 100%;
+    font-size: 0.75rem;
+    color: var(--tng-text-muted);
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &.tng-invalid &__field {
+    border-color: var(--tng-danger);
+  }
+  &.tng-invalid &__field.is-focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tng-danger) 35%, transparent);
+  }
+
+  &.tng-disabled &__field {
+    opacity: 0.6;
+    background: var(--tng-surface-raised);
+  }
+  &.tng-disabled &__textarea {
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 480px) {
+    &__bubble-wrap {
+      max-width: 95%;
+    }
+    &__menu {
+      min-width: min(14rem, 85vw);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__btn,
+    &__field {
+      transition: none;
+    }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-sms {
+  --tng-sms-chip: color-mix(in srgb, var(--tng-primary) 34%, transparent);
+  --tng-sms-chip-bad: color-mix(in srgb, var(--tng-danger) 40%, transparent);
+  --tng-sms-warn-bg: color-mix(in srgb, var(--tng-warning) 16%, var(--tng-surface));
+  --tng-sms-err-bg: color-mix(in srgb, var(--tng-danger) 16%, var(--tng-surface));
+  --tng-sms-info-bg: color-mix(in srgb, var(--tng-primary) 12%, var(--tng-surface));
+  --tng-sms-bubble: #2b3446;
+  --tng-sms-bubble-text: #e9eef6;
+
+  .tng-sms__menu {
+    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.7);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-sms {
+    --tng-sms-chip: color-mix(in srgb, var(--tng-primary) 34%, transparent);
+    --tng-sms-chip-bad: color-mix(in srgb, var(--tng-danger) 40%, transparent);
+    --tng-sms-warn-bg: color-mix(in srgb, var(--tng-warning) 16%, var(--tng-surface));
+    --tng-sms-err-bg: color-mix(in srgb, var(--tng-danger) 16%, var(--tng-surface));
+    --tng-sms-info-bg: color-mix(in srgb, var(--tng-primary) 12%, var(--tng-surface));
+    --tng-sms-bubble: #2b3446;
+    --tng-sms-bubble-text: #e9eef6;
+  }
+}

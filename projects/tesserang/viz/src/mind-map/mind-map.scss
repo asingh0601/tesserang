@@ -1,0 +1,204 @@
+@use '../viz/viz-base' as *;
+
+.tng-mm {
+  @include viz-host;
+  font-size: 0.8125rem;
+
+  &__viewport {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background-color: var(--tng-surface-raised);
+    background-image: radial-gradient(color-mix(in srgb, var(--tng-text) 14%, transparent) 1px, transparent 1px);
+    background-size: 20px 20px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+
+    &.is-panning {
+      cursor: grabbing;
+    }
+  }
+
+  &__stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+  }
+
+  &__edges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  &__edge {
+    fill: none;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    opacity: 0.75;
+  }
+
+  &__node {
+    --mm-c: var(--tng-primary);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1.5px solid var(--mm-c);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--mm-c) 16%, var(--tng-surface));
+    color: var(--tng-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+
+    &.is-root {
+      justify-content: center;
+      border-color: var(--tng-primary);
+      background: var(--tng-primary);
+      color: var(--tng-on-primary);
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+
+    &.is-selected {
+      box-shadow: 0 0 0 2px var(--tng-surface), 0 0 0 4px var(--mm-c);
+    }
+
+    &.is-root.is-selected {
+      box-shadow: 0 0 0 2px var(--tng-surface), 0 0 0 4px var(--tng-primary);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--tng-surface), 0 0 0 5px var(--tng-focus-ring), 0 0 0 4px var(--tng-text);
+    }
+
+    &.is-drop {
+      border-style: dashed;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+      background: color-mix(in srgb, var(--tng-primary) 30%, var(--tng-surface));
+    }
+
+    &.is-drag {
+      opacity: 0.45;
+    }
+  }
+
+  &__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    outline: none;
+    user-select: text;
+  }
+
+  &__node.is-editing {
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    cursor: text;
+  }
+
+  &__toggle {
+    position: absolute;
+    top: 50%;
+    right: -11px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1.5px solid var(--mm-c, var(--tng-primary));
+    border-radius: 50%;
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transform: translateY(-50%);
+
+    &.is-left {
+      right: auto;
+      left: -11px;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--mm-c, var(--tng-primary)) 20%, var(--tng-surface));
+    }
+  }
+
+  &__ghost {
+    position: absolute;
+    z-index: 4;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--tng-text);
+    color: var(--tng-bg);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+
+  &__btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: var(--tng-primary);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &--readonly &__node {
+    cursor: default;
+  }
+}
+
+@include viz-sr('tng-mm');

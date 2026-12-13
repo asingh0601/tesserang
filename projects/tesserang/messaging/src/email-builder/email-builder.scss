@@ -1,0 +1,1023 @@
+// The editor chrome follows the theme tokens (light and dark). The email itself (`.tng-eb__email`) is painted with the
+// colours of the design and stays light on purpose: it shows what a recipient sees, and the design decides its colours.
+
+tng-email-builder.tng-eb-host {
+  display: block;
+  width: 100%;
+  height: var(--tng-eb-height, 44rem);
+  container-type: inline-size;
+  container-name: tngeb;
+  font-family: var(--tng-font);
+  font-size: 0.875rem;
+  color: var(--tng-text);
+}
+
+.tng-eb {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--tng-border);
+  border-radius: calc(var(--tng-radius) + 2px);
+  background: var(--tng-surface);
+  overflow: hidden;
+
+  button {
+    font: inherit;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  // ---- toolbar ----
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--tng-border);
+    background: var(--tng-surface-raised);
+  }
+
+  &__group {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding-right: 0.75rem;
+    border-right: 1px solid var(--tng-border);
+
+    &:last-of-type {
+      border-right: 0;
+    }
+  }
+
+  &__grow {
+    flex: 1 1 auto;
+  }
+
+  &__tbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--tng-radius);
+    background: transparent;
+    color: var(--tng-text);
+    cursor: pointer;
+
+    svg {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tng-primary) 12%, transparent);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  &__export {
+    height: 2.25rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: var(--tng-radius);
+    background: var(--tng-primary);
+    color: var(--tng-on-primary);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--tng-primary-hover);
+    }
+  }
+
+  &__tbtn:focus-visible,
+  &__export:focus-visible,
+  &__tab:focus-visible,
+  &__small:focus-visible,
+  &__issue:focus-visible,
+  .tng-eb-pal:focus-visible,
+  .tng-eb-rich__btn:focus-visible,
+  .tng-eb-rich__small:focus-visible,
+  .tng-eb-merge__btn:focus-visible,
+  .tng-eb-merge__item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+
+  // ---- layout ----
+  &__main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr) 21rem;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'palette canvas tabs'
+      'palette canvas side';
+  }
+
+  &[data-mode='preview'] &__main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'canvas';
+  }
+
+  &__palette {
+    grid-area: palette;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.75rem;
+    border-right: 1px solid var(--tng-border);
+  }
+
+  &__canvas {
+    grid-area: canvas;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__tabs {
+    grid-area: tabs;
+    display: flex;
+    border-bottom: 1px solid var(--tng-border);
+    border-left: 1px solid var(--tng-border);
+    background: var(--tng-surface-raised);
+  }
+
+  &__tab {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--tng-text-muted);
+    font-weight: 600;
+    cursor: pointer;
+
+    &[aria-selected='true'] {
+      color: var(--tng-text);
+      border-bottom-color: var(--tng-primary);
+    }
+
+    &--blocks {
+      display: none;
+    }
+  }
+
+  &__badge {
+    min-width: 1.25rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--tng-warning);
+    color: #1a1200;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    text-align: center;
+  }
+
+  &__side {
+    grid-area: side;
+    min-height: 0;
+    overflow: auto;
+    border-left: 1px solid var(--tng-border);
+  }
+
+  &__panel {
+    padding: 0.75rem;
+  }
+
+  &__ptitle {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+
+  &__hint {
+    margin: 0 0 0.75rem;
+    color: var(--tng-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  &__ok {
+    margin: 0;
+    color: var(--tng-success);
+    font-weight: 600;
+  }
+
+  // ---- palette ----
+  &__pal {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .tng-eb-pal {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    text-align: left;
+    cursor: grab;
+    touch-action: manipulation;
+    user-select: none;
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      flex: none;
+      color: var(--tng-primary);
+    }
+
+    &:hover {
+      border-color: var(--tng-primary);
+      background: color-mix(in srgb, var(--tng-primary) 8%, var(--tng-surface));
+    }
+  }
+
+  // ---- canvas ----
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    background: var(--tng-surface-raised);
+  }
+
+  &__stage {
+    position: relative;
+    min-height: 100%;
+    padding: 1.25rem 0.75rem 2rem;
+    box-sizing: border-box;
+  }
+
+  &__email {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    min-height: 6rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+    // the email is a light document by design
+    color-scheme: light;
+    line-height: 1.4;
+  }
+
+  &__empty,
+  .tng-eb-col__empty {
+    padding: 2rem 1rem;
+    border: 2px dashed rgba(100, 116, 139, 0.5);
+    margin: 0.75rem;
+    border-radius: 8px;
+    color: #64748b;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+
+  .tng-eb-col__empty {
+    margin: 0;
+    padding: 1rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  &__dropline {
+    position: absolute;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 2px;
+    background: var(--tng-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tng-primary) 30%, transparent);
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  &__ghost {
+    position: fixed;
+    z-index: 1000;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--tng-primary);
+    color: var(--tng-on-primary);
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+  }
+
+  // ---- blocks on the canvas ----
+  .tng-eb-blk {
+    position: relative;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    cursor: pointer;
+
+    &:hover:not(:has(.tng-eb-blk:hover)) {
+      outline: 2px dashed color-mix(in srgb, var(--tng-primary) 70%, transparent);
+    }
+
+    &.is-selected {
+      outline: 2px solid var(--tng-primary);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--tng-primary);
+      box-shadow: 0 0 0 4px var(--tng-focus-ring);
+      z-index: 2;
+    }
+
+    &.is-source {
+      opacity: 0.4;
+    }
+
+    &__tag,
+    &__handle {
+      position: absolute;
+      top: 0;
+      z-index: 3;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 1.375rem;
+      background: var(--tng-primary);
+      color: var(--tng-on-primary);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    &__tag {
+      right: 0;
+      padding: 0 0.5rem;
+      border-radius: 0 0 0 6px;
+    }
+
+    &__handle {
+      left: 0;
+      width: 2rem;
+      border-radius: 0 0 6px 0;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+
+      svg {
+        width: 1rem;
+        height: 1rem;
+        stroke-width: 3;
+      }
+    }
+
+    &.is-selected > .tng-eb-blk__tag,
+    &.is-selected > .tng-eb-blk__handle,
+    &:hover:not(:has(.tng-eb-blk:hover)) > .tng-eb-blk__tag,
+    &:hover:not(:has(.tng-eb-blk:hover)) > .tng-eb-blk__handle {
+      display: inline-flex;
+    }
+  }
+
+  .tng-eb-h {
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .tng-eb-t {
+    overflow-wrap: anywhere;
+
+    p,
+    ul,
+    ol {
+      margin: 0 0 0.75em;
+    }
+
+    ul,
+    ol {
+      padding-left: 1.5em;
+    }
+
+    p {
+      white-space: pre-wrap;
+    }
+
+    .is-b {
+      font-weight: 700;
+    }
+
+    .is-i {
+      font-style: italic;
+    }
+
+    .is-u,
+    .is-a {
+      text-decoration: underline;
+    }
+  }
+
+  .tng-eb-img {
+    img {
+      display: inline-block;
+      max-width: 100%;
+      height: auto;
+      vertical-align: top;
+    }
+
+    &__ph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      min-height: 7rem;
+      background: #e2e8f0;
+      color: #475569;
+      font-weight: 600;
+    }
+  }
+
+  .tng-eb-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+
+    &.is-full {
+      display: block;
+    }
+  }
+
+  .tng-eb-div hr {
+    margin: 0 auto;
+    border: 0;
+    height: 0;
+  }
+
+  .tng-eb-spacer {
+    background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(100, 116, 139, 0.12) 6px 7px);
+  }
+
+  .tng-eb-cols {
+    display: grid;
+  }
+
+  .tng-eb-col {
+    position: relative;
+    min-width: 0;
+    min-height: 3.5rem;
+    outline: 1px dashed rgba(100, 116, 139, 0.45);
+    outline-offset: -1px;
+    cursor: default;
+
+    &.is-selected {
+      outline: 2px solid var(--tng-primary);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--tng-primary);
+      box-shadow: 0 0 0 4px var(--tng-focus-ring);
+    }
+
+    &__zone {
+      min-height: 3.5rem;
+    }
+  }
+
+  .tng-eb-soc,
+  .tng-eb-menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .tng-eb-soc__i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+
+    svg {
+      width: 55%;
+      height: 55%;
+    }
+  }
+
+  .tng-eb-menu span {
+    font-weight: 600;
+  }
+
+  .tng-eb-foot {
+    p {
+      margin: 0 0 6px;
+    }
+
+    .is-link {
+      text-decoration: underline;
+    }
+  }
+
+  .tng-eb-chip {
+    display: inline-block;
+    padding: 0 0.45em;
+    border-radius: 999px;
+    background: #ccfbf1;
+    color: #115e59;
+    border: 1px solid #5eead4;
+    font-size: 0.85em;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+
+    &--on-dark {
+      background: rgba(255, 255, 255, 0.92);
+    }
+  }
+
+  // ---- preview ----
+  &__previewwrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 1rem;
+    background: #e5e7eb;
+
+    &[data-scheme='dark'] {
+      background: #020617;
+    }
+  }
+
+  &__preview {
+    display: block;
+    width: 100%;
+    margin: 0 auto;
+    border: 1px solid var(--tng-border);
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  &__previewwrap[data-device='mobile'] &__preview {
+    width: 375px;
+    max-width: 100%;
+    border-radius: 18px;
+    border-width: 6px;
+  }
+
+  // ---- properties ----
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 0.85rem;
+    min-width: 0;
+  }
+
+  &__lbl {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tng-text);
+  }
+
+  &__out {
+    font-weight: 500;
+    color: var(--tng-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+
+    > :first-child:not(button) {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    &--top {
+      align-items: flex-start;
+    }
+
+    &--between {
+      justify-content: space-between;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    padding: 0.6rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface-raised);
+
+    .tng-eb__field {
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  &__small {
+    align-self: flex-start;
+    height: 2rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tng-primary);
+    }
+
+    &--danger {
+      color: var(--tng-danger);
+    }
+  }
+
+  // ---- checks ----
+  &__issues {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__issue {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--tng-warning) 50%, var(--tng-border));
+    border-radius: var(--tng-radius);
+    background: color-mix(in srgb, var(--tng-warning) 10%, var(--tng-surface));
+    color: var(--tng-text);
+    text-align: left;
+    cursor: pointer;
+
+    &.is-static {
+      cursor: default;
+    }
+
+    &-dot {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      background: var(--tng-warning);
+      color: #1a1200;
+      font-weight: 700;
+      line-height: 1.25rem;
+      text-align: center;
+      font-size: 0.8125rem;
+    }
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+tng-email-builder.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+
+  * {
+    cursor: grabbing !important;
+  }
+}
+
+// ---- rich text editor ----
+.tng-eb-rich {
+  display: block;
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--tng-border);
+    border-bottom: 0;
+    border-radius: var(--tng-radius) var(--tng-radius) 0 0;
+    background: var(--tng-surface-raised);
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text);
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-primary) 12%, transparent);
+    }
+
+    &.is-on {
+      background: color-mix(in srgb, var(--tng-primary) 22%, transparent);
+      border-color: var(--tng-primary);
+    }
+
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+  }
+
+  &__link {
+    display: flex;
+    gap: 0.3rem;
+    padding: 0.35rem;
+    border: 1px solid var(--tng-border);
+    border-bottom: 0;
+    background: var(--tng-surface);
+
+    input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  &__small {
+    padding: 0 0.6rem;
+    height: 2rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__ed {
+    min-height: 7rem;
+    max-height: 16rem;
+    overflow: auto;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: 0 0 var(--tng-radius) var(--tng-radius);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    &:focus {
+      outline: none;
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    ul,
+    ol {
+      margin: 0.25rem 0;
+      padding-left: 1.5rem;
+    }
+
+    a {
+      color: var(--tng-primary);
+      text-decoration: underline;
+    }
+  }
+}
+
+// ---- merge tag menu ----
+.tng-eb-merge {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+
+  &__btn {
+    height: 2rem;
+    min-width: 2.25rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+    color: var(--tng-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: var(--tng-primary);
+    }
+  }
+
+  &__menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 40;
+    min-width: 13rem;
+    max-height: 14rem;
+    overflow: auto;
+    padding: 0.25rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    width: 100%;
+    padding: 0.4rem 0.55rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+
+    code {
+      color: var(--tng-text-muted);
+      font-size: 0.75rem;
+    }
+
+    &:hover,
+    &.is-active {
+      background: color-mix(in srgb, var(--tng-primary) 14%, transparent);
+    }
+  }
+
+  &__empty {
+    padding: 0.5rem 0.6rem;
+    color: var(--tng-text-muted);
+  }
+}
+
+// ---- small screens: the palette and the panels become tabs under the canvas ----
+@container tngeb (max-width: 860px) {
+  tng-email-builder.tng-eb-host {
+    height: auto;
+  }
+
+  .tng-eb {
+    height: auto;
+
+    &__main {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      grid-template-areas:
+        'canvas'
+        'tabs'
+        'panel';
+    }
+
+    &[data-mode='preview'] &__main {
+      grid-template-areas: 'canvas';
+      grid-template-rows: auto;
+    }
+
+    &__canvas {
+      height: min(32rem, 70vh);
+    }
+
+    &__palette,
+    &__side {
+      grid-area: panel;
+      max-height: 26rem;
+      border: 0;
+      border-top: 1px solid var(--tng-border);
+    }
+
+    &__tabs {
+      border-left: 0;
+      border-top: 1px solid var(--tng-border);
+    }
+
+    &__tab--blocks {
+      display: inline-flex;
+    }
+
+    &[data-tab='blocks'] &__side {
+      display: none;
+    }
+
+    &:not([data-tab='blocks']) &__palette {
+      display: none;
+    }
+
+    &__pal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__bar {
+      padding: 0.4rem 0.5rem;
+    }
+
+    &__group {
+      padding-right: 0.5rem;
+    }
+
+    &__previewwrap {
+      height: min(36rem, 75vh);
+    }
+  }
+}
+
+// ---- dark editor chrome (the email on the canvas stays light) ----
+:root[data-tng-mode='dark'] .tng-eb {
+  &__scroll {
+    background: color-mix(in srgb, var(--tng-bg) 70%, #000);
+  }
+
+  &__email {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .tng-eb-pal:hover {
+    background: color-mix(in srgb, var(--tng-primary) 16%, var(--tng-surface));
+  }
+
+  &__previewwrap {
+    background: #0b1220;
+  }
+
+  &__issue {
+    background: color-mix(in srgb, var(--tng-warning) 14%, var(--tng-surface));
+  }
+
+  &__preview {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-eb {
+    &__scroll {
+      background: color-mix(in srgb, var(--tng-bg) 70%, #000);
+    }
+
+    &__email {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    &__previewwrap {
+      background: #0b1220;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-eb,
+  .tng-eb * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

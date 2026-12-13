@@ -6,6 +6,11 @@ import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@a
  * or have a non empty `placeholder=" "`.
  *
  *     <tng-float-label><input tngInputText id="a" /><label for="a">Name</label></tng-float-label>
+ *
+ * @example
+ * ```html
+ * <tng-float-label variant="in">...</tng-float-label>
+ * ```
  */
 @Component({
   selector: 'tng-float-label',

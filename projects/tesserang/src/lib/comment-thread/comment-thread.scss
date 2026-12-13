@@ -1,0 +1,249 @@
+.tng-comments {
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  section {
+    outline: none;
+  }
+
+  &__composer {
+    margin-bottom: 1rem;
+  }
+
+  &__input {
+    display: block;
+    width: 100%;
+    min-height: 4rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+    resize: vertical;
+    box-sizing: border-box;
+
+    &::placeholder {
+      color: var(--tng-text-muted);
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  &__btn {
+    height: 2.1rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: transparent;
+    color: var(--tng-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.is-primary {
+      border-color: var(--tng-primary);
+      background: var(--tng-primary);
+      color: var(--tng-on-primary);
+
+      &:hover:not(:disabled) {
+        background: var(--tng-primary-hover);
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 1rem 0;
+    color: var(--tng-text-muted);
+  }
+
+  &__list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &.is-nested {
+      margin-top: 0.9rem;
+      margin-left: 1rem;
+      padding-left: 0.9rem;
+      border-left: 2px solid var(--tng-border);
+    }
+  }
+
+  &__item {
+    min-width: 0;
+  }
+
+  @media (max-width: 480px) {
+    &__list.is-nested {
+      margin-left: 0.25rem;
+      padding-left: 0.6rem;
+    }
+  }
+
+  &__comment {
+    display: flex;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  &__avatar {
+    flex: none;
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.55rem;
+  }
+
+  &__name {
+    font-weight: 650;
+  }
+
+  &__time,
+  &__edited {
+    color: var(--tng-text-muted);
+    font-size: 0.8rem;
+  }
+
+  &__text {
+    margin: 0.2rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    a {
+      color: var(--tng-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--tng-focus-ring);
+        border-radius: 2px;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.9rem;
+    margin-top: 0.25rem;
+  }
+
+  &__confirm {
+    color: var(--tng-text-muted);
+    font-size: 0.85rem;
+  }
+
+  &__link {
+    padding: 0.15rem 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--tng-text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--tng-text);
+      text-decoration: underline;
+    }
+
+    &.is-danger:hover,
+    &.is-danger {
+      color: var(--tng-danger);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__replybox {
+    margin-top: 0.5rem;
+  }
+
+  &__more {
+    margin: 0.6rem 0 0;
+    padding: 0.2rem 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--tng-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-comments {
+  &__link.is-danger {
+    color: color-mix(in srgb, var(--tng-danger) 60%, white);
+  }
+
+  &__input {
+    background: var(--tng-bg);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-comments {
+    &__link.is-danger {
+      color: color-mix(in srgb, var(--tng-danger) 60%, white);
+    }
+
+    &__input {
+      background: var(--tng-bg);
+    }
+  }
+}

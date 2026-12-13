@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  booleanAttribute,
   computed,
   contentChild,
   effect,
@@ -29,6 +30,11 @@ export interface TngGalleriaImage {
  * An image gallery: a large stage, a thumbnail strip (bottom, top, left or right), previous / next,
  * indicators, captions, autoplay and a full-screen mode. Arrow keys, Home, End and F work on the stage;
  * swipe on touch. Templates: `#item` (the stage content) and `#thumbnail`.
+ *
+ * @example
+ * ```html
+ * <tng-galleria [value]="images" [showIndicators]="true" [circular]="true" />
+ * ```
  */
 @Component({
   selector: 'tng-galleria',
@@ -39,6 +45,10 @@ export interface TngGalleriaImage {
     '[class]': '"tng-galleria tng-galleria--thumbs-" + thumbnailsPosition()',
     '[class.tng-galleria--full]': 'fullscreen()',
     '[class.tng-galleria--no-thumbs]': '!showThumbnails()',
+    '[attr.role]': 'fullscreen() ? "dialog" : null',
+    '[attr.aria-modal]': 'fullscreen() ? "true" : null',
+    '[attr.aria-label]': 'fullscreen() ? ariaLabel() : null',
+    '(keydown.escape)': 'onEscape($event)',
     '(mouseenter)': 'hover.set(true)',
     '(mouseleave)': 'hover.set(false)',
   },
@@ -75,7 +85,7 @@ export interface TngGalleriaImage {
           </button>
         }
         <div class="tng-galleria__tools">
-          <span class="tng-galleria__count" aria-live="polite">{{ activeIndex() + 1 }} / {{ value().length }}</span>
+          <span class="tng-galleria__count" aria-live="polite">{{ shownIndex() + 1 }} / {{ value().length }}</span>
           @if (showFullscreenButton()) {
             <button type="button" class="tng-galleria__tool" [attr.aria-label]="fullscreen() ? exitFullscreenLabel() : fullscreenLabel()" [attr.aria-pressed]="fullscreen()" (click)="toggleFullscreen()">
               @if (fullscreen()) {
@@ -106,14 +116,13 @@ export interface TngGalleriaImage {
       }
     </div>
     @if (showThumbnails()) {
-      <div class="tng-galleria__thumbs" #thumbs role="listbox" [attr.aria-label]="thumbnailsLabel()" [attr.aria-orientation]="vertical() ? 'vertical' : 'horizontal'">
+      <div class="tng-galleria__thumbs" #thumbs role="group" [attr.aria-label]="thumbnailsLabel()">
         @for (img of value(); track $index; let i = $index) {
           <button
             type="button"
-            role="option"
             class="tng-galleria__thumb"
             [class.is-active]="i === activeIndex()"
-            [attr.aria-selected]="i === activeIndex()"
+            [attr.aria-current]="i === activeIndex() ? 'true' : null"
             [attr.aria-label]="img.alt || img.title || slideLabel() + ' ' + (i + 1)"
             (click)="activeIndex.set(i)"
           >
@@ -181,41 +190,61 @@ export class TngGalleria {
   private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
   private readonly thumbs = viewChild<ElementRef<HTMLElement>>('thumbs');
 
-  readonly value = input<TngGalleriaImage[]>([]);
+  /** Images to display. */
+  readonly value = input<TngGalleriaImage[], TngGalleriaImage[] | null | undefined>([], { transform: (v) => v ?? [] });
+  /** Two-way index of the image currently shown. */
   readonly activeIndex = model(0);
+  /** Two-way flag that is true while the gallery is shown full screen. */
   readonly fullscreen = model(false);
-  readonly showThumbnails = input(true);
+  /** Shows the thumbnail strip. */
+  readonly showThumbnails = input(true, { transform: booleanAttribute });
+  /** Side of the main image where the thumbnails sit: bottom (default), top, left or right. */
   readonly thumbnailsPosition = input<'bottom' | 'top' | 'left' | 'right'>('bottom');
-  readonly showIndicators = input(false);
-  readonly showNavigators = input(true);
-  readonly showCaption = input(true);
-  readonly showFullscreenButton = input(true);
-  readonly circular = input(false);
+  /** Shows dot indicators below the image. */
+  readonly showIndicators = input(false, { transform: booleanAttribute });
+  /** Shows the previous and next buttons. */
+  readonly showNavigators = input(true, { transform: booleanAttribute });
+  /** Shows the caption of the current image. */
+  readonly showCaption = input(true, { transform: booleanAttribute });
+  /** Shows the button that toggles full screen. */
+  readonly showFullscreenButton = input(true, { transform: booleanAttribute });
+  /** Wraps from the last image to the first and back. */
+  readonly circular = input(false, { transform: booleanAttribute });
   /** Milliseconds between automatic slides. 0 turns autoplay off. */
   readonly autoplayInterval = input(0, { transform: numberAttribute });
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input('Image gallery');
+  /** Accessible label of the previous button. */
   readonly prevLabel = input('Previous image');
+  /** Accessible label of the next button. */
   readonly nextLabel = input('Next image');
+  /** Accessible label of the enter full screen button. */
   readonly fullscreenLabel = input('Full screen');
+  /** Accessible label of the exit full screen button. */
   readonly exitFullscreenLabel = input('Exit full screen');
+  /** Accessible label of the thumbnail strip. */
   readonly thumbnailsLabel = input('Thumbnails');
+  /** Accessible label of the group of images. */
   readonly slidesLabel = input('Images');
+  /** Accessible label prefix of each image. */
   readonly slideLabel = input('Image');
 
+  /** Template for the large picture. Context: `$implicit` is the image, `index` the active position. */
   readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
+  /** Template for each thumbnail. Context: `$implicit` is the image, `index` its position. */
   readonly thumbTpl = contentChild<TemplateRef<unknown>>('thumbnail');
 
   protected readonly hover = signal(false);
   protected readonly focused = signal(false);
-  protected readonly vertical = computed(() => ['left', 'right'].includes(this.thumbnailsPosition()));
   protected readonly current = computed(() => this.value()[Math.min(this.activeIndex(), this.value().length - 1)] ?? null);
+  protected readonly shownIndex = computed(() => Math.max(0, Math.min(this.activeIndex(), this.value().length - 1)));
   protected readonly canPrev = computed(() => this.circular() || this.activeIndex() > 0);
   protected readonly canNext = computed(() => this.circular() || this.activeIndex() < this.value().length - 1);
 
   constructor() {
     effect((onCleanup) => {
       const ms = this.autoplayInterval();
-      if (ms <= 0 || this.hover() || this.focused() || this.value().length < 2) return;
+      if (!(ms > 0) || ms > 2147483647 || this.hover() || this.focused() || this.value().length < 2) return;
       if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const t = setInterval(() => untracked(() => this.activeIndex.update((i) => (i + 1) % this.value().length)), ms);
       onCleanup(() => clearInterval(t));
@@ -226,7 +255,15 @@ export class TngGalleria {
       const i = this.activeIndex();
       const strip = this.thumbs()?.nativeElement;
       const btn = strip?.children[i] as HTMLElement | undefined;
-      btn?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      // a server-side DOM has no layout, so there is nothing to scroll
+      if (!strip || !btn || typeof strip.getBoundingClientRect !== 'function') return;
+      // Scroll only the strip itself; scrollIntoView would also scroll the page.
+      const s = strip.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      if (b.left < s.left) strip.scrollLeft += b.left - s.left;
+      else if (b.right > s.right) strip.scrollLeft += b.right - s.right;
+      if (b.top < s.top) strip.scrollTop += b.top - s.top;
+      else if (b.bottom > s.bottom) strip.scrollTop += b.bottom - s.bottom;
     });
 
     effect(() => {
@@ -253,13 +290,19 @@ export class TngGalleria {
     setTimeout(() => this.stage()?.nativeElement.focus());
   }
 
+  protected onEscape(e: Event): void {
+    if (!this.fullscreen()) return;
+    e.preventDefault();
+    this.fullscreen.set(false);
+    setTimeout(() => this.stage()?.nativeElement.focus());
+  }
+
   protected onKey(e: KeyboardEvent): void {
     switch (e.key) {
       case 'ArrowRight': e.preventDefault(); this.next(); break;
       case 'ArrowLeft': e.preventDefault(); this.prev(); break;
       case 'Home': e.preventDefault(); this.activeIndex.set(0); break;
       case 'End': e.preventDefault(); this.activeIndex.set(Math.max(0, this.value().length - 1)); break;
-      case 'Escape': if (this.fullscreen()) { e.preventDefault(); this.fullscreen.set(false); } break;
       case 'f': case 'F': if (this.showFullscreenButton()) this.toggleFullscreen(); break;
     }
   }

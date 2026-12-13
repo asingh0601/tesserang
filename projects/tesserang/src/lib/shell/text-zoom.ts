@@ -3,7 +3,14 @@ import { ChangeDetectionStrategy, Component, inject, input, signal, ViewEncapsul
 
 const STORAGE_KEY = 'tng-zoom';
 
-/** Smaller, reset, larger: scales the whole page by changing the root font size. */
+/**
+ * Smaller, reset, larger: scales the whole page by changing the root font size.
+ *
+ * @example
+ * ```html
+ * <tng-text-zoom [min]="80" [max]="150" [step]="10" />
+ * ```
+ */
 @Component({
   selector: 'tng-text-zoom',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,12 +59,19 @@ const STORAGE_KEY = 'tng-zoom';
 export class TngTextZoom {
   private readonly doc = inject(DOCUMENT);
 
+  /** Smallest text size in percent (default 90). */
   readonly min = input(90);
+  /** Largest text size in percent (default 130). */
   readonly max = input(130);
+  /** Percentage points added or removed by each button press (default 5). */
   readonly step = input(5);
+  /** Accessible name of the control. */
   readonly label = input('Text size');
+  /** Accessible label of the smaller text button. */
   readonly smallerLabel = input('Smaller text');
+  /** Accessible label of the larger text button. */
   readonly largerLabel = input('Larger text');
+  /** Accessible label of the reset button. */
   readonly resetLabel = input('Reset text size');
 
   protected readonly percent = signal(100);

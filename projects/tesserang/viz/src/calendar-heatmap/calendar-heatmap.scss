@@ -1,0 +1,166 @@
+@use '../viz/viz-base' as *;
+
+.tng-calheat {
+  @include viz-host;
+  width: 100%;
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__yearlabel {
+    color: var(--tng-text-muted);
+    font-weight: 600;
+  }
+
+  &__year {
+    min-height: 1.9rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  // weekday names stay in place while the weeks scroll sideways
+  &__body {
+    display: flex;
+    align-items: flex-start;
+    max-width: 100%;
+  }
+
+  &__days {
+    flex: none;
+    display: block;
+    font-family: var(--tng-font);
+  }
+
+  &__scroll {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+  }
+
+  &__svg {
+    display: block;
+    overflow: visible;
+    font-family: var(--tng-font);
+  }
+
+  &__axis {
+    font-size: 11px;
+    fill: var(--tng-text-muted);
+  }
+
+  &__cell {
+    outline: none;
+    cursor: pointer;
+
+    &:hover .tng-calheat__rect {
+      stroke: var(--tng-text);
+      stroke-width: 1.5;
+    }
+  }
+
+  &__ring {
+    fill: none;
+    stroke: var(--tng-text);
+    stroke-width: 2;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__cell:focus-visible &__ring {
+    opacity: 1;
+  }
+
+  &__rect {
+    stroke: transparent;
+
+    // a day without data: an empty dotted outline, unlike a day of value zero which is filled
+    &.is-missing {
+      fill: transparent;
+      stroke: var(--tng-border-strong);
+      stroke-width: 1;
+      stroke-dasharray: 2 2;
+    }
+
+    &.is-selected {
+      stroke: var(--tng-text);
+      stroke-width: 2.5;
+      stroke-dasharray: none;
+    }
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    color: var(--tng-text-muted);
+    font-size: 0.75rem;
+
+    span:first-child {
+      margin-right: 0.15rem;
+    }
+
+    span:last-child {
+      margin-left: 0.15rem;
+    }
+  }
+
+  &__swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2.5px;
+  }
+
+  &__tip {
+    position: absolute;
+    z-index: 5;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-text);
+    color: var(--tng-bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    color: var(--tng-text-muted);
+    text-align: center;
+  }
+}
+
+@include viz-sr('tng-calheat');
+
+:root[data-tng-mode='dark'] .tng-calheat__tip {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-calheat__tip {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+}

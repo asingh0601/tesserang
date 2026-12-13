@@ -1,26 +1,117 @@
 {
   "name": "tesserang",
-  "version": "0.0.1",
+  "version": "1.0.0",
+  "description": "Angular UI suite built from tiles: forms, data grid, Gantt, charts, overlays, message builders, an app shell and a design-token theme. Signals, standalone, OnPush, dark mode, and AI-agent ready (llms.txt, AGENTS.md, MCP server).",
+  "license": "MIT",
+  "author": "Abhishek Singh",
+  "homepage": "https://tesserang.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asingh0601/tesserang.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asingh0601/tesserang/issues"
+  },
   "peerDependencies": {
-    "@angular/common": "^22.3.0",
-    "@angular/core": "^22.3.0",
-    "@angular/forms": "^22.3.0",
-    "@angular/router": "^22.3.0",
+    "@angular/common": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/forms": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/router": "^20.0.0 || ^21.0.0 || ^22.0.0",
     "rxjs": "^7.8.0",
     "@angx/ngx-chart-kit": "^1.0.1",
+    "@angx/ngx-easy-captcha": "^3.1.0",
     "chart.js": "^4.4.0"
   },
   "sideEffects": false,
   "exports": {
     ".": "./src/public-api.ts",
-    "./chart": "./chart/src/public-api.ts"
+    "./chart": "./chart/src/public-api.ts",
+    "./captcha": "./captcha/src/public-api.ts",
+    "./editors": "./editors/src/public-api.ts",
+    "./chat": "./chat/src/public-api.ts",
+    "./messaging": "./messaging/src/public-api.ts",
+    "./data": "./data/src/public-api.ts",
+    "./planning": "./planning/src/public-api.ts",
+    "./viz": "./viz/src/public-api.ts",
+    "./media": "./media/src/public-api.ts",
+    "./files": "./files/src/public-api.ts",
+    "./diagrams": "./diagrams/src/public-api.ts",
+    "./geo": "./geo/src/public-api.ts",
+    "./blocks": "./blocks/src/public-api.ts",
+    "./payments": "./payments/src/public-api.ts",
+    "./forms": "./forms/src/public-api.ts"
   },
   "peerDependenciesMeta": {
     "@angx/ngx-chart-kit": {
       "optional": true
     },
+    "@angx/ngx-easy-captcha": {
+      "optional": true
+    },
     "chart.js": {
       "optional": true
     }
-  }
+  },
+  "schematics": "./schematics/collection.json",
+  "ng-add": {
+    "save": "dependencies"
+  },
+  "bin": {
+    "tesserang": "./mcp/server.mjs",
+    "tesserang-mcp": "./mcp/server.mjs"
+  },
+  "files": [
+    "fesm2022",
+    "types",
+    "styles",
+    "tokens",
+    "schematics",
+    "!schematics/node_modules",
+    "chart",
+    "captcha",
+    "ai",
+    "mcp",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE",
+    "editors",
+    "chat",
+    "messaging",
+    "data",
+    "planning",
+    "viz",
+    "media",
+    "files",
+    "diagrams",
+    "geo",
+    "blocks",
+    "payments",
+    "forms"
+  ],
+  "tesserang": {
+    "manifest": "./ai/manifest.json",
+    "llms": "./ai/llms.txt",
+    "agents": "./AGENTS.md",
+    "mcp": "./mcp/server.mjs"
+  },
+  "keywords": [
+    "accessibility",
+    "ai",
+    "angular",
+    "angular-components",
+    "claude",
+    "components",
+    "dark-mode",
+    "data-grid",
+    "design-tokens",
+    "gantt",
+    "llms.txt",
+    "mcp",
+    "ng-add",
+    "openai",
+    "signals",
+    "standalone",
+    "ui",
+    "ui-library"
+  ]
 }

@@ -1,0 +1,91 @@
+.tng-hotkey-cheatsheet {
+  display: contents;
+}
+
+.tng-kbd {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--tng-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--tng-radius-sm);
+  background: var(--tng-surface-raised);
+  color: var(--tng-text);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tng-hotkeys__group + .tng-hotkeys__group {
+  margin-top: 1.25rem;
+}
+
+.tng-hotkeys__heading {
+  margin: 0 0 0.35rem;
+  color: var(--tng-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tng-hotkeys__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tng-hotkeys__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--tng-border) 70%, transparent);
+}
+
+.tng-hotkeys__row:last-child {
+  border-bottom: 0;
+}
+
+.tng-hotkeys__desc {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tng-hotkeys__keys {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.tng-hotkeys__combo {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.tng-hotkeys__then {
+  color: var(--tng-text-muted);
+  font-size: 0.75rem;
+}
+
+.tng-hotkeys__empty {
+  margin: 0;
+  color: var(--tng-text-muted);
+}
+
+@media (max-width: 480px) {
+  .tng-hotkeys__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+  .tng-hotkeys__keys {
+    justify-content: flex-start;
+  }
+}

@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TngIcon } from 'tesserang';
-import { CATEGORIES, COMPONENTS } from '../nav';
+import { CATEGORIES, COMPONENTS, CATEGORY_HUE } from '../nav';
 
 @Component({
   imports: [RouterLink, TngIcon],
@@ -27,10 +27,10 @@ import { CATEGORIES, COMPONENTS } from '../nav';
     </label>
 
     @for (g of groups(); track g.name) {
-      <h2>{{ g.name }}</h2>
+      <h2>{{ g.name }} <span class="count">{{ g.items.length }}</span></h2>
       <div class="cards">
         @for (c of g.items; track c.link) {
-          <a class="card" [routerLink]="c.link">
+          <a class="card" [routerLink]="c.link" [style.--hue]="hue(g.name)">
             <span class="card__title">{{ c.label }}</span>
             <span class="card__desc">{{ c.desc }}</span>
             <span class="card__tags">
@@ -62,17 +62,23 @@ import { CATEGORIES, COMPONENTS } from '../nav';
       background: var(--tng-surface); border: 1px solid var(--tng-border); border-radius: 14px;
       transition: border-color 140ms, box-shadow 140ms, transform 140ms;
     }
+    .card { position: relative; overflow: hidden; }
+    .card::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--hue); opacity: 0.85; }
+    .count { margin-left: 0.15rem; padding: 0.05rem 0.55rem; border-radius: 999px; background: var(--tng-surface-raised); color: var(--tng-text-muted); font-size: 0.75rem; font-weight: 600; }
     .card:hover { border-color: color-mix(in srgb, var(--tng-primary) 55%, var(--tng-border)); box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--tng-primary) 45%, transparent); transform: translateY(-2px); }
     .card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tng-focus-ring); }
-    .card__title { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
-    .card__desc { color: var(--tng-text-muted); font-size: 0.875rem; line-height: 1.5; flex: 1; }
+    .card__title { font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; }
+    .card__desc { color: var(--tng-text-muted); font-size: 0.925rem; line-height: 1.5; flex: 1; }
     .card__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.25rem; }
-    .card__tags code { font-size: 0.7rem; padding: 0.1rem 0.4rem; }
+    .card__tags code { font-size: 0.775rem; padding: 0.1rem 0.4rem; }
     @media (prefers-reduced-motion: reduce) { .card { transition: none; transform: none !important; } }
   `,
 })
 export class ComponentsPage {
   protected readonly total = COMPONENTS.length;
+  protected hue(name: string): string {
+    return CATEGORY_HUE[name] ?? '#0369a1';
+  }
   protected readonly query = signal('');
 
   protected readonly groups = computed(() => {

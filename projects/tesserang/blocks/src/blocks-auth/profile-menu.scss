@@ -1,0 +1,200 @@
+.tng-profile {
+  position: relative;
+  display: inline-block;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__trigger {
+    position: relative;
+    display: inline-flex;
+    padding: 2px;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tng-border-strong);
+    }
+    &:focus-visible,
+    &[aria-expanded='true'] {
+      border-color: var(--tng-primary);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    box-sizing: content-box;
+    min-width: 0.9rem;
+    height: 0.9rem;
+    padding: 0 0.2rem;
+    border: 2px solid var(--tng-surface);
+    border-radius: 999px;
+    background: var(--tng-danger);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 0.9rem;
+    text-align: center;
+  }
+}
+
+.tng-profile__panel {
+  box-sizing: border-box;
+  width: 17rem;
+  max-width: calc(100vw - 1rem);
+  padding: 0.35rem;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  .tng-profile__header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--tng-border);
+  }
+
+  .tng-profile__who {
+    min-width: 0;
+  }
+  .tng-profile__name {
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tng-profile__email {
+    overflow: hidden;
+    color: var(--tng-text-muted);
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tng-profile__list {
+    padding: 0.3rem 0;
+  }
+
+  .tng-profile__section {
+    padding: 0.45rem 0.6rem 0.2rem;
+    color: var(--tng-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .tng-profile__sep {
+    height: 1px;
+    margin: 0.3rem 0;
+    background: var(--tng-border);
+  }
+
+  .tng-profile__item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.4rem;
+    padding: 0.4rem 0.6rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: none;
+    color: var(--tng-text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      background: var(--tng-surface-raised);
+      outline: none;
+    }
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--tng-focus-ring);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    &--danger {
+      color: var(--tng-danger);
+    }
+  }
+
+  .tng-profile__icon {
+    display: inline-flex;
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .tng-profile__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tng-profile__count {
+    flex: none;
+    min-width: 1.3rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-primary) 16%, transparent);
+    color: var(--tng-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .tng-profile__extras {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    border-top: 1px solid var(--tng-border);
+
+    &:not(:has(.tng-profile__slot > *)) {
+      display: none;
+    }
+    .tng-profile__slot:empty {
+      display: none;
+    }
+  }
+
+  .tng-profile__foot {
+    padding-top: 0.3rem;
+    border-top: 1px solid var(--tng-border);
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-profile__panel {
+  .tng-profile__item--danger {
+    color: color-mix(in srgb, var(--tng-danger) 60%, white);
+  }
+  .tng-profile__count {
+    color: var(--tng-brand-300);
+  }
+}

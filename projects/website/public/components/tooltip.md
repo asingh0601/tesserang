@@ -1,0 +1,142 @@
+# Tooltip and popover
+
+> Hints on hover and focus, and anchored floating panels.
+
+- Docs page: https://tesserang.dev/tooltip
+- Category: Overlay
+- Selectors: `[tngTooltip]`, `tng-popover`
+- Classes: `TngTooltip`, `TngPopover`
+- Import from: `tesserang`
+
+## Overview
+
+A tooltip is a short hint shown on hover or keyboard focus. A popover is a panel with any content, anchored to the element you pass in.
+
+## When to use
+
+Use tooltip and popover when you need this: hints on hover and focus, and anchored floating panels.
+
+## When not to use
+
+If this is not quite what you need, look at: [Dialog and drawer](https://tesserang.dev/components/dialog.md) (modal windows, confirmation prompts and side panels); [Window](https://tesserang.dev/components/window.md) (a draggable, resizable window with minimise and maximise).
+
+## Install and import
+
+TesseraNG components are standalone: import the class into the `imports` array of your component (never an NgModule).
+
+```ts
+import { TngTooltip, TngPopover } from 'tesserang';
+```
+
+Setup of the package itself (`npm install tesserang`, the stylesheet, `provideTesserang`) is in AGENTS.md: https://tesserang.dev/AGENTS.md
+
+## Minimal example
+
+```html
+<button tng-button tngTooltip="Shown above" tooltipPosition="top">Top</button>
+```
+
+```ts
+import { Component } from '@angular/core';
+import { TngButton, TngTooltip } from 'tesserang';
+
+@Component({
+  selector: 'app-example',
+  imports: [TngButton, TngTooltip],
+  template: `
+    <button tng-button tngTooltip="Shown above" tooltipPosition="top">Top</button>
+  `,
+})
+export class Example {}
+```
+
+## More examples
+
+### Tooltip positions
+
+```html
+<button tng-button tngTooltip="Shown above" tooltipPosition="top">Top</button>
+<button tng-button tngTooltip="Instant" [tooltipShowDelay]="0">No delay</button>
+```
+
+### Popover
+
+```html
+<button tng-button (click)="pop.toggle($event)">Account</button>
+<tng-popover #pop width="16rem" ariaLabel="Account">
+  <strong>Signed in</strong>
+  <button tng-button size="sm" (click)="pop.hide()">Close</button>
+</tng-popover>
+```
+
+## API
+
+Generated from the library source. Inputs are signal inputs; two-way models use `[(name)]`.
+
+### TngTooltip (`[tngTooltip]`)
+
+Import: `import { TngTooltip } from 'tesserang';`
+
+`<button tngTooltip="Save">` shows a short hint on hover and on keyboard focus, and links it with aria-describedby. Escape or a press hides it.
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `string` | `''` | The hint text. An empty text shows nothing. |
+| `position` | `TngTooltipPosition` | `'top'` | Side of the trigger the tooltip is placed on: top (default), bottom, left or right. |
+| `showDelay` | `number` | `250` | Milliseconds before showing. Default 250. |
+| `hideDelay` | `number` | `0` | Milliseconds to wait before hiding. Default 0. |
+| `disabled` | `boolean` | `false` | Disables the tooltip so it never shows. |
+
+### TngPopover (`tng-popover`)
+
+Import: `import { TngPopover } from 'tesserang';`
+
+A floating panel anchored to any element. Call `toggle(event)` (or pass an element) from a button's click handler. Closes on outside press, Escape, resize and when the anchor scrolls away. `<button (click)="pop.toggle($event)">Open</button> <tng-popover #pop>content</tng-popover>`
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placement` | `TngPopoverPlacement` | `'bottom-start'` | Where the popover opens relative to its anchor (default bottom-start). |
+| `width` | `string` |  | Width of the popover as a CSS length; sized to its content when unset. |
+| `ariaLabel` | `string` |  | Accessible name of the popover. |
+| `dismissable` | `boolean` | `true` | Close when a press lands outside. Default true. |
+| `offset` | `number` | `8` | Gap between anchor and panel in px. |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(shown)` | `void` | Emits when the popover opens. |
+| `(hidden)` | `void` | Emits when the popover closes. |
+
+**Methods** (call through a template reference or `viewChild`)
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `toggle` | `(target?: Event \| HTMLElement): void` | Opens the panel at the anchor, or closes it when it is open for the same anchor. |
+| `show` | `(target?: Event \| HTMLElement): void` |  |
+| `hide` | `(): void` |  |
+| `reposition` | `(): void` | Re-measures after the content changes size. |
+
+## Accessibility and keyboard
+
+- TngTooltip: `<button tngTooltip="Save">` shows a short hint on hover and on keyboard focus, and links it with aria-describedby.
+- TngTooltip: Escape or a press hides it.
+- TngPopover: Closes on outside press, Escape, resize and when the anchor scrolls away.
+
+## Gotchas
+
+- `tngTooltip` is a directive: `<button tngTooltip text="Save">`. Show and hide delays are `showDelay` and `hideDelay` (milliseconds).
+- `TngTooltip` is a directive: put `[tngTooltip]` on an element, it is not a tag of its own.
+
+## Related
+
+- [Dialog and drawer](https://tesserang.dev/components/dialog.md): Modal windows, confirmation prompts and side panels.
+- [Window](https://tesserang.dev/components/window.md): A draggable, resizable window with minimise and maximise.
+
+---
+
+Source of truth: https://tesserang.dev/tooltip (this file is generated by `tools/gen-llm.mjs`).

@@ -1,0 +1,88 @@
+@use './viz-base' as *;
+
+.tng-heatmap {
+  @include viz-host;
+
+  &__scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 2px 0 4px;
+  }
+
+  &__svg {
+    display: block;
+    overflow: visible;
+    font-family: var(--tng-font);
+  }
+
+  &__axis {
+    font-size: 11px;
+    fill: var(--tng-text-muted);
+  }
+
+  &__cell {
+    outline: none;
+    cursor: default;
+
+    &:focus-visible .tng-heatmap__rect {
+      stroke: var(--tng-text);
+      stroke-width: 2.5;
+    }
+
+    &:hover .tng-heatmap__rect {
+      stroke: var(--tng-text);
+      stroke-width: 1.5;
+    }
+  }
+
+  &__rect {
+    stroke: transparent;
+
+    &.is-empty {
+      fill: var(--tng-surface-raised);
+      stroke: var(--tng-border);
+      stroke-width: 1;
+    }
+  }
+
+  &__val {
+    font-size: 11px;
+    fill: var(--tng-text);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+
+    &.is-light {
+      fill: var(--tng-on-primary);
+    }
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    color: var(--tng-text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    flex: 0 1 12rem;
+    min-width: 5rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--tng-border);
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    color: var(--tng-text-muted);
+    text-align: center;
+  }
+}
+
+@include viz-tip('tng-heatmap');
+@include viz-sr('tng-heatmap');

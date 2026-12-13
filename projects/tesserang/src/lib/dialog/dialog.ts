@@ -18,7 +18,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { tngUid } from '../overlay/overlay';
+import { tngEscapeClaimed, tngUid } from '../overlay/overlay';
 import {
   tngFocusInitial,
   tngLockScroll,
@@ -34,13 +34,20 @@ export type TngDialogPosition = 'center' | 'top' | 'bottom';
 /**
  * A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngHeader>` and `<div tngFooter>`.
  * Traps focus, closes on Escape, locks page scroll and restores focus to the opener on close.
+ *
+ * @example
+ * ```html
+ * <tng-dialog [(visible)]="show" header="Drag me" [draggable]="true" [dismissableMask]="true">
+ *   Press and hold the header, then move the pointer.
+ * </tng-dialog>
+ * ```
  */
 @Component({
   selector: 'tng-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './dialog.scss',
-  host: { class: 'tng-dialog-host', '(document:keydown.escape)': 'onEscape()' },
+  host: { class: 'tng-dialog-host', '(document:keydown.escape)': 'onEscape($event)' },
   template: `
     @if (visible()) {
       <div
@@ -86,20 +93,30 @@ export class TngDialog implements OnDestroy {
 
   /** Whether the dialog is open. Two-way bindable. */
   readonly visible = model(false);
+  /** Title text shown in the header. */
   readonly header = input('');
+  /** Shows a backdrop and blocks interaction with the page behind. */
   readonly modal = input(true, { transform: booleanAttribute });
+  /** Shows a close button and lets the user dismiss it. */
   readonly closable = input(true, { transform: booleanAttribute });
+  /** Closes when the user presses Escape. */
   readonly closeOnEscape = input(true, { transform: booleanAttribute });
   /** Close when the backdrop is pressed. */
   readonly dismissableMask = input(false, { transform: booleanAttribute });
+  /** Lets the user drag the dialog by its header. */
   readonly draggable = input(false, { transform: booleanAttribute });
+  /** Where the dialog sits on screen: center (default), top or bottom. */
   readonly position = input<TngDialogPosition>('center');
   /** CSS width, for example `32rem`. */
   readonly width = input<string>('30rem');
+  /** Largest CSS width of the dialog. */
   readonly maxWidth = input<string>('calc(100vw - 2rem)');
+  /** Accessible label of the close button. */
   readonly closeLabel = input('Close');
 
+  /** Emits after it has opened. */
   readonly opened = output<void>();
+  /** Emits after it has closed. */
   readonly closed = output<void>();
 
   protected readonly titleId = tngUid('tng-dialog-title');
@@ -110,6 +127,7 @@ export class TngDialog implements OnDestroy {
   private readonly maskRef = viewChild<ElementRef<HTMLElement>>('mask');
   private readonly boxRef = viewChild<ElementRef<HTMLElement>>('box');
   private active = false;
+  private locked = false;
   private opener: HTMLElement | null = null;
   private maskEl: HTMLElement | null = null;
   private stopDrag: (() => void) | null = null;
@@ -129,7 +147,8 @@ export class TngDialog implements OnDestroy {
     if (this.active || !this.browser) return;
     this.active = true;
     this.opener = this.doc.activeElement as HTMLElement | null;
-    if (this.modal()) tngLockScroll(this.doc);
+    this.locked = this.modal();
+    if (this.locked) tngLockScroll(this.doc);
     tngModalPush(this);
     afterNextRender(
       () => {
@@ -157,7 +176,8 @@ export class TngDialog implements OnDestroy {
     this.maskEl?.remove();
     this.maskEl = null;
     tngModalPop(this);
-    if (this.modal()) tngUnlockScroll(this.doc);
+    if (this.locked) tngUnlockScroll(this.doc);
+    this.locked = false;
     this.offsetX.set(0);
     this.offsetY.set(0);
     const o = this.opener;
@@ -172,7 +192,8 @@ export class TngDialog implements OnDestroy {
     }
   }
 
-  protected onEscape(): void {
+  protected onEscape(e: Event): void {
+    if (tngEscapeClaimed(e)) return;
     if (this.visible() && this.closeOnEscape() && this.closable() && tngModalIsTop(this)) this.close();
   }
 

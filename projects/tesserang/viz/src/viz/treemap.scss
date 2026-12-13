@@ -1,0 +1,147 @@
+@use './viz-base' as *;
+
+.tng-treemap {
+  @include viz-host;
+
+  &__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  }
+
+  &__crumb {
+    padding: 0.1rem 0.3rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    &--current {
+      color: var(--tng-text);
+      cursor: default;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+
+  &__sep {
+    color: var(--tng-text-muted);
+  }
+
+  &__svg {
+    display: block;
+    max-width: 100%;
+    overflow: visible;
+    font-family: var(--tng-font);
+  }
+
+  &__tile {
+    cursor: default;
+    outline: none;
+
+    &.is-drill {
+      cursor: pointer;
+    }
+
+    &:hover .tng-treemap__rect {
+      stroke-width: 2.5;
+    }
+
+    &:focus-visible .tng-treemap__rect {
+      stroke: var(--tng-text);
+      stroke-width: 3;
+    }
+  }
+
+  &__rect {
+    stroke-width: 1.5;
+    transition: stroke-width var(--tng-transition);
+  }
+
+  &__name {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--tng-text);
+    pointer-events: none;
+  }
+
+  &__val {
+    font-size: 11px;
+    fill: var(--tng-text-muted);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__chev {
+    fill: none;
+    stroke: var(--tng-text-muted);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform-box: fill-box;
+    pointer-events: none;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    color: var(--tng-text-muted);
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tng-treemap__tile {
+    animation: tng-treemap-in 180ms ease-out;
+  }
+}
+
+@keyframes tng-treemap-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-treemap__rect {
+    transition: none;
+  }
+}
+
+@include viz-tip('tng-treemap');
+@include viz-sr('tng-treemap');
+@include viz-btn('tng-treemap');

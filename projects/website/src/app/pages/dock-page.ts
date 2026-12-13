@@ -25,22 +25,15 @@ import { DemoBlock } from '../shared/demo-block';
     <h2>Speed dial</h2>
     <web-demo title="Directions and types" [code]="dialCode">
       <div class="dials">
-        <div class="cell cell--up"><tng-speed-dial [items]="actions" direction="up" label="Up" /></div>
-        <div class="cell cell--right"><tng-speed-dial [items]="actions" direction="right" label="Right" /></div>
-        <div class="cell cell--up"><tng-speed-dial [items]="actions" type="semi-circle" direction="up" label="Semi circle" /></div>
-        <div class="cell cell--up"><tng-speed-dial [items]="actions" type="quarter-circle" direction="up-right" label="Quarter circle" /></div>
-        <div class="cell cell--mid"><tng-speed-dial [items]="actions" type="circle" label="Circle" /></div>
+        <figure class="box box--up"><tng-speed-dial [items]="actions" direction="up" label="Up" /><figcaption>Linear, up</figcaption></figure>
+        <figure class="box box--right"><tng-speed-dial [items]="actions" direction="right" label="Right" /><figcaption>Linear, right</figcaption></figure>
+        <figure class="box box--up"><tng-speed-dial [items]="actions" type="semi-circle" direction="up" label="Semi circle" /><figcaption>Semi circle</figcaption></figure>
+        <figure class="box box--corner"><tng-speed-dial [items]="actions" type="quarter-circle" direction="up-right" label="Quarter circle" /><figcaption>Quarter circle</figcaption></figure>
+        <figure class="box box--mid"><tng-speed-dial [items]="actions" type="circle" label="Circle" /><figcaption>Circle</figcaption></figure>
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Inputs, outputs and methods</th></tr></thead>
-      <tbody>
-        <tr><td>tng-dock</td><td>items (TngDockItem[]: label, icon or image, url, command, disabled, separator), position 'bottom' | 'top' | 'left' | 'right', size (px, 48), magnification (1.6; 1 = off), distance (px, 110), ariaLabel; itemSelected. Leave room for the icons to grow into.</td></tr>
-        <tr><td>tng-speed-dial</td><td>items, open (two-way), type 'linear' | 'circle' | 'semi-circle' | 'quarter-circle', direction 'up' | 'down' | 'left' | 'right' | 'up-left' | 'up-right' | 'down-left' | 'down-right', spacing (px), radius (px), icon, openIcon, label, disabled; itemSelected. Position the host yourself (for example fixed in a corner).</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }
@@ -49,11 +42,14 @@ import { DemoBlock } from '../shared/demo-block';
     .muted { color: var(--tng-text-muted); }
     .stage { width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 1rem; padding-top: 4.5rem; flex-wrap: wrap; }
     .stage--left { justify-content: flex-start; align-items: center; padding: 1rem 5rem 1rem 0; }
-    .dials { width: 100%; display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: flex-end; justify-content: space-around; }
-    .cell { min-width: 5rem; display: flex; justify-content: center; }
-    .cell--up { padding-top: 11rem; }
-    .cell--right { padding-right: 9rem; }
-    .cell--mid { padding: 6rem; }
+    .dials { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+    .box { position: relative; height: 19rem; margin: 0; border: 1px dashed var(--tng-border-strong); border-radius: 14px; background: color-mix(in srgb, var(--tng-surface) 70%, transparent); }
+    .box figcaption { position: absolute; top: 0.6rem; left: 0.8rem; color: var(--tng-text-muted); font-size: 0.78rem; font-weight: 600; }
+    .box tng-speed-dial { position: absolute; }
+    .box--up tng-speed-dial { bottom: 1rem; left: 50%; margin-left: -1.75rem; }
+    .box--right tng-speed-dial { left: 1rem; top: 50%; margin-top: -1.75rem; }
+    .box--corner tng-speed-dial { bottom: 1rem; left: 1rem; }
+    .box--mid tng-speed-dial { left: 50%; top: 50%; margin: -1.75rem 0 0 -1.75rem; }
     table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
     th, td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--tng-border); text-align: left; vertical-align: top; }
     th { color: var(--tng-text-muted); font-weight: 600; font-size: 0.85rem; }

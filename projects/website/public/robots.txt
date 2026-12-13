@@ -1,0 +1,7 @@
+# TesseraNG docs. Everything is public; the sitemap lists every page.
+User-agent: *
+Allow: /
+
+Sitemap: https://tesserang.dev/sitemap.xml
+
+# For AI agents (also linked from the page head): https://tesserang.dev/llms.txt, https://tesserang.dev/llms-full.txt, https://tesserang.dev/AGENTS.md

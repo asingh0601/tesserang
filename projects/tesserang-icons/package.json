@@ -1,0 +1,47 @@
+{
+  "name": "tesserang-icons",
+  "version": "1.0.0",
+  "description": "The TesseraNG icon pack and more: 160 original line icons plus the major open-source icon sets (Lucide, Tabler, Heroicons, Bootstrap Icons, Material, Phosphor and more), all usable as <tng-icon name=\"home\" /> with no per-set setup. Optional add-on for the tesserang Angular UI library.",
+  "license": "MIT",
+  "author": "Abhishek Singh",
+  "homepage": "https://tesserang.dev/icons",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asingh0601/tesserang.git",
+    "directory": "projects/tesserang-icons"
+  },
+  "bugs": {
+    "url": "https://github.com/asingh0601/tesserang/issues"
+  },
+  "keywords": [
+    "angular",
+    "icons",
+    "svg",
+    "icon-pack",
+    "tesserang",
+    "line-icons",
+    "lucide",
+    "tabler",
+    "heroicons",
+    "bootstrap-icons",
+    "material-icons",
+    "iconify"
+  ],
+  "peerDependencies": {
+    "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "tesserang": "^1.0.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./icons.css": "./icons.css"
+  },
+  "files": [
+    "fesm2022",
+    "types",
+    "icons.css",
+    "sets",
+    "README.md",
+    "LICENSE"
+  ]
+}

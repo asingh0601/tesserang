@@ -1,0 +1,128 @@
+.tng-gauge {
+  --tng-gauge-color: var(--tng-primary);
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--tng-font);
+  color: var(--tng-text);
+  line-height: 1.1;
+  vertical-align: middle;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  &__track {
+    fill: none;
+    stroke: color-mix(in srgb, var(--tng-text) 12%, var(--tng-surface));
+    stroke-linecap: round;
+  }
+
+  &__fill {
+    fill: none;
+    stroke: var(--tng-gauge-color);
+    stroke-linecap: round;
+  }
+
+  &--meter &__track {
+    fill: color-mix(in srgb, var(--tng-text) 12%, var(--tng-surface));
+    stroke: none;
+  }
+
+  &--meter &__fill {
+    fill: var(--tng-gauge-color);
+    stroke: none;
+  }
+
+  &--animated &__fill {
+    transition:
+      stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      stroke 300ms ease,
+      fill 300ms ease,
+      opacity 150ms ease;
+  }
+
+  &__tick {
+    stroke: var(--tng-border-strong);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+
+  &__tick-label {
+    fill: var(--tng-text-muted);
+    font-size: 10px;
+  }
+
+  &__readout {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  &--arc &__readout {
+    bottom: 0;
+  }
+
+  &--circle &__readout {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  &--meter &__readout {
+    position: static;
+    margin-top: 0.15rem;
+    font-size: 0.95rem !important;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0 2px;
+  }
+
+  &--arc.tng-gauge &__readout {
+    padding-bottom: 0.1em;
+  }
+
+  &__value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__unit {
+    margin-left: 0.15em;
+    font-size: 0.5em;
+    font-weight: 600;
+    color: var(--tng-text-muted);
+  }
+
+  &__label {
+    font-size: 0.5em;
+    color: var(--tng-text-muted);
+  }
+
+  &--meter &__label {
+    font-size: inherit;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-gauge--animated .tng-gauge__fill {
+    transition: none;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-gauge__track {
+  stroke: color-mix(in srgb, var(--tng-text) 16%, var(--tng-surface));
+}
+
+:root[data-tng-mode='dark'] .tng-gauge--meter .tng-gauge__track {
+  fill: color-mix(in srgb, var(--tng-text) 16%, var(--tng-surface));
+  stroke: none;
+}

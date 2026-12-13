@@ -8,6 +8,15 @@ import {
 } from '@angular/core';
 
 let uid = 0;
+const escapeClaimed = new WeakSet<Event>();
+/**
+ * True when an open overlay panel has already claimed this Escape key press, so a modal behind it
+ * (dialog, drawer) must not close on the same press.
+ */
+export function tngEscapeClaimed(e: Event): boolean {
+  return escapeClaimed.has(e);
+}
+
 /** A unique id with a prefix, for aria wiring. */
 export function tngUid(prefix: string): string {
   uid += 1;
@@ -65,7 +74,10 @@ export class TngOverlayPanel {
 
     const wrapper = doc.createElement('div');
     wrapper.className = 'tng-overlay-pane';
-    wrapper.style.cssText = `position:fixed;z-index:${this.cfg.zIndex ?? 1200};left:0;top:0;visibility:hidden;`;
+    // Inside a dialog or drawer (z-index 1300) the panel has to sit above the modal mask.
+    const inModal = !!origin.closest('.tng-dialog__mask, .tng-drawer__mask');
+    const z = Math.max(this.cfg.zIndex ?? 1200, inModal ? 1400 : 0);
+    wrapper.style.cssText = `position:fixed;z-index:${z};left:0;top:0;visibility:hidden;`;
     doc.body.appendChild(wrapper);
     this.wrapper = wrapper;
 
@@ -87,6 +99,19 @@ export class TngOverlayPanel {
     };
     doc.addEventListener('pointerdown', onDown, true);
     this.cleanup.push(() => doc.removeEventListener('pointerdown', onDown, true));
+
+    // Content that grows or shrinks after opening (images, async data, wrapped text) must not push the panel off screen.
+    if (typeof win.ResizeObserver !== 'undefined') {
+      const ro = new win.ResizeObserver(() => this.position());
+      ro.observe(wrapper);
+      this.cleanup.push(() => ro.disconnect());
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') escapeClaimed.add(e);
+    };
+    doc.addEventListener('keydown', onKey, true);
+    this.cleanup.push(() => doc.removeEventListener('keydown', onKey, true));
 
     let width = win.innerWidth;
     const onResize = () => {

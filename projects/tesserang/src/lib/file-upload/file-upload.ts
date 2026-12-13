@@ -1,12 +1,10 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
   forwardRef,
-  inject,
   input,
   numberAttribute,
   OnDestroy,
@@ -38,6 +36,11 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
 /**
  * A drag and drop zone with a file picker. It only collects files (the model is a `File[]`); nothing is sent
  * unless you pass an `uploadHandler`, which gets the pending files when the Upload button is pressed.
+ *
+ * @example
+ * ```html
+ * <tng-file-upload [multiple]="true" [uploadHandler]="uploadHandler" (uploaded)="done($event)" />
+ * ```
  */
 @Component({
   selector: 'tng-file-upload',
@@ -131,40 +134,61 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
   `,
 })
 export class TngFileUpload implements ControlValueAccessor, OnDestroy {
-  private readonly cdr = inject(ChangeDetectorRef);
   private readonly picker = viewChild.required<ElementRef<HTMLInputElement>>('picker');
 
+  /** Allows choosing more than one file. */
   readonly multiple = input(false, { transform: booleanAttribute });
   /** Same syntax as the HTML attribute: `.pdf,image/*`. */
   readonly accept = input<string>();
   /** Largest file in bytes; bigger files are rejected. */
   readonly maxFileSize = input<number | null, unknown>(null, { transform: (v) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)) });
+  /** Largest number of files accepted; empty means no limit. */
   readonly maxFiles = input<number | null, unknown>(null, { transform: (v) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)) });
   /** Called with the pending files when Upload is pressed; the Upload button shows only when set. */
   readonly uploadHandler = input<TngUploadHandler | null>(null);
+  /** Shows the list of selected files with their status. */
   readonly showPreview = input(true, { transform: booleanAttribute });
+  /** Shows the Clear button that removes all selected files. */
   readonly showClear = input(true, { transform: booleanAttribute });
+  /** Name set on the inner input element. */
   readonly name = input<string>();
+  /** Disables the control so it cannot be focused or changed. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
 
+  /** Text of the drop zone prompt. */
   readonly dropLabel = input('Drag and drop files here, or');
+  /** Text of the button that opens the file picker. */
   readonly chooseLabel = input('Choose files');
+  /** Text of the Upload button. */
   readonly uploadLabel = input('Upload');
+  /** Text of the Clear button. */
   readonly clearLabel = input('Clear');
+  /** Accessible label of the button that removes one file. */
   readonly removeLabel = input('Remove');
+  /** Message for a file of a disallowed type; {name} is replaced by the file name. */
   readonly typeMessage = input('{name}: file type not allowed');
+  /** Message for a file over the size limit; {name} and {max} are replaced. */
   readonly sizeMessage = input('{name}: larger than {max}');
+  /** Message for files over the count limit; {name} and {max} are replaced. */
   readonly countMessage = input('{name}: too many files (maximum {max})');
+  /** Text shown for each upload status: pending, uploading, done and error. */
   readonly statusLabels = input<Record<TngFileStatus, string>>({ pending: 'Pending', uploading: 'Uploading', done: 'Uploaded', error: 'Failed' });
 
   /** Valid files that were just added. */
   readonly selected = output<File[]>();
+  /** Emits the rejected files with the reason, when files fail the type, size or count checks. */
   readonly rejected = output<TngFileRejection[]>();
+  /** Emits the file the user removed from the list. */
   readonly removed = output<File>();
+  /** Emits the uploaded files after the upload handler succeeds. */
   readonly uploaded = output<File[]>();
+  /** Emits the files and the error when the upload handler fails. */
   readonly uploadFailed = output<{ files: File[]; error: unknown }>();
 
   protected readonly entries = signal<Entry[]>([]);
@@ -269,6 +293,7 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
 
   protected onPicked(e: Event): void {
     const input = e.target as HTMLInputElement;
+    this.onTouched();
     this.addFiles(Array.from(input.files ?? []));
     input.value = ''; // lets the same file be chosen again
   }
@@ -288,11 +313,13 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
   protected onDrop(e: DragEvent): void {
     e.preventDefault();
     this.over.set(false);
+    this.onTouched();
     this.addFiles(Array.from(e.dataTransfer?.files ?? []));
   }
 
   protected remove(index: number, e: Event): void {
     e.stopPropagation();
+    this.onTouched();
     const list = [...this.entries()];
     const [gone] = list.splice(index, 1);
     this.revoke(gone);
@@ -303,6 +330,7 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
 
   protected clear(e: Event): void {
     e.stopPropagation();
+    this.onTouched();
     this.entries().forEach((x) => this.revoke(x));
     this.errors.set([]);
     this.publish([]);
@@ -334,11 +362,10 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
 
   writeValue(v: unknown): void {
     this.entries().forEach((e) => this.revoke(e));
-    const files = Array.isArray(v) ? (v as File[]) : [];
+    const files = Array.isArray(v) ? (v as File[]).filter((f) => f instanceof Blob) : [];
     this.entries.set(
-      files.map((file) => ({ file, status: 'pending' as const, preview: this.showPreview() && file.type?.startsWith('image/') ? URL.createObjectURL(file) : null })),
+      files.map((file) => ({ file, status: 'pending' as const, preview: this.showPreview() && file.type.startsWith('image/') ? URL.createObjectURL(file) : null })),
     );
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -348,6 +375,5 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 }

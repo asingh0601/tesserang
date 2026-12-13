@@ -15,7 +15,22 @@
     "module": "preserve",
     "paths": {
       "tesserang": ["./projects/tesserang/src/public-api.ts"],
-      "tesserang/chart": ["./projects/tesserang/chart/src/public-api.ts"]
+      "tesserang-icons": ["./projects/tesserang-icons/src/public-api.ts"],
+      "tesserang/editors": ["./projects/tesserang/editors/src/public-api.ts"],
+      "tesserang/chat": ["./projects/tesserang/chat/src/public-api.ts"],
+      "tesserang/messaging": ["./projects/tesserang/messaging/src/public-api.ts"],
+      "tesserang/data": ["./projects/tesserang/data/src/public-api.ts"],
+      "tesserang/planning": ["./projects/tesserang/planning/src/public-api.ts"],
+      "tesserang/viz": ["./projects/tesserang/viz/src/public-api.ts"],
+      "tesserang/media": ["./projects/tesserang/media/src/public-api.ts"],
+      "tesserang/files": ["./projects/tesserang/files/src/public-api.ts"],
+      "tesserang/diagrams": ["./projects/tesserang/diagrams/src/public-api.ts"],
+      "tesserang/geo": ["./projects/tesserang/geo/src/public-api.ts"],
+      "tesserang/blocks": ["./projects/tesserang/blocks/src/public-api.ts"],
+      "tesserang/payments": ["./projects/tesserang/payments/src/public-api.ts"],
+      "tesserang/forms": ["./projects/tesserang/forms/src/public-api.ts"],
+      "tesserang/chart": ["./projects/tesserang/chart/src/public-api.ts"],
+      "tesserang/captcha": ["./projects/tesserang/captcha/src/public-api.ts"]
     }
   },
   "angularCompilerOptions": {
@@ -30,6 +45,9 @@
     },
     {
       "path": "./projects/tesserang/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/tesserang-icons/tsconfig.lib.json"
     },
     {
       "path": "./projects/website/tsconfig.app.json"

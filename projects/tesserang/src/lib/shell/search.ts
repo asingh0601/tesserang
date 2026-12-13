@@ -31,6 +31,11 @@ export interface TngSearchItem {
 * Search box with a result list. Give it `items` and it filters them itself; for server side
  * search set `[filter]="false"`, listen to `queryChange` and pass the results as `items`.
  * Press `/` or Ctrl+K anywhere to focus it; arrows move, Enter chooses, Escape closes.
+ *
+ * @example
+ * ```html
+ * <tng-search [items]="searchItems" />
+ * ```
  */
 @Component({
   selector: 'tng-search',
@@ -43,7 +48,7 @@ export interface TngSearchItem {
     '(document:keydown)': 'onGlobalKey($event)',
   },
   template: `
-    <div class="tng-search__field">
+    <div class="tng-search__field" (click)="box.focus()">
       <tng-icon name="search" />
       <input
         #box
@@ -200,6 +205,46 @@ export interface TngSearchItem {
       color: var(--tng-text-muted);
       font-size: 0.7rem;
     }
+    /* on a phone the header leaves room for the icon only: the focused search opens as a full width bar over the header. */
+    @media (max-width: 40rem) {
+      /* resting: an icon sized tap target, so neighbouring header buttons never cover it */
+      .tng-search:not(:focus-within) {
+        flex: none;
+        width: 2.25rem;
+        min-width: 2.25rem;
+      }
+      .tng-search:not(:focus-within) .tng-search__field {
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+        border-color: transparent;
+        background: transparent;
+        cursor: pointer;
+      }
+      .tng-search:not(:focus-within) .tng-search__input,
+      .tng-search:not(:focus-within) .tng-search__clear {
+        flex: none;
+        width: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .tng-search:focus-within {
+        position: fixed;
+        top: 0.5rem;
+        left: 0.5rem;
+        right: 0.5rem;
+        z-index: 80;
+        width: auto;
+        max-width: none;
+      }
+      .tng-search:focus-within .tng-search__field {
+        height: 2.5rem;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      }
+      .tng-search:focus-within .tng-search__input {
+        font-size: 1rem;
+      }
+    }
     .tng-search__empty {
       padding: 0.75rem;
       color: var(--tng-text-muted);
@@ -213,19 +258,28 @@ export class TngSearch {
   private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');
   private static nextId = 0;
 
+  /** Items that can be searched and shown as results. */
   readonly items = input<TngSearchItem[]>([]);
+  /** Two-way search text. */
   readonly query = model('');
+  /** Placeholder of the search input. */
   readonly placeholder = input('Search');
+  /** Accessible name of the search input. */
   readonly label = input('Search');
+  /** Accessible label of the button that clears the search text. */
   readonly clearLabel = input('Clear search');
+  /** Text shown when nothing matches the query. */
   readonly emptyLabel = input('No results');
   /** Filter `items` by the query here. Turn off when the server already filtered them. */
   readonly filter = input(true);
+  /** Maximum number of results shown (default 8). */
   readonly maxResults = input(8);
+  /** Minimum number of characters before results appear (default 1). */
   readonly minChars = input(1);
   /** Open `link` with the router when a result is chosen. */
   readonly navigate = input(true);
 
+  /** Emits the item when the user picks a result. */
   readonly selected = output<TngSearchItem>();
 
   protected readonly listId = `tng-search-list-${TngSearch.nextId++}`;
@@ -233,12 +287,14 @@ export class TngSearch {
   protected readonly active = signal(0);
 
   protected readonly results = computed(() => {
-    const q = this.query().trim().toLowerCase();
-    if (!this.filter()) return this.items().slice(0, this.maxResults());
-    const words = q.split(/\s+/).filter(Boolean);
+    const q = (this.query() ?? '').trim().toLowerCase();
+    const all = this.items() ?? [];
+    if (!this.filter()) return all.slice(0, this.maxResults());
+    // a trailing plural s is ignored, so 'bells' finds 'bell'
+    const words = q.split(/\s+/).filter(Boolean).map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
     const scored: { item: TngSearchItem; score: number }[] = [];
-    for (const item of this.items()) {
-      const label = item.label.toLowerCase();
+    for (const item of all) {
+      const label = (item.label ?? '').toLowerCase();
       const hay = `${label} ${item.description ?? ''} ${item.keywords ?? ''} ${item.badge ?? ''}`.toLowerCase();
       if (!words.every((w) => hay.includes(w))) continue;
       scored.push({ item, score: label.startsWith(q) ? 0 : label.includes(q) ? 1 : 2 });
@@ -246,7 +302,7 @@ export class TngSearch {
     return scored.sort((a, b) => a.score - b.score).slice(0, this.maxResults()).map((s) => s.item);
   });
 
-  protected readonly showList = computed(() => this.focused() && this.query().trim().length >= this.minChars());
+  protected readonly showList = computed(() => this.focused() && (this.query() ?? '').trim().length >= this.minChars());
 
   protected onInput(e: Event): void {
     const v = (e.target as HTMLInputElement).value;
@@ -264,7 +320,8 @@ export class TngSearch {
       this.active.update((i) => (i - 1 + n) % n);
     } else if (e.key === 'Enter' && this.showList() && n) {
       e.preventDefault();
-      this.choose(this.results()[this.active()]);
+      // the list can shrink under the highlight (new server results), so fall back to the first row
+      this.choose(this.results()[this.active()] ?? this.results()[0]);
     } else if (e.key === 'Escape') {
       this.focused.set(false);
       this.box().nativeElement.blur();

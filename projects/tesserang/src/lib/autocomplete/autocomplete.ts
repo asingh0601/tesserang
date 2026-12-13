@@ -31,6 +31,17 @@ export interface TngAutocompleteSearch {
  * A text box that suggests values as you type. The component does not filter: on each pause in typing it emits
  * `search` with the query, and you set `suggestions` (from a list or a server). The model is the picked
  * suggestion, or the typed text when `forceSelection` is off.
+ *
+ * @example
+ * ```html
+ * <tng-autocomplete
+ *   [suggestions]="hits()"
+ *   field="name"
+ *   [(ngModel)]="picked"
+ *   (search)="onSearch($event)"
+ *   [dropdown]="true"
+ *   [forceSelection]="true" />
+ * ```
  */
 @Component({
   selector: 'tng-autocomplete',
@@ -119,10 +130,13 @@ export interface TngAutocompleteSearch {
   `,
 })
 export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
+  /** The suggestions to list, set in response to the search output. */
   readonly suggestions = input<readonly unknown[] | null | undefined>();
   /** Field to show for object suggestions (dotted path allowed). */
   readonly field = input<string | null | undefined>();
+  /** Hint text shown while the field is empty. */
   readonly placeholder = input<string | null | undefined>();
+  /** Minimum number of typed characters before a search is emitted. */
   readonly minLength = input(1, { transform: numberAttribute });
   /** Wait this many ms after the last keystroke before searching. */
   readonly delay = input(250, { transform: numberAttribute });
@@ -130,20 +144,31 @@ export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
   readonly dropdown = input(false, { transform: booleanAttribute });
   /** Clears the text on blur unless a suggestion was picked. */
   readonly forceSelection = input(false, { transform: booleanAttribute });
+  /** Shows a spinner while suggestions are being fetched. */
   readonly loading = input(false, { transform: booleanAttribute });
+  /** Text shown when there is nothing to list. */
   readonly emptyMessage = input('No results found');
+  /** Disables the control so the user cannot interact with it. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Makes the control fill the width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** The id set on the inner input, so an external label can point at it. */
   readonly inputId = input<string | null | undefined>();
+  /** Accessible name for assistive technology when there is no visible label. */
   readonly ariaLabel = input<string | null | undefined>();
+  /** Maximum height of the suggestion list as a CSS length. */
   readonly scrollHeight = input('14rem');
 
   /** Asks for suggestions for a query. An empty query comes from the dropdown button. */
   readonly search = output<TngAutocompleteSearch>();
+  /** Emits the suggestion when the user picks one. */
   readonly selected = output<unknown>();
+  /** Emits when the user clears the text. */
   readonly cleared = output<void>();
 
+  /** Template for each suggestion. Context: `$implicit` is the option, `index` its position. */
   private readonly itemRef = contentChild('item', { read: TemplateRef });
   protected readonly itemTpl = computed(() => this.itemRef() ?? null);
   private readonly box = viewChild<ElementRef<HTMLInputElement>>('box');
@@ -183,7 +208,7 @@ export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
   writeValue(v: unknown): void {
     this.modelValue.set(v ?? null);
     this.picked = v !== null && v !== undefined && typeof v === 'object';
-    this.text.set(v === null || v === undefined ? '' : optionLabelOf(v, this.field()));
+    this.text.set(v === null || v === undefined ? '' : typeof v === 'object' ? optionLabelOf(v, this.field()) : String(v));
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;

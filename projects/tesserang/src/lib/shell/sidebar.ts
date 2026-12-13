@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, signal, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, Injector, input, signal, ViewEncapsulation } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -12,6 +12,8 @@ export interface TngNavItem {
   link?: string;
   /** A built in icon name, or an icon font class such as `bi bi-gear`. */
   icon?: string;
+  /** Extra words the sidebar filter matches besides the label (synonyms, old names). */
+  keywords?: string;
   /** A small count or text shown at the end of the row. */
   badge?: string | number;
   /** Heading printed above the first visible entry of this category. */
@@ -34,6 +36,11 @@ interface Entry {
 /**
  * Data driven navigation. Hide what a person may not open with `visible`; category headings and
  * groups that end up empty disappear, and a group with one child shows that child directly.
+ *
+ * @example
+ * ```html
+ * <tng-sidebar [items]="nav" />
+ * ```
  */
 @Component({
   selector: 'tng-sidebar',
@@ -117,21 +124,21 @@ interface Entry {
     .tng-nav__heading {
       margin: 1.25rem 0.5rem 0.4rem;
       color: var(--tng-text);
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       opacity: 0.62;
     }
     .tng-nav__filter {
-      position: sticky; top: -0.75rem; z-index: 1; display: flex; align-items: center; gap: 0.5rem; margin: -0.75rem -0.75rem 0.5rem;
+      position: sticky; top: -0.75rem; z-index: 1; display: block; margin: -0.75rem -0.75rem 0.5rem;
       padding: 0.75rem; background: var(--tng-bg); color: var(--tng-text-muted);
     }
     .tng-nav__filter input {
-      flex: 1; min-width: 0; height: 2.125rem; padding: 0 0.65rem 0 2rem; margin-left: -1.65rem; border: 1px solid var(--tng-border);
+      display: block; box-sizing: border-box; width: 100%; height: 2.25rem; padding: 0 0.75rem 0 2.5rem; border: 1px solid var(--tng-border);
       border-radius: var(--tng-radius-sm); background: var(--tng-surface-raised); color: var(--tng-text); font: inherit; font-size: 0.875rem; outline: none;
     }
-    .tng-nav__filter tng-icon { position: relative; z-index: 1; margin-left: 0.6rem; }
+    .tng-nav__filter tng-icon { position: absolute; z-index: 1; left: 1.6rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
     .tng-nav__filter input:focus { border-color: var(--tng-primary); box-shadow: 0 0 0 3px var(--tng-focus-ring); background: var(--tng-surface); }
     .tng-nav__empty { margin: 1rem 0.5rem; color: var(--tng-text-muted); font-size: 0.875rem; }
     .tng-sidebar--rail .tng-nav__list { margin-left: 0.6rem; }
@@ -227,12 +234,15 @@ interface Entry {
 export class TngSidebar {
   private readonly router = inject(Router);
 
+  /** Navigation entries, each with an optional list of children. */
   readonly items = input.required<TngNavItem[]>();
   /** Return false to hide an entry (for example when the person lacks a permission). */
   readonly visible = input<(item: TngNavItem) => boolean>(() => true);
+  /** Accessible name of the navigation. */
   readonly label = input('Main navigation');
-  /** Adds a search box above the list that filters entries by label. */
+  /** Adds a search box above the list that filters entries by label and keywords. */
   readonly filterable = input(false);
+  /** Placeholder of the filter box. */
   readonly filterPlaceholder = input('Filter');
   /** `rail` draws a guide line beside text-only entries, as documentation sites do. */
   readonly variant = input<'default' | 'rail'>('default');
@@ -269,11 +279,37 @@ export class TngSidebar {
       .subscribe(() => {
         this.url.set(this.router.url);
         this.openGroups.set({});
+        this.revealActive();
       });
+    // a page opened by its own address (or after a reload) shows its entry too
+    this.revealActive();
+  }
+
+  private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  /** Scrolls the sidebar (not the page) so the open route's entry sits in view, centred when it was out of range. */
+  private revealActive(): void {
+    afterNextRender(
+      () => {
+        const host = this.hostEl;
+        const links = host.querySelectorAll<HTMLElement>('.tng-nav__link.is-active:not(.tng-nav__group)');
+        const el = links[links.length - 1] ?? host.querySelector<HTMLElement>('.tng-nav__link.is-active');
+        const box = host.getBoundingClientRect();
+        if (!el || box.height === 0) return; // not shown, e.g. a closed drawer on a phone
+        const r = el.getBoundingClientRect();
+        const margin = Math.min(48, box.height / 4);
+        if (r.top >= box.top + margin && r.bottom <= box.bottom - margin) return;
+        host.scrollTo({ top: host.scrollTop + (r.top - box.top) - box.height / 2 + r.height / 2, behavior: 'instant' });
+      },
+      { injector: this.injector },
+    );
   }
 
   private matches(item: TngNavItem, q: string): boolean {
-    return item.label.toLowerCase().includes(q) || (item.children ?? []).some((c) => this.matches(c, q));
+    const hay = `${item.label} ${item.keywords ?? ''}`.toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean).map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+    return words.every((w) => hay.includes(w)) || (item.children ?? []).some((c) => this.matches(c, q));
   }
 
   protected pad(depth: number): number {

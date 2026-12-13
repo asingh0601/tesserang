@@ -45,7 +45,7 @@
   &--solid {
     background: var(--tng-primary);
     color: var(--tng-on-primary);
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([aria-busy='true']) {
       background: var(--tng-primary-hover);
     }
   }
@@ -54,7 +54,7 @@
     background: transparent;
     border-color: var(--tng-border);
     color: var(--tng-text);
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([aria-busy='true']) {
       background: var(--tng-surface-raised);
       border-color: var(--tng-primary);
     }
@@ -63,7 +63,7 @@
   &--text {
     background: transparent;
     color: var(--tng-primary);
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([aria-busy='true']) {
       background: var(--tng-surface-raised);
     }
   }
@@ -71,7 +71,7 @@
   &--danger {
     background: var(--tng-danger);
     color: #fff;
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([aria-busy='true']) {
       filter: brightness(0.92);
     }
   }

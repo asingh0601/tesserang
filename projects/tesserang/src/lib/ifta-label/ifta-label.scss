@@ -1,0 +1,96 @@
+// In field top alignment: the label is always small at the top inside the box, the control text sits below it.
+.tng-ifta-label {
+  --tng-ifta-height: 3.4rem;
+  position: relative;
+  display: block;
+
+  > label {
+    position: absolute;
+    top: 0.42rem;
+    left: calc(0.75rem + 1px);
+    z-index: 1;
+    max-width: calc(100% - 2.6rem);
+    margin: 0;
+    overflow: hidden;
+    color: var(--tng-text-muted);
+    font-family: var(--tng-font);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: color var(--tng-transition);
+  }
+  &:has(:focus-within, .tng-select--open) > label {
+    color: var(--tng-primary);
+  }
+  &:has(.tng-invalid) > label {
+    color: var(--tng-danger);
+  }
+
+  // controls that are boxes with an input inside
+  .tng-inputtext,
+  .tng-datepicker__input {
+    height: var(--tng-ifta-height);
+    padding-top: 1.3rem;
+    padding-bottom: 0.15rem;
+  }
+  textarea.tng-inputtext,
+  textarea.tng-textarea {
+    height: auto;
+    min-height: 6.5rem;
+    padding-top: 1.6rem;
+  }
+  .tng-inputtext,
+  .tng-select,
+  .tng-datepicker-host,
+  .tng-input-number,
+  .tng-password {
+    width: 100%;
+  }
+  .tng-datepicker-host {
+    display: block;
+  }
+
+  // select-like boxes: the value moves down under the label
+  .tng-select {
+    display: flex;
+    align-items: flex-end;
+    min-height: var(--tng-ifta-height);
+    padding-top: 1.3rem;
+    padding-bottom: 0.45rem;
+
+    .tng-select__chevron,
+    .tng-select__clear {
+      align-self: center;
+      margin-top: 0.55rem;
+    }
+  }
+}
+
+// plain native select and a projected label keep working without extra classes
+.tng-ifta-label > select {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--tng-ifta-height);
+  padding: 1.3rem 0.75rem 0.15rem;
+  border: 1px solid var(--tng-border-strong, var(--tng-border));
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-ifta-label > label {
+    transition: none;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-ifta-label > label {
+  color: var(--tng-text-muted);
+}
+:root[data-tng-mode='dark'] .tng-ifta-label:has(:focus-within, .tng-select--open) > label {
+  color: color-mix(in srgb, var(--tng-primary) 80%, white);
+}

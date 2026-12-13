@@ -1,0 +1,110 @@
+.tng-faq {
+  display: block;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__section {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem;
+  }
+
+  &__heading {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    font-weight: 750;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  &__search {
+    position: relative;
+  }
+  &__search-icon {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--tng-text-muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  &__input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--tng-control-height);
+    padding: 0 0.9rem 0 2.6rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+    outline: none;
+    transition:
+      border-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+
+    &::placeholder {
+      color: var(--tng-text-muted);
+    }
+    &:focus {
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__status {
+    min-height: 1.4rem;
+    margin: 0.5rem 0 0.5rem;
+    color: var(--tng-text-muted);
+    font-size: 0.85rem;
+  }
+
+  &__accordion {
+    margin-top: 0.25rem;
+  }
+
+  &__answer {
+    color: var(--tng-text-muted);
+    line-height: 1.65;
+
+    > :first-child {
+      margin-top: 0;
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+    p {
+      margin: 0.6rem 0;
+    }
+    a {
+      color: var(--tng-primary);
+    }
+  }
+
+  &__empty {
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+    border: 1px dashed var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    color: var(--tng-text-muted);
+    text-align: center;
+  }
+
+  .tng-accordion-panel__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  // a deep link lands under sticky headers otherwise
+  .tng-accordion-panel {
+    scroll-margin-top: var(--tng-header-height, 3.5rem);
+  }
+}

@@ -1,11 +1,9 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   forwardRef,
-  inject,
   input,
   output,
   signal,
@@ -19,7 +17,14 @@ export interface TngToggleButtonChange {
   checked: boolean;
 }
 
-/** A button that stays pressed. Labels and icons can differ between the on and off state; the model is a boolean. */
+/**
+ * A button that stays pressed. Labels and icons can differ between the on and off state; the model is a boolean.
+ *
+ * @example
+ * ```html
+ * <tng-toggle-button [(ngModel)]="on" onLabel="Subscribed" offLabel="Subscribe" onIcon="check" offIcon="bell" />
+ * ```
+ */
 @Component({
   selector: 'tng-toggle-button',
   imports: [TngIcon],
@@ -125,20 +130,29 @@ export interface TngToggleButtonChange {
   `,
 })
 export class TngToggleButton implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
 
+  /** Text shown while the button is on. */
   readonly onLabel = input('');
+  /** Text shown while the button is off. */
   readonly offLabel = input('');
   /** `tng-icon` names. */
   readonly onIcon = input<string>();
+  /** `tng-icon` name shown while the button is off. */
   readonly offIcon = input<string>();
+  /** Size of the control: small, medium (default) or large. */
   readonly size = input<'small' | 'large' | null | undefined>();
+  /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** The id applied to the inner input so an external label can point at it. */
   readonly inputId = input<string>();
+  /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
 
+  /** Emits the new state when the user toggles the button. */
   readonly changed = output<TngToggleButtonChange>();
 
   protected readonly checked = signal(false);
@@ -159,7 +173,6 @@ export class TngToggleButton implements ControlValueAccessor {
 
   writeValue(v: unknown): void {
     this.checked.set(!!v);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -169,6 +182,5 @@ export class TngToggleButton implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 }

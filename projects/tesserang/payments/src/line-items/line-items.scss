@@ -1,0 +1,384 @@
+.tng-li {
+  display: block;
+  container-type: inline-size;
+  container-name: tng-li;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &.tng-disabled {
+    opacity: 0.6;
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    min-width: 40rem;
+
+    th {
+      padding: 0.6rem 0.5rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--tng-text-muted);
+      background: var(--tng-surface-raised);
+      border-bottom: 1px solid var(--tng-border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.45rem 0.5rem;
+      vertical-align: top;
+      border-bottom: 1px solid var(--tng-border);
+    }
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+  }
+
+  &__h-num {
+    text-align: right !important;
+    min-width: 5.5rem;
+  }
+  &__h-desc {
+    min-width: 12rem;
+  }
+  &__h-disc {
+    min-width: 8.5rem;
+  }
+  &__h-act {
+    width: 1%;
+  }
+
+  &__cell--num,
+  &__cell--total {
+    text-align: right;
+  }
+  &__cell--total {
+    padding-top: 0.85rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  &__total {
+    font: inherit;
+  }
+  &__text {
+    display: inline-block;
+    padding: 0.4rem 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 2.25rem;
+    padding: 0 0.5rem;
+    background: var(--tng-surface);
+    color: inherit;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius-sm, 6px);
+    font: inherit;
+    transition:
+      border-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+
+    &:hover:not(:disabled) {
+      border-color: var(--tng-primary);
+    }
+    &:focus-visible {
+      outline: 0;
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &[aria-invalid='true'] {
+      border-color: var(--tng-danger);
+    }
+    &--num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  &__unit {
+    width: auto;
+    flex: none;
+    padding: 0 0.25rem;
+  }
+  &__pair {
+    display: flex;
+    gap: 0.25rem;
+
+    &--sum {
+      margin-inline-start: 0.5rem;
+      max-width: 9rem;
+    }
+  }
+
+  &__err {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    color: var(--tng-danger);
+    text-align: left;
+  }
+
+  &__actions {
+    display: inline-flex;
+    gap: 0.1rem;
+    white-space: nowrap;
+  }
+  &__btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tng-radius-sm, 6px);
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+    touch-action: manipulation;
+
+    svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    &:hover:not(:disabled):not(.tng-li__btn--off) {
+      background: var(--tng-surface-raised);
+      color: var(--tng-text);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tng-primary);
+      outline-offset: -2px;
+    }
+    &--danger:hover:not(:disabled):not(.tng-li__btn--off) {
+      color: var(--tng-danger);
+    }
+    &--off {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  &__empty td {
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--tng-text-muted);
+  }
+
+  &__add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border: 1px dashed var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: transparent;
+    color: var(--tng-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tng-primary) 10%, transparent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tng-primary);
+      outline-offset: 2px;
+    }
+    &.tng-li__btn--off {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &__summary {
+    display: grid;
+    gap: 0.35rem;
+    margin: 1rem 0 0 auto;
+    padding: 0;
+    max-width: 24rem;
+  }
+  &__sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    dt {
+      display: flex;
+      align-items: center;
+      margin: 0;
+      color: var(--tng-text-muted);
+    }
+    dt > .tng-li__input {
+      width: 8rem;
+      margin-inline-start: 0.5rem;
+    }
+    dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    &--tax {
+      font-size: 0.875rem;
+    }
+    &--grand {
+      margin-top: 0.35rem;
+      padding-top: 0.6rem;
+      border-top: 2px solid var(--tng-border-strong);
+      font-size: 1.15rem;
+      font-weight: 700;
+
+      dt {
+        color: var(--tng-text);
+      }
+    }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-li {
+  &__err {
+    color: color-mix(in srgb, var(--tng-danger) 70%, white);
+  }
+  &__table th {
+    background: color-mix(in srgb, var(--tng-surface-raised) 85%, white 3%);
+  }
+}
+
+// Phone: every row becomes a card with labelled fields
+@container tng-li (max-width: 40rem) {
+  .tng-li {
+    &__scroll {
+      overflow: visible;
+      border: 0;
+      background: transparent;
+    }
+    &__table,
+    &__table tbody {
+      display: block;
+      min-width: 0;
+    }
+    &__table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    &__row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem 0.75rem;
+      margin-bottom: 0.75rem;
+      padding: 0.75rem;
+      background: var(--tng-surface);
+      border: 1px solid var(--tng-border);
+      border-radius: var(--tng-radius);
+
+      // !important: a page's own table styles (width of the first column, padding, borders) must not break the cards
+      > td {
+        display: block !important;
+        width: auto !important;
+        min-width: 0;
+        padding: 0 !important;
+        border: 0 !important;
+      }
+    }
+    &__row--bad {
+      border-color: var(--tng-danger);
+    }
+    &__cell[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.2rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--tng-text-muted);
+    }
+    &__cell--desc,
+    &__cell--act {
+      grid-column: 1 / -1;
+    }
+    &__cell--num,
+    &__cell--total {
+      text-align: left;
+    }
+    &__cell--total {
+      padding-top: 0 !important;
+      font-size: 1.05rem;
+    }
+    &__input--num {
+      text-align: left;
+    }
+    &__row > td.tng-li__cell--act {
+      padding-top: 0.25rem !important;
+      border-top: 1px solid var(--tng-border) !important;
+    }
+    &__actions {
+      width: 100%;
+      justify-content: flex-end;
+      gap: 0.25rem;
+    }
+    &__btn {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    &__input {
+      height: 2.75rem;
+    }
+    &__empty,
+    &__empty td {
+      display: block;
+    }
+    &__summary {
+      max-width: none;
+    }
+    &__pair--sum {
+      max-width: 8rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-li__input {
+    transition: none;
+  }
+}

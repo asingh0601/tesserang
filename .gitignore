@@ -42,3 +42,9 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Icon sets of other providers, copied from node_modules by tools/gen-icon-packs.mjs for the docs site only
+/projects/website/public/icons/
+
+node_modules/
+/.angular

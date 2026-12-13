@@ -5,6 +5,11 @@ import { TngIcon } from './icon';
 /**
  * The top bar. Put the brand in `[start]`, the search in the middle and the tools in `[end]`:
  * `<tng-header><a start>Brand</a><tng-search /> <div end>...tools</div></tng-header>`
+ *
+ * @example
+ * ```html
+ * <tng-header />
+ * ```
  */
 @Component({
   selector: 'tng-header',
@@ -65,5 +70,6 @@ import { TngIcon } from './icon';
 })
 export class TngHeader {
   protected readonly shell = inject(TngAppShell, { optional: true });
+  /** Accessible label of the button that opens the sidebar on small screens. */
   readonly menuLabel = input('Menu');
 }

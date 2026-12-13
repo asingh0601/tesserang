@@ -17,8 +17,10 @@ import { DemoBlock } from '../shared/demo-block';
           </tng-step>
           <tng-step value="2" label="Plan" description="Pick one">
             <p>Choose a plan.</p>
-            <button tng-button size="sm" variant="outline" (click)="s.prev()">Back</button>
-            <button tng-button size="sm" (click)="s.next()">Next</button>
+            <div class="btns">
+              <button tng-button size="sm" variant="outline" (click)="s.prev()">Back</button>
+              <button tng-button size="sm" (click)="s.next()">Next</button>
+            </div>
           </tng-step>
           <tng-step value="3" label="Done">
             <p>All set.</p>
@@ -38,22 +40,14 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Input</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>tng-stepper</td><td>value (two way, key of the active step)</td><td>first step</td></tr>
-        <tr><td></td><td>orientation: 'horizontal' | 'vertical'</td><td>'horizontal'</td></tr>
-        <tr><td></td><td>linear (header buttons only go back)</td><td>false</td></tr>
-        <tr><td>tng-step</td><td>value (required), label, description, disabled, invalid</td><td>-</td></tr>
-      </tbody>
-    </table>
+
     <p>Stepper methods: next(), prev(). Output: changed.</p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }
     .lead { color: var(--tng-text-muted); margin: 0 0 1rem; }
     .wide { width: 100%; }
+    .btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
     th, td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--tng-border); text-align: left; white-space: nowrap; }
     th { color: var(--tng-text-muted); font-weight: 600; font-size: 0.85rem; }

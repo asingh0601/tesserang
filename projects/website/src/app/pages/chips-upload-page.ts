@@ -31,18 +31,7 @@ import { DemoBlock } from '../shared/demo-block';
       <p class="muted">The handler here only waits one second; use it to call your own API. {{ log() }}</p>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Applies to</th></tr></thead>
-      <tbody>
-        <tr><td>separator, max, allowDuplicate, addOnBlur, showClear, placeholder</td><td></td><td>chips</td></tr>
-        <tr><td>multiple, accept, maxFileSize (bytes), maxFiles, uploadHandler, showPreview, showClear</td><td></td><td>file-upload</td></tr>
-        <tr><td>dropLabel, chooseLabel, uploadLabel, clearLabel, typeMessage, sizeMessage, countMessage, statusLabels</td><td>string</td><td>file-upload (English defaults)</td></tr>
-        <tr><td>readonly, disabled, invalid, fluid, ariaLabel</td><td></td><td>chips (disabled, invalid, fluid and ariaLabel also on file-upload)</td></tr>
-        <tr><td>(changed) (added) (removed)</td><td>outputs</td><td>chips</td></tr>
-        <tr><td>(selected) (rejected) (removed) (uploaded) (uploadFailed)</td><td>outputs</td><td>file-upload</td></tr>
-      </tbody>
-    </table>
+
     <p>The chips model is a <code>string[]</code> and the file upload model is a <code>File[]</code>. <code>upload()</code> can also be called from code.</p>
   `,
 })

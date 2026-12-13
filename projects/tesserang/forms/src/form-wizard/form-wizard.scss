@@ -1,0 +1,304 @@
+.tng-wizard {
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &__top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  &__steps {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+  }
+
+  &__step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.5rem 0.5rem;
+    border: 0;
+    border-radius: var(--tng-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background var(--tng-transition);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tng-primary) 8%, transparent);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &:disabled {
+      cursor: default;
+      color: var(--tng-text-muted);
+    }
+  }
+
+  &__marker {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 2px solid var(--tng-border-strong);
+    border-radius: 50%;
+    background: var(--tng-surface);
+    font-size: 0.8rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--tng-text-muted);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  &__label {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  &__desc {
+    color: var(--tng-text-muted);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__item[data-status='current'] &__marker {
+    border-color: var(--tng-primary);
+    background: var(--tng-primary);
+    color: var(--tng-on-primary, #fff);
+  }
+  &__item[data-status='complete'] &__marker {
+    border-color: var(--tng-success);
+    background: color-mix(in srgb, var(--tng-success) 14%, var(--tng-surface));
+    color: var(--tng-success);
+  }
+  &__item[data-status='invalid'] &__marker {
+    border-color: var(--tng-danger);
+    background: color-mix(in srgb, var(--tng-danger) 12%, var(--tng-surface));
+    color: var(--tng-danger);
+  }
+  &__item[data-status='upcoming'] &__label {
+    color: var(--tng-text-muted);
+  }
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 1.5rem;
+  }
+  &__count {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--tng-text-muted);
+
+    strong {
+      color: var(--tng-text);
+    }
+  }
+  &__count-label {
+    display: none;
+  }
+
+  &__progress {
+    height: 0.3rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text) 12%, transparent);
+    overflow: hidden;
+  }
+  &__bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tng-primary);
+    transition: width 0.25s ease;
+  }
+
+  &__draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--tng-primary) 40%, var(--tng-border));
+    border-radius: var(--tng-radius);
+    background: color-mix(in srgb, var(--tng-primary) 8%, var(--tng-surface));
+  }
+  &__draft-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__panel {
+    padding: 1rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+  }
+  &__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+
+    &:focus {
+      outline: none;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tng-primary);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
+  &__alert {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--tng-danger) 50%, var(--tng-border));
+    border-radius: var(--tng-radius);
+    background: color-mix(in srgb, var(--tng-danger) 9%, var(--tng-surface));
+    color: var(--tng-text);
+    font-size: 0.9rem;
+  }
+  &__intro {
+    margin: 0 0 0.75rem;
+    color: var(--tng-text-muted);
+  }
+
+  &__review {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-top: 1px solid var(--tng-border);
+    }
+    li:first-child {
+      border-top: 0;
+    }
+  }
+  &__review-label {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  &__review-status {
+    font-size: 0.85rem;
+    color: var(--tng-success);
+
+    &[data-ok='false'] {
+      color: var(--tng-danger);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__bar {
+      transition: none;
+    }
+  }
+}
+
+/* Narrow: markers only in the header, the step name moves to the line below it. */
+@container (max-width: 40rem) {
+  .tng-wizard__steps {
+    justify-content: center;
+  }
+  .tng-wizard__item {
+    flex: 0 0 auto;
+  }
+  .tng-wizard__text {
+    display: none;
+  }
+  .tng-wizard__step {
+    padding: 0.25rem;
+  }
+  .tng-wizard__count-label {
+    display: inline;
+  }
+  .tng-wizard__panel {
+    padding: 0.75rem;
+  }
+  .tng-wizard__review li {
+    flex-wrap: wrap;
+  }
+  .tng-wizard__actions button {
+    flex: 1;
+  }
+}
+
+:root[data-tng-mode='dark'] {
+  .tng-wizard__item[data-status='upcoming'] .tng-wizard__marker {
+    background: var(--tng-surface-raised);
+  }
+  .tng-wizard__item[data-status='complete'] .tng-wizard__marker {
+    color: color-mix(in srgb, var(--tng-success) 70%, white);
+    background: color-mix(in srgb, var(--tng-success) 18%, var(--tng-surface));
+  }
+  .tng-wizard__item[data-status='invalid'] .tng-wizard__marker {
+    color: color-mix(in srgb, var(--tng-danger) 65%, white);
+    background: color-mix(in srgb, var(--tng-danger) 20%, var(--tng-surface));
+  }
+  .tng-wizard__review-status {
+    color: color-mix(in srgb, var(--tng-success) 70%, white);
+
+    &[data-ok='false'] {
+      color: color-mix(in srgb, var(--tng-danger) 65%, white);
+    }
+  }
+  .tng-wizard__alert {
+    background: color-mix(in srgb, var(--tng-danger) 18%, var(--tng-surface));
+  }
+}

@@ -1,0 +1,269 @@
+.tng-perm {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &__box {
+    box-sizing: border-box;
+    min-height: var(--tng-control-height);
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    cursor: text;
+    transition:
+      border-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+  }
+  &:hover:not(&--disabled) &__box {
+    border-color: var(--tng-primary);
+  }
+  &--focus &__box {
+    border-color: var(--tng-primary);
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+  &--invalid &__box {
+    border-color: var(--tng-danger);
+  }
+  &--disabled &__box {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: var(--tng-surface-raised);
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__item {
+    max-width: 100%;
+    min-width: 0;
+  }
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0.1rem 0.25rem 0.1rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--tng-primary) 35%, var(--tng-border));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-primary) 12%, var(--tng-surface));
+    font-size: 0.85rem;
+    line-height: 1.5;
+
+    &--implied {
+      padding-right: 0.6rem;
+      border-style: dashed;
+      border-color: var(--tng-border-strong);
+      background: transparent;
+      color: var(--tng-text-muted);
+      font-style: italic;
+    }
+    &--bad {
+      border-color: var(--tng-danger);
+      background: color-mix(in srgb, var(--tng-danger) 10%, var(--tng-surface));
+    }
+    &--wild .tng-perm__text {
+      font-weight: 650;
+    }
+  }
+  &__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+  }
+  &__remove {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-text) 14%, transparent);
+      color: var(--tng-text);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__entry {
+    flex: 1 1 8rem;
+    min-width: 6rem;
+  }
+  &__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 1.75rem;
+    padding: 0.1rem 0.15rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--tng-text);
+    font: inherit;
+
+    &::placeholder {
+      color: var(--tng-text-muted);
+    }
+  }
+
+  &__error {
+    margin: 0.35rem 0 0;
+    color: var(--tng-danger);
+    font-size: 0.82rem;
+  }
+
+  &__warn {
+    margin-top: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--tng-warning) 55%, var(--tng-border));
+    border-radius: var(--tng-radius);
+    background: color-mix(in srgb, var(--tng-warning) 14%, var(--tng-surface));
+  }
+  &__warn-title {
+    margin: 0 0 0.35rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  &__warn-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: 0 0.5rem;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--tng-text) 10%, transparent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+  }
+  &__warn-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  &__btn {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tng-primary);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &--danger {
+      border-color: var(--tng-danger);
+      background: var(--tng-danger);
+      color: #fff;
+    }
+  }
+
+  &__listbox {
+    max-height: 16rem;
+    overflow: auto;
+    margin: 0;
+    padding: 0.25rem;
+    list-style: none;
+  }
+  &__group-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  &__option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.6rem;
+  }
+  &__opt-label {
+    font-weight: 500;
+  }
+  &__opt-value {
+    color: var(--tng-text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+  }
+  &__opt-note {
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text) 10%, transparent);
+    color: var(--tng-text-muted);
+    font-size: 0.72rem;
+  }
+  &__opt-desc {
+    flex-basis: 100%;
+    color: var(--tng-text-muted);
+    font-size: 0.78rem;
+  }
+  &__none {
+    padding: 0.6rem 0.75rem;
+    color: var(--tng-text-muted);
+  }
+}
+
+:root[data-tng-mode='dark'] {
+  .tng-perm__chip {
+    background: color-mix(in srgb, var(--tng-primary) 22%, var(--tng-surface));
+  }
+  .tng-perm__chip--implied {
+    background: transparent;
+  }
+  .tng-perm__chip--bad {
+    background: color-mix(in srgb, var(--tng-danger) 22%, var(--tng-surface));
+  }
+  .tng-perm__error {
+    color: color-mix(in srgb, var(--tng-danger) 65%, white);
+  }
+  .tng-perm__warn {
+    background: color-mix(in srgb, var(--tng-warning) 18%, var(--tng-surface));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-perm__box {
+    transition: none;
+  }
+}

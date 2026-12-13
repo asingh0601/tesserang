@@ -20,7 +20,14 @@ export interface TngInputOtpChange {
   value: string;
 }
 
-/** A one time code field: one box per character, with paste, arrow key and backspace handling. */
+/**
+ * A one time code field: one box per character, with paste, arrow key and backspace handling.
+ *
+ * @example
+ * ```html
+ * <tng-input-otp [(ngModel)]="otp" [length]="6" [integerOnly]="true" />
+ * ```
+ */
 @Component({
   selector: 'tng-input-otp',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,17 +67,26 @@ export interface TngInputOtpChange {
 export class TngInputOtp implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Number of characters in the code. */
   readonly length = input(4, { transform: numberAttribute });
+  /** Accepts digits only. */
   readonly integerOnly = input(false, { transform: booleanAttribute });
+  /** Makes the control read-only: the value shows but cannot be changed. */
   readonly readonly = input(false, { transform: booleanAttribute });
+  /** Disables the control so it cannot be focused or changed. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Visual size of the control: small, medium or large. */
   readonly tngSize = input<TngControlSize>();
   /** Accessible name prefix for each box ("Code 1 / 6"). */
   readonly boxLabel = input('Code');
 
+  /** Emits the event and the current code when the user edits it. */
   readonly changed = output<TngInputOtpChange>();
+  /** Emits the focus event when a cell gets focus. */
   readonly focused = output<Event>();
+  /** Emits the blur event when a cell loses focus. */
   readonly blurred = output<Event>();
 
   private readonly chars = signal<string[]>([]);
@@ -80,7 +96,7 @@ export class TngInputOtp implements ControlValueAccessor {
 
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly slots = computed(() =>
-    Array.from({ length: Math.max(1, this.length()) }, (_, i) => this.chars()[i] ?? ''),
+    Array.from({ length: Math.min(64, Math.max(1, Math.floor(this.length()) || 1)) }, (_, i) => this.chars()[i] ?? ''),
   );
 
   writeValue(v: unknown): void {

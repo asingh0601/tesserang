@@ -1,0 +1,73 @@
+.tng-autosave {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  color: var(--tng-text-muted);
+  font-family: var(--tng-font);
+  font-size: 0.85rem;
+
+  &[data-state='saved'] {
+    color: var(--tng-success);
+  }
+  &[data-state='error'] {
+    color: var(--tng-danger);
+  }
+
+  &__text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  &__icon {
+    flex: none;
+  }
+  &__detail {
+    color: var(--tng-text-muted);
+  }
+  &__spinner {
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: tng-autosave-spin 0.8s linear infinite;
+  }
+  &__retry {
+    font: inherit;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid currentColor;
+    border-radius: var(--tng-radius-sm, 4px);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-autosave[data-state='saved'] {
+  color: color-mix(in srgb, var(--tng-success) 75%, white);
+}
+:root[data-tng-mode='dark'] .tng-autosave[data-state='error'] {
+  color: color-mix(in srgb, var(--tng-danger) 70%, white);
+}
+
+@keyframes tng-autosave-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-autosave__spinner {
+    animation-duration: 3s;
+  }
+}

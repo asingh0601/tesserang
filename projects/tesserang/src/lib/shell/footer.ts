@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 
-/** `<tng-footer><span>© 2026 Acme</span><nav links>...</nav></tng-footer>` */
+/**
+ * `<tng-footer><span>© 2026 Acme</span><nav links>...</nav></tng-footer>`
+ *
+ * @example
+ * ```html
+ * <tng-footer>© 2026 Acme</tng-footer>
+ * ```
+ */
 @Component({
   selector: 'tng-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,

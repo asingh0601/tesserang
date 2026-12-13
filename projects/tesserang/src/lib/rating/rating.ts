@@ -1,11 +1,9 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   forwardRef,
-  inject,
   input,
   numberAttribute,
   output,
@@ -24,6 +22,11 @@ const STAR = 'M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9
 /**
  * A star rating. The model is a number from 0 to `stars` (halves with `allowHalf`).
  * Keyboard: arrows change the value, Home and End jump, Delete or Backspace clears when `showClear` is set.
+ *
+ * @example
+ * ```html
+ * <tng-rating [(ngModel)]="score" [allowHalf]="true" [showClear]="true" />
+ * ```
  */
 @Component({
   selector: 'tng-rating',
@@ -39,8 +42,8 @@ const STAR = 'M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9
     '[attr.tabindex]': 'isDisabled() ? -1 : 0',
     '[attr.aria-valuemin]': '0',
     '[attr.aria-valuemax]': 'stars()',
-    '[attr.aria-valuenow]': 'value()',
-    '[attr.aria-valuetext]': 'value() + " of " + stars()',
+    '[attr.aria-valuenow]': 'shown()',
+    '[attr.aria-valuetext]': 'shown() + " of " + stars()',
     '[attr.aria-readonly]': 'readonly() || null',
     '[attr.aria-disabled]': 'isDisabled() || null',
     '[attr.aria-label]': 'ariaLabel() || "Rating"',
@@ -66,6 +69,8 @@ const STAR = 'M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9
   styles: `
     .tng-rating {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       align-items: center;
       gap: 0.15rem;
       font-size: 1.5rem;
@@ -141,19 +146,25 @@ const STAR = 'M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9
   `,
 })
 export class TngRating implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
 
+  /** Number of stars shown (default 5). */
   readonly stars = input(5, { transform: numberAttribute });
   /** Lets a click on the left half of a star give a half value. */
   readonly allowHalf = input(false, { transform: booleanAttribute });
+  /** Shows the rating without allowing changes when true. */
   readonly readonly = input(false, { transform: booleanAttribute });
+  /** Disables the control when true. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
   /** Shows a button that resets the value to 0. */
   readonly showClear = input(false, { transform: booleanAttribute });
+  /** Accessible label of the button that clears the rating. */
   readonly clearLabel = input('Clear rating');
+  /** Accessible name of the rating. */
   readonly ariaLabel = input<string>();
 
+  /** Emits the new rating when the user changes it. */
   readonly changed = output<TngRatingChange>();
 
   protected readonly path = STAR;
@@ -161,7 +172,10 @@ export class TngRating implements ControlValueAccessor {
   protected readonly hover = signal<number | null>(null);
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
-  protected readonly starList = computed(() => Array.from({ length: Math.max(0, this.stars()) }, (_, i) => i + 1));
+  /** The value kept inside 0..stars for ARIA (a model written from outside can be out of range). */
+  protected readonly shown = computed(() => Math.min(Math.max(this.value(), 0), Math.max(this.stars(), 0)));
+  /** At most 100 stars are drawn, so an absurd or infinite `stars` cannot freeze the page. */
+  protected readonly starList = computed(() => Array.from({ length: Math.min(100, Math.max(0, this.stars())) || 0 }, (_, i) => i + 1));
 
   private onModelChange: (v: unknown) => void = () => {};
   protected onTouched: () => void = () => {};
@@ -241,7 +255,6 @@ export class TngRating implements ControlValueAccessor {
   writeValue(v: unknown): void {
     const n = Number(v);
     this.value.set(isNaN(n) ? 0 : n);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -251,6 +264,5 @@ export class TngRating implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 }

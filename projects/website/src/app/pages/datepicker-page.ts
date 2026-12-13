@@ -29,22 +29,29 @@ import { DemoBlock } from '../shared/demo-block';
       <tng-datepicker [inline]="true" locale="de-DE" [(ngModel)]="inline" />
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>selectionMode</td><td>'single' | 'range'</td><td>'single'</td></tr>
-        <tr><td>inline</td><td>boolean</td><td>false</td></tr>
-        <tr><td>min / max</td><td>Date</td><td>-</td></tr>
-        <tr><td>disabledDates / disabledDays</td><td>Date[] / number[] (0 = Sunday)</td><td>[]</td></tr>
-        <tr><td>weekStart</td><td>0-6</td><td>locale default</td></tr>
-        <tr><td>locale, format</td><td>string, Intl.DateTimeFormatOptions</td><td>app locale, 2-digit numeric</td></tr>
-        <tr><td>placeholder, ariaLabel, inputId</td><td>string</td><td>-</td></tr>
-        <tr><td>disabled, invalid, fluid</td><td>boolean</td><td>false</td></tr>
-        <tr><td>showToday / showClear</td><td>boolean</td><td>true</td></tr>
-        <tr><td>todayLabel, clearLabel, prevLabel, nextLabel, toggleLabel</td><td>string</td><td>English</td></tr>
-      </tbody>
-    </table>
+
+    <h2>Date and time</h2>
+    <p class="muted">
+      <code>showTime</code> adds hour, minute (and with <code>showSeconds</code> second) spinner columns under the calendar;
+      the value is a <code>Date</code> with that time. Picking a day keeps the popup open so the time can be set; Done,
+      Escape or a press outside closes it. <code>timeOnly</code> shows just the spinner. <code>hourFormat</code> is 12 or 24.
+      Time applies to single selection (not ranges), and <code>min</code> and <code>max</code> limit the day, not the time.
+      For a plain time field see the time picker.
+    </p>
+
+    <web-demo title="Date and time, 24 hour" [code]="timeCode">
+      <tng-datepicker showTime [(ngModel)]="stamp" placeholder="mm/dd/yyyy hh:mm" ariaLabel="Date and time" />
+      <span class="out">{{ stamp ? stamp.toLocaleString() : 'No value' }}</span>
+    </web-demo>
+
+    <web-demo title="Date and time, 12 hour with seconds, 5 minute steps" [code]="time12Code">
+      <tng-datepicker showTime showSeconds [hourFormat]="12" [stepMinute]="5" [(ngModel)]="stamp12" ariaLabel="Appointment" />
+    </web-demo>
+
+    <web-demo title="Time only" [code]="timeOnlyCode">
+      <tng-datepicker timeOnly [hourFormat]="12" [(ngModel)]="clock" placeholder="hh:mm" ariaLabel="Time" />
+    </web-demo>
+
     <p class="muted">
       Value: a <code>Date</code> (single) or <code>[start, end]</code> (range, written once both ends are picked).
       Outputs: <code>changed</code>, <code>opened</code>, <code>closed</code>. Keyboard: arrows, Home, End, PageUp,
@@ -80,5 +87,12 @@ export class DatepickerPage {
   protected readonly rangeCode = `<tng-datepicker selectionMode="range" [(ngModel)]="range" />`;
   protected readonly limitCode = `<tng-datepicker [(ngModel)]="d" [min]="min" [max]="max"
   [disabledDays]="[0, 6]" [weekStart]="1" />`;
+  protected stamp: Date | null = null;
+  protected stamp12: Date | null = new Date(2025, 5, 12, 15, 30, 0);
+  protected clock: Date | null = null;
+  protected readonly timeCode = `<tng-datepicker showTime [(ngModel)]="stamp" />`;
+  protected readonly time12Code = `<tng-datepicker showTime showSeconds [hourFormat]="12"
+  [stepMinute]="5" [(ngModel)]="stamp" />`;
+  protected readonly timeOnlyCode = `<tng-datepicker timeOnly [hourFormat]="12" [(ngModel)]="clock" />`;
   protected readonly inlineCode = `<tng-datepicker [inline]="true" locale="de-DE" [(ngModel)]="d" />`;
 }

@@ -6,6 +6,11 @@ export type TngControlSize = 'small' | 'large' | null | undefined;
 /**
  * Text box styling for a native input: `<input tngInputText />`.
  * Keeps the `tng-filled` class in step with the value so floating labels can use it.
+ *
+ * @example
+ * ```html
+ * <input tngInputText type="tel" autocomplete="tel" inputmode="tel" [(ngModel)]="phone" />
+ * ```
  */
 @Directive({
   selector: 'input[tngInputText]',
@@ -23,16 +28,21 @@ export class TngInputText {
   private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
 
+  /** Visual size of the control: small, medium or large. */
   readonly tngSize = input<TngControlSize>();
+  /** Stretches the control to the full width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
 
   private filled = false;
 
   constructor() {
-    const sub = this.ngControl?.control?.valueChanges?.subscribe(() => this.refresh());
+    let sub: { unsubscribe(): void } | undefined;
     inject(DestroyRef).onDestroy(() => sub?.unsubscribe());
     afterNextRender(() => {
+      // [formControl] only gets its control after construction, so subscribe once the view exists.
+      sub = this.ngControl?.control?.valueChanges?.subscribe(() => this.refresh());
       this.refresh();
       // ngModel writes its value asynchronously, so look again once it has
       queueMicrotask(() => this.refresh());

@@ -1,18 +1,26 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
+  DestroyRef,
   forwardRef,
   inject,
+  Injector,
   input,
   output,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 
-/** `<tng-radio-button name="g" [value]="x" [(ngModel)]="picked">`; radios in a group share the model. */
+/**
+ * `<tng-radio-button name="g" [value]="x" [(ngModel)]="picked">`; radios in a group share the model.
+ *
+ * @example
+ * ```html
+ * <tng-radio-button name="size" value="Small" [(ngModel)]="size" />
+ * ```
+ */
 @Component({
   selector: 'tng-radio-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,7 +37,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     <input
       type="radio"
       class="tng-radio__input"
-      [id]="inputId() || null"
+      [attr.id]="inputId() || null"
       [attr.name]="name() || null"
       [checked]="checked()"
       [disabled]="isDisabled()"
@@ -42,16 +50,31 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   `,
 })
 export class TngRadioButton implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
+  /** Every live radio, so radios bound to one shared form control can tell each other about a pick. */
+  private static readonly all = new Set<TngRadioButton>();
+  private readonly injector = inject(Injector);
 
+  constructor() {
+    TngRadioButton.all.add(this);
+    inject(DestroyRef).onDestroy(() => TngRadioButton.all.delete(this));
+  }
+
+  /** Value this radio button stands for within its group. */
   readonly value = input<unknown>();
+  /** Name attribute of the inner input, shared by the radios of a group. */
   readonly name = input<string>();
+  /** Id for the inner input, so an external label can point to it. */
   readonly inputId = input<string>();
+  /** Accessible name of the radio button. */
   readonly ariaLabel = input<string>();
+  /** Disables the radio button when true. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the radio button as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
 
+  /** Emits the focus event when the radio button gains focus. */
   readonly focused = output<FocusEvent>();
+  /** Emits the blur event when the radio button loses focus. */
   readonly blurred = output<FocusEvent>();
 
   protected readonly model = signal<unknown>(null);
@@ -64,7 +87,6 @@ export class TngRadioButton implements ControlValueAccessor {
 
   writeValue(v: unknown): void {
     this.model.set(v);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -74,11 +96,16 @@ export class TngRadioButton implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 
   protected select(): void {
     this.model.set(this.value());
     this.onModelChange(this.value());
+    // Radios that share one form control (reactive forms) are not written back by the control itself.
+    const control = this.injector.get(NgControl, null)?.control;
+    if (!control) return;
+    for (const other of TngRadioButton.all) {
+      if (other !== this && other.injector.get(NgControl, null)?.control === control) other.model.set(this.value());
+    }
   }
 }

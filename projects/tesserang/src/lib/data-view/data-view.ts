@@ -6,6 +6,15 @@ import { TngPaginator } from '../paginator/paginator';
  * Shows a collection as a list or as a grid of cards, with a layout toggle, sorting by a field and a
  * paginator. Draw the items with `<ng-template #listItem let-item>` and `<ng-template #gridItem let-item>`
  * (a missing one falls back to the other). Project `[header]` and `[footer]` content if needed.
+ *
+ * @example
+ * ```html
+ * <tng-data-view [value]="products" [rows]="4" sortField="name">
+ *   <div header>Products</div>
+ *   <ng-template #listItem let-p>{{ p.name }} {{ p.price }}</ng-template>
+ *   <ng-template #gridItem let-p><div class="card">{{ p.name }}</div></ng-template>
+ * </tng-data-view>
+ * ```
  */
 @Component({
   selector: 'tng-data-view',
@@ -32,7 +41,7 @@ import { TngPaginator } from '../paginator/paginator';
       @for (it of page(); track trackBy() ? it[trackBy()] : $index; let i = $index) {
         <div class="tng-dataview__item" role="listitem">
           @if (layout() === 'grid' ? (gridTpl() ?? listTpl()) : (listTpl() ?? gridTpl()); as t) {
-            <ng-container *ngTemplateOutlet="t; context: { $implicit: it, index: first() + i }" />
+            <ng-container *ngTemplateOutlet="t; context: { $implicit: it, index: pageStart() + i }" />
           }
         </div>
       } @empty {
@@ -67,12 +76,17 @@ import { TngPaginator } from '../paginator/paginator';
   `,
 })
 export class TngDataView {
+  /** The items to display. */
   readonly value = input<any[]>([]);
   /** `list` or `grid`. Two way bindable. */
   readonly layout = model<'list' | 'grid'>('list');
+  /** Number of items per page (two-way). */
   readonly rows = model(6);
+  /** Index of the first item on the current page (two-way). */
   readonly first = model(0);
+  /** Shows the paging controls. */
   readonly paginator = input(true);
+  /** Page sizes offered in the paging controls. */
   readonly rowsPerPageOptions = input<number[]>([]);
   /** Dotted path of the field to sort by. */
   readonly sortField = input('');
@@ -80,16 +94,24 @@ export class TngDataView {
   readonly sortOrder = input(1, { transform: numberAttribute });
   /** Field that identifies an item, for stable rendering. */
   readonly trackBy = input('');
+  /** Shows the buttons that switch between list and grid layout. */
   readonly showLayoutToggle = input(true);
   /** The minimum card width in grid layout. */
   readonly gridMinWidth = input('14rem');
+  /** Text shown when there is nothing to list. */
   readonly emptyMessage = input('No items to show');
+  /** Accessible name of the view. */
   readonly ariaLabel = input('');
+  /** Accessible name of the layout toggle group. */
   readonly layoutLabel = input('Layout');
+  /** Accessible text of the list layout button. */
   readonly listLabel = input('List view');
+  /** Accessible text of the grid layout button. */
   readonly gridLabel = input('Grid view');
 
+  /** Template for each item in list layout. Context: `$implicit` is the item, `index` its position overall. */
   readonly listTpl = contentChild<TemplateRef<unknown>>('listItem');
+  /** Template for each item in grid layout. Context: `$implicit` is the item, `index` its position overall. */
   readonly gridTpl = contentChild<TemplateRef<unknown>>('gridItem');
 
   protected readonly sorted = computed(() => {
@@ -108,8 +130,18 @@ export class TngDataView {
     });
   });
 
+  /** Index of the first shown item; `first`, pulled back to the last page when the list shrank below it. */
+  protected readonly pageStart = computed(() => {
+    const rows = this.rows();
+    if (!(this.paginator() && rows > 0)) return 0;
+    const len = this.sorted().length;
+    return Math.max(0, Math.min(this.first(), Math.max(0, Math.floor((len - 1) / rows) * rows)));
+  });
+
   protected readonly page = computed(() => {
     const list = this.sorted();
-    return this.paginator() && this.rows() > 0 ? list.slice(this.first(), this.first() + this.rows()) : list;
+    if (!(this.paginator() && this.rows() > 0)) return list;
+    const start = this.pageStart();
+    return list.slice(start, start + this.rows());
   });
 }

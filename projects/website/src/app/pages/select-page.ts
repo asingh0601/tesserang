@@ -50,28 +50,34 @@ const CITIES: City[] = [
       <p class="muted">{{ many().length }} selected</p>
     </web-demo>
 
+    <h2>Large lists</h2>
+    <p class="lead">
+      With <code>virtualScroll</code> the select and multi-select draw only the options in view (a fixed row height, <code>itemSize</code>, 36px by default), so a
+      list of 100,000 options opens instantly. Arrow keys, Home, End and type-ahead work over the whole list, and each rendered option carries
+      <code>aria-setsize</code> and <code>aria-posinset</code> so screen readers still hear "option 5,000 of 100,000".
+    </p>
+    <web-demo title="100,000 options" [code]="bigCode" [ts]="bigTs">
+      <tng-select [options]="bigOptions" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [(ngModel)]="bigId" placeholder="Pick one of 100,000" ariaLabel="One of 100,000 options" />
+      <tng-multi-select [options]="bigOptions" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [maxChips]="2" [(ngModel)]="bigMany" placeholder="Pick several" ariaLabel="Several of 100,000 options" />
+      <p class="muted">Selected: <code>{{ bigId() ?? 'none' }}</code> · {{ bigMany().length }} in the multi-select. Try End, Home, or typing "Item 05".</p>
+    </web-demo>
+
+    <h3>Server side filtering</h3>
+    <p class="lead">
+      Turn <code>[filterLocal]="false"</code> off the built-in matching and listen to <code>(filterChange)</code> to load the options that match the text yourself. The chosen
+      option stays visible in the field even when a new result no longer contains it.
+    </p>
+    <web-demo title="Search a pretend server" [code]="serverCode" [ts]="serverTs">
+      <tng-select [options]="serverOptions()" optionLabel="name" optionValue="id" [filter]="true" [filterLocal]="false" virtualScroll [(ngModel)]="serverId" (filterChange)="search($event)" placeholder="Search 100,000 customers" ariaLabel="Customer" emptyFilterMessage="No customer matches" />
+      <p class="muted" aria-live="polite">{{ serverNote() }}</p>
+    </web-demo>
+
     <web-demo title="Autocomplete" [code]="acCode">
       <tng-autocomplete [suggestions]="hits()" field="name" [(ngModel)]="picked" (search)="onSearch($event)" [dropdown]="true" placeholder="Search a city" [forceSelection]="true" />
       <p class="muted">Model: <code>{{ pickedName() }}</code></p>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Applies to</th></tr></thead>
-      <tbody>
-        <tr><td>options</td><td>unknown[]</td><td>select, multi-select</td></tr>
-        <tr><td>optionLabel, optionValue, optionDisabled</td><td>string (field path)</td><td>select, multi-select</td></tr>
-        <tr><td>group, optionGroupLabel, optionGroupChildren</td><td>boolean, string</td><td>select</td></tr>
-        <tr><td>filter, filterBy, filterPlaceholder</td><td>boolean, string</td><td>select, multi-select</td></tr>
-        <tr><td>showClear</td><td>boolean</td><td>select, multi-select</td></tr>
-        <tr><td>display, maxChips, showToggleAll</td><td>'chip' | 'comma', number, boolean</td><td>multi-select</td></tr>
-        <tr><td>suggestions, field, minLength, delay, dropdown, forceSelection, loading</td><td></td><td>autocomplete</td></tr>
-        <tr><td>placeholder, disabled, invalid, fluid, dataKey, scrollHeight, emptyMessage</td><td></td><td>all</td></tr>
-        <tr><td>(changed) (opened) (closed) (cleared) (filtered)</td><td>outputs</td><td>select, multi-select</td></tr>
-        <tr><td>(search) (selected) (cleared)</td><td>outputs</td><td>autocomplete</td></tr>
-        <tr><td>#item, #selectedItem</td><td>ng-template</td><td>select (#item also on the others)</td></tr>
-      </tbody>
-    </table>
+
   `,
 })
 export class SelectPage {
@@ -83,6 +89,27 @@ export class SelectPage {
   protected readonly many = signal<City[]>([CITIES[0], CITIES[4]]);
   protected readonly picked = signal<City | string | null>(null);
   protected readonly hits = signal<City[]>([]);
+
+  protected readonly bigOptions = Array.from({ length: 100_000 }, (_, i) => ({ id: i + 1, name: `Item ${String(i + 1).padStart(6, '0')}` }));
+  protected readonly bigId = signal<number | null>(null);
+  protected readonly bigMany = signal<number[]>([]);
+
+  // a pretend customer table behind a server
+  private readonly customers = this.bigOptions.map((o) => ({ id: o.id, name: `Customer ${o.name.slice(5)}` }));
+  protected readonly serverOptions = signal(this.customers.slice(0, 50));
+  protected readonly serverId = signal<number | null>(null);
+  protected readonly serverNote = signal('Type in the search box to ask the server.');
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  protected search(q: string): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.serverNote.set('Searching...');
+    this.timer = setTimeout(() => {
+      const text = q.trim().toLowerCase();
+      const hits = text ? this.customers.filter((c) => c.name.toLowerCase().includes(text)) : this.customers;
+      this.serverOptions.set(hits.slice(0, 50));
+      this.serverNote.set(`${hits.length.toLocaleString()} matches, showing ${Math.min(50, hits.length)}.`);
+    }, 300);
+  }
 
   protected readonly groups = [
     { label: 'Europe', items: CITIES.filter((c) => ['Netherlands', 'Germany', 'Portugal', 'Spain', 'Norway', 'Austria'].includes(c.country)) },
@@ -121,6 +148,17 @@ export class SelectPage {
   [filter]="true"
   [maxChips]="3" />`;
 
+  protected readonly bigCode = `<tng-select [options]="options" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [(ngModel)]="id" />
+<tng-multi-select [options]="options" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [(ngModel)]="ids" />`;
+  protected readonly bigTs = `options = Array.from({ length: 100_000 }, (_, i) => ({ id: i + 1, name: 'Item ' + String(i + 1).padStart(6, '0') }));
+// itemSize (default 36) must match the real row height; use scrollHeight to change how tall the list is.`;
+  protected readonly serverCode = `<tng-select
+  [options]="options()" optionLabel="name" optionValue="id"
+  [filter]="true" [filterLocal]="false"
+  (filterChange)="search($event)" />`;
+  protected readonly serverTs = `search(text: string) {
+  this.api.customers({ q: text, take: 50 }).subscribe((rows) => this.options.set(rows));
+}`;
   protected readonly acCode = `<tng-autocomplete
   [suggestions]="hits()"
   field="name"

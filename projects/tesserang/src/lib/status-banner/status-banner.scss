@@ -1,0 +1,134 @@
+.tng-status-banner-host {
+  display: block;
+}
+
+.tng-status {
+  --tng-sev: var(--tng-primary);
+  --tng-sev-mix: 12%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--tng-sev) 45%, transparent);
+  background: color-mix(in srgb, var(--tng-sev) var(--tng-sev-mix), var(--tng-surface));
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  line-height: 1.5;
+
+  &--info {
+    --tng-sev: var(--tng-primary);
+  }
+  &--success {
+    --tng-sev: var(--tng-success);
+  }
+  &--warning {
+    --tng-sev: var(--tng-warning);
+  }
+  &--danger {
+    --tng-sev: var(--tng-danger);
+  }
+  &--maintenance {
+    --tng-sev: var(--tng-text-muted);
+    --tng-sev-mix: 16%;
+    border-bottom-style: dashed;
+  }
+  &--sticky {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+  }
+  &--inline {
+    border: 1px solid color-mix(in srgb, var(--tng-sev) 45%, transparent);
+    border-left-width: 4px;
+    border-radius: var(--tng-radius);
+  }
+
+  &__icon {
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-top: 0.1rem;
+    color: var(--tng-sev);
+  }
+  &__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  &__title {
+    margin-right: 0.35rem;
+    font-weight: 700;
+  }
+  &__count {
+    margin-left: 0.35rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  &__action {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &:empty {
+      display: none;
+    }
+    a {
+      color: var(--tng-primary);
+      font-weight: 600;
+      text-underline-offset: 2px;
+    }
+  }
+  &__close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin: -0.25rem -0.4rem -0.25rem 0;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-text) 10%, transparent);
+      color: var(--tng-text);
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+}
+
+// Dark design: the surface tokens already flip; tints are a little stronger so the severity still reads.
+:root[data-tng-mode='dark'] .tng-status {
+  --tng-sev-mix: 20%;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-status {
+    --tng-sev-mix: 20%;
+  }
+}
+
+// Phones: the action drops below the message.
+@media (max-width: 560px) {
+  .tng-status {
+    flex-wrap: wrap;
+
+    &__body {
+      flex-basis: calc(100% - 4.5rem);
+    }
+    &__action {
+      order: 5;
+      flex-basis: 100%;
+      padding-left: 2.05rem;
+    }
+  }
+}

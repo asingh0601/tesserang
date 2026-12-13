@@ -23,7 +23,14 @@ export interface TngConfirmOptions {
   width?: string;
 }
 
-/** Opens confirmation dialogs. Place one `<tng-confirm-dialog />` in the app, then call `confirm()`. */
+/**
+ * Opens confirmation dialogs. Place one `<tng-confirm-dialog />` in the app, then call `confirm()`.
+ *
+ * @example
+ * ```ts
+ * confirm = inject(TngConfirm);
+ * ```
+ */
 @Injectable({ providedIn: 'root' })
 export class TngConfirm {
   private readonly current = signal<TngConfirmOptions | null>(null);
@@ -31,6 +38,8 @@ export class TngConfirm {
   readonly request = this.current.asReadonly();
 
   confirm(options: TngConfirmOptions): void {
+    // A request that is replaced never gets stuck: it is answered as cancelled.
+    if (this.current()) this.resolve('cancel');
     this.current.set(options);
   }
 
@@ -55,7 +64,14 @@ export class TngConfirm {
   }
 }
 
-/** The single host for `TngConfirm` requests. */
+/**
+ * The single host for `TngConfirm` requests.
+ *
+ * @example
+ * ```html
+ * <tng-confirm-dialog />
+ * ```
+ */
 @Component({
   selector: 'tng-confirm-dialog',
   imports: [TngDialog, TngButton],
@@ -80,7 +96,7 @@ export class TngConfirm {
       [closeOnEscape]="req()?.dismissable !== false"
       [closeLabel]="closeLabel()"
     >
-      <p class="tng-confirm__message" role="alertdialog">{{ req()?.message }}</p>
+      <p class="tng-confirm__message">{{ req()?.message }}</p>
       <div tngFooter>
         @if (!req()?.hideReject) {
           <button type="button" tng-button variant="outline" (click)="answer('reject')">
@@ -99,8 +115,11 @@ export class TngConfirmDialog {
 
   /** Default texts, override for other languages. */
   readonly defaultHeader = input('Confirm');
+  /** Text of the accept button. */
   readonly acceptLabel = input('Yes');
+  /** Text of the reject button. */
   readonly rejectLabel = input('No');
+  /** Accessible text of the close button. */
   readonly closeLabel = input('Close');
 
   protected readonly req = this.service.request;

@@ -25,6 +25,11 @@ export type {
  * grid and tooltip follow the brand colour and light or dark mode.
  *
  * Needs the optional peers `@angx/ngx-chart-kit` and `chart.js`. Import it from `tesserang/chart`.
+ *
+ * @example
+ * ```html
+ * <tng-chart title="Revenue by month" [data]="revenue" height="280" />
+ * ```
  */
 @Component({
   selector: 'tng-chart',
@@ -87,24 +92,35 @@ export type {
   `,
 })
 export class TngChart {
+  /** The series and categories to plot. */
   readonly data = input.required<ChartKitData>();
+  /** Chart kind: bar, line, area, pie and so on. */
   readonly type = input<ChartKitType>('bar');
   /** The chart's accessible name and table caption. Defaults to the title. */
   readonly caption = input('');
+  /** Heading shown above the chart. */
   readonly title = input('');
+  /** Secondary line shown under the title. */
   readonly subtitle = input('');
   /** A longer description for screen readers. */
   readonly description = input('');
+  /** Chart height in pixels, or any CSS length. */
   readonly height = input<number | string>(320);
+  /** Stack series on top of each other instead of side by side. */
   readonly stacked = input(false);
+  /** Show the series legend. */
   readonly legend = input(true);
+  /** Which axes to draw. */
   readonly axes = input<ChartKitAxes>('both');
   /** Show the data table under the chart instead of hiding it visually. */
   readonly dataTable = input<ChartKitTableMode>('hidden');
   /** Makes the table cells buttons that emit `pointSelect`. */
   readonly selectable = input(false);
+  /** Formats values in tooltips and the data table. */
   readonly valueFormat = input<ChartKitValueFormat | undefined>(undefined);
+  /** Formats axis tick labels. */
   readonly axisFormat = input<ChartKitAxisFormat | undefined>(undefined);
 
+  /** Fires with the data point when a table cell button is activated. */
   readonly pointSelect = output<ChartKitPoint>();
 }

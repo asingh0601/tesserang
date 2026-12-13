@@ -1,0 +1,46 @@
+.tng-qr-code {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  line-height: 0;
+  vertical-align: middle;
+  border-radius: var(--tng-radius-sm);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--tng-border);
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &--error {
+    line-height: 1.4;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  &__error {
+    display: block;
+    padding: 0.75rem;
+    border: 1px dashed var(--tng-danger);
+    border-radius: var(--tng-radius-sm);
+    color: var(--tng-danger);
+    font-family: var(--tng-font);
+    font-size: 0.85rem;
+  }
+}
+
+// The code keeps a light background in dark mode so it stays scannable; only the hairline and error text adapt.
+:root[data-tng-mode='dark'] .tng-qr-code {
+  box-shadow: 0 0 0 1px var(--tng-border-strong);
+
+  &--error {
+    box-shadow: none;
+  }
+
+  .tng-qr-code__error {
+    color: color-mix(in srgb, var(--tng-danger) 60%, white);
+    border-color: color-mix(in srgb, var(--tng-danger) 60%, white);
+  }
+}

@@ -25,20 +25,36 @@ import { DemoBlock } from '../shared/demo-block';
       <input tngInputText placeholder="Disabled" disabled />
     </web-demo>
 
+    <web-demo title="Field types and validation" [code]="types">
+      <div class="fields">
+        <label class="field">
+          <span>Email</span>
+          <input tngInputText type="email" name="email" autocomplete="email" inputmode="email" placeholder="name@example.com" email required [(ngModel)]="email" #em="ngModel" [invalid]="em.invalid && (em.dirty || em.touched)" />
+          @if (em.invalid && (em.dirty || em.touched)) {
+            <small class="err" role="alert">{{ em.errors?.['required'] ? 'Enter your email address.' : 'This does not look like an email address.' }}</small>
+          }
+        </label>
+        <label class="field">
+          <span>Phone</span>
+          <input tngInputText type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+1 415 555 2671" [(ngModel)]="phone" />
+        </label>
+        <label class="field">
+          <span>Website</span>
+          <input tngInputText type="url" name="site" autocomplete="url" inputmode="url" placeholder="https://example.com" [(ngModel)]="site" />
+        </label>
+        <label class="field">
+          <span>Search</span>
+          <input tngInputText type="search" name="q" placeholder="Search…" [(ngModel)]="query" />
+        </label>
+      </div>
+      <p class="muted">Use the right <code>type</code>, <code>autocomplete</code> and <code>inputmode</code> so phones show the matching keyboard and browsers can autofill. For a masked phone number with a country picker use the phone input.</p>
+    </web-demo>
+
     <web-demo title="Textarea" [code]="area">
       <textarea tngTextarea autoResize fluid placeholder="Type a few lines, the box grows"></textarea>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>tngSize</td><td>'small' | 'large'</td><td>medium</td></tr>
-        <tr><td>fluid</td><td>boolean</td><td>false</td></tr>
-        <tr><td>invalid</td><td>boolean</td><td>false</td></tr>
-        <tr><td>autoResize (textarea)</td><td>boolean</td><td>false</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }
@@ -47,15 +63,33 @@ import { DemoBlock } from '../shared/demo-block';
     table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
     th, td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--tng-border); text-align: left; white-space: nowrap; }
     th { color: var(--tng-text-muted); font-weight: 600; font-size: 0.85rem; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; width: 100%; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; font-size: 0.85rem; font-weight: 600; }
+    .field input { width: 100%; }
+    .err { color: var(--tng-danger); font-weight: 400; }
   `,
 })
 export class InputTextPage {
   protected readonly name = signal('');
+  protected readonly email = signal('');
+  protected readonly phone = signal('');
+  protected readonly site = signal('');
+  protected readonly query = signal('');
   protected readonly basic = `<input tngInputText placeholder="Your name" [(ngModel)]="name" />`;
   protected readonly sizes = `<input tngInputText tngSize="small" />
 <input tngInputText />
 <input tngInputText tngSize="large" />`;
   protected readonly states = `<input tngInputText invalid />
 <input tngInputText disabled />`;
+  protected readonly types = `<input tngInputText type="email" autocomplete="email" inputmode="email"
+       email required [(ngModel)]="email" #em="ngModel"
+       [invalid]="em.invalid && (em.dirty || em.touched)" />
+@if (em.invalid && (em.dirty || em.touched)) {
+  <small role="alert">This does not look like an email address.</small>
+}
+
+<input tngInputText type="tel" autocomplete="tel" inputmode="tel" [(ngModel)]="phone" />
+<input tngInputText type="url" autocomplete="url" inputmode="url" [(ngModel)]="site" />
+<input tngInputText type="search" [(ngModel)]="query" />`;
   protected readonly area = `<textarea tngTextarea autoResize fluid></textarea>`;
 }

@@ -1,0 +1,8 @@
+{
+  "demo": {
+    "title": "Translate without extra packages",
+    "greeting": "Hello {{name}}, welcome to TesseraNG.",
+    "items": "You have {{count}} new messages.",
+    "actions": { "save": "Save changes", "cancel": "Cancel" }
+  }
+}

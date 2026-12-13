@@ -1,12 +1,10 @@
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
   forwardRef,
-  inject,
   input,
   numberAttribute,
   output,
@@ -24,6 +22,11 @@ export interface TngChipsChange {
 /**
  * Free text multi value entry. Type and press Enter (or the `separator` character) to add a chip, Backspace on an
  * empty box removes the last one, paste splits on the separator and line breaks. The model is a `string[]`.
+ *
+ * @example
+ * ```html
+ * <tng-chips [(ngModel)]="tags" placeholder="Add a tag and press Enter" />
+ * ```
  */
 @Component({
   selector: 'tng-chips',
@@ -194,29 +197,42 @@ export interface TngChipsChange {
   `,
 })
 export class TngChips implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
   private readonly inputEl = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
   /** Character that ends a chip while typing and splits pasted text. Empty for Enter only. */
   readonly separator = input(',');
   /** Maximum number of chips; entry stops when reached. */
   readonly max = input<number | null, unknown>(null, { transform: (v) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)) });
+  /** Allows the same text to be added more than once. */
   readonly allowDuplicate = input(false, { transform: booleanAttribute });
   /** Turns the text left in the box into a chip when focus leaves. */
   readonly addOnBlur = input(false, { transform: booleanAttribute });
+  /** Hint text shown while the field is empty. */
   readonly placeholder = input<string | null | undefined>();
+  /** Shows a button that clears the current value. */
   readonly showClear = input(false, { transform: booleanAttribute });
+  /** Accessible text of the clear button. */
   readonly clearLabel = input('Clear all');
+  /** Accessible text of the remove button. */
   readonly removeLabel = input('Remove');
+  /** Shows the chips without letting the user add or remove them. */
   readonly readonly = input(false, { transform: booleanAttribute });
+  /** Disables the control so the user cannot interact with it. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Makes the control fill the width of its container. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** The id set on the inner input, so an external label can point at it. */
   readonly inputId = input<string | null | undefined>();
+  /** Accessible name for assistive technology when there is no visible label. */
   readonly ariaLabel = input<string | undefined>();
 
+  /** Emits the new list of chips whenever it changes. */
   readonly changed = output<TngChipsChange>();
+  /** Emits the text of a chip when the user adds it. */
   readonly added = output<string>();
+  /** Emits the text of a chip when the user removes it. */
   readonly removed = output<string>();
 
   protected readonly value = signal<string[]>([]);
@@ -308,7 +324,6 @@ export class TngChips implements ControlValueAccessor {
 
   writeValue(v: unknown): void {
     this.value.set(Array.isArray(v) ? v.map(String) : []);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -318,6 +333,5 @@ export class TngChips implements ControlValueAccessor {
   }
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
-    this.cdr.markForCheck();
   }
 }

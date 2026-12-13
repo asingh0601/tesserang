@@ -1,0 +1,289 @@
+.tng-window-host {
+  display: contents;
+}
+
+.tng-window {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--tng-border);
+  border-radius: calc(var(--tng-radius) + 2px);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  box-shadow:
+    0 10px 28px rgba(2, 6, 23, 0.18),
+    0 0 0 1px color-mix(in srgb, var(--tng-text) 4%, transparent);
+  outline: 0;
+  animation: tng-window-in 140ms ease-out;
+
+  &--active {
+    border-color: color-mix(in srgb, var(--tng-primary) 45%, var(--tng-border));
+    box-shadow:
+      0 18px 44px rgba(2, 6, 23, 0.28),
+      0 0 0 1px color-mix(in srgb, var(--tng-primary) 18%, transparent);
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+  &--busy {
+    user-select: none;
+  }
+  &--min {
+    display: none;
+  }
+  &--max {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    border-width: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.375rem 0.25rem 0.875rem;
+    border-bottom: 1px solid var(--tng-border);
+    border-radius: calc(var(--tng-radius) + 1px) calc(var(--tng-radius) + 1px) 0 0;
+    background: var(--tng-surface-raised);
+    touch-action: none;
+    user-select: none;
+
+    &--movable {
+      cursor: grab;
+    }
+  }
+  &--busy &__header--movable {
+    cursor: grabbing;
+  }
+  &--max &__header {
+    border-radius: 0;
+  }
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &__actions {
+    display: flex;
+    flex: none;
+    gap: 0.125rem;
+  }
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--tng-transition),
+      color var(--tng-transition);
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-text) 10%, transparent);
+      color: var(--tng-text);
+    }
+    &--close:hover {
+      background: var(--tng-danger);
+      color: #fff;
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+  &__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 1rem;
+    overflow: auto;
+  }
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--tng-border);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // Resize handles: thin strips on the edges, larger squares on the corners (bigger on touch screens).
+  &__handle {
+    position: absolute;
+    z-index: 2;
+    touch-action: none;
+
+    &--n,
+    &--s {
+      left: 10px;
+      right: 10px;
+      height: 8px;
+      cursor: ns-resize;
+    }
+    &--n {
+      top: -4px;
+    }
+    &--s {
+      bottom: -4px;
+    }
+    &--e,
+    &--w {
+      top: 10px;
+      bottom: 10px;
+      width: 8px;
+      cursor: ew-resize;
+    }
+    &--e {
+      right: -4px;
+    }
+    &--w {
+      left: -4px;
+    }
+    &--ne,
+    &--nw,
+    &--se,
+    &--sw {
+      width: 16px;
+      height: 16px;
+    }
+    &--ne {
+      top: -6px;
+      right: -6px;
+      cursor: nesw-resize;
+    }
+    &--sw {
+      bottom: -6px;
+      left: -6px;
+      cursor: nesw-resize;
+    }
+    &--nw {
+      top: -6px;
+      left: -6px;
+      cursor: nwse-resize;
+    }
+    &--se {
+      right: -6px;
+      bottom: -6px;
+      cursor: nwse-resize;
+    }
+  }
+
+  &__chip {
+    position: fixed;
+    bottom: 0.5rem;
+    left: calc(0.5rem + var(--tng-chip-i, 0) * 11rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 10.5rem;
+    height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface-raised);
+    color: var(--tng-text);
+    font-family: var(--tng-font);
+    font-size: var(--tng-font-size);
+    box-shadow: 0 4px 14px rgba(2, 6, 23, 0.2);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tng-primary);
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+  &__chip-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@keyframes tng-window-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@media (pointer: coarse) {
+  .tng-window__handle--n,
+  .tng-window__handle--s {
+    height: 16px;
+  }
+  .tng-window__handle--e,
+  .tng-window__handle--w {
+    width: 16px;
+  }
+  .tng-window__handle--ne,
+  .tng-window__handle--nw,
+  .tng-window__handle--se,
+  .tng-window__handle--sw {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tng-window__chip {
+    left: 0.5rem;
+    bottom: calc(0.5rem + var(--tng-chip-i, 0) * 2.75rem);
+    width: calc(100vw - 1rem);
+    max-width: 16rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-window {
+    animation: none;
+  }
+}
+
+@mixin tng-window-dark {
+  .tng-window {
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.55),
+      0 0 0 1px color-mix(in srgb, var(--tng-text) 8%, transparent);
+  }
+  .tng-window--active {
+    border-color: color-mix(in srgb, var(--tng-primary) 55%, var(--tng-border));
+    box-shadow:
+      0 20px 48px rgba(0, 0, 0, 0.65),
+      0 0 0 1px color-mix(in srgb, var(--tng-primary) 30%, transparent);
+  }
+  .tng-window__btn:hover {
+    background: color-mix(in srgb, var(--tng-text) 14%, transparent);
+  }
+  .tng-window__chip {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-tng-mode='dark'] {
+  @include tng-window-dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] {
+    @include tng-window-dark;
+  }
+}

@@ -5,6 +5,7 @@ import {
   ComponentRef,
   createComponent,
   Directive,
+  effect,
   ElementRef,
   EnvironmentInjector,
   inject,
@@ -18,7 +19,14 @@ import { tngUid } from '../overlay/overlay';
 
 export type TngTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 
-/** The floating bubble. Created by `tngTooltip`; not used directly. */
+/**
+ * The floating bubble. Created by `tngTooltip`; not used directly.
+ *
+ * @example
+ * ```html
+ * <tng-tooltip-panel />
+ * ```
+ */
 @Component({
   selector: 'tng-tooltip-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,14 +41,22 @@ export type TngTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
   template: `{{ text() }}`,
 })
 export class TngTooltipPanel {
+  /** The text shown in the tooltip. */
   readonly text = input('');
+  /** The id of the tooltip element, referenced by the trigger for accessibility. */
   readonly panelId = input('');
+  /** Side of the trigger the tooltip is placed on. */
   readonly placement = input<TngTooltipPosition>('top');
 }
 
 /**
  * `<button tngTooltip="Save">` shows a short hint on hover and on keyboard focus, and links it
  * with aria-describedby. Escape or a press hides it.
+ *
+ * @example
+ * ```html
+ * <button tng-button tngTooltip="Shown above" tooltipPosition="top">Top</button>
+ * ```
  */
 @Directive({
   selector: '[tngTooltip]',
@@ -62,10 +78,13 @@ export class TngTooltip implements OnDestroy {
 
   /** The hint text. An empty text shows nothing. */
   readonly text = input<string>('', { alias: 'tngTooltip' });
+  /** Side of the trigger the tooltip is placed on: top (default), bottom, left or right. */
   readonly position = input<TngTooltipPosition>('top', { alias: 'tooltipPosition' });
   /** Milliseconds before showing. Default 250. */
   readonly showDelay = input(250, { alias: 'tooltipShowDelay' });
+  /** Milliseconds to wait before hiding. Default 0. */
   readonly hideDelay = input(0, { alias: 'tooltipHideDelay' });
+  /** Disables the tooltip so it never shows. */
   readonly disabled = input(false, { alias: 'tooltipDisabled' });
 
   private ref: ComponentRef<TngTooltipPanel> | null = null;
@@ -73,6 +92,14 @@ export class TngTooltip implements OnDestroy {
   private readonly id = tngUid('tng-tooltip');
   private prevDescribedBy: string | null = null;
   private detach: (() => void) | null = null;
+
+  constructor() {
+    effect(() => {
+      const text = this.text();
+      if (this.disabled() || !text) this.hide();
+      else this.ref?.setInput('text', text);
+    });
+  }
 
   protected schedule(): void {
     if (!this.browser || this.disabled() || !this.text()) return;

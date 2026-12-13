@@ -1,0 +1,151 @@
+# Comment thread
+
+> Nested comments with replies, edit and delete.
+
+- Docs page: https://tesserang.dev/comment-thread
+- Category: Display
+- Selectors: `tng-comment-thread`
+- Classes: `TngCommentThread`
+- Import from: `tesserang`
+
+## Overview
+
+Nested comments with a composer, replies, edit and delete for your own comments, relative times and collapsing of long lists. Text is rendered as plain text: markup in a comment is shown as typed.
+
+## When to use
+
+Use comment thread when you need this: nested comments with replies, edit and delete.
+
+## When not to use
+
+If this is not quite what you need, look at: [Chat and AI messages](https://tesserang.dev/components/chat.md) (message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Fieldset and inplace](https://tesserang.dev/components/fieldset-inplace.md) (collapsible grouped sections and click-to-edit content); [Rating summary](https://tesserang.dev/components/rating-summary.md) (average, count and a histogram of star ratings).
+
+## Install and import
+
+TesseraNG components are standalone: import the class into the `imports` array of your component (never an NgModule).
+
+```ts
+import { TngCommentThread } from 'tesserang';
+```
+
+Setup of the package itself (`npm install tesserang`, the stylesheet, `provideTesserang`) is in AGENTS.md: https://tesserang.dev/AGENTS.md
+
+## Minimal example
+
+```html
+<tng-comment-thread [comments]="comments" [readonly]="true" [collapseAfter]="2" [maxDepth]="2" />
+```
+
+```ts
+import { Component } from '@angular/core';
+import { TngCommentThread } from 'tesserang';
+
+@Component({
+  selector: 'app-example',
+  imports: [TngCommentThread],
+  template: `
+    <tng-comment-thread [comments]="comments" [readonly]="true" [collapseAfter]="2" [maxDepth]="2" />
+  `,
+})
+export class Example {
+  protected readonly comments = []; // your data
+}
+```
+
+## More examples
+
+### Thread for the signed-in user
+
+```html
+<tng-comment-thread
+  [(comments)]="comments"
+  currentUserId="me"
+  currentUserName="Priya Nair"
+  (commentAdded)="save($event)"
+  (commentEdited)="update($event)"
+  (commentDeleted)="remove($event)"
+  (replied)="saveReply($event.parentId, $event.comment)" />
+```
+
+```ts
+import { TngComment, TngCommentThread } from 'tesserang';
+
+@Component({ imports: [TngCommentThread], templateUrl: './thread.html' })
+export class Thread {
+  comments = signal<TngComment[]>([
+    { id: 1, author: { id: 'u-asha', name: 'Asha Rao' }, text: 'Looks good.', createdAt: new Date(),
+      replies: [{ id: 2, author: { id: 'me', name: 'Priya Nair' }, text: 'Thanks!', createdAt: new Date() }] },
+  ]);
+  save(c: TngComment) { /* POST, then replace the local id with the server id */ }
+}
+```
+
+## API
+
+Generated from the library source. Inputs are signal inputs; two-way models use `[(name)]`.
+
+### TngCommentThread (`tng-comment-thread`)
+
+Import: `import { TngCommentThread } from 'tesserang';`
+
+A nested comment thread with a composer, replies, edit and delete for the current user's own comments, relative times, and collapsing of long lists. The text is rendered as plain text (links are built as DOM nodes, never as HTML). The component never mutates what you pass in: it writes a new array to `comments`.
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `currentUserId` | `string \| number` | `null` | Id of the signed-in user. Comments whose author id matches can be edited and deleted. |
+| `currentUserName` | `string` | `'You'` | Display name used for comments the user posts. |
+| `currentUserAvatar` | `string` | `undefined` | Picture URL used for comments the user posts. |
+| `maxDepth` | `number` | `4` | How many levels of replies may nest; a comment at the last level has no Reply button. |
+| `collapseAfter` | `number` | `5` | Lists longer than this show a "Show more" button for the rest; 0 shows every comment. |
+| `linkify` | `boolean` | `true` | Turns http and https URLs in the text into links. |
+| `readonly` | `boolean` | `false` | Hides the composer and every action, leaving a read-only thread. |
+| `locale` | `string` | `undefined` | Locale for relative times and dates, for example en-GB; defaults to the browser locale. |
+| `label` | `string` | `'Comments'` | Accessible name of the thread. |
+| `composerLabel` | `string` | `'Add a comment'` | Accessible name of the new comment field. |
+| `placeholder` | `string` | `'Write a comment...'` | Placeholder of the new comment field. |
+| `replyPlaceholder` | `string` | `'Write a reply...'` | Placeholder of the reply field. |
+| `postLabel` | `string` | `'Post'` | Label of the button that sends a comment or reply. |
+| `replyLabel` | `string` | `'Reply'` | Label of the Reply button. |
+| `editLabel` | `string` | `'Edit'` | Label of the Edit button. |
+| `deleteLabel` | `string` | `'Delete'` | Label of the Delete button. |
+| `cancelLabel` | `string` | `'Cancel'` | Label of the Cancel button. |
+| `saveLabel` | `string` | `'Save'` | Label of the button that saves an edit. |
+| `editedLabel` | `string` | `'edited'` | Text marking an edited comment, shown in parentheses. |
+| `emptyLabel` | `string` | `'No comments yet. Be the first to write one.'` | Text shown when there are no comments. |
+| `confirmDeleteLabel` | `string` | `'Delete this comment?'` | Question shown before a delete is confirmed. |
+| `showMoreLabel` | `string` | `'Show {count} more'` | Label of the button that reveals hidden comments; `{count}` is replaced by the number. |
+| `showFewerLabel` | `string` | `'Show fewer'` | Label of the button that collapses an expanded list. |
+
+**Two-way models** (bind with `[(name)]="signalOrProperty"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `[(comments)]` | `TngComment[]` | `[]` | Two-way list of top-level comments. The component writes a new array instead of changing the one you pass. |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(commentAdded)` | `TngComment` | Emits a new top-level comment after it was added to `comments`. |
+| `(commentEdited)` | `TngComment` | Emits the updated comment after an edit was saved. |
+| `(commentDeleted)` | `TngComment` | Emits the removed comment (with its replies) after a delete was confirmed. |
+| `(replied)` | `TngCommentReply` | Emits the parent id and the new reply after a reply was added. |
+
+## Accessibility and keyboard
+
+- The thread is a labelled section with nested lists; every button names the comment it acts on.
+- Opening Reply or Edit moves focus into the field; cancelling or saving returns it to the button. Escape cancels, Ctrl or Cmd with Enter sends.
+- Every text, including the Show more label, is an input so you can translate it.
+
+## Related
+
+- [Chat and AI messages](https://tesserang.dev/components/chat.md): Message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations.
+- [Copy button](https://tesserang.dev/components/copy-button.md): Copy text to the clipboard with feedback.
+- [Fieldset and inplace](https://tesserang.dev/components/fieldset-inplace.md): Collapsible grouped sections and click-to-edit content.
+- [Rating summary](https://tesserang.dev/components/rating-summary.md): Average, count and a histogram of star ratings.
+
+---
+
+Source of truth: https://tesserang.dev/comment-thread (this file is generated by `tools/gen-llm.mjs`).

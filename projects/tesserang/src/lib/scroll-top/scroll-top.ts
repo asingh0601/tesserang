@@ -11,7 +11,14 @@ import {
 } from '@angular/core';
 import { TngIcon } from '../shell/icon';
 
-/** A round button that appears after the page scrolls down and returns it to the top. Place it once, anywhere. */
+/**
+ * A round button that appears after the page scrolls down and returns it to the top. Place it once, anywhere.
+ *
+ * @example
+ * ```html
+ * <tng-scroll-top [threshold]="300" />
+ * ```
+ */
 @Component({
   selector: 'tng-scroll-top',
   imports: [TngIcon],
@@ -38,8 +45,11 @@ export class TngScrollTop {
 
   /** Scroll distance in px before the button shows. */
   readonly threshold = input(400);
+  /** Scroll animation used when going to the top: smooth (default) or auto. */
   readonly behavior = input<'smooth' | 'auto'>('smooth');
+  /** Side of the screen where the button sits: start or end (default). */
   readonly position = input<'start' | 'end'>('end');
+  /** Accessible label of the button. */
   readonly ariaLabel = input('Scroll to top');
 
   protected readonly visible = signal(false);

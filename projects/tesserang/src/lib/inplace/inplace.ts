@@ -15,6 +15,14 @@ import {
 /**
  * Click-to-edit. Shows `<ng-container display>` until activated (click, Enter or Space), then shows
  * `<ng-container content>`. Bind `[(active)]` to control it; Escape or the close button deactivates.
+ *
+ * @example
+ * ```html
+ * <tng-inplace [(active)]="editing" [closable]="true">
+ *   <span display>{{ title }}</span>
+ *   <input content tngInputText [(ngModel)]="title" />
+ * </tng-inplace>
+ * ```
  */
 @Component({
   selector: 'tng-inplace',
@@ -109,14 +117,20 @@ export class TngInplace {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
+  /** Two-way flag that is true while the editing content is shown. */
   readonly active = model(false);
+  /** Prevents switching to the editing content. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Shows a close button beside the content. */
   readonly closable = input(false, { transform: booleanAttribute });
+  /** Accessible label of the close button. */
   readonly closeLabel = input('Close');
+  /** Accessible name of the display trigger. */
   readonly ariaLabel = input<string>();
 
+  /** Emits when the editing content is shown. */
   readonly activated = output<Event>();
+  /** Emits when the display content is shown again. */
   readonly deactivated = output<Event>();
 
   protected activate(e: Event): void {

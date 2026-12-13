@@ -56,17 +56,7 @@ import { DemoBlock } from '../shared/demo-block';
       </div>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Component</th><th>Inputs, outputs and methods</th></tr></thead>
-      <tbody>
-        <tr><td>tng-panel</td><td>header, toggleable, collapsed (two-way), toggleOnTitleClick, expandLabel, collapseLabel; toggled. Slots: <code>tngPanelHeader</code>, <code>tngPanelActions</code>, <code>tngPanelFooter</code>.</td></tr>
-        <tr><td>tng-splitter</td><td>layout 'horizontal' | 'vertical', keyStep (percent per key), gutterLabel; resized (sizes in percent); setSizes(number[]). Give it a height.</td></tr>
-        <tr><td>tng-splitter-panel</td><td>size (percent, bind it: <code>[size]="30"</code>; omitted panels share the rest), minSize (percent)</td></tr>
-        <tr><td>tng-scroll-panel</td><td>autoHide, ariaLabel; scrollTo(options), update(). Give it a height. Scrolling stays native.</td></tr>
-        <tr><td>tng-toolbar</td><td>ariaLabel. Slots <code>tngToolbarStart</code> (also the default), <code>tngToolbarCenter</code>, <code>tngToolbarEnd</code>. Arrow keys move between buttons.</td></tr>
-      </tbody>
-    </table>
+
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }

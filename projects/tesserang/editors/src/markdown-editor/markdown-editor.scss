@@ -1,0 +1,449 @@
+.tng-markdown-editor {
+  display: block;
+  min-width: 0;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &.tng-disabled {
+    opacity: 0.6;
+  }
+}
+
+.tng-md {
+  &__label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+  }
+  &__box {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--tng-border-strong, var(--tng-border));
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    overflow: hidden;
+    transition:
+      border-color var(--tng-transition),
+      box-shadow var(--tng-transition);
+
+    &:focus-within {
+      border-color: var(--tng-primary);
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+  .tng-invalid &__box {
+    border-color: var(--tng-danger);
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding: 0.25rem 0.375rem;
+    border-bottom: 1px solid var(--tng-border);
+    background: var(--tng-surface-raised);
+  }
+  &__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  &__sep {
+    flex: none;
+    width: 1px;
+    height: 1.25rem;
+    margin: 0 0.25rem;
+    background: var(--tng-border);
+  }
+  &__tool {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--tng-transition),
+      color var(--tng-transition);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tng-text) 9%, transparent);
+      color: var(--tng-text);
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+  &__glyph {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  &__views {
+    display: inline-flex;
+    flex: none;
+    padding: 2px;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+  }
+  &__view {
+    padding: 0.2rem 0.65rem;
+    border: 0;
+    border-radius: calc(var(--tng-radius-sm) - 2px);
+    background: transparent;
+    color: var(--tng-text-muted);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: var(--tng-primary);
+      color: var(--tng-on-primary, #fff);
+    }
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+
+    &[data-view='split'] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  &__off {
+    display: none !important;
+  }
+
+  &__input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--tng-md-min-height, 16rem);
+    margin: 0;
+    padding: 0.75rem 0.875rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    resize: vertical;
+    outline: 0;
+    tab-size: 4;
+
+    &::placeholder {
+      color: var(--tng-text-muted);
+    }
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+  &__panes[data-view='split'] &__input {
+    border-right: 1px solid var(--tng-border);
+  }
+
+  &__preview {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+    outline: 0;
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin: 1.1em 0 0.5em;
+      line-height: 1.25;
+      letter-spacing: normal;
+      font-family: inherit;
+      font-weight: 700;
+      color: inherit;
+    }
+    h1 {
+      font-size: 1.6rem;
+      padding-bottom: 0.25em;
+      border-bottom: 1px solid var(--tng-border);
+    }
+    h2 {
+      font-size: 1.3rem;
+      padding-bottom: 0.2em;
+      border-bottom: 1px solid var(--tng-border);
+    }
+    h3 {
+      font-size: 1.1rem;
+    }
+    h4,
+    h5,
+    h6 {
+      font-size: 1rem;
+    }
+    p,
+    ul,
+    ol,
+    pre,
+    blockquote,
+    .tng-md__table {
+      margin: 0 0 0.85em;
+    }
+    ul,
+    ol {
+      padding-left: 1.5rem;
+    }
+    li > p {
+      margin: 0.2em 0;
+    }
+    .tng-md__task > p:first-of-type {
+      display: inline;
+    }
+    li > ul,
+    li > ol {
+      margin: 0.2em 0;
+    }
+    a {
+      color: var(--tng-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+    hr {
+      margin: 1.25em 0;
+      border: 0;
+      border-top: 1px solid var(--tng-border);
+    }
+    blockquote {
+      padding: 0.1em 0.9em;
+      border-left: 3px solid var(--tng-primary);
+      background: color-mix(in srgb, var(--tng-primary) 6%, transparent);
+      color: var(--tng-text);
+    }
+    code {
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--tng-text) 8%, transparent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.875em;
+    }
+    pre {
+      padding: 0.75rem 0.875rem;
+      border: 1px solid var(--tng-border);
+      border-radius: var(--tng-radius-sm);
+      background: color-mix(in srgb, var(--tng-text) 5%, var(--tng-surface));
+      overflow-x: auto;
+    }
+    pre code {
+      padding: 0;
+      background: transparent;
+      font-size: 0.8125rem;
+      white-space: pre;
+    }
+    .tng-md__task {
+      list-style: none;
+      margin-left: -1.5rem;
+
+      input {
+        margin: 0 0.5rem 0 0;
+        vertical-align: middle;
+      }
+    }
+    .tng-md__table {
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      min-width: 50%;
+    }
+    th,
+    td {
+      padding: 0.4rem 0.7rem;
+      border: 1px solid var(--tng-border);
+      text-align: left;
+    }
+    th {
+      background: var(--tng-surface-raised);
+      font-weight: 600;
+    }
+    .tng-md__a-center {
+      text-align: center;
+    }
+    .tng-md__a-right {
+      text-align: right;
+    }
+  }
+  // Doubled class: host pages often style bare h1/h2/li with more specificity; the preview must stay self-contained.
+  @at-root .tng-markdown-editor .tng-md__preview.tng-md__preview :is(h1, h2, h3, h4, h5, h6) {
+    display: block;
+    margin: 1.1em 0 0.5em;
+    padding-top: 0;
+    padding-bottom: 0;
+    border: 0;
+    letter-spacing: normal;
+    line-height: 1.25;
+
+    &::before,
+    &::after {
+      content: none;
+      display: none;
+    }
+  }
+  @at-root .tng-markdown-editor .tng-md__preview.tng-md__preview h1 {
+    margin-top: 0;
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid var(--tng-border);
+    font-size: 1.6rem;
+  }
+  @at-root .tng-markdown-editor .tng-md__preview.tng-md__preview h2 {
+    padding-bottom: 0.2em;
+    border-bottom: 1px solid var(--tng-border);
+    font-size: 1.3rem;
+  }
+  @at-root .tng-markdown-editor .tng-md__preview.tng-md__preview h3 {
+    font-size: 1.1rem;
+  }
+  @at-root .tng-markdown-editor .tng-md__preview.tng-md__preview :is(h4, h5, h6) {
+    font-size: 1rem;
+  }
+  @at-root .tng-markdown-editor .tng-md__preview.tng-md__preview .tng-md__task {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    list-style: none;
+    margin-left: -1.5rem;
+
+    > ul,
+    > ol {
+      box-sizing: border-box;
+      flex: 0 0 100%;
+      min-width: 0;
+      padding-left: 3rem;
+    }
+
+    > input {
+      flex: none;
+      margin: 0;
+    }
+    > p {
+      display: block;
+      flex: 1;
+      min-width: 0;
+      margin: 0.2em 0;
+    }
+  }
+  &__empty {
+    color: var(--tng-text-muted);
+  }
+
+  &__foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.25rem 0.75rem;
+    border-top: 1px solid var(--tng-border);
+    background: var(--tng-surface-raised);
+    color: var(--tng-text-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  &__count--max {
+    color: var(--tng-danger);
+    font-weight: 600;
+  }
+}
+
+// Wide screens: the preview takes the height of the writing pane and scrolls inside it.
+@media (min-width: 641px) {
+  .tng-md__panes[data-view='split'] .tng-md__preview {
+    height: 0;
+    min-height: 100%;
+  }
+  .tng-md__panes[data-view='preview'] .tng-md__preview {
+    min-height: var(--tng-md-min-height, 16rem);
+  }
+}
+
+// Phones: split view stacks the two panes.
+@media (max-width: 640px) {
+  .tng-md__panes[data-view='split'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tng-md__panes[data-view='split'] .tng-md__input {
+    border-right: 0;
+    border-bottom: 1px solid var(--tng-border);
+  }
+  .tng-md__panes[data-view='split'] .tng-md__preview {
+    min-height: calc(var(--tng-md-min-height, 16rem) * 0.75);
+    max-height: 24rem;
+  }
+  .tng-md__panes[data-view='preview'] .tng-md__preview {
+    min-height: var(--tng-md-min-height, 16rem);
+  }
+  .tng-md__tools {
+    flex: 1 1 100%;
+  }
+}
+
+@mixin tng-md-dark {
+  .tng-md__preview a {
+    color: color-mix(in srgb, var(--tng-primary) 65%, white);
+  }
+  .tng-md__preview blockquote {
+    background: color-mix(in srgb, var(--tng-primary) 12%, var(--tng-surface));
+  }
+  .tng-md__preview pre {
+    background: color-mix(in srgb, #000 28%, var(--tng-surface));
+  }
+  .tng-md__preview code {
+    background: color-mix(in srgb, var(--tng-text) 14%, transparent);
+  }
+}
+:root[data-tng-mode='dark'] {
+  @include tng-md-dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] {
+    @include tng-md-dark;
+  }
+}

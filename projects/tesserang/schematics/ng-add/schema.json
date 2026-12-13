@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "TesserangNgAdd",
+  "title": "Add Tesserang to an application",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "The application to set up.",
+      "$default": {
+        "$source": "projectName"
+      }
+    },
+    "brand": {
+      "type": "string",
+      "description": "Brand colour: a hex value such as #7c3aed, or one of ocean, navy, slate, teal, forest, claret. Leave empty for the default blue.",
+      "x-prompt": "Brand colour (hex such as #7c3aed or ocean, navy, slate, teal, forest, claret; Enter for the default)?"
+    },
+    "mode": {
+      "type": "string",
+      "description": "Colour mode used until the visitor picks one.",
+      "enum": [
+        "system",
+        "light",
+        "dark"
+      ],
+      "default": "system",
+      "x-prompt": {
+        "message": "Default colour mode?",
+        "type": "list",
+        "items": [
+          {
+            "value": "system",
+            "label": "System (follows the visitor's device)"
+          },
+          {
+            "value": "light",
+            "label": "Light"
+          },
+          {
+            "value": "dark",
+            "label": "Dark"
+          }
+        ]
+      }
+    },
+    "i18n": {
+      "type": "boolean",
+      "description": "Set up the built-in translation layer (TngI18n) with English.",
+      "default": false,
+      "x-prompt": "Set up the built-in translation layer (TngI18n)?"
+    },
+    "font": {
+      "type": "boolean",
+      "description": "Install Inter (@fontsource-variable/inter) and use it as the UI font.",
+      "default": false,
+      "x-prompt": "Install and use the Inter font?"
+    },
+    "icons": {
+      "type": "boolean",
+      "description": "Install the optional TesseraNG icon pack (tesserang-icons, about 160 icons) and register it.",
+      "default": false,
+      "x-prompt": "Install the TesseraNG icon pack (tesserang-icons, separate package)?"
+    }
+  },
+  "required": []
+}

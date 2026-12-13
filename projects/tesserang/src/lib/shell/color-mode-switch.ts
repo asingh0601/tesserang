@@ -5,6 +5,11 @@ import { TngIcon } from './icon';
 /**
  * Light, dark or system. `variant="segmented"` shows all three; `variant="button"` is one
  * button that cycles through them.
+ *
+ * @example
+ * ```html
+ * <tng-color-mode-switch variant="button" />
+ * ```
  */
 @Component({
   selector: 'tng-color-mode-switch',
@@ -76,10 +81,15 @@ export class TngColorModeSwitch {
   protected readonly theme = inject(TngTheme);
   protected readonly modes: TngMode[] = ['light', 'system', 'dark'];
 
+  /** Look of the switch: segmented buttons (default) or a single cycling button. */
   readonly variant = input<'segmented' | 'button'>('segmented');
+  /** Accessible name of the switch. */
   readonly label = input('Appearance');
+  /** Label of the light mode option. */
   readonly lightLabel = input('Light');
+  /** Label of the follow-the-system option. */
   readonly systemLabel = input('System');
+  /** Label of the dark mode option. */
   readonly darkLabel = input('Dark');
 
   protected readonly texts = computed<Record<TngMode, string>>(() => ({

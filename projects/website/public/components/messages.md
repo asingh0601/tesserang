@@ -1,0 +1,188 @@
+# Message, confirm popup, block UI
+
+> Inline notices, anchored confirmations and a blocking cover with a spinner.
+
+- Docs page: https://tesserang.dev/messages
+- Category: Display
+- Selectors: `tng-message`, `tng-confirm-popup`, `tng-block-ui`
+- Classes: `TngMessage`, `TngConfirmPopup`, `TngBlockUi`
+- Import from: `tesserang`
+
+## Overview
+
+Inline notices, a confirmation anchored to its button, and a cover that blocks a region while it loads.
+
+## When to use
+
+Use message, confirm popup, block UI when you need this: inline notices, anchored confirmations and a blocking cover with a spinner.
+
+## When not to use
+
+If this is not quite what you need, look at: [Status banner](https://tesserang.dev/components/status-banner.md) (a site wide banner for incidents, maintenance and news); [Chat and AI messages](https://tesserang.dev/components/chat.md) (message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations); [Empty state and result](https://tesserang.dev/components/empty-state.md) (standard layouts for no data, success, error and not found); [Diff viewer](https://tesserang.dev/components/diff-viewer.md) (compare two texts side by side or inline).
+
+## Install and import
+
+TesseraNG components are standalone: import the class into the `imports` array of your component (never an NgModule).
+
+```ts
+import { TngMessage, TngConfirmPopup, TngBlockUi } from 'tesserang';
+```
+
+Setup of the package itself (`npm install tesserang`, the stylesheet, `provideTesserang`) is in AGENTS.md: https://tesserang.dev/AGENTS.md
+
+## Minimal example
+
+```html
+<tng-message severity="warn" text="Your trial ends in 3 days." />
+```
+
+```ts
+import { Component } from '@angular/core';
+import { TngMessage } from 'tesserang';
+
+@Component({
+  selector: 'app-example',
+  imports: [TngMessage],
+  template: `
+    <tng-message severity="warn" text="Your trial ends in 3 days." />
+  `,
+})
+export class Example {}
+```
+
+## More examples
+
+### Severities
+
+```html
+<tng-message severity="info">A new version is available.</tng-message>
+<tng-message severity="success" [closable]="true">Your changes were saved.</tng-message>
+<tng-message severity="warn" text="Your trial ends in 3 days." />
+<tng-message severity="error" [closable]="true">The payment was declined.</tng-message>
+```
+
+### Auto dismiss and state
+
+```html
+<tng-message severity="success" [life]="4000" [(visible)]="shown">Saved.</tng-message>
+```
+
+### Inline message
+
+```html
+<input ... />
+<tng-inline-message severity="error">Enter a valid e-mail address.</tng-inline-message>
+```
+
+### Confirm popup
+
+```html
+<button tng-button variant="danger" (click)="remove($event, cp)">Delete item</button>
+<tng-confirm-popup #cp acceptLabel="Delete" rejectLabel="Cancel" />
+
+async remove(e: Event, cp: TngConfirmPopup) {
+  if (await cp.ask(e, { message: 'Delete this item?', acceptVariant: 'danger' })) this.api.delete();
+}
+```
+
+### Block UI
+
+```html
+<tng-block-ui [blocked]="saving()" message="Saving...">
+  ...form...
+</tng-block-ui>
+```
+
+## API
+
+Generated from the library source. Inputs are signal inputs; two-way models use `[(name)]`.
+
+### TngMessage (`tng-message`)
+
+Import: `import { TngMessage } from 'tesserang';`
+
+An inline notice in a severity colour. Close it with the button, or let `life` (ms) dismiss it. Errors and warnings are announced as alerts, the rest as status updates. <tng-message severity="warn" [closable]="true">Your trial ends soon.</tng-message>
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `severity` | `TngMessageSeverity` | `'info'` | Tone of the message: info (default), success, warn or error. |
+| `text` | `string` | `''` | Plain text; content can be projected instead or as well. |
+| `closable` | `boolean` | `false` | Shows a close button when true. |
+| `showIcon` | `boolean` | `true` | Shows the severity icon when true (default). |
+| `life` | `number` | `0` | Milliseconds until it dismisses itself; 0 keeps it. |
+| `closeLabel` | `string` | `'Close'` | Accessible label of the close button. |
+| `severity` | `TngMessageSeverity` | `'error'` | Tone of the inline message: error (default), info, success or warn. |
+| `text` | `string` | `''` | Text of the inline message. |
+
+**Two-way models** (bind with `[(name)]="signalOrProperty"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `[(visible)]` | `boolean` | `true` | Two-way visibility of the message; becomes false when it is closed. |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(closed)` | `void` | Emits when the user closes the message. |
+
+**Methods** (call through a template reference or `viewChild`)
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `close` | `(): void` |  |
+
+### TngConfirmPopup (`tng-confirm-popup`)
+
+Import: `import { TngConfirmPopup } from 'tesserang';`
+
+A small confirmation anchored to the button that asked, instead of a modal dialog. Place one `<tng-confirm-popup #cp />`, then `if (await cp.ask($event, { message: 'Delete?' })) ...`. Escape, a press outside or the reject button answer `false`; focus starts on the accept button.
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `acceptLabel` | `string` | `'Yes'` | Default button texts, override for other languages. |
+| `rejectLabel` | `string` | `'No'` | Text of the reject button. |
+
+**Methods** (call through a template reference or `viewChild`)
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `ask` | `(target: Event \| HTMLElement, options: TngConfirmPopupOptions): Promise<boolean>` | Opens next to the trigger and resolves with the answer. |
+| `hide` | `(): void` | Closes without an answer being chosen (resolves `false`). |
+
+### TngBlockUi (`tng-block-ui`)
+
+Import: `import { TngBlockUi } from 'tesserang';`
+
+Blocks a region while something loads: the content becomes inert (no pointer, no keyboard, hidden from assistive tech) under a translucent cover with a spinner and an optional message. With `fullScreen` the cover is fixed over the whole viewport instead (the page itself is not made inert). <tng-block-ui [blocked]="loading" message="Saving..."> ...form... </tng-block-ui>
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `blocked` | `boolean` | `false` | Covers the content with a blocking overlay while true. |
+| `message` | `string` | `''` | Text under the spinner. |
+| `label` | `string` | `'Loading'` | Announced to screen readers when there is no visible message. |
+| `spinner` | `boolean` | `true` | Shows a spinner on the overlay. |
+| `fullScreen` | `boolean` | `false` | Blocks the whole page instead of the host element. |
+
+## Accessibility and keyboard
+
+- TngMessage: Errors and warnings are announced as alerts, the rest as status updates.
+- TngConfirmPopup: Escape, a press outside or the reject button answer `false`; focus starts on the accept button.
+- TngBlockUi: Blocks a region while something loads: the content becomes inert (no pointer, no keyboard, hidden from assistive tech) under a translucent cover with a spinner and an optional message.
+
+## Related
+
+- [Status banner](https://tesserang.dev/components/status-banner.md): A site wide banner for incidents, maintenance and news.
+- [Chat and AI messages](https://tesserang.dev/components/chat.md): Message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations.
+- [Empty state and result](https://tesserang.dev/components/empty-state.md): Standard layouts for no data, success, error and not found.
+- [Diff viewer](https://tesserang.dev/components/diff-viewer.md): Compare two texts side by side or inline.
+
+---
+
+Source of truth: https://tesserang.dev/messages (this file is generated by `tools/gen-llm.mjs`).

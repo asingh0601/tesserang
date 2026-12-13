@@ -18,7 +18,14 @@ import { tngUid } from '../overlay/overlay';
 const MEDIUM = /^(((?=.*[a-z])(?=.*[A-Z]))|((?=.*[a-z])(?=.*[0-9]))|((?=.*[A-Z])(?=.*[0-9])))(?=.{6,})/;
 const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.{8,})/;
 
-/** A password box with an optional show / hide toggle and a strength meter shown while it has focus. */
+/**
+ * A password box with an optional show / hide toggle and a strength meter shown while it has focus.
+ *
+ * @example
+ * ```html
+ * <tng-password [(ngModel)]="pw" [toggleMask]="true" placeholder="Password" />
+ * ```
+ */
 @Component({
   selector: 'tng-password',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,7 +66,6 @@ const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.{8,})/;
       <button
         type="button"
         class="tng-password__toggle"
-        tabindex="-1"
         [disabled]="isDisabled()"
         [attr.aria-label]="visible() ? hideLabel() : showLabel()"
         [attr.aria-pressed]="visible()"
@@ -86,29 +92,50 @@ const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.{8,})/;
 export class TngPassword implements ControlValueAccessor {
   protected readonly meterId = tngUid('tng-password-meter');
 
+  /** Id for the inner input, so an external label can point to it. */
   readonly inputId = input<string>();
+  /** Name attribute of the inner input. */
   readonly name = input<string>();
+  /** Placeholder text of the input. */
   readonly placeholder = input<string>();
+  /** Autocomplete hint for the browser, for example new-password or current-password. */
   readonly autocomplete = input<string>();
+  /** Accessible name of the input. */
   readonly ariaLabel = input<string>();
+  /** Maximum number of characters the input accepts. */
   readonly maxLength = input<number>();
+  /** Shows a button that reveals or hides the password when true. */
   readonly toggleMask = input(false, { transform: booleanAttribute });
   /** Show the strength meter while the box has focus. */
   readonly feedback = input(true, { transform: booleanAttribute });
+  /** Stretches the control to the full width of its container when true. */
   readonly fluid = input(false, { transform: booleanAttribute });
+  /** Disables the control when true. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Size of the control: small, medium (default) or large. */
   readonly tngSize = input<TngControlSize>();
+  /** Strength hint shown while the input is empty. */
   readonly promptLabel = input('Enter a password');
+  /** Strength hint shown for a weak password. */
   readonly weakLabel = input('Weak');
+  /** Strength hint shown for a medium password. */
   readonly mediumLabel = input('Medium');
+  /** Strength hint shown for a strong password. */
   readonly strongLabel = input('Strong');
+  /** Accessible label of the reveal button while the password is hidden. */
   readonly showLabel = input('Show password');
+  /** Accessible label of the reveal button while the password is shown. */
   readonly hideLabel = input('Hide password');
+  /** Pattern a password must match to count as medium strength. */
   readonly mediumRegex = input<string | RegExp>(MEDIUM);
+  /** Pattern a password must match to count as strong strength. */
   readonly strongRegex = input<string | RegExp>(STRONG);
 
+  /** Emits the focus event when the input gains focus. */
   readonly focused = output<Event>();
+  /** Emits the blur event when the input loses focus. */
   readonly blurred = output<Event>();
 
   protected readonly value = signal('');
@@ -123,7 +150,15 @@ export class TngPassword implements ControlValueAccessor {
   protected readonly level = computed(() => {
     const v = this.value();
     if (!v) return 0;
-    const test = (r: string | RegExp): boolean => (typeof r === 'string' ? new RegExp(r) : r).test(v);
+    const test = (r: string | RegExp): boolean => {
+      try {
+        const re = typeof r === 'string' ? new RegExp(r) : r;
+        re.lastIndex = 0; // a g or y flag would make test() stateful
+        return re.test(v);
+      } catch {
+        return false; // an invalid pattern string must not break rendering
+      }
+    };
     return test(this.strongRegex()) ? 3 : test(this.mediumRegex()) ? 2 : 1;
   });
   protected readonly levelName = computed(() => ['empty', 'weak', 'medium', 'strong'][this.level()]);

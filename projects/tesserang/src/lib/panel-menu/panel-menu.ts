@@ -2,6 +2,7 @@ import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   input,
@@ -13,6 +14,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { TngMenuItem } from '../menu/menu';
 import { TngIcon } from '../shell/icon';
+import { tngSafeUrl } from '../menu/safe-url';
 
 /**
  * A stacked menu whose entries expand in place to show their children, to any depth. Fits sidebars.
@@ -20,6 +22,11 @@ import { TngIcon } from '../shell/icon';
  * branch or enters it, Left closes it or goes to the parent, Enter and Space activate.
  *
  *     <tng-panel-menu [items]="items" [(expanded)]="open" />
+ *
+ * @example
+ * ```html
+ * <tng-panel-menu [items]="items" [(expanded)]="open" ariaLabel="Navigation" />
+ * ```
  */
 @Component({
   selector: 'tng-panel-menu',
@@ -30,10 +37,10 @@ import { TngIcon } from '../shell/icon';
   host: { class: 'tng-panel-menu' },
   template: `
     <ul class="tng-panel-menu__list" role="tree" [attr.aria-label]="ariaLabel() || null">
-      <ng-container *ngTemplateOutlet="nodes; context: { $implicit: items(), depth: 0, parent: null }" />
+      <ng-container *ngTemplateOutlet="nodes; context: { $implicit: items(), depth: 0, anc: [] }" />
     </ul>
 
-    <ng-template #nodes let-entries let-depth="depth">
+    <ng-template #nodes let-entries let-depth="depth" let-anc="anc">
       @for (it of entries; track $index) {
         @if (it.visible !== false) {
           @if (it.separator) {
@@ -47,12 +54,13 @@ import { TngIcon } from '../shell/icon';
               [attr.aria-disabled]="it.disabled || null"
               [attr.aria-level]="depth + 1"
             >
-              @if (it.url && !it.items && !it.disabled) {
+              @if (safeUrl(it.url) && !it.items && !it.disabled) {
                 <a
                   class="tng-panel-menu__row"
                   [style.padding-inline-start.rem]="0.75 + depth * 1"
-                  [attr.href]="it.url"
+                  [attr.href]="safeUrl(it.url)"
                   [attr.target]="it.target || null"
+                  [attr.rel]="it.target === '_blank' ? 'noopener noreferrer' : null"
                   [tabindex]="isStop(it) ? 0 : -1"
                   (click)="activate($event, it)"
                   (keydown)="onKey($event, it)"
@@ -76,9 +84,9 @@ import { TngIcon } from '../shell/icon';
                   <ng-container *ngTemplateOutlet="content; context: { $implicit: it }" />
                 </button>
               }
-              @if (it.items && isOpen(it)) {
+              @if (it.items && isOpen(it) && !anc.includes(it)) {
                 <ul class="tng-panel-menu__group" role="group">
-                  <ng-container *ngTemplateOutlet="nodes; context: { $implicit: it.items, depth: depth + 1 }" />
+                  <ng-container *ngTemplateOutlet="nodes; context: { $implicit: it.items, depth: depth + 1, anc: anc.concat([it]) }" />
                 </ul>
               }
             </li>
@@ -103,20 +111,41 @@ import { TngIcon } from '../shell/icon';
 export class TngPanelMenu {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Menu entries, each with an optional list of nested items. */
   readonly items = input<TngMenuItem[]>([]);
   /** The items that are open. */
   readonly expanded = model<TngMenuItem[]>([]);
   /** Allow several branches open at the same level. Default true. */
   readonly multiple = input(true, { transform: booleanAttribute });
+  /** Accessible name of the menu. */
   readonly ariaLabel = input<string>();
   /** A leaf item was chosen. */
   readonly itemSelected = output<TngMenuItem>();
 
   protected readonly tabStop = signal<TngMenuItem | null>(null);
 
-  protected isStop(it: TngMenuItem): boolean {
+  /** The row that is the single tab stop: the last focused one while it is still visible, else the first. */
+  private readonly stop = computed(() => {
+    const rows: TngMenuItem[] = [];
+    const walk = (list: TngMenuItem[], anc: TngMenuItem[]) => {
+      for (const x of list ?? []) {
+        if (x.separator || x.visible === false) continue;
+        if (!x.disabled) rows.push(x);
+        // `anc` stops a cyclic model (an item that contains itself) from recursing forever.
+        if (x.items && this.expanded().includes(x) && !anc.includes(x)) walk(x.items, [...anc, x]);
+      }
+    };
+    walk(this.items(), []);
     const t = this.tabStop();
-    return t ? t === it : it === this.items().find((x) => !x.separator && !x.disabled && x.visible !== false);
+    return t && rows.includes(t) ? t : (rows[0] ?? null);
+  });
+
+  protected safeUrl(u?: string): string | null {
+    return tngSafeUrl(u);
+  }
+
+  protected isStop(it: TngMenuItem): boolean {
+    return this.stop() === it;
   }
 
   protected isOpen(it: TngMenuItem): boolean {
@@ -211,7 +240,7 @@ export class TngPanelMenu {
     }
   }
 
-  private allBranches(list: TngMenuItem[]): TngMenuItem[] {
-    return list.flatMap((x) => (x.items ? [x, ...this.allBranches(x.items)] : []));
+  private allBranches(list: TngMenuItem[], anc: TngMenuItem[] = []): TngMenuItem[] {
+    return (list ?? []).flatMap((x) => (x.items && !anc.includes(x) ? [x, ...this.allBranches(x.items, [...anc, x])] : []));
   }
 }

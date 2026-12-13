@@ -2,7 +2,6 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   computed,
   ElementRef,
@@ -16,6 +15,7 @@ import {
   viewChild,
   ViewContainerRef,
   ViewEncapsulation,
+  DestroyRef,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
@@ -73,6 +73,11 @@ function parseHex(text: string): [number, number, number] | null {
 /**
  * A colour picker with a saturation and brightness area, a hue slider and hex / RGB inputs. The model is a hex
  * string such as `#0369a1`. Use `inline` to show the picker in the page, otherwise a swatch button opens a popup.
+ *
+ * @example
+ * ```html
+ * <tng-color-picker [(ngModel)]="color" [swatches]="presets" ariaLabel="Brand colour" />
+ * ```
  */
 @Component({
   selector: 'tng-color-picker',
@@ -120,6 +125,9 @@ function parseHex(text: string): [number, number, number] | null {
           tabindex="0"
           [style.background-color]="hueColor()"
           [attr.aria-label]="areaLabel()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="pct(hsv().v)"
           [attr.aria-valuetext]="'Saturation ' + pct(hsv().s) + '%, brightness ' + pct(hsv().v) + '%'"
           (pointerdown)="onAreaDown($event)"
           (keydown)="onAreaKey($event)"
@@ -183,8 +191,9 @@ function parseHex(text: string): [number, number, number] | null {
   `,
 })
 export class TngColorPicker implements ControlValueAccessor, OnDestroy {
-  private readonly cdr = inject(ChangeDetectorRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private dragOff: (() => void) | null = null;
+  private readonly dragCleanup = inject(DestroyRef).onDestroy(() => this.dragOff?.());
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
   private readonly pickerTpl = viewChild<TemplateRef<unknown>>('pickerTpl');
   protected readonly uid = tngUid('tng-color');
@@ -197,17 +206,28 @@ export class TngColorPicker implements ControlValueAccessor, OnDestroy {
   readonly showInputs = input(true, { transform: booleanAttribute });
   /** Preset colours as hex strings. */
   readonly swatches = input<readonly string[]>([]);
+  /** Disables the control so the user cannot interact with it. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** The id set on the inner input, so an external label can point at it. */
   readonly inputId = input<string>();
+  /** Accessible name for assistive technology when there is no visible label. */
   readonly ariaLabel = input<string>();
+  /** Accessible name of the picker panel. */
   readonly panelLabel = input('Colour picker');
+  /** Accessible name of the saturation and brightness area. */
   readonly areaLabel = input('Saturation and brightness');
+  /** Accessible name of the hue slider. */
   readonly hueLabel = input('Hue');
+  /** Accessible name of the preset colour group. */
   readonly swatchesLabel = input('Preset colours');
 
+  /** Emits the new colour when the user picks one. */
   readonly changed = output<TngColorChange>();
+  /** Emits when the overlay panel opens. */
   readonly opened = output<void>();
+  /** Emits when the overlay panel closes. */
   readonly closed = output<void>();
 
   protected readonly hsv = signal<Hsv>({ h: 200, s: 0.9, v: 0.63 });
@@ -317,7 +337,7 @@ export class TngColorPicker implements ControlValueAccessor, OnDestroy {
   protected onChannel(e: Event, index: number): void {
     const input = e.target as HTMLInputElement;
     const rgb = [...this.rgb()] as [number, number, number];
-    const n = Math.round(Number(input.value));
+    const n = input.value.trim() === '' ? NaN : Math.round(Number(input.value));
     rgb[index] = isNaN(n) ? rgb[index] : clamp(n, 0, 255);
     input.value = String(rgb[index]);
     this.apply(rgbToHsv(...rgb), e);
@@ -331,12 +351,15 @@ export class TngColorPicker implements ControlValueAccessor, OnDestroy {
     const doc = target.ownerDocument;
     const rect = () => target.getBoundingClientRect();
     update(start, rect());
+    this.dragOff?.();
     const move = (ev: PointerEvent) => update(ev, rect());
     const up = () => {
       doc.removeEventListener('pointermove', move);
       doc.removeEventListener('pointerup', up);
       doc.removeEventListener('pointercancel', up);
+      this.dragOff = null;
     };
+    this.dragOff = up;
     doc.addEventListener('pointermove', move);
     doc.addEventListener('pointerup', up);
     doc.addEventListener('pointercancel', up);
@@ -399,7 +422,6 @@ export class TngColorPicker implements ControlValueAccessor, OnDestroy {
       if (toHex(...rgb) !== this.hex()) this.hsv.set(rgbToHsv(...rgb));
     }
     this.hexDraft.set(null);
-    this.cdr.markForCheck();
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -410,6 +432,5 @@ export class TngColorPicker implements ControlValueAccessor, OnDestroy {
   setDisabledState(d: boolean): void {
     this.cvaDisabled.set(d);
     if (d) this.hide(false);
-    this.cdr.markForCheck();
   }
 }

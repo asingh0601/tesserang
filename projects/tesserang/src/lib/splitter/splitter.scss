@@ -59,40 +59,36 @@
   }
 }
 
-.tng-splitter--horizontal .tng-splitter-panel {
-  &__gutter {
-    top: 0;
-    right: -6px;
-    bottom: 0;
-    width: 12px;
-    cursor: col-resize;
-  }
-  &__handle {
-    width: 2px;
-    height: 100%;
-  }
-  &__gutter:hover &__handle,
-  &__gutter--active &__handle,
-  &__gutter:focus-visible &__handle {
-    width: 4px;
-  }
+.tng-splitter--horizontal > .tng-splitter-panel > .tng-splitter-panel__gutter {
+  top: 0;
+  right: -6px;
+  bottom: 0;
+  width: 12px;
+  cursor: col-resize;
+}
+.tng-splitter--horizontal > .tng-splitter-panel > .tng-splitter-panel__gutter .tng-splitter-panel__handle {
+  width: 2px;
+  height: 100%;
+}
+.tng-splitter--horizontal > .tng-splitter-panel > .tng-splitter-panel__gutter:hover .tng-splitter-panel__handle,
+.tng-splitter--horizontal > .tng-splitter-panel > .tng-splitter-panel__gutter.tng-splitter-panel__gutter--active .tng-splitter-panel__handle,
+.tng-splitter--horizontal > .tng-splitter-panel > .tng-splitter-panel__gutter:focus-visible .tng-splitter-panel__handle {
+  width: 4px;
 }
 
-.tng-splitter--vertical .tng-splitter-panel {
-  &__gutter {
-    left: 0;
-    right: 0;
-    bottom: -6px;
-    height: 12px;
-    cursor: row-resize;
-  }
-  &__handle {
-    width: 100%;
-    height: 2px;
-  }
-  &__gutter:hover &__handle,
-  &__gutter--active &__handle,
-  &__gutter:focus-visible &__handle {
-    height: 4px;
-  }
+.tng-splitter--vertical > .tng-splitter-panel > .tng-splitter-panel__gutter {
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 12px;
+  cursor: row-resize;
+}
+.tng-splitter--vertical > .tng-splitter-panel > .tng-splitter-panel__gutter .tng-splitter-panel__handle {
+  width: 100%;
+  height: 2px;
+}
+.tng-splitter--vertical > .tng-splitter-panel > .tng-splitter-panel__gutter:hover .tng-splitter-panel__handle,
+.tng-splitter--vertical > .tng-splitter-panel > .tng-splitter-panel__gutter.tng-splitter-panel__gutter--active .tng-splitter-panel__handle,
+.tng-splitter--vertical > .tng-splitter-panel > .tng-splitter-panel__gutter:focus-visible .tng-splitter-panel__handle {
+  height: 4px;
 }

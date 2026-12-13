@@ -1,0 +1,33 @@
+// Thin, themed scrollbars for every scroll area inside a TesseraNG component (lists, popovers, dialogs, panels, grids).
+// The browser's default bar is wide, grey and has arrow buttons, which looks heavy next to the rest of the design.
+// `scrollbar-color` and `scrollbar-width` are inherited, so setting them on the component class covers the scrollers inside it.
+// The thumb follows the text colour, so it reads in light and dark mode. Opt out with `scrollbar-width: auto` on any element.
+
+[class^='tng-'],
+[class*=' tng-'],
+tng-sidebar,
+[class^='tng-'] *,
+[class*=' tng-'] * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tng-text, #1f2937) 34%, transparent) transparent;
+}
+
+// Chromium before it supported the standard properties, and Safari
+@supports not (scrollbar-width: thin) {
+  [class^='tng-'] ::-webkit-scrollbar,
+  [class*=' tng-'] ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  [class^='tng-'] ::-webkit-scrollbar-thumb,
+  [class*=' tng-'] ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text, #1f2937) 34%, transparent);
+    background-clip: content-box;
+  }
+  [class^='tng-'] ::-webkit-scrollbar-track,
+  [class*=' tng-'] ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

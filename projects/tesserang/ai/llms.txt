@@ -1,0 +1,188 @@
+# TesseraNG
+
+> TesseraNG is an Angular UI suite of 260+ standalone components, directives and services (forms, data grid, Gantt, charts, overlays, navigation, an app shell) with signal inputs, OnPush change detection, full keyboard support and one set of `--tng-*` CSS design tokens in light and dark. Works with ngModel, reactive forms and Signal Forms. Version 1.0.0, MIT licensed.
+
+Install and set up:
+
+```bash
+npm install tesserang   # or: ng add tesserang
+```
+
+1. Add `node_modules/tesserang/styles/tesserang.css` to the `styles` array in angular.json (`ng add` does it).
+2. Optional: add `provideTesserang({ brand: '#0369a1', mode: 'system' })` to `app.config.ts`.
+3. Import the standalone classes you need from `'tesserang'` (charts: `'tesserang/chart'`, captcha: `'tesserang/captcha'`) into a component's `imports`. No NgModules.
+4. Dark mode is the `data-tng-mode="dark"` attribute on `<html>`; every colour is a `--tng-*` token.
+
+Read AGENTS.md first for the rules, then pick a component below and fetch its markdown page. Each page has an example, the full API and gotchas.
+
+## Start here
+
+- [AGENTS.md](../AGENTS.md): rules, setup, forms, theming, pitfalls and an "I need X, use Y" table
+- [Component manifest](./manifest.json): machine-readable catalogue of every component (selectors, inputs, outputs, examples)
+- [llms-full.txt](./llms-full.txt): AGENTS.md and every component page in one file
+- [Theme designer](./components/theming.md): Change the tokens and watch the whole site follow. Copy the result into your own styles
+- [App shell](./components/shell.md): The frame of an app: header, sidebar, body and footer, plus the tools people expect in the header. This whole site is built with it
+- [AI agents](./components/ai.md): How AI coding agents find and use TesseraNG: llms.txt, a component manifest, AGENTS.md, per-page Markdown and an MCP server
+- [Installation](./components/installation.md): Add Tesserang to an Angular 20, 21 or 22 app with one command, or by hand in three steps
+- [Playground](./components/playground.md): Playground
+
+## Form
+
+- [Input text](./components/input-text.md): Text box and text area with size and invalid states (`input[tngInputText]`, `textarea[tngTextarea]`)
+- [Forms integration](./components/forms.md): ngModel, reactive forms and Signal Forms with the same controls
+- [Captcha](./components/captcha.md): Cloudflare Turnstile or Google reCAPTCHA v3 through one component (`tng-captcha`)
+- [Choice controls](./components/choice.md): Binary and grouped choices that work with forms (`tng-checkbox`, `tng-radio-button`, `tng-toggle-switch`)
+- [Select](./components/select.md): Single select, multi-select with chips, and autocomplete (`tng-select`, `tng-multi-select`, `tng-autocomplete`)
+- [Date picker](./components/datepicker.md): Single dates and ranges with limits, locales and inline mode (`tng-datepicker`)
+- [Advanced inputs](./components/input-number.md): Formatted number entry, input masks, one time codes and a strength meter (`tng-input-number`, `tng-input-mask`, `tng-input-otp`, `tng-password`)
+- [Select button](./components/select-button.md): A segmented choice for a few options (`tng-select-button`)
+- [Input adornments](./components/input-decor.md): Floating labels, icons inside fields and joined input groups (`tng-float-label`, `tng-icon-field`, `tng-input-group`)
+- [Slider, rating, knob, toggle](./components/slider.md): Range sliders, star ratings, a circular knob and pressable toggle buttons (`tng-slider`, `tng-rating`, `tng-knob`, `tng-toggle-button`)
+- [Color picker](./components/color-picker.md): Inline or popup picker with hue and saturation area, hex and RGB (`tng-color-picker`)
+- [Listbox and tree select](./components/list-pickers.md): Always-visible lists, a dropdown showing a tree, and nested cascading options (`tng-listbox`, `tng-tree-select`, `tng-cascade-select`)
+- [Chips and file upload](./components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews (`tng-chips`, `tng-file-upload`)
+- [Terminal, editor, helpers](./components/extras.md): Terminal, virtual scroller, rich-text editor, ripple, focus trap, key filter and more (`tng-terminal`, `tng-virtual-scroller`, `tng-editor`, `[tngRipple]`)
+- [Button](./components/button.md): Variants, sizes and a loading state for buttons and links (`button[tng-button]`)
+- [Split button](./components/split-button.md): A button with a menu of related actions (`tng-split-button`)
+- [Ifta label](./components/ifta-label.md): A label that sits inside the top of the field (`tng-ifta-label`)
+- [Time picker](./components/time-picker.md): Hours, minutes and optional seconds, 12 or 24 hour (`tng-time-picker`)
+- [Mention](./components/mention.md): A text area that suggests names after an @ or other trigger (`tng-mention`)
+- [Signature pad](./components/signature-pad.md): Draw a signature with mouse, touch or pen (`tng-signature-pad`)
+- [Form builder](./components/form-builder.md): Render a whole form from a JSON schema, with validation (`tng-form-builder`)
+- [Markdown editor](./components/markdown-editor.md): Write markdown with a toolbar and a live safe preview (`tng-markdown-editor`)
+- [Tag and email input](./components/tag-input.md): Type values that turn into removable, validated chips (`tng-tag-input`)
+- [Phone input](./components/phone-input.md): A phone number with a country picker, formatting and validation (`tng-phone-input`)
+- [Currency input](./components/currency-input.md): An amount with a currency symbol, grouping and locale rules (`tng-currency-input`)
+- [Address autocomplete](./components/address-autocomplete.md): Suggest addresses from any provider you plug in (`tng-address-autocomplete`)
+- [Rich text editor](./components/rich-text-editor.md): A WYSIWYG editor with tables, images, links and clean paste (`tng-rich-text-editor`)
+- [Range slider](./components/date-range-slider.md): Pick a number or date range by dragging two handles (`tng-date-range-slider`)
+- [SMS composer](./components/sms-builder.md): Write a text message with segment counting, encoding warnings and merge fields (`tng-sms-builder`)
+- [Cron builder](./components/cron-builder.md): Build a cron expression with fields and presets, with a plain language description and next run times (`tng-cron-builder`)
+- [Regex tester](./components/regex-tester.md): Try a regular expression on sample text with highlighted matches and groups (`tng-regex-tester`)
+- [Code editor](./components/code-editor.md): A light code editor with line numbers and syntax highlighting, no external dependency (`tng-code-editor`)
+- [Recurrence editor](./components/recurrence-editor.md): Edit a repeating event rule (RRULE) with a readable summary and upcoming dates (`tng-recurrence-editor`)
+- [Line items](./components/line-items.md): An invoice style table of items with quantity, price, tax, discount and totals (`tng-line-items`)
+- [Card, IBAN and VAT inputs](./components/payment-inputs.md): Inputs that format and validate card numbers, IBANs and VAT ids (`tng-card-input`, `tng-iban-input`, `tng-vat-input`)
+- [Quantity stepper](./components/quantity-stepper.md): A compact minus, number, plus control with limits and long press repeat (`tng-quantity-stepper`)
+- [Time slot picker](./components/slot-picker.md): Pick a day and a free time slot, with time zone display and disabled slots (`tng-slot-picker`)
+- [Availability grid](./components/availability-grid.md): Mark weekly available hours by painting cells in a day by time grid (`tng-availability-grid`)
+- [Contrast checker](./components/contrast-checker.md): Check the WCAG contrast of a text and background colour pair and suggest fixes (`tng-contrast-checker`)
+- [Form wizard with autosave](./components/form-wizard.md): A multi step form with per step validation, draft autosave and a saved status indicator (`tng-form-wizard`, `tng-autosave-indicator`)
+- [Address book](./components/address-book.md): Pick, add, edit and delete saved addresses, with a default address (`tng-address-book`)
+- [Permission tags](./components/permission-tags.md): Edit a set of permissions as tags with grouped suggestions and implied permissions (`tng-permission-tags`)
+- [Comment editor and reactions](./components/comment-editor.md): A comment box with mentions, attachments, and emoji reactions for a message (`tng-comment-editor`, `tng-reactions`)
+- [Instant checkout](./components/instant-checkout.md): Pay buttons for Razorpay, PayPal, Stripe, Google Pay, Apple Pay and UPI, with your server creating and verifying the order (`[tngPayMount]`, `TngPaymentGateways`)
+
+## Data
+
+- [Data grid](./components/grid.md): Virtual scrolling, sorting, filters, selection, column tools and CSV export (`tng-data-grid`)
+- [Gantt chart](./components/gantt.md): Drag to plan: dependencies, progress, milestones and three zoom scales (`tng-gantt`)
+- [Tree](./components/tree.md): Expandable hierarchy with single, multiple and checkbox selection (`tng-tree`)
+- [Timeline, org chart, data view](./components/data-display.md): Timelines, organisation charts, meters, list or grid views and tree tables (`tng-timeline`, `tng-organization-chart`, `tng-meter-group`, `tng-data-view`)
+- [Order and pick lists, chips](./components/lists-indicators.md): Reorder lists, move items between two lists, chips, spinners and avatar groups (`tng-order-list`, `tng-pick-list`, `tng-chip`, `tng-progress-spinner`)
+- [Chart](./components/chart.md): Bar, line, area, pie, doughnut and radar charts that follow your theme (`tng-chart`)
+- [Kanban board](./components/kanban.md): Columns of cards you drag between lists (`tng-kanban`)
+- [Scheduler](./components/scheduler.md): Month, week and day calendar views with events (`tng-scheduler`)
+- [Sparkline and gauge](./components/sparkline.md): Tiny trend lines and dial gauges drawn as SVG (`tng-sparkline`, `tng-gauge`)
+- [Filter builder](./components/filter-builder.md): An and/or rule editor that builds a query for a grid or an API (`tng-filter-builder`)
+- [File manager](./components/file-manager.md): Folders, breadcrumbs, upload, rename, delete and preview of files (`tng-file-manager`)
+- [Flow editor](./components/flow-editor.md): Drag nodes and connect them with edges: diagrams and workflows (`tng-flow-editor`)
+- [Heatmap, treemap, funnel and Sankey](./components/viz.md): Four more chart types drawn as SVG without a chart library (`tng-heatmap`, `tng-treemap`, `tng-funnel`, `tng-sankey`)
+- [Mind map](./components/mind-map.md): A branching map of ideas you can expand, collapse and edit (`tng-mind-map`)
+- [Infinite scroll](./components/infinite-scroll.md): Load more rows when the user nears the end of a list (`[tngInfiniteScroll]`)
+- [Spreadsheet](./components/spreadsheet.md): Cells with ranges, copy and paste, fill handle and formulas (`tng-spreadsheet`)
+- [Selection toolbar](./components/selection-toolbar.md): A bulk action bar that appears when rows are selected (`tng-selection-toolbar`)
+- [Saved views](./components/saved-views.md): Save, name, share and restore grid filters, sorts and columns (`tng-saved-views`)
+- [Waterfall, candlestick, bullet and radar](./components/charts-extra.md): Four more chart types drawn as SVG (`tng-waterfall`, `tng-candlestick`, `tng-bullet`, `tng-radar`)
+- [Map and location picker](./components/geo.md): A coloured region map and a latitude and longitude picker (`tng-choropleth`, `tng-location-picker`)
+- [Email builder](./components/email-builder.md): Drag and drop blocks to design an email and export email safe HTML (`tng-email-builder`)
+- [WhatsApp template builder](./components/whatsapp-builder.md): Design a WhatsApp message template with variables and buttons, with a live preview (`tng-whatsapp-builder`)
+- [JSON viewer and editor](./components/json-viewer.md): Browse and edit JSON as a collapsible tree with search, copy and path display (`tng-json-viewer`)
+- [Import wizard](./components/import-wizard.md): Import a CSV file in steps: upload, map columns, preview errors, confirm (`tng-import-wizard`)
+- [Export dialog](./components/export-dialog.md): Choose a format and columns, then export rows as CSV, JSON or a printable table (`tng-export-dialog`)
+- [Permissions matrix](./components/permissions-matrix.md): A grid of roles against permissions with group toggles and keyboard support (`tng-permissions-matrix`)
+- [Resource timeline](./components/resource-timeline.md): Rooms or staff as rows and time across, with bookings you drag and resize (`tng-resource-timeline`)
+- [Network graph](./components/network-graph.md): A force laid out graph of nodes and links with zoom, drag and selection (`tng-network-graph`)
+- [Calendar heatmap](./components/calendar-heatmap.md): A year of daily values as a grid of coloured squares (`tng-calendar-heatmap`)
+- [Sortable list](./components/sortable-list.md): Reorder items by drag and drop or by keyboard (`tng-sortable-list`)
+- [KPI grid](./components/kpi-grid.md): A grid of KPI cards you reorder by drag or keyboard (`tng-kpi-grid`)
+- [Drillable donut chart](./components/donut-chart.md): A donut chart with a legend that drills into a slice (`tng-donut-chart`)
+- [Goal progress rings](./components/progress-rings.md): Concentric rings that show progress towards several goals (`tng-progress-rings`)
+
+## Media
+
+- [Image, carousel, galleria](./components/media.md): Image preview, before and after compare, carousels and galleries (`tng-image`, `tng-image-compare`, `tng-carousel`, `tng-galleria`)
+- [Media player](./components/media-player.md): Audio and video with captions, speed control and a waveform (`tng-media-player`)
+- [Image cropper](./components/image-cropper.md): Crop, rotate and zoom an image before upload (`tng-image-cropper`)
+- [Lightbox](./components/lightbox.md): Open images full screen with zoom, swipe, thumbnails and captions (`tng-lightbox`)
+- [File preview](./components/file-preview.md): Preview images, PDFs, text and video from a URL or a File (`tng-file-preview`)
+
+## Overlay
+
+- [Dialog and drawer](./components/dialog.md): Modal windows, confirmation prompts and side panels (`tng-dialog`, `TngConfirm`, `tng-drawer`)
+- [Toast](./components/toast.md): Stacked, auto-dismissing notifications (`TngToast`)
+- [Tooltip and popover](./components/tooltip.md): Hints on hover and focus, and anchored floating panels (`[tngTooltip]`, `tng-popover`)
+- [Dynamic dialog](./components/dynamic-dialog.md): Open any component in a dialog from code and get its result (`TngDialogService`)
+- [Command palette](./components/command-palette.md): A Ctrl+K style searchable list of commands (`tng-command-palette`)
+- [Product tour](./components/tour.md): Highlight parts of the page step by step to guide new users (`tng-tour`)
+- [Window](./components/window.md): A draggable, resizable window with minimise and maximise (`tng-window`)
+- [Cookie consent](./components/cookie-consent.md): A consent banner with categories and a saved choice (`tng-cookie-consent`)
+- [What's new](./components/whats-new.md): A changelog popup that shows only unseen entries (`tng-whats-new`)
+- [Shortcuts dialog](./components/shortcuts-dialog.md): A cheat sheet of keyboard shortcuts opened with a key, grouped and searchable (`tng-shortcuts-dialog`)
+- [Bottom sheet](./components/bottom-sheet.md): A sheet that slides up from the bottom with snap points, built for phones (`tng-bottom-sheet`)
+
+## Navigation
+
+- [Menu](./components/menu.md): Dropdown menus with icons, separators and submenus (`tng-menu`)
+- [Stepper](./components/stepper.md): Guide people through a sequence, horizontal or vertical (`tng-stepper`)
+- [Tabs and accordion](./components/tabs.md): Switch between panels or fold content away (`tng-tabs`, `tng-accordion`)
+- [Scroll top](./components/scroll-top.md): A button that appears after scrolling and takes you back up (`tng-scroll-top`)
+- [Menubar and mega menu](./components/menus.md): Menu bars, tiered and context menus, mega menus and stacked panel menus (`tng-menubar`, `tng-tiered-menu`, `tng-context-menu`, `tng-mega-menu`)
+- [Dock and speed dial](./components/dock.md): A magnifying icon dock and a floating action button that fans out (`tng-dock`, `tng-speed-dial`)
+- [Hotkeys](./components/hotkey.md): Keyboard shortcuts on any element and an overlay that lists them (`[tngHotkey]`, `tng-hotkey-cheatsheet`)
+- [Checkout stepper](./components/checkout-stepper.md): A multi step checkout flow with a summary and per step validation (`tng-checkout-stepper`)
+- [Skip links](./components/skip-links.md): Links that appear on focus and jump past repeated page content (`tng-skip-links`)
+
+## Layout
+
+- [Header tools](./components/header-tools.md): Language switcher, colour mode, theme colour, text size and notification bell (`tng-language-switcher`, `tng-color-mode-switch`, `tng-theme-changer`, `tng-text-zoom`)
+- [Translation](./components/i18n.md): Built-in language layer: pass your JSON, switch language, no extra packages (`TngI18n`, `tngT`, `tng-language-switcher`)
+- [Panel, splitter, toolbar](./components/panel.md): Titled collapsible panels, resizable panes, styled scrolling and toolbars (`tng-panel`, `tng-splitter`, `tng-scroll-panel`, `tng-toolbar`)
+- [Masonry](./components/masonry.md): A column layout that packs items of different heights (`tng-masonry`)
+- [Page blocks](./components/site-blocks.md): Hero, feature grid, FAQ, testimonials, footer and a docs layout (`tng-hero`, `tng-feature-grid`, `tng-faq`, `tng-testimonials`)
+- [Print report](./components/print-report.md): A paged layout with headers, footers and page breaks for printing (`tng-print-report`)
+- [Dashboard grid](./components/dashboard-grid.md): A grid of widgets you drag and resize, with layout save and restore (`tng-dashboard-grid`)
+- [Compare split](./components/compare-split.md): Show two pieces of content side by side with a draggable divider (`tng-compare-split`)
+
+## Display
+
+- [Skeleton, progress](./components/skeleton.md): Loading placeholders and progress bars (`tng-skeleton`, `tng-progress-bar`)
+- [Badge and divider](./components/badge.md): Counts, status dots and section dividers (`tng-badge`, `tng-divider`)
+- [Fieldset and inplace](./components/fieldset-inplace.md): Collapsible grouped sections and click-to-edit content (`tng-fieldset`, `tng-inplace`)
+- [Message, confirm popup, block UI](./components/messages.md): Inline notices, anchored confirmations and a blocking cover with a spinner (`tng-message`, `tng-confirm-popup`, `tng-block-ui`)
+- [Tag, avatar, card, stat](./components/display.md): Labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks (`tng-tag`, `tng-avatar`, `tng-card`, `tng-stat`)
+- [Style class](./components/style-class.md): Toggle or add a CSS class on another element from a click (`[tngStyleClass]`)
+- [Empty state and result](./components/empty-state.md): Standard layouts for no data, success, error and not found (`tng-empty-state`, `tng-result`)
+- [QR code](./components/qr-code.md): A QR code generated in the browser, no image service (`tng-qr-code`)
+- [Pricing table](./components/pricing-table.md): Plan cards with a billing toggle and a feature list (`tng-pricing-table`)
+- [Comment thread](./components/comment-thread.md): Nested comments with replies, edit and delete (`tng-comment-thread`)
+- [Notification list](./components/notification-list.md): A notification centre list with read, unread and grouping (`tng-notification-list`)
+- [Activity feed](./components/activity-feed.md): A step by step history of what happened and who did it (`tng-activity-feed`)
+- [Copy button](./components/copy-button.md): Copy text to the clipboard with feedback (`tng-copy-button`)
+- [Highlight](./components/highlight.md): Mark the part of a text that matches a search (`tng-highlight-text`, `tngHighlight`)
+- [Diff viewer](./components/diff-viewer.md): Compare two texts side by side or inline (`tng-diff-viewer`)
+- [Status banner](./components/status-banner.md): A site wide banner for incidents, maintenance and news (`tng-status-banner`)
+- [Account blocks](./components/auth-blocks.md): Login card, code verification, profile menu, API keys and sessions (`tng-login-card`, `tng-otp-verify`, `tng-profile-menu`, `tng-api-key-list`)
+- [Countdown](./components/countdown.md): Count down to a date, or time a task, with callbacks (`tng-countdown`)
+- [Rating summary](./components/rating-summary.md): Average, count and a histogram of star ratings (`tng-rating-summary`)
+- [Chat and AI messages](./components/chat.md): Message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations (`tng-chat-thread`, `tng-chat-composer`, `tng-ai-message`, `tng-typing-indicator`)
+- [Order tracking](./components/order-tracking.md): A shipment timeline with status, dates and carrier events (`tng-order-tracking`)
+- [Live announcer](./components/live-announcer.md): Announce messages to screen readers through a shared live region (`TngLiveAnnouncer`)
+- [Poll](./components/poll.md): A poll with single or multiple choice, results bars and a closing time (`tng-poll`)
+- [Changelog](./components/changelog.md): A release notes timeline with versions, change types and filters (`tng-changelog`)
+- [Icons](./components/icons.md): The optional tesserang-icons package: the TesseraNG pack plus Lucide, Tabler, Heroicons, Bootstrap, Material, Phosphor and more, all used by plain name, e.g. tng-icon name="home" (`tng-icon`)
+
+## Optional
+
+- [Documentation site](https://tesserang.dev): live demos, theme designer, search
+- [Sitemap of component pages](./manifest.json): the "pages" array lists every docs page with its markdown file

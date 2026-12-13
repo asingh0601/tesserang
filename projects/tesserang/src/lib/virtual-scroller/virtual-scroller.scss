@@ -1,0 +1,40 @@
+.tng-virtual-scroller {
+  display: block;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &:focus-within {
+    border-color: var(--tng-primary);
+  }
+
+  &__viewport {
+    overflow-y: auto;
+    outline: none;
+    border-radius: inherit;
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--tng-focus-ring);
+    }
+  }
+  &__spacer {
+    position: relative;
+    overflow: hidden;
+  }
+  &__window {
+    will-change: transform;
+  }
+  &__item {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 0.75rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-bottom: 1px solid var(--tng-border);
+  }
+}

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { TngMenu, TngMenuItem } from '../menu/menu';
 import { TngIcon } from '../shell/icon';
+import { tngSafeUrl } from '../menu/safe-url';
 
 /**
  * A horizontal bar of top level entries; entries with `items` open a drop down (sub menus cascade).
@@ -19,6 +20,14 @@ import { TngIcon } from '../shell/icon';
  * Below 40rem the bar collapses behind a toggle button.
  *
  *     <tng-menubar [items]="items"><b tngMenubarStart>Brand</b><input tngMenubarEnd /></tng-menubar>
+ *
+ * @example
+ * ```html
+ * <tng-menubar [items]="items" ariaLabel="Main" (itemSelected)="onPick($event)">
+ *   <strong tngMenubarStart>Acme</strong>
+ *   <input tngMenubarEnd placeholder="Search" />
+ * </tng-menubar>
+ * ```
  */
 @Component({
   selector: 'tng-menubar',
@@ -30,6 +39,7 @@ import { TngIcon } from '../shell/icon';
     class: 'tng-menubar',
     '[class.tng-menubar--mobile-open]': 'mobileOpen()',
     '(document:pointerdown)': 'onDocDown($event)',
+    '(focusout)': 'onFocusOut($event)',
   },
   template: `
     <div class="tng-menubar__start"><ng-content select="[tngMenubarStart]" /></div>
@@ -50,13 +60,14 @@ import { TngIcon } from '../shell/icon';
               <li class="tng-menubar__sep" role="separator"></li>
             } @else {
               <li class="tng-menubar__entry" role="none">
-                @if (it.url && !it.items && !it.disabled) {
+                @if (safeUrl(it.url) && !it.items && !it.disabled) {
                   <a
                     class="tng-menubar__top"
                     role="menuitem"
                     [attr.data-i]="$index"
-                    [attr.href]="it.url"
+                    [attr.href]="safeUrl(it.url)"
                     [attr.target]="it.target || null"
+                    [attr.rel]="it.target === '_blank' ? 'noopener noreferrer' : null"
                     [tabindex]="$index === tabStop() ? 0 : -1"
                     (click)="select(it, $event)"
                     (keydown)="onTopKey($event, $index, it)"
@@ -93,7 +104,7 @@ import { TngIcon } from '../shell/icon';
                   </button>
                   @if (it.items && openIndex() === $index) {
                     <div class="tng-menubar__drop" [class.tng-menubar__drop--end]="alignEnd()" (keydown)="onDropKey($event, $index)">
-                      <tng-menu [items]="it.items" [ariaLabel]="it.label" (itemSelected)="onDropSelected()" />
+                      <tng-menu [items]="it.items" [ariaLabel]="it.label" (itemSelected)="onDropSelected($event)" />
                     </div>
                   }
                 }
@@ -110,7 +121,9 @@ export class TngMenubar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
+  /** Top-level menu entries, each with an optional submenu. */
   readonly items = input<TngMenuItem[]>([]);
+  /** Accessible name of the menu bar. */
   readonly ariaLabel = input<string>();
   /** Label of the toggle button shown on narrow screens. */
   readonly toggleLabel = input('Toggle menu');
@@ -122,8 +135,17 @@ export class TngMenubar {
   protected readonly mobileOpen = signal(false);
   protected readonly alignEnd = signal(false);
 
+  protected safeUrl(u?: string): string | null {
+    return tngSafeUrl(u);
+  }
+
   private tops(): HTMLElement[] {
     return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.tng-menubar__top:not(:disabled)'));
+  }
+
+  protected onFocusOut(e: FocusEvent): void {
+    const to = e.relatedTarget as Node | null;
+    if (this.openIndex() >= 0 && to && !this.host.nativeElement.contains(to)) this.openIndex.set(-1);
   }
 
   protected onDocDown(e: Event): void {
@@ -179,7 +201,8 @@ export class TngMenubar {
     this.mobileOpen.set(false);
   }
 
-  protected onDropSelected(): void {
+  protected onDropSelected(it: TngMenuItem): void {
+    this.itemSelected.emit(it);
     this.openIndex.set(-1);
     this.mobileOpen.set(false);
   }

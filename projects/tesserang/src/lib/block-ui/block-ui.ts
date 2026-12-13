@@ -6,6 +6,13 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncaps
  * cover is fixed over the whole viewport instead (the page itself is not made inert).
  *
  *     <tng-block-ui [blocked]="loading" message="Saving..."> ...form... </tng-block-ui>
+ *
+ * @example
+ * ```html
+ * <tng-block-ui [blocked]="saving()" message="Saving...">
+ *   ...form...
+ * </tng-block-ui>
+ * ```
  */
 @Component({
   selector: 'tng-block-ui',
@@ -34,11 +41,14 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncaps
   `,
 })
 export class TngBlockUi {
+  /** Covers the content with a blocking overlay while true. */
   readonly blocked = input(false, { transform: booleanAttribute });
   /** Text under the spinner. */
   readonly message = input('');
   /** Announced to screen readers when there is no visible message. */
   readonly label = input('Loading');
+  /** Shows a spinner on the overlay. */
   readonly spinner = input(true, { transform: booleanAttribute });
+  /** Blocks the whole page instead of the host element. */
   readonly fullScreen = input(false, { transform: booleanAttribute });
 }

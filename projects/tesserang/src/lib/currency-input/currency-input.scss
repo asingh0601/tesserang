@@ -1,0 +1,117 @@
+.tng-currency-input {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 12rem;
+  max-width: 100%;
+  height: var(--tng-control-height);
+  padding: 0 0.75rem;
+  gap: 0.5rem;
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  border: 1px solid var(--tng-border-strong);
+  border-radius: var(--tng-radius);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  vertical-align: middle;
+  transition:
+    border-color var(--tng-transition),
+    box-shadow var(--tng-transition);
+
+  &.tng-fluid {
+    display: flex;
+    width: 100%;
+  }
+  &:hover:not(.tng-disabled) {
+    border-color: var(--tng-primary);
+  }
+  &.tng-focus {
+    border-color: var(--tng-primary);
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+  &.tng-invalid {
+    border-color: var(--tng-danger);
+  }
+  &.tng-invalid.tng-focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tng-danger) 28%, transparent);
+  }
+  &.tng-disabled {
+    opacity: 0.55;
+    background: var(--tng-surface-raised);
+  }
+  &--sm {
+    height: 2rem;
+    padding: 0 0.6rem;
+    font-size: 0.8125rem;
+  }
+  &--lg {
+    height: 3rem;
+    padding: 0 1rem;
+    font-size: 1.0625rem;
+  }
+
+  &__symbol {
+    flex: none;
+    color: var(--tng-text-muted);
+    font-weight: 600;
+    user-select: none;
+  }
+  &__field {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+
+    &::placeholder {
+      color: var(--tng-text-muted);
+    }
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+  &__select {
+    flex: none;
+    height: calc(100% - 0.5rem);
+    margin: 0 -0.35rem 0 0;
+    padding: 0 0.35rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface-raised);
+    color: inherit;
+    font: inherit;
+    font-size: 0.85em;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-currency-input {
+    transition: none;
+  }
+}

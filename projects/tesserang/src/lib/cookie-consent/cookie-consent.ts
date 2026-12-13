@@ -1,0 +1,443 @@
+import {
+  afterNextRender,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injectable,
+  Injector,
+  input,
+  model,
+  output,
+  PLATFORM_ID,
+  signal,
+  Signal,
+  untracked,
+  ViewEncapsulation,
+} from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TngButton } from '../button/button';
+import { TngDialog } from '../dialog/dialog';
+import { tngUid } from '../overlay/overlay';
+import { tngSafeUrl } from '../menu/safe-url';
+import { TngToggleSwitch } from '../toggle-switch/toggle-switch';
+
+/** One group of cookies or similar storage the visitor can allow or refuse. */
+export interface TngConsentCategory {
+  /** Stable key used in the saved record and in `TngConsent.has(id)`. */
+  id: string;
+  /** Short name shown next to the switch. */
+  label: string;
+  /** One or two sentences on what the category is used for. */
+  description: string;
+  /** Always on and not changeable (strictly necessary storage). */
+  required?: boolean;
+  /** Initial state of the switch in the preferences dialog before a choice is made. Default off. */
+  defaultOn?: boolean;
+}
+
+/** The saved choice. */
+export interface TngConsentRecord {
+  /** Allowed state per category id. */
+  categories: Record<string, boolean>;
+  /** The consent `version` this choice was made under. */
+  version: string | number;
+  /** ISO date and time of the choice. */
+  date: string;
+}
+
+/** Where the banner sits: a full-width bar, a card in the bottom-left corner or a card in the centre. */
+export type TngConsentPosition = 'bar' | 'card' | 'center';
+
+/** English defaults; pass `categories` to use your own. */
+export const TNG_DEFAULT_CONSENT_CATEGORIES: TngConsentCategory[] = [
+  {
+    id: 'necessary',
+    label: 'Strictly necessary',
+    description: 'Needed for the site to work, for example to keep you signed in and remember this choice.',
+    required: true,
+  },
+  {
+    id: 'preferences',
+    label: 'Preferences',
+    description: 'Remember settings such as language, theme and layout.',
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    description: 'Help us understand how the site is used so we can improve it. Data is aggregated.',
+  },
+  {
+    id: 'marketing',
+    label: 'Marketing',
+    description: 'Used to show relevant offers and measure campaigns on this and other sites.',
+  },
+];
+
+/**
+ * Root service holding the visitor's consent. Gate scripts on it: `readonly analytics = inject(TngConsent).has('analytics')`
+ * is a signal that turns true once the visitor allows that category. One consent per app.
+ *
+ * @example
+ * ```ts
+ * consent = inject(TngConsent);
+ * ```
+ */
+@Injectable({ providedIn: 'root' })
+export class TngConsent {
+  private readonly doc = inject(DOCUMENT);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private key = 'tng-consent';
+  private cookieName = '';
+  private cookieDays = 180;
+
+  /** The saved choice, or null when the visitor has not chosen (or it was reset). */
+  readonly record = signal<TngConsentRecord | null>(null);
+  /** True once a valid choice exists. */
+  readonly decided = computed(() => this.record() !== null);
+  /** Counts requests to reopen the preferences dialog; the banner component listens to it. */
+  readonly preferencesRequests = signal(0);
+
+  /** A signal that is true while the visitor has allowed the category. Always false before a choice. */
+  has(category: string): Signal<boolean> {
+    return computed(() => this.record()?.categories[category] === true);
+  }
+
+  /** Forgets the choice (storage and cookie) so the banner asks again. */
+  reset(): void {
+    this.removeStored();
+    this.record.set(null);
+  }
+
+  /** Asks the banner component to open the preferences dialog, for a "Cookie settings" link in a footer. */
+  openPreferences(): void {
+    this.preferencesRequests.update((n) => n + 1);
+  }
+
+  /** @internal Sets where the choice is stored; called by the banner component. */
+  configure(storageKey: string, cookieName: string, cookieDays: number): void {
+    this.key = storageKey;
+    this.cookieName = cookieName;
+    this.cookieDays = cookieDays;
+  }
+
+  /** @internal Reads the stored choice; it counts only when it was made under `version`. */
+  load(version: string | number): TngConsentRecord | null {
+    const rec = this.read();
+    const ok = rec && String(rec.version) === String(version) ? rec : null;
+    this.record.set(ok);
+    return ok;
+  }
+
+  /** @internal Stores and publishes a choice. */
+  save(rec: TngConsentRecord): void {
+    this.record.set(rec);
+    if (!this.browser) return;
+    try {
+      this.doc.defaultView?.localStorage.setItem(this.key, JSON.stringify(rec));
+    } catch {
+      // Storage blocked or full: the choice still applies for this visit.
+    }
+    if (this.cookieName) {
+      try {
+        const secure = this.doc.defaultView?.location.protocol === 'https:' ? '; Secure' : '';
+        this.doc.cookie = `${this.cookieName}=${encodeURIComponent(JSON.stringify(rec))}; Max-Age=${Math.round(this.cookieDays * 86400)}; Path=/; SameSite=Lax${secure}`;
+      } catch {
+        // Cookies blocked.
+      }
+    }
+  }
+
+  private read(): TngConsentRecord | null {
+    if (!this.browser) return null;
+    let raw: string | null = null;
+    try {
+      raw = this.doc.defaultView?.localStorage.getItem(this.key) ?? null;
+    } catch {
+      raw = null;
+    }
+    if (!raw && this.cookieName) {
+      try {
+        const m = this.doc.cookie.split('; ').find((c) => c.startsWith(this.cookieName + '='));
+        raw = m ? decodeURIComponent(m.slice(this.cookieName.length + 1)) : null;
+      } catch {
+        raw = null;
+      }
+    }
+    if (!raw) return null;
+    try {
+      const v = JSON.parse(raw) as Partial<TngConsentRecord>;
+      if (v && typeof v === 'object' && v.categories && typeof v.categories === 'object' && v.version !== undefined) {
+        return { categories: v.categories, version: v.version, date: String(v.date ?? '') };
+      }
+    } catch {
+      // Corrupt value: ask again.
+    }
+    return null;
+  }
+
+  private removeStored(): void {
+    if (!this.browser) return;
+    try {
+      this.doc.defaultView?.localStorage.removeItem(this.key);
+    } catch {
+      // ignore
+    }
+    if (this.cookieName) {
+      try {
+        this.doc.cookie = `${this.cookieName}=; Max-Age=0; Path=/; SameSite=Lax`;
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+/**
+ * A cookie consent banner with a preferences dialog. It appears until the visitor chooses and then remembers the
+ * choice in localStorage (and optionally a cookie); change `version` to ask again.
+ *
+ * Designed without dark patterns: "Reject non-essential" and "Accept all" are the same size, weight and colour, the
+ * banner never blocks the page, nothing is pre-selected except what you mark `defaultOn`, and closing the preferences
+ * dialog without saving counts as no choice.
+ *
+ * The banner is non-modal and does not take focus; the preferences dialog is modal, traps focus, closes on Escape and
+ * returns focus to the button that opened it. Read the result through the `TngConsent` service.
+ *
+ * @example
+ * ```html
+ * <tng-cookie-consent
+ *   storageKey="my-app-consent"
+ *   position="bar"
+ *   policyUrl="/privacy"
+ *   (consentChange)="onChoice($event)"
+ * />
+ * ```
+ */
+@Component({
+  selector: 'tng-cookie-consent',
+  imports: [FormsModule, TngButton, TngDialog, TngToggleSwitch],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  styleUrl: './cookie-consent.scss',
+  host: { class: 'tng-cookie-consent-host' },
+  template: `
+    @if (open()) {
+      <div
+        class="tng-consent"
+        [class.tng-consent--bar]="position() === 'bar'"
+        [class.tng-consent--card]="position() === 'card'"
+        [class.tng-consent--center]="position() === 'center'"
+        [class.tng-consent--inline]="inline()"
+        role="region"
+        [attr.aria-labelledby]="titleId"
+      >
+        <div class="tng-consent__text">
+          <div class="tng-consent__title" [id]="titleId">{{ title() }}</div>
+          <p class="tng-consent__desc">
+            {{ description() }}
+            @if (safePolicy(); as href) {
+              <a class="tng-consent__link" [href]="href">{{ policyLabel() }}</a>
+            }
+          </p>
+        </div>
+        <div class="tng-consent__actions">
+          <button type="button" tng-button class="tng-consent__btn" (click)="rejectNonEssential()">{{ rejectLabel() }}</button>
+          <button type="button" tng-button class="tng-consent__btn" (click)="acceptAll()">{{ acceptLabel() }}</button>
+          <button type="button" tng-button variant="outline" class="tng-consent__btn" (click)="openPreferences()">{{ customiseLabel() }}</button>
+        </div>
+      </div>
+    }
+    <div class="tng-consent__sr" role="status" aria-live="polite">{{ announcement() }}</div>
+
+    <tng-dialog [(visible)]="prefsOpen" [header]="preferencesTitle()" [closeLabel]="closeLabel()" width="34rem">
+      <p class="tng-consent__intro">{{ preferencesDescription() }}</p>
+      <ul class="tng-consent__list">
+        @for (c of categories(); track c.id) {
+          <li class="tng-consent__cat">
+            <div class="tng-consent__cat-text">
+              <label class="tng-consent__cat-label" [for]="switchId(c.id)">{{ c.label }}</label>
+              <p class="tng-consent__cat-desc">{{ c.description }}</p>
+            </div>
+            <div class="tng-consent__cat-switch">
+              @if (c.required) {
+                <span class="tng-consent__always">{{ requiredLabel() }}</span>
+              }
+              <tng-toggle-switch
+                [inputId]="switchId(c.id)"
+                [disabled]="!!c.required"
+                [ngModel]="c.required ? true : !!draft()[c.id]"
+                (ngModelChange)="setDraft(c.id, $event)"
+              />
+            </div>
+          </li>
+        }
+      </ul>
+      <div tngFooter class="tng-consent__dialog-actions">
+        <button type="button" tng-button (click)="rejectNonEssential()">{{ rejectLabel() }}</button>
+        <button type="button" tng-button (click)="acceptAll()">{{ acceptLabel() }}</button>
+        <button type="button" tng-button variant="outline" (click)="saveChoices()">{{ saveLabel() }}</button>
+      </div>
+    </tng-dialog>
+  `,
+})
+export class TngCookieConsent {
+  private readonly svc = inject(TngConsent);
+  private readonly doc = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  /** Categories shown in the preferences dialog. Mark strictly necessary ones `required`. Defaults to necessary, preferences, analytics and marketing. */
+  readonly categories = input<TngConsentCategory[]>(TNG_DEFAULT_CONSENT_CATEGORIES);
+  /** localStorage key the choice is saved under. */
+  readonly storageKey = input('tng-consent');
+  /** Also write the choice to a cookie with this name (for servers that read it). Empty (default) writes none. */
+  readonly cookieName = input('');
+  /** Lifetime of the optional cookie in days. */
+  readonly cookieDays = input(180);
+  /** Consent version; raising it discards an older saved choice and asks again. */
+  readonly version = input<string | number>(1);
+  /** Where the banner sits: bar (full width at the bottom), card (bottom-left) or center. */
+  readonly position = input<TngConsentPosition>('bar');
+  /** Render in the page flow instead of fixed to the viewport, for demos and previews. */
+  readonly inline = input(false, { transform: booleanAttribute });
+  /** Whether the banner is showing. It opens by itself when there is no valid saved choice and closes after a choice. */
+  readonly open = model(false);
+
+  /** Banner heading. */
+  readonly title = input('We value your privacy');
+  /** Banner text. */
+  readonly description = input('We use cookies to run this site and, with your permission, to remember your preferences and understand how it is used. You can change your mind at any time.');
+  /** Address of the privacy or cookie policy; the link is hidden when empty. Only http, https, mailto, tel and relative addresses are used. */
+  readonly policyUrl = input('');
+  /** Text of the policy link. */
+  readonly policyLabel = input('Read our cookie policy');
+  /** Label of the button that refuses everything except required categories. */
+  readonly rejectLabel = input('Reject non-essential');
+  /** Label of the button that allows every category. */
+  readonly acceptLabel = input('Accept all');
+  /** Label of the button that opens the preferences dialog. */
+  readonly customiseLabel = input('Customise');
+  /** Label of the button that saves the switches in the preferences dialog. */
+  readonly saveLabel = input('Save choices');
+  /** Title of the preferences dialog. */
+  readonly preferencesTitle = input('Cookie preferences');
+  /** Intro text of the preferences dialog. */
+  readonly preferencesDescription = input('Choose which categories you allow. Strictly necessary storage cannot be switched off because the site does not work without it.');
+  /** Text beside the switch of a required category. */
+  readonly requiredLabel = input('Always active');
+  /** Accessible label of the dialog close button. */
+  readonly closeLabel = input('Close');
+  /** Screen reader message announced after a choice is saved. */
+  readonly savedMessage = input('Your cookie choices have been saved.');
+
+  /** Emits the saved choice after the visitor accepts, rejects or saves. */
+  readonly consentChange = output<TngConsentRecord>();
+
+  protected readonly titleId = tngUid('tng-consent-title');
+  protected readonly prefsOpen = signal(false);
+  protected readonly draft = signal<Record<string, boolean>>({});
+  protected readonly announcement = signal('');
+  protected readonly safePolicy = computed(() => tngSafeUrl(this.policyUrl()));
+
+  private previous: HTMLElement | null = null;
+  private loaded = false;
+
+  constructor() {
+    effect(() => {
+      const key = this.storageKey();
+      const cookie = this.cookieName();
+      const days = this.cookieDays();
+      const version = this.version();
+      if (!this.browser) return;
+      untracked(() => {
+        this.svc.configure(key, cookie, days);
+        const rec = this.svc.load(version);
+        this.loaded = true;
+        this.setOpen(!rec);
+      });
+    });
+    // reset() elsewhere clears the record: ask again.
+    effect(() => {
+      const rec = this.svc.record();
+      if (this.loaded && !rec) untracked(() => this.setOpen(true));
+    });
+    effect(() => {
+      const n = this.svc.preferencesRequests();
+      if (n > 0) untracked(() => this.openPreferences());
+    });
+  }
+
+  /** Opens the preferences dialog (the Customise button does the same). */
+  openPreferences(): void {
+    this.draft.set(this.initialDraft());
+    this.prefsOpen.set(true);
+  }
+
+  /** Allows every category and saves. */
+  acceptAll(): void {
+    const c: Record<string, boolean> = {};
+    for (const cat of this.categories()) c[cat.id] = true;
+    this.commit(c);
+  }
+
+  /** Allows only the required categories and saves. */
+  rejectNonEssential(): void {
+    const c: Record<string, boolean> = {};
+    for (const cat of this.categories()) c[cat.id] = !!cat.required;
+    this.commit(c);
+  }
+
+  /** Saves the switches as set in the preferences dialog. */
+  saveChoices(): void {
+    const d = this.draft();
+    const c: Record<string, boolean> = {};
+    for (const cat of this.categories()) c[cat.id] = !!cat.required || !!d[cat.id];
+    this.commit(c);
+  }
+
+  protected switchId(id: string): string {
+    return `${this.titleId}-${id}`;
+  }
+
+  protected setDraft(id: string, on: boolean): void {
+    this.draft.update((d) => ({ ...d, [id]: !!on }));
+  }
+
+  private initialDraft(): Record<string, boolean> {
+    const rec = this.svc.record();
+    const d: Record<string, boolean> = {};
+    for (const cat of this.categories()) d[cat.id] = cat.required ? true : rec ? rec.categories[cat.id] === true : !!cat.defaultOn;
+    return d;
+  }
+
+  private setOpen(v: boolean): void {
+    if (v && !this.open()) this.previous = this.doc.activeElement as HTMLElement | null;
+    this.open.set(v);
+  }
+
+  private commit(categories: Record<string, boolean>): void {
+    const rec: TngConsentRecord = { categories, version: this.version(), date: new Date().toISOString() };
+    this.svc.save(rec);
+    const prev = this.previous;
+    this.previous = null;
+    this.prefsOpen.set(false);
+    this.open.set(false);
+    this.announcement.set('');
+    afterNextRender(
+      () => {
+        this.announcement.set(this.savedMessage());
+        const a = this.doc.activeElement;
+        // The button that had focus is gone; hand focus back to where the visitor was before the banner.
+        if ((!a || a === this.doc.body) && prev && prev !== this.doc.body && this.doc.contains(prev) && !this.host.nativeElement.contains(prev)) prev.focus();
+      },
+      { injector: this.injector },
+    );
+    this.consentChange.emit(rec);
+  }
+}

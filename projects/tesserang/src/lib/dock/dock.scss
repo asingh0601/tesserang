@@ -1,11 +1,18 @@
 .tng-dock {
   --tng-dock-size: 48px;
   display: inline-block;
+  max-width: 100%;
+  min-width: 0;
   font-family: var(--tng-font);
   font-size: var(--tng-font-size);
 
   &__list {
     display: flex;
+    // A horizontal dock wraps instead of passing the edge of a narrow container.
+    flex-wrap: wrap;
+    justify-content: center;
+    box-sizing: border-box;
+    max-width: 100%;
     align-items: center;
     gap: 0.5rem;
     margin: 0;
@@ -20,6 +27,7 @@
   &--left &__list,
   &--right &__list {
     flex-direction: column;
+    flex-wrap: nowrap;
   }
   &__li {
     --tng-dock-scale: 1;

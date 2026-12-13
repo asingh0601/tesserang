@@ -134,6 +134,35 @@
     margin: 0;
     padding: 0.25rem;
   }
+  &__list--virtual {
+    position: relative;
+    padding: 0;
+    > .tng-list-panel__option,
+    > .tng-list-panel__group {
+      position: absolute;
+      left: 0.25rem;
+      right: 0.25rem;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    > .tng-list-panel__group {
+      display: flex;
+      align-items: flex-end;
+      padding-block: 0 0.25rem;
+    }
+    > .tng-list-panel__option {
+      padding-block: 0;
+    }
+    > .tng-list-panel__empty {
+      position: static;
+    }
+    .tng-list-panel__label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
   &__group {
     padding: 0.5rem 0.625rem 0.25rem;
     font-size: 0.72rem;

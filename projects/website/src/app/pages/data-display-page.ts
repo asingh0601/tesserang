@@ -1,17 +1,6 @@
 import { Component, signal } from '@angular/core';
-import {
-  TngDataView,
-  TngMeterGroup,
-  TngMeterItem,
-  TngOrganizationChart,
-  TngOrgNode,
-  TngTag,
-  TngTimeline,
-  TngTimelineEvent,
-  TngTreeTable,
-  TngTreeTableColumn,
-  TngTreeTableNode,
-} from 'tesserang';
+import { TngButton, TngDataView, TngMeterGroup, TngMeterItem, TngTag, TngTimeline, TngTimelineEvent, TngTreeTable, TngTreeTableColumn, TngTreeTableColumnResize, TngTreeTableNode } from 'tesserang';
+import { TngOrganizationChart, TngOrgNode } from 'tesserang/diagrams';
 import { DemoBlock } from '../shared/demo-block';
 
 interface Product {
@@ -35,7 +24,7 @@ const PRODUCTS: Product[] = [
 ];
 
 @Component({
-  imports: [TngTimeline, TngOrganizationChart, TngMeterGroup, TngDataView, TngTreeTable, TngTag, DemoBlock],
+  imports: [TngButton, TngTimeline, TngOrganizationChart, TngMeterGroup, TngDataView, TngTreeTable, TngTag, DemoBlock],
   template: `
     <h1>Timeline, organization chart, meter group, data view and tree table</h1>
     <p class="lead">Components for showing structured data: events along a line, a hierarchy as boxes and connectors, parts of a whole, a collection as list or cards, and a tree with columns.</p>
@@ -55,6 +44,40 @@ const PRODUCTS: Product[] = [
       <tng-organization-chart [value]="org" selectionMode="single" [(selection)]="picked" ariaLabel="Company structure" />
       <p class="muted">Selected: <code>{{ pickedName() }}</code>. Arrow keys move between boxes; + and - expand and collapse.</p>
     </web-demo>
+    <web-demo title="Toolbar, search, collapsed state and tree keys" [code]="orgToolsCode" [ts]="orgToolsTs">
+      <tng-organization-chart
+        [value]="bigOrg" [(collapsedIds)]="orgCollapsed" showToolbar searchable keyNav="tree"
+        selectionMode="single" ariaLabel="Company structure with tools" />
+      <p class="muted">Collapsed: <code>{{ orgCollapsed()?.join(', ') || 'none' }}</code></p>
+    </web-demo>
+    <web-demo title="Zoom, pan, fit to width and a list on phones" [code]="orgZoomCode">
+      <tng-organization-chart [value]="bigOrg" showToolbar zoomable [layoutBelow]="480" ariaLabel="Zoomable company structure" />
+    </web-demo>
+    <web-demo title="Export as SVG or PNG" [code]="orgExportCode" [ts]="orgExportTs">
+      <button tng-button variant="outline" type="button" (click)="exportChart(chart, 'png')">Download PNG</button>
+      <button tng-button variant="outline" type="button" (click)="exportChart(chart, 'svg')">Download SVG</button>
+      <tng-organization-chart #chart [value]="org" ariaLabel="Company structure for export" />
+    </web-demo>
+
+    <h3>Organization chart: accessibility and keyboard</h3>
+    <p>
+      Every node is a <code>treeitem</code> that is also the focusable element, so a screen reader announces its name, level, position in the
+      set, expanded and selected state when focus lands on it. There is a single tab stop (roving tabindex). The name comes from the node box;
+      a collapsed node also announces how many nodes are hidden.
+    </p>
+    <ul>
+      <li><strong>Always:</strong> Home and End (first and last visible node), <code>*</code> (expand the siblings), Enter or Space (select), Shift+Down and Shift+Up (expand and collapse), Escape (to the search box when <code>searchable</code>), F3 (next match).</li>
+      <li><strong><code>keyNav="chart"</code> (default):</strong> Up parent, Down first child (expands a collapsed node first), Left and Right siblings, <code>+</code> and <code>-</code> expand and collapse.</li>
+      <li><strong><code>keyNav="tree"</code>:</strong> Up and Down through the visible nodes in order, Right expands a collapsed node or enters the first child, Left collapses or goes to the parent.</li>
+      <li><strong>Zoomable:</strong> <code>+</code>, <code>-</code> and <code>0</code> zoom (and no longer expand or collapse); Ctrl+wheel and a trackpad pinch zoom, two fingers pinch on touch, dragging the background pans with a mouse. The page keeps scrolling with the plain wheel unless <code>wheelZoom="always"</code>.</li>
+    </ul>
+    <h3>Organization chart: export</h3>
+    <p>
+      <code>exportImage('svg' | 'png')</code> works without dependencies: it copies the computed styles of the chart into an SVG
+      <code>foreignObject</code>, so the boxes stay HTML. It is faithful in browsers; some vector editors cannot show a foreignObject
+      (use PNG there). Images inside a custom node template must be data URLs or same-origin to be drawn. For paper, the chart has print CSS: hide the
+      toolbar, no scroll box, full size, so <kbd>Ctrl</kbd>+<kbd>P</kbd> prints the whole chart.
+    </p>
 
     <h2>Meter group</h2>
     <web-demo title="Segments with a legend" [code]="meterCode">
@@ -99,24 +122,17 @@ const PRODUCTS: Product[] = [
       </tng-tree-table>
     </web-demo>
 
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input / output</th><th>Type</th><th>Applies to</th></tr></thead>
-      <tbody>
-        <tr><td>value, layout, align, ariaLabel</td><td>events[], 'vertical' | 'horizontal', 'left' | 'right' | 'top' | 'bottom' | 'alternate'</td><td>timeline</td></tr>
-        <tr><td>#content, #opposite, #marker</td><td>ng-template, context: $implicit (event), index</td><td>timeline</td></tr>
-        <tr><td>value, selectionMode, [(selection)], collapsible</td><td>TngOrgNode[], 'single' | 'multiple'</td><td>organization-chart</td></tr>
-        <tr><td>(nodeSelect) (nodeUnselect) (nodeExpand) (nodeCollapse), #node</td><td></td><td>organization-chart</td></tr>
-        <tr><td>value, max, orientation, showLegend, legendPosition, showPercent</td><td>{{ '{' }} label, value, color?, icon? {{ '}' }}[]</td><td>meter-group</td></tr>
-        <tr><td>value, [(layout)], [(rows)], [(first)], paginator, rowsPerPageOptions</td><td></td><td>data-view</td></tr>
-        <tr><td>sortField, sortOrder, trackBy, gridMinWidth, showLayoutToggle, emptyMessage</td><td></td><td>data-view</td></tr>
-        <tr><td>#listItem, #gridItem, [header], [footer]</td><td>templates, projected content</td><td>data-view</td></tr>
-        <tr><td>value, columns, selectionMode, [(selection)]</td><td>TngTreeTableNode[], TngTreeTableColumn[]</td><td>tree-table</td></tr>
-        <tr><td>(nodeExpand) (nodeCollapse) (nodeSelect) (nodeUnselect), #cell</td><td>cell context: $implicit node, column, value</td><td>tree-table</td></tr>
-      </tbody>
-    </table>
+    <h3 class="sub">Resizable columns</h3>
+    <p class="lead">Add <code>resizableColumns</code> and every header gets a drag handle on its right edge. Double click the handle to fit the column to its widest content. With the keyboard, focus a header and press <kbd>Alt</kbd>+<kbd>Left</kbd> or <kbd>Alt</kbd>+<kbd>Right</kbd> (add <kbd>Shift</kbd> for a bigger step) or <kbd>Alt</kbd>+<kbd>Home</kbd> to auto-fit. Columns keep a minimum width (<code>minColumnWidth</code> or the column's <code>minWidth</code>), and a column with <code>resizable: false</code> stays fixed. <code>(columnResize)</code> reports the column and its new width.</p>
+    <web-demo title="Resize the task columns" [code]="ttResizeCode" [ts]="ttResizeTs">
+      <tng-tree-table [value]="tasks" [columns]="resizeColumns" resizableColumns [minColumnWidth]="70" (columnResize)="onResize($event)" ariaLabel="Resizable project tasks" />
+      <p class="muted" aria-live="polite">{{ lastResize() }}</p>
+    </web-demo>
+
+
   `,
   styles: `
+    .sub { margin: 1.75rem 0 0.4rem; font-size: 1.1rem; }
     .item-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
     .item-end { display: flex; align-items: center; gap: 0.75rem; }
     .item-card { display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start; padding: 0.9rem; border: 1px solid var(--tng-border); border-radius: var(--tng-radius); background: var(--tng-surface); }
@@ -142,6 +158,21 @@ export class DataDisplayPage {
     },
   ];
   protected readonly picked = signal<TngOrgNode | TngOrgNode[] | null>(null);
+  protected readonly orgCollapsed = signal<string[] | null>(null);
+  protected readonly bigOrg: TngOrgNode[] = [
+    {
+      label: 'Dana Whitfield',
+      subtitle: 'Chief executive',
+      children: ['Engineering', 'Operations', 'Finance', 'Marketing', 'People'].map((d, i) => ({
+        label: ['Omar Haddad', 'Grace Obi', 'Hannah Cole', 'Ravi Menon', 'Sofia Lund'][i],
+        subtitle: d,
+        children: [1, 2, 3].map((n) => ({ label: d + ' lead ' + n, subtitle: 'Team ' + n, children: i < 2 ? [{ label: d + ' member ' + n }] : undefined })),
+      })),
+    },
+  ];
+  protected async exportChart(chart: TngOrganizationChart, format: 'png' | 'svg'): Promise<void> {
+    await chart.downloadImage('company-structure', format);
+  }
   protected pickedName(): string {
     const p = this.picked();
     return p && !Array.isArray(p) ? p.label : 'none';
@@ -176,6 +207,17 @@ export class DataDisplayPage {
   ];
   protected readonly task = signal<TngTreeTableNode | TngTreeTableNode[] | null>(null);
 
+  protected readonly resizeColumns: TngTreeTableColumn[] = [
+    { field: 'name', header: 'Task', sortable: true, width: '16rem' },
+    { field: 'owner', header: 'Owner', width: '9rem' },
+    { field: 'status', header: 'Status', width: '8rem' },
+    { field: 'hours', header: 'Hours', align: 'end', width: '7rem', resizable: false },
+  ];
+  protected readonly lastResize = signal('Drag a header edge, or focus a header and press Alt+Left or Alt+Right.');
+  protected onResize(e: TngTreeTableColumnResize): void {
+    this.lastResize.set(`${e.column.header}: ${e.previousWidth || 'auto'} to ${e.width} px.`);
+  }
+
   protected readonly timelineCode = `<tng-timeline [value]="events" align="alternate" />
 
 events: TngTimelineEvent[] = [
@@ -190,6 +232,22 @@ events: TngTimelineEvent[] = [
 org: TngOrgNode[] = [
   { label: 'Dana Whitfield', subtitle: 'Chief executive', children: [{ label: 'Omar Haddad', subtitle: 'Engineering' }] },
 ];`;
+  protected readonly orgToolsCode = `<tng-organization-chart
+  [value]="org" [(collapsedIds)]="collapsed"
+  showToolbar searchable keyNav="tree" selectionMode="single" />`;
+  protected readonly orgToolsTs = `collapsed = signal<string[] | null>(null); // node ids; nodes without an id use their position, such as '0-1'
+
+// from code: @ViewChild / viewChild(TngOrganizationChart)
+chart.expandAll();
+chart.collapseAll();
+chart.goToMatch(1);`;
+  protected readonly orgZoomCode = `<tng-organization-chart [value]="org" showToolbar zoomable [layoutBelow]="480" />
+<!-- fitWidth scales the chart down to the available width; wheelZoom: 'ctrl' | 'always' | 'off' -->`;
+  protected readonly orgExportCode = `<button (click)="save(chart)">Download PNG</button>
+<tng-organization-chart #chart [value]="org" />`;
+  protected readonly orgExportTs = `async save(chart: TngOrganizationChart) {
+  const blob = await chart.exportImage('png'); // or 'svg'; chart.downloadImage('team', 'png') saves it
+}`;
   protected readonly meterCode = `<tng-meter-group [value]="usage" [showPercent]="true" />
 
 usage: TngMeterItem[] = [{ label: 'Documents', value: 34 }, { label: 'Photos', value: 26 }];`;
@@ -198,6 +256,19 @@ usage: TngMeterItem[] = [{ label: 'Documents', value: 34 }, { label: 'Photos', v
   <ng-template #listItem let-p>{{ p.name }} {{ p.price }}</ng-template>
   <ng-template #gridItem let-p><div class="card">{{ p.name }}</div></ng-template>
 </tng-data-view>`;
+  protected readonly ttResizeCode = `<tng-tree-table
+  [value]="tasks" [columns]="columns"
+  resizableColumns [minColumnWidth]="70"
+  (columnResize)="onResize($event)" />`;
+  protected readonly ttResizeTs = `columns: TngTreeTableColumn[] = [
+  { field: 'name', header: 'Task', width: '16rem' },
+  { field: 'owner', header: 'Owner', minWidth: 90 },
+  { field: 'hours', header: 'Hours', resizable: false },
+];
+
+onResize(e: TngTreeTableColumnResize) {
+  // e.column, e.width (px), e.previousWidth (px): store the widths if you want to restore them later
+}`;
   protected readonly ttCode = `<tng-tree-table [value]="tasks" [columns]="columns" selectionMode="single" [(selection)]="task">
   <ng-template #cell let-node let-column="column" let-value="value">
     @if (column.field === 'status') { <tng-tag>{{ value }}</tng-tag> } @else { {{ value }} }

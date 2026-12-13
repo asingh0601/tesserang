@@ -1,0 +1,183 @@
+.tng-sheet-host {
+  display: contents;
+}
+
+.tng-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  pointer-events: none;
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &[inert] {
+    visibility: hidden;
+  }
+}
+
+.tng-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 240ms ease, background-color 240ms ease;
+
+  &--dim {
+    background: color-mix(in srgb, #020617 55%, transparent);
+  }
+}
+.tng-sheet-layer--open .tng-sheet__backdrop {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.tng-sheet {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: var(--tng-sheet-width, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  height: calc(var(--tng-sheet-max, 100) * 1vh);
+  height: calc(var(--tng-sheet-max, 100) * 1dvh);
+  max-height: 100vh;
+  max-height: 100dvh;
+  border: 1px solid var(--tng-border);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  box-shadow: 0 -10px 34px rgba(2, 6, 23, 0.22);
+  pointer-events: auto;
+  outline: none;
+  transform: translateY(calc(100% + 24px));
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+
+  /* Extends the surface below the screen so a rubber-band pull up shows no gap. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: -1px;
+    top: 100%;
+    height: 96px;
+    background: var(--tng-surface);
+    border-inline: 1px solid var(--tng-border);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--tng-focus-ring), 0 -10px 34px rgba(2, 6, 23, 0.22);
+  }
+}
+
+.tng-sheet-layer--open .tng-sheet {
+  transform: translateY(calc((var(--tng-sheet-max, 100) - var(--tng-sheet-snap, 100)) * 1vh + var(--tng-sheet-drag, 0px)));
+  transform: translateY(calc((var(--tng-sheet-max, 100) - var(--tng-sheet-snap, 100)) * 1dvh + var(--tng-sheet-drag, 0px)));
+}
+
+.tng-sheet-layer--dragging .tng-sheet {
+  transition: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tng-sheet__top {
+  flex: none;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 16px 16px 0 0;
+
+  .tng-sheet-layer--dragging & {
+    cursor: grabbing;
+  }
+}
+
+.tng-sheet__handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: transparent;
+  color: inherit;
+  cursor: inherit;
+  touch-action: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--tng-primary);
+    outline-offset: -3px;
+  }
+  &:hover .tng-sheet__pill {
+    background: var(--tng-text-muted);
+  }
+}
+
+.tng-sheet__pill {
+  display: block;
+  width: 2.5rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--tng-border-strong);
+  transition: background-color var(--tng-transition);
+}
+
+.tng-sheet__body {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0 1rem;
+  /* The part of the sheet below the screen edge at lower snaps, plus the home-indicator inset. */
+  padding-bottom: calc((var(--tng-sheet-max, 100) - var(--tng-sheet-snap, 100)) * 1vh + env(safe-area-inset-bottom, 0px) + 1rem);
+  padding-bottom: calc((var(--tng-sheet-max, 100) - var(--tng-sheet-snap, 100)) * 1dvh + env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
+.tng-sheet__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (pointer: coarse) {
+  .tng-sheet__handle {
+    height: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-sheet,
+  .tng-sheet__backdrop {
+    transition: none;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-sheet {
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.6);
+}
+:root[data-tng-mode='dark'] .tng-sheet__backdrop--dim {
+  background: color-mix(in srgb, #000 62%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-sheet {
+    box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.6);
+  }
+}

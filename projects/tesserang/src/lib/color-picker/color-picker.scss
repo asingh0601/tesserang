@@ -115,7 +115,7 @@
 
   &__fields {
     display: grid;
-    grid-template-columns: 1.7fr 1fr 1fr 1fr;
+    grid-template-columns: minmax(4.5rem, 1.7fr) repeat(3, minmax(2.75rem, 1fr));
     gap: 0.4rem;
   }
   &__field {
@@ -145,6 +145,15 @@
     border: 1px solid var(--tng-border-strong);
     border-radius: var(--tng-radius-sm);
     outline: none;
+    // the browser's spinner arrows take room that three digits need; arrow keys still step the value
+    -moz-appearance: textfield;
+    appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
 
     &:focus {
       border-color: var(--tng-primary);

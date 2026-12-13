@@ -243,3 +243,20 @@
   padding-top: 0.45rem;
   border-top: 1px solid var(--tng-border);
 }
+
+.tng-datepicker__panel--time {
+  width: max-content;
+  min-width: 12rem;
+}
+.tng-datepicker__time {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--tng-border);
+}
+.tng-datepicker__panel--time .tng-datepicker__time {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

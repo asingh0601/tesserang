@@ -1,4 +1,5 @@
-import { DestroyRef, Component, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { DestroyRef, Component, PLATFORM_ID, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -75,6 +76,8 @@ export class Toc {
 
   constructor() {
     const destroy = inject(DestroyRef);
+    // headings are read from the rendered page, so this only runs in a browser (a prerendered page has no table of contents until it loads)
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     inject(Router)
       .events.pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -98,9 +101,11 @@ export class Toc {
   private scan(): void {
     const nodes = Array.from(document.querySelectorAll<HTMLElement>('.doc h2, .doc [data-toc]'));
     const list: Heading[] = nodes.map((n) => {
-      if (!n.id) n.id = (n.textContent ?? '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (!n.id) n.id = (n.firstChild?.textContent ?? n.textContent ?? '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       n.style.scrollMarginTop = '5rem';
-      return { id: n.id, text: (n.textContent ?? '').trim(), level: n.tagName === 'H2' ? 2 : 3 };
+      const clone = n.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll('.count').forEach((c) => c.remove());
+      return { id: n.id, text: (clone.textContent ?? '').trim(), level: n.tagName === 'H2' ? 2 : 3 };
     });
     this.items.set(list);
     this.observer?.disconnect();

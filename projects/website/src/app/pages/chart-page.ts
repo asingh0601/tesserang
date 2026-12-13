@@ -1,110 +1,165 @@
 import { Component, signal } from '@angular/core';
 import { TngChart, TngChartData, TngChartPoint } from 'tesserang/chart';
 import { DemoBlock } from '../shared/demo-block';
+import { RequiresNote } from '../shared/requires-note';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
 
 @Component({
-  imports: [TngChart, DemoBlock],
+  imports: [RequiresNote, TngChart, DemoBlock],
   template: `
     <h1>Chart</h1>
     <p class="lead">
-      Bar, horizontal bar, line, area, pie, doughnut and radar charts, built on <code>&#64;angx/ngx-chart-kit</code>. The
-      colours, text and grid come from the TesseraNG tokens, so a chart follows the brand colour and light or dark mode.
-      Every chart also renders a hidden data table for screen readers.
+      Seven chart types built on <code>&#64;angx/ngx-chart-kit</code>: bar, horizontal bar, line, area, pie, doughnut and radar. Colours,
+      text and grid come from the TesseraNG tokens, so a chart follows the brand colour and light or dark mode. Every chart also renders
+      a hidden data table for screen readers.
     </p>
 
-    <p class="muted">
-      Import from <code>tesserang/chart</code>. It needs the optional peers <code>&#64;angx/ngx-chart-kit</code> and
-      <code>chart.js</code>; apps that never import this entry point never load them.
-    </p>
+    <web-requires
+      component="tng-chart"
+      entry="tesserang/chart"
+      command="npm install @angx/ngx-chart-kit chart.js"
+      packages="@angx/ngx-chart-kit 1.0.1 or newer, chart.js 4.4 or newer (loads lazily on the first drawn chart)"
+    />
+
+    <h2>Chart types</h2>
+    <p>Pick the type with <code>type</code>. All seven take the same <code>data</code> shape.</p>
+    <div class="types">
+      @for (t of types; track t.type) {
+        <div class="type"><code>{{ t.type }}</code><span>{{ t.use }}</span></div>
+      }
+    </div>
 
     <web-demo title="Bar" [code]="barCode">
       <div class="full"><tng-chart title="Revenue by month" subtitle="Thousands of dollars" [data]="revenue" height="280" /></div>
     </web-demo>
 
-    <web-demo title="Line and area" [code]="lineCode">
+    <web-demo title="Horizontal bar" [code]="hbarCode">
+      <div class="full"><tng-chart title="Top regions" type="hbar" [data]="regions" [legend]="false" height="260" /></div>
+    </web-demo>
+
+    <web-demo title="Stacked bar" [code]="stackCode">
+      <div class="full"><tng-chart title="Orders by channel" [data]="channels" [stacked]="true" height="260" /></div>
+    </web-demo>
+
+    <web-demo title="Line" [code]="lineCode">
+      <div class="full"><tng-chart title="Visitors" type="line" [data]="traffic" height="260" /></div>
+    </web-demo>
+
+    <web-demo title="Area" [code]="areaCode">
+      <div class="full"><tng-chart title="Signups" type="area" [data]="signups" height="260" /></div>
+    </web-demo>
+
+    <web-demo title="Pie" [code]="pieCode">
+      <div class="full"><tng-chart title="Plans" type="pie" [data]="plans" height="280" /></div>
+    </web-demo>
+
+    <web-demo title="Doughnut" [code]="doughnutCode">
+      <div class="full"><tng-chart title="Traffic sources" type="doughnut" [data]="sources" height="280" /></div>
+    </web-demo>
+
+    <web-demo title="Radar" [code]="radarCode">
+      <div class="full"><tng-chart title="Team skills" type="radar" [data]="skills" height="320" /></div>
+    </web-demo>
+
+    <h2>Combining and formatting</h2>
+
+    <web-demo title="Mixed bars and line, two axes" [code]="comboCode">
+      <div class="full"><tng-chart title="Revenue and conversion" [data]="combo" height="300" /></div>
+    </web-demo>
+
+    <web-demo title="Value and axis formats" [code]="formatCode">
+      <div class="full"><tng-chart title="Monthly revenue" type="line" [data]="traffic" [valueFormat]="money" [axisFormat]="compact" height="260" /></div>
+    </web-demo>
+
+    <web-demo title="Gaps in the data" [code]="gapCode">
+      <div class="full"><tng-chart title="Sensor readings" type="line" [data]="gaps" height="240" /></div>
+    </web-demo>
+
+    <web-demo title="Series colours" [code]="colourCode">
+      <div class="full"><tng-chart title="Status by week" [data]="coloured" height="260" /></div>
+    </web-demo>
+
+    <h2>Layout and accessibility</h2>
+
+    <web-demo title="Compact, no axes" [code]="miniCode">
       <div class="grid2">
-        <tng-chart title="Visitors" type="line" [data]="traffic" height="240" />
-        <tng-chart title="Signups" type="area" [data]="signups" height="240" />
+        <tng-chart type="area" [data]="signups" axes="none" [legend]="false" title="Signups" height="110" />
+        <tng-chart type="line" [data]="traffic" axes="none" [legend]="false" title="Visitors" height="110" />
       </div>
     </web-demo>
 
-    <web-demo title="Doughnut and pie" [code]="doughnutCode">
-      <div class="grid2">
-        <tng-chart title="Traffic sources" type="doughnut" [data]="sources" height="260" />
-        <tng-chart title="Plans" type="pie" [data]="plans" height="260" />
-      </div>
+    <web-demo title="Visible data table" [code]="tableCode">
+      <div class="full"><tng-chart title="Orders by channel" [data]="channels" dataTable="visible" [stacked]="true" height="220" /></div>
     </web-demo>
 
-    <web-demo title="Stacked, horizontal and clickable" [code]="stackCode">
-      <div class="grid2">
-        <tng-chart title="Orders by channel" [data]="channels" [stacked]="true" height="260" />
-        <tng-chart title="Top regions" type="hbar" [data]="regions" [legend]="false" [selectable]="true" height="260" (pointSelect)="picked.set($event)" />
+    <web-demo title="Selectable points" [code]="selectCode">
+      <div class="full">
+        <tng-chart title="Top regions" type="hbar" [data]="regions" [legend]="false" [selectable]="true" height="240" (pointSelect)="picked.set($event)" />
       </div>
       <p class="muted note">
         @if (picked(); as p) {
           Selected <code>{{ p.label }}</code> in {{ p.seriesLabel }}: {{ p.value }}.
         } @else {
-          Use the table cells (Tab, Enter) to select a point.
+          Click a bar, or use the table cells (Tab, Enter), to select a point.
         }
       </p>
     </web-demo>
-
-    <h2>API</h2>
-    <table>
-      <thead><tr><th>Input</th><th>Type</th><th>Default</th></tr></thead>
-      <tbody>
-        <tr><td>data</td><td>{{ '{ labels, series: [{ label, data }] }' }}</td><td>required</td></tr>
-        <tr><td>type</td><td>'bar' | 'hbar' | 'line' | 'area' | 'pie' | 'doughnut' | 'radar'</td><td>'bar'</td></tr>
-        <tr><td>title, subtitle</td><td>string</td><td></td></tr>
-        <tr><td>caption</td><td>string</td><td>title</td></tr>
-        <tr><td>description</td><td>string</td><td></td></tr>
-        <tr><td>height</td><td>number | string</td><td>320</td></tr>
-        <tr><td>stacked</td><td>boolean</td><td>false</td></tr>
-        <tr><td>legend</td><td>boolean</td><td>true</td></tr>
-        <tr><td>axes</td><td>'both' | 'category' | 'value' | 'none'</td><td>'both'</td></tr>
-        <tr><td>dataTable</td><td>'hidden' | 'visible'</td><td>'hidden'</td></tr>
-        <tr><td>selectable</td><td>boolean</td><td>false</td></tr>
-        <tr><td>valueFormat, axisFormat</td><td>functions</td><td></td></tr>
-        <tr><td>(pointSelect)</td><td>TngChartPoint</td><td></td></tr>
-      </tbody>
-    </table>
   `,
   styles: `
-    .full { flex: 1 1 100%; min-width: 0; }
-    .grid2 { display: grid; flex: 1 1 100%; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; min-width: 0; }
-    .note { flex: 1 1 100%; margin: 0; font-size: 0.85rem; }
+    .full { width: 100%; min-width: 0; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: 100%; }
+    @media (max-width: 720px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+    .note { width: 100%; margin: 0.5rem 0 0; }
+    .note-box { margin: 1rem 0; padding: 0.9rem 1.1rem; border: 1px solid var(--tng-border); border-radius: 14px; background: color-mix(in srgb, var(--tng-primary) 5%, var(--tng-surface)); }
+    .note-box p { margin: 0 0 0.5rem; }
+    .note-box pre { margin: 0; padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--tng-surface-raised); font-size: 0.85rem; overflow-x: auto; }
+    .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; margin: 0.75rem 0 1.5rem; }
+    .type { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.85rem; border: 1px solid var(--tng-border); border-radius: 10px; background: var(--tng-surface); }
+    .type span { color: var(--tng-text-muted); font-size: 0.85rem; }
   `,
 })
 export class ChartPage {
   protected readonly picked = signal<TngChartPoint | null>(null);
 
+  protected readonly types = [
+    { type: 'bar', use: 'Compare values across categories.' },
+    { type: 'hbar', use: 'Ranked lists and long labels.' },
+    { type: 'line', use: 'Trends over time.' },
+    { type: 'area', use: 'Trends where volume matters.' },
+    { type: 'pie', use: 'Parts of a whole, few slices.' },
+    { type: 'doughnut', use: 'Parts of a whole, with room for a total.' },
+    { type: 'radar', use: 'Compare several measures at once.' },
+  ];
+
+  protected readonly money = (v: number | null): string => (v === null ? 'n/a' : `$${v.toLocaleString('en-US')}`);
+  protected readonly compact = (v: number): string => (v >= 1000 ? `${v / 1000}k` : `${v}`);
+
   protected readonly revenue: TngChartData = {
     labels: MONTHS,
     series: [
-      { label: '2026', data: [32, 36, 41, 39, 46, 52, 49, 58, 61, 64, 70, 78] },
-      { label: '2025', data: [24, 27, 29, 31, 33, 36, 38, 41, 44, 47, 50, 54] },
+      { label: '2026', data: [32, 36, 41, 39, 48, 52, 57, 61] },
+      { label: '2025', data: [24, 27, 29, 33, 35, 38, 42, 44] },
     ],
   };
 
   protected readonly traffic: TngChartData = {
-    labels: MONTHS.slice(0, 8),
+    labels: MONTHS,
     series: [{ label: 'Visitors', data: [1200, 1900, 1700, 2400, 2800, 2600, 3300, 3900] }],
   };
 
   protected readonly signups: TngChartData = {
-    labels: MONTHS.slice(0, 8),
+    labels: MONTHS,
     series: [{ label: 'Signups', data: [120, 190, 240, 220, 310, 360, 410, 470] }],
   };
 
   protected readonly sources: TngChartData = {
-    labels: ['Search', 'Direct', 'Social', 'Email'],
+    labels: ['Search', 'Direct', 'Social', 'Referral'],
     series: [{ label: 'Visits', data: [46, 28, 16, 10] }],
   };
 
   protected readonly plans: TngChartData = {
-    labels: ['Free', 'Pro', 'Team'],
+    labels: ['Free', 'Team', 'Business'],
     series: [{ label: 'Accounts', data: [520, 310, 140] }],
   };
 
@@ -122,12 +177,37 @@ export class ChartPage {
     series: [{ label: 'Orders', data: [420, 380, 310, 270, 190] }],
   };
 
-  protected readonly barCode = `import { TngChart } from 'tesserang/chart';
+  protected readonly skills: TngChartData = {
+    labels: ['Design', 'Frontend', 'Backend', 'Testing', 'Docs', 'Support'],
+    series: [
+      { label: 'Team A', data: [80, 90, 60, 70, 55, 65] },
+      { label: 'Team B', data: [60, 70, 85, 80, 75, 50] },
+    ],
+  };
 
-<tng-chart
-  title="Revenue by month"
-  [data]="revenue"
-  height="280" />
+  protected readonly combo: TngChartData = {
+    labels: MONTHS,
+    series: [
+      { label: 'Revenue ($k)', data: [32, 36, 41, 39, 48, 52, 57, 61] },
+      { label: 'Conversion (%)', data: [2.1, 2.4, 2.2, 2.8, 3.1, 3.0, 3.4, 3.7], type: 'line', axis: 'right' },
+    ],
+  };
+
+  protected readonly gaps: TngChartData = {
+    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+    series: [{ label: 'Temperature', data: [14, 13, null, 21, 24, null] }],
+  };
+
+  protected readonly coloured: TngChartData = {
+    labels: ['W1', 'W2', 'W3', 'W4'],
+    series: [
+      { label: 'Resolved', data: [30, 42, 38, 51], color: '#16a34a' },
+      { label: 'Open', data: [12, 9, 14, 8], color: '#d97706' },
+      { label: 'Escalated', data: [3, 2, 5, 1], color: '#dc2626' },
+    ],
+  };
+
+  protected readonly barCode = `<tng-chart title="Revenue by month" [data]="revenue" height="280" />
 
 revenue = {
   labels: ['Jan', 'Feb', 'Mar'],
@@ -136,18 +216,65 @@ revenue = {
     { label: '2025', data: [24, 27, 29] },
   ],
 };`;
-
-  protected readonly lineCode = `<tng-chart title="Visitors" type="line" [data]="traffic" />
-<tng-chart title="Signups" type="area" [data]="signups" />`;
-
-  protected readonly doughnutCode = `<tng-chart title="Traffic sources" type="doughnut" [data]="sources" />
-<tng-chart title="Plans" type="pie" [data]="plans" />`;
-
+  protected readonly hbarCode = `<tng-chart type="hbar" title="Top regions" [data]="regions" [legend]="false" />`;
   protected readonly stackCode = `<tng-chart title="Orders by channel" [data]="channels" [stacked]="true" />
-<tng-chart
-  title="Top regions"
+
+channels = {
+  labels: ['Mon', 'Tue', 'Wed'],
+  series: [
+    { label: 'Web', data: [40, 52, 48], stack: 'a' },
+    { label: 'Mobile', data: [22, 30, 28], stack: 'a' },
+  ],
+};`;
+  protected readonly lineCode = `<tng-chart type="line" title="Visitors" [data]="traffic" />`;
+  protected readonly areaCode = `<tng-chart type="area" title="Signups" [data]="signups" />`;
+  protected readonly pieCode = `<tng-chart type="pie" title="Plans" [data]="plans" />
+
+plans = { labels: ['Free', 'Team', 'Business'], series: [{ label: 'Accounts', data: [520, 310, 140] }] };`;
+  protected readonly doughnutCode = `<tng-chart type="doughnut" title="Traffic sources" [data]="sources" />`;
+  protected readonly radarCode = `<tng-chart type="radar" title="Team skills" [data]="skills" />
+
+skills = {
+  labels: ['Design', 'Frontend', 'Backend', 'Testing', 'Docs', 'Support'],
+  series: [
+    { label: 'Team A', data: [80, 90, 60, 70, 55, 65] },
+    { label: 'Team B', data: [60, 70, 85, 80, 75, 50] },
+  ],
+};`;
+  protected readonly comboCode = `<tng-chart title="Revenue and conversion" [data]="combo" />
+
+combo = {
+  labels: ['Jan', 'Feb', 'Mar'],
+  series: [
+    { label: 'Revenue ($k)', data: [32, 36, 41] },
+    { label: 'Conversion (%)', data: [2.1, 2.4, 2.2], type: 'line', axis: 'right' },
+  ],
+};`;
+  protected readonly formatCode = `<tng-chart type="line" [data]="traffic" [valueFormat]="money" [axisFormat]="compact" />
+
+money = (v: number | null) => (v === null ? 'n/a' : '$' + v.toLocaleString('en-US'));
+compact = (v: number) => (v >= 1000 ? v / 1000 + 'k' : '' + v);`;
+  protected readonly gapCode = `<tng-chart type="line" [data]="gaps" />
+
+// null or undefined leaves a gap, and the data table says "no value".
+gaps = { labels: ['00:00', '04:00', '08:00'], series: [{ label: 'Temperature', data: [14, 13, null] }] };`;
+  protected readonly colourCode = `<tng-chart [data]="coloured" />
+
+coloured = {
+  labels: ['W1', 'W2'],
+  series: [
+    { label: 'Resolved', data: [30, 42], color: '#16a34a' },   // fixed colour
+    { label: 'Open', data: [12, 9], colorVar: '--brand-open' },  // follows your CSS variable
+    { label: 'Escalated', data: [3, 2], key: 'escalated' },      // --chart-kit-series-escalated
+  ],
+};`;
+  protected readonly miniCode = `<tng-chart type="area" [data]="signups" axes="none" [legend]="false" height="110" />`;
+  protected readonly tableCode = `<tng-chart [data]="channels" dataTable="visible" [stacked]="true" />`;
+  protected readonly selectCode = `<tng-chart
   type="hbar"
   [data]="regions"
   [selectable]="true"
-  (pointSelect)="onPick($event)" />`;
+  (pointSelect)="onPick($event)" />
+
+onPick(p: TngChartPoint) { console.log(p.label, p.seriesLabel, p.value); }`;
 }

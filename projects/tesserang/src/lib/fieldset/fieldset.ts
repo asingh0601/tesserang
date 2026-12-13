@@ -1,16 +1,26 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, model, output, ViewEncapsulation } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { tngUid } from '../overlay/overlay';
 
 /**
  * A grouped section with a legend. With `toggleable` the legend becomes a button that collapses the content.
  * Bind `[(collapsed)]` to control it. Project a custom legend with `<ng-container legend>`.
+ *
+ * @example
+ * ```html
+ * <tng-fieldset legend="Advanced options" [toggleable]="true" [(collapsed)]="collapsed">
+ *   Content here
+ * </tng-fieldset>
+ * ```
  */
 @Component({
   selector: 'tng-fieldset',
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-fieldset', '[class.tng-fieldset--collapsed]': 'collapsed()', '[class.tng-fieldset--toggleable]': 'toggleable()' },
   template: `
+    <ng-template #customLegend><ng-content select="[legend]" /></ng-template>
     <fieldset class="tng-fieldset__box">
       <legend class="tng-fieldset__legend">
         @if (toggleable()) {
@@ -22,10 +32,10 @@ import { tngUid } from '../overlay/overlay';
             (click)="toggle($event)"
           >
             <svg class="tng-fieldset__chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
-            <span>{{ legend() }}<ng-content select="[legend]" /></span>
+            <span>{{ legend() }}<ng-container [ngTemplateOutlet]="customLegend" /></span>
           </button>
         } @else {
-          <span class="tng-fieldset__title">{{ legend() }}<ng-content select="[legend]" /></span>
+          <span class="tng-fieldset__title">{{ legend() }}<ng-container [ngTemplateOutlet]="customLegend" /></span>
         }
       </legend>
       <div class="tng-fieldset__body" [id]="bodyId" [class.tng-fieldset__body--hidden]="collapsed()" [attr.hidden]="collapsed() ? '' : null">
@@ -93,8 +103,11 @@ import { tngUid } from '../overlay/overlay';
   `,
 })
 export class TngFieldset {
+  /** Text of the legend shown on the fieldset border. */
   readonly legend = input('');
+  /** Lets the user collapse and expand the content by clicking the legend. */
   readonly toggleable = input(false, { transform: booleanAttribute });
+  /** Two-way flag that is true while the content is collapsed. */
   readonly collapsed = model(false);
 
   /** Fires after the user expands or collapses the section. */

@@ -1,0 +1,203 @@
+.tng-command-palette-host {
+  display: contents;
+}
+
+.tng-cmdk__mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1310;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(12vh, 6rem) 1rem 1rem;
+  background: color-mix(in srgb, #020617 55%, transparent);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  animation: tng-cmdk-fade 140ms ease-out;
+}
+
+.tng-cmdk {
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, 100%);
+  max-height: min(34rem, calc(100dvh - 2rem));
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--tng-border);
+  border-radius: calc(var(--tng-radius) + 4px);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  box-shadow:
+    0 24px 60px rgba(2, 6, 23, 0.32),
+    0 0 0 1px color-mix(in srgb, var(--tng-text) 6%, transparent);
+  animation: tng-cmdk-pop 160ms ease-out;
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0.9rem;
+    border-bottom: 1px solid var(--tng-border);
+    color: var(--tng-text-muted);
+  }
+  &__glass {
+    flex: none;
+  }
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 3.2rem;
+    border: 0;
+    background: transparent;
+    color: var(--tng-text);
+    font: inherit;
+    font-size: 1.05rem;
+    outline: none;
+
+    &::placeholder {
+      color: var(--tng-text-muted);
+    }
+  }
+  &__search:focus-within {
+    box-shadow: inset 0 -2px 0 var(--tng-primary);
+  }
+  &__esc,
+  &__keys kbd {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--tng-border-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface-raised);
+    color: var(--tng-text-muted);
+    font: inherit;
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+  &__list {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.4rem;
+  }
+  &__group {
+    padding: 0.55rem 0.6rem 0.25rem;
+    color: var(--tng-text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.4rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--tng-radius-sm);
+    cursor: pointer;
+
+    &.is-active {
+      background: color-mix(in srgb, var(--tng-primary) 12%, transparent);
+      box-shadow: inset 2px 0 0 var(--tng-primary);
+    }
+    &.is-disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+    mark {
+      background: transparent;
+      color: var(--tng-primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 2px;
+    }
+  }
+  &__icon {
+    color: var(--tng-text-muted);
+  }
+  &__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__keys {
+    display: inline-flex;
+    flex: none;
+    gap: 0.2rem;
+  }
+  &__empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--tng-text-muted);
+  }
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@keyframes tng-cmdk-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tng-cmdk-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-cmdk__mask,
+  .tng-cmdk {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .tng-cmdk__mask {
+    padding-top: 1rem;
+  }
+  .tng-cmdk__esc {
+    display: none;
+  }
+}
+
+// Dark: a deeper backdrop, a quieter shadow and a brighter highlight on the darker surface.
+@mixin tng-cmdk-dark {
+  .tng-cmdk__mask {
+    background: color-mix(in srgb, #000 66%, transparent);
+  }
+  .tng-cmdk {
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.55),
+      0 0 0 1px color-mix(in srgb, var(--tng-text) 10%, transparent);
+  }
+  .tng-cmdk__option.is-active {
+    background: color-mix(in srgb, var(--tng-primary) 22%, transparent);
+  }
+  .tng-cmdk__option mark {
+    color: color-mix(in srgb, var(--tng-primary) 65%, white);
+  }
+}
+:root[data-tng-mode='dark'] {
+  @include tng-cmdk-dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] {
+    @include tng-cmdk-dark;
+  }
+}

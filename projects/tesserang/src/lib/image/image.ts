@@ -1,9 +1,14 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, numberAttribute, output, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, numberAttribute, output, signal, viewChild, ViewEncapsulation } from '@angular/core';
 
 /**
  * An image with an optional click-to-preview overlay: full-screen view with zoom (buttons, wheel, keys
  * + and -), rotate (buttons, R), drag to pan and Escape to close.
+ *
+ * @example
+ * ```html
+ * <tng-image [src]="thumb" alt="Snowy peaks" width="240px" [preview]="true" [previewSrc]="large" />
+ * ```
  */
 @Component({
   selector: 'tng-image',
@@ -79,23 +84,39 @@ export class TngImage {
   private readonly dlg = viewChild<ElementRef<HTMLElement>>('dlg');
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
 
+  /** URL of the image. */
   readonly src = input.required<string>();
   /** A larger image to show in the preview. Defaults to `src`. */
   readonly previewSrc = input<string>('');
+  /** Alternative text of the image. */
   readonly alt = input('');
+  /** CSS width of the image. */
   readonly width = input<string>('');
+  /** CSS height of the image. */
   readonly height = input<string>('');
-  readonly preview = input(false);
-  readonly lazy = input(true);
+  /** Lets the user open a full-size preview by clicking the image. */
+  readonly preview = input(false, { transform: booleanAttribute });
+  /** Loads the image only when it is about to enter the viewport. */
+  readonly lazy = input(true, { transform: booleanAttribute });
+  /** Smallest zoom factor in the preview. */
   readonly minScale = input(0.5, { transform: numberAttribute });
+  /** Largest zoom factor in the preview. */
   readonly maxScale = input(4, { transform: numberAttribute });
+  /** Two-way flag that is true while the preview is open. */
   readonly opened = model(false);
+  /** Accessible label of the preview trigger. */
   readonly previewLabel = input('Preview');
+  /** Accessible label of the close button. */
   readonly closeLabel = input('Close');
+  /** Accessible label of the zoom in button. */
   readonly zoomInLabel = input('Zoom in');
+  /** Accessible label of the zoom out button. */
   readonly zoomOutLabel = input('Zoom out');
+  /** Accessible label of the rotate left button. */
   readonly rotateLeftLabel = input('Rotate left');
+  /** Accessible label of the rotate right button. */
   readonly rotateRightLabel = input('Rotate right');
+  /** Emits when the preview is closed. */
   readonly previewClosed = output<void>();
 
   protected readonly scale = signal(1);
@@ -176,7 +197,11 @@ export class TngImage {
   protected dragStart(e: PointerEvent): void {
     this.moved = false;
     if (this.scale() <= 1) return;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    try {
+      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* the pointer is no longer active; dragging still works without capture */
+    }
     this.origin = { x: e.clientX, y: e.clientY, tx: this.tx(), ty: this.ty() };
     this.dragging.set(true);
   }

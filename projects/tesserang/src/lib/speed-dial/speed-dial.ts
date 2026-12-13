@@ -35,6 +35,11 @@ const ANGLE: Record<TngSpeedDialDirection, number> = {
  * between the actions.
  *
  *     <tng-speed-dial [items]="actions" direction="up" />
+ *
+ * @example
+ * ```html
+ * <tng-speed-dial [items]="actions" type="semi-circle" direction="up" />
+ * ```
  */
 @Component({
   selector: 'tng-speed-dial',
@@ -91,10 +96,13 @@ const ANGLE: Record<TngSpeedDialDirection, number> = {
 export class TngSpeedDial {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Actions shown when the dial is open. */
   readonly items = input<TngMenuItem[]>([]);
   /** Whether the actions are shown. */
   readonly open = model(false);
+  /** Layout of the actions: linear (default), circle, semi-circle or quarter-circle. */
   readonly type = input<TngSpeedDialType>('linear');
+  /** Direction the actions open in, such as up (default), down, left, right or a diagonal. */
   readonly direction = input<TngSpeedDialDirection>('up');
   /** Distance in px between action centres (linear). */
   readonly spacing = input(52);
@@ -104,8 +112,11 @@ export class TngSpeedDial {
   readonly icon = input('');
   /** Icon shown while open; empty keeps the main icon (it then rotates). */
   readonly openIcon = input('');
+  /** Accessible name of the main button. */
   readonly label = input('Actions');
+  /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Emits the action the user selects. */
   readonly itemSelected = output<TngMenuItem>();
 
   protected readonly visibleItems = computed(() => this.items().filter((i) => i.visible !== false && !i.separator));

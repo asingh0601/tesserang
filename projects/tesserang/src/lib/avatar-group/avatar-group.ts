@@ -6,7 +6,14 @@ export interface TngAvatarGroupItem {
   image?: string | null;
 }
 
-/** Overlapping avatars with a "+n" counter for the ones that do not fit. */
+/**
+ * Overlapping avatars with a "+n" counter for the ones that do not fit.
+ *
+ * @example
+ * ```html
+ * <tng-avatar-group [items]="people" [max]="4" />
+ * ```
+ */
 @Component({
   selector: 'tng-avatar-group',
   imports: [TngAvatar],
@@ -40,10 +47,13 @@ export interface TngAvatarGroupItem {
   `,
 })
 export class TngAvatarGroup {
+  /** The avatars to show in the group. */
   readonly items = input<TngAvatarGroupItem[]>([]);
   /** How many avatars to show before collapsing the rest into "+n". 0 shows all. */
   readonly max = input(4, { transform: numberAttribute });
+  /** Size of the avatars: sm, md (default) or lg. */
   readonly size = input<'sm' | 'md' | 'lg'>('md');
+  /** Accessible name of the group. */
   readonly ariaLabel = input('');
 
   protected readonly shown = computed(() => (this.max() > 0 ? this.items().slice(0, this.max()) : this.items()));
