@@ -41,22 +41,39 @@
   </tng-body>
 
   <tng-footer>
-    <div class="foot-main">
-      <span>© {{ year }} TesseraNG. An Angular UI suite built from tiles.</span>
-      <span>
-        Built by
-        <a href="https://coderabhi.in" target="_blank" rel="noopener">Abhishek Singh</a>
-        (<a href="https://coderabhi.in" target="_blank" rel="noopener">coderabhi.in</a>)
-      </span>
-      <a class="foot-ad" href="https://aitranslate.in" target="_blank" rel="noopener">
-        <strong>AI Translate</strong>
-        <span>Translate documents, scans and images in minutes. Try aitranslate.in</span>
-      </a>
+    <div class="site-foot">
+      <div class="site-foot__grid">
+        <div class="site-foot__brand">
+          <strong class="site-foot__name">TesseraNG</strong>
+          <p>An Angular UI suite built from tiles: forms, data grid, Gantt, charts, overlays and a ready app shell.</p>
+          <p class="site-foot__by">
+            Designed and built by
+            <a href="https://coderabhi.in" target="_blank" rel="noopener">Abhishek Singh</a>
+          </p>
+          <a class="site-foot__site" href="https://coderabhi.in" target="_blank" rel="noopener">coderabhi.in &rarr;</a>
+        </div>
+
+        <nav class="site-foot__col" aria-label="Explore">
+          <h4>Explore</h4>
+          <a routerLink="/components">All components</a>
+          <a routerLink="/grid">Data grid</a>
+          <a routerLink="/gantt">Gantt chart</a>
+          <a routerLink="/chart">Charts</a>
+          <a routerLink="/shell">App shell</a>
+          <a routerLink="/theming">Theming</a>
+        </nav>
+
+        <a class="site-foot__ad" href="https://aitranslate.in" target="_blank" rel="noopener">
+          <span class="site-foot__tag">Also by Abhishek</span>
+          <strong>AI Translate</strong>
+          <span class="site-foot__adtext">Translate documents, scans and images in minutes, with OCR and layout kept intact.</span>
+          <span class="site-foot__cta">Try aitranslate.in &rarr;</span>
+        </a>
+      </div>
+      <div class="site-foot__bar">
+        <span>© {{ year }} TesseraNG. MIT licensed.</span>
+        <span>tesserang.com · tesserang.dev</span>
+      </div>
     </div>
-    <nav links>
-      <a routerLink="/components">Components</a>
-      <a routerLink="/theming">Theming</a>
-      <a routerLink="/shell">App shell</a>
-    </nav>
   </tng-footer>
 </tng-app-shell>

@@ -131,3 +131,17 @@ tng-app-shell .tng-body.tng-body {
     background: color-mix(in srgb, var(--tng-primary) 5%, var(--tng-surface));
   }
 }
+
+/* Site footer: let the custom footer content span the width */
+.tng-footer:has(.site-foot) .tng-footer__inner {
+  display: block;
+  padding: 0;
+}
+
+.tng-footer:has(.site-foot) .tng-footer__text {
+  width: 100%;
+}
+
+.tng-footer:has(.site-foot) .tng-footer__links {
+  display: none;
+}
