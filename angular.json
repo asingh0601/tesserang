@@ -54,6 +54,7 @@
           "options": {
             "browser": "projects/website/src/main.ts",
             "server": "projects/website/src/main.server.ts",
+            "deployUrl": "/",
             "outputMode": "static",
             "tsConfig": "projects/website/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
