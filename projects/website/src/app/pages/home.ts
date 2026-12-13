@@ -125,6 +125,24 @@ const SWATCHES = [
       </div>
     </section>
 
+    <!-- Component gallery: plain images (light and dark), no live components, loaded only when scrolled to -->
+    <section class="wrap block gallery">
+      <p class="eyebrow">The components</p>
+      <h2 class="block__title">More than a form kit</h2>
+      <p class="block__lead">A virtual-scrolling data grid, Gantt, scheduler, charts, KPI tiles and a flow editor, all from the same design tokens.</p>
+      <div class="shots">
+        @for (s of shots; track s.slug) {
+          <a class="shot" [routerLink]="s.link">
+            <span class="shot__frame" [style.aspect-ratio]="s.w + ' / ' + s.h">
+              <img class="shot__img shot__img--light" [src]="'/home/' + s.slug + '-light.webp'" [alt]="s.alt" [attr.width]="s.w" [attr.height]="s.h" loading="lazy" decoding="async" />
+              <img class="shot__img shot__img--dark" [src]="'/home/' + s.slug + '-dark.webp'" [alt]="s.alt" [attr.width]="s.w" [attr.height]="s.h" loading="lazy" decoding="async" />
+            </span>
+            <span class="shot__cap"><strong>{{ s.title }}</strong><small>{{ s.text }}</small></span>
+          </a>
+        }
+      </div>
+    </section>
+
     <!-- Features -->
     <section class="wrap block">
       <p class="eyebrow">Why TesseraNG</p>
@@ -241,6 +259,14 @@ const SWATCHES = [
 export class HomePage {
   private readonly theme = inject(TngTheme);
 
+  protected readonly shots = [
+    { slug: 'grid', link: '/grid', w: 778, h: 668, title: 'Data grid', text: 'Virtual scrolling, sorting, filters and selection.', alt: 'Data grid with sortable columns and row selection' },
+    { slug: 'gantt', link: '/gantt', w: 778, h: 545, title: 'Gantt chart', text: 'Drag to plan, with dependencies and today marker.', alt: 'Gantt chart with tasks, dependencies and a today line' },
+    { slug: 'chart', link: '/chart', w: 778, h: 275, title: 'Charts', text: 'Bar, line, area, pie and more, themed by the same tokens.', alt: 'Chart styled with the TesseraNG design tokens' },
+    { slug: 'scheduler', link: '/scheduler', w: 778, h: 743, title: 'Scheduler', text: 'Day, week and month views for events.', alt: 'Calendar scheduler showing a week of events' },
+    { slug: 'kpi-grid', link: '/kpi-grid', w: 778, h: 449, title: 'KPI tiles', text: 'Metrics with trends and sparklines.', alt: 'Grid of KPI tiles with trend badges and sparklines' },
+    { slug: 'flow-editor', link: '/flow-editor', w: 778, h: 576, title: 'Flow editor', text: 'Nodes and connections for workflows and diagrams.', alt: 'Flow editor with connected nodes' },
+  ];
   protected readonly query = signal('');
   protected readonly copied = signal('');
   protected readonly installCommands = [{ cmd: 'npm install tesserang' }, { cmd: 'ng add tesserang' }];

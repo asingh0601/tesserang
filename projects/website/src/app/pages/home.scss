@@ -763,3 +763,95 @@
 .compat__chip.is-current { border-color: var(--tng-primary); }
 .compat__note { color: var(--tng-text-muted); font-size: 0.85rem; }
 @media (max-width: 900px) { .modern__grid { grid-template-columns: minmax(0, 1fr); } }
+
+// Component gallery: images only. The dark image is shown when the dark mode is on (or the system is dark and the mode is "system").
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.shot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shot__frame {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--tng-border);
+  border-radius: 0.9rem;
+  background: var(--tng-surface);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.07);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shot:hover .shot__frame,
+.shot:focus-visible .shot__frame {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+.shot:focus-visible {
+  outline: 2px solid var(--tng-primary);
+  outline-offset: 3px;
+  border-radius: 0.9rem;
+}
+
+.shot__img {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  &--dark {
+    display: none;
+  }
+}
+
+.shot__cap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+
+  small {
+    color: var(--tng-text-muted);
+    font-size: 0.85rem;
+  }
+}
+
+:root[data-tng-mode='dark'] {
+  .shot__img--light {
+    display: none;
+  }
+  .shot__img--dark {
+    display: block;
+  }
+  .shot__frame {
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] {
+    .shot__img--light {
+      display: none;
+    }
+    .shot__img--dark {
+      display: block;
+    }
+    .shot__frame {
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot__frame {
+    transition: none;
+  }
+}
