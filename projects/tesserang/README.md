@@ -149,7 +149,7 @@ The docs site shows the exact import line for every component, and `ai/manifest.
 
 ## Icons
 
-`tesserang-icons` is an optional add-on: about 160 original line icons plus the major open-source sets (Lucide, Tabler, Heroicons, Bootstrap Icons,
+[`tesserang-icons`](https://www.npmjs.com/package/tesserang-icons) is an optional add-on (browse every icon at https://tesserang.dev/icons): about 160 original line icons plus the major open-source sets (Lucide, Tabler, Heroicons, Bootstrap Icons,
 Material, Phosphor and more), all used as `<tng-icon name="home" />`. Add it with `ng add tesserang --icons`, or `npm install tesserang-icons` and
 `provideTesseraIcons()`.
 

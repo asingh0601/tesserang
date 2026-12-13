@@ -1,6 +1,6 @@
 # tesserang-icons
 
-Icons for the [`tesserang`](https://www.npmjs.com/package/tesserang) Angular UI library, used one way:
+Icons for the [`tesserang`](https://www.npmjs.com/package/tesserang) Angular UI library (260+ components, docs at https://tesserang.dev, landing page https://tesserang.com), used one way:
 
 - the **TesseraNG pack**: about 160 original line icons (24 grid, 2 px round strokes, current text colour);
 - **the major open-source sets** (Lucide, Tabler, Heroicons, Bootstrap Icons, Material Design Icons and Symbols, Phosphor, Remix,
@@ -35,6 +35,10 @@ export const appConfig = { providers: [provideTesserang(), provideTesseraIcons()
 ```
 
 A name that exists in the TesseraNG pack always uses the TesseraNG icon. Browse everything at <https://tesserang.dev/icons>.
+
+## The library
+
+These icons are the optional companion of [`tesserang`](https://www.npmjs.com/package/tesserang): `npm install tesserang`, or `ng add tesserang --icons` to install both and wire them up. Documentation: https://tesserang.dev.
 
 ## Licences
 
