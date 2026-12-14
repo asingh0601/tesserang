@@ -362,3 +362,10 @@
   flex: 0 1 auto;
   min-width: 0;
 }
+
+// The landing page has no sidebar on a wide screen, but on a phone the menu button must still open the navigation.
+@media (min-width: 901px) {
+  :host ::ng-deep .sidebar--landing {
+    display: none;
+  }
+}

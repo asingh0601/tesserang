@@ -30,9 +30,7 @@
     </div>
   </tng-header>
 
-  @if (!home()) {
-    <tng-sidebar [items]="nav()" [filterable]="true" variant="rail" />
-  }
+  <tng-sidebar [items]="nav()" [filterable]="true" variant="rail" [class.sidebar--landing]="home()" />
 
   <tng-body fluid>
     <div class="page" id="main-content" tabindex="-1" [class.page--home]="home()">
