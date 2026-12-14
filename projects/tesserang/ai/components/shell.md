@@ -83,6 +83,15 @@ const nav: TngNavItem[] = [
 ];
 ```
 
+### shell.demos.rail
+
+```html
+<tng-sidebar [items]="nav" [(collapsed)]="collapsed" [collapsible]="true" persistKey="app" [(expanded)]="openGroups">
+  <ng-template #item let-item let-collapsed="collapsed">...</ng-template>
+</tng-sidebar>
+<tng-app-shell [showSidebar]="!publicPage" [showHeader]="true" [showFooter]="!publicPage">...</tng-app-shell>
+```
+
 ## API
 
 Generated from the library source. Inputs are signal inputs; two-way models use `[(name)]`.
@@ -91,7 +100,7 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngAppShell } from 'tesserang';`
 
-The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>`. The footer sits under the body, beside the sidebar, so a sticky sidebar keeps its full height to the end of the page. Below 900px the sidebar is a drawer, opened by the header's menu button. Add `scrollTop` for a back-to-top button on every page.
+The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>`. The footer sits under the body, beside the sidebar, so a sticky sidebar keeps its full height to the end of the page. Below 900px the sidebar is a drawer, opened by the header's menu button. Add `scrollTop` for a back-to-top button on every page. One shell can serve every kind of page. `[showSidebar]`, `[showHeader]` and `[showFooter]` (all default true) switch a part off, for example from route data, so a public page without a sidebar uses the same shell: with no sidebar the header's menu button and the phone drawer go too, and with no header the page starts at the top.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -100,6 +109,9 @@ The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>
 | `scrollTop` | `boolean` | `false` | Shows a back-to-top button on every page of the shell, after the page has been scrolled past `scrollTopThreshold`. |
 | `scrollTopThreshold` | `number` | `400` | Pixels scrolled before the back-to-top button appears. |
 | `scrollTopLabel` | `string` | `'Back to top'` | Accessible name of the back-to-top button. |
+| `showSidebar` | `boolean` | `true` | Shows the sidebar (default true). Switch it off for pages without one; the header's menu button goes with it. |
+| `showHeader` | `boolean` | `true` | Shows the header (default true). With none, the page starts at the top and the sidebar sticks to the top edge. |
+| `showFooter` | `boolean` | `true` | Shows the footer (default true). |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -141,6 +153,37 @@ Data driven navigation. Hide what a person may not open with `visible`; category
 | `filterable` | `boolean` | `false` | Adds a search box above the list that filters entries by label and keywords. |
 | `filterPlaceholder` | `string` | `'Filter'` | Placeholder of the filter box. |
 | `variant` | `'default' \| 'rail'` | `'default'` | `rail` draws a guide line beside text-only entries, as documentation sites do. |
+| `collapsible` | `boolean` | `false` | Shows a button at the bottom that collapses and expands the sidebar. |
+| `persistKey` | `string` | `null` | Remembers the collapsed state in this browser under `tng-sidebar:<key>`. Leave empty to not remember it. |
+
+**Two-way models** (bind with `[(name)]="signalOrProperty"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `[(collapsed)]` | `boolean` | `false` | The collapsed icon rail: only icons show (the label becomes the tooltip) and the sidebar narrows to `--tng-sidebar-collapsed-width` (4rem). Two way bindable. On a phone the sidebar is a drawer and ignores this. |
+| `[(expanded)]` | `string[]` | `[]` | Labels of the groups that are open. Two way bindable: bind it to open or close groups from outside, and read it to see what the person opened. |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(groupToggled)` | `{ item: TngNavItem; open: boolean }` | Emits when a group is opened or closed by the person. |
+| `(itemClicked)` | `TngNavItem` | Emits the entry a person clicked (links, external links and groups with a link). |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#item` | `ng-template` | `#item` template that draws the inside of every entry (icon, label, badge): context `$implicit`/`item`, `depth`, `active`, `collapsed`. The link, its active style and the groups stay. |
+
+**Methods** (call through a template reference or `viewChild`)
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `setGroupOpen` | `(label: string, open: boolean, item?: TngNavItem): void` | Opens or closes the group with this label. |
+| `expandAll` | `(): void` | Opens every group. |
+| `collapseAll` | `(): void` | Closes every group, the one holding the open page as well. |
+| `toggleCollapsed` | `(): void` | Narrows the sidebar to the icon rail, or widens it again. |
 
 ### TngBody (`tng-body`)
 

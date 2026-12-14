@@ -225,7 +225,10 @@ export class TngCommandPalette implements OnDestroy {
   /** Ids of the recently run commands, newest first. Two-way bindable so an app can save and restore them. */
   readonly recent = model<string[]>([]);
 
-  /** Emits the search text each time the user types in the search box, for example to load commands from a server. */
+  /**
+   * Emits the search text each time the user types in the search box, for example to load commands from a server. Bind it as `(query)`; the
+   * class field is called `query$` only because `query` is taken by the internal signal.
+   */
   readonly query$ = output<string>({ alias: 'query' });
   /** Emits the command the user chose, after the palette has closed. */
   readonly run = output<TngCommand>();

@@ -130,6 +130,7 @@ A modal command palette in the style of Ctrl+K: a search box above a grouped lis
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(query)` | `string` | Emits the search text each time the user types in the search box, for example to load commands from a server. Bind it as `(query)`; the class field is called `query$` only because `query` is taken by the internal signal. |
 | `(run)` | `TngCommand` | Emits the command the user chose, after the palette has closed. |
 | `(opened)` | `void` | Emits after the palette has opened and the search box has focus. |
 | `(closed)` | `void` | Emits after the palette has closed. |

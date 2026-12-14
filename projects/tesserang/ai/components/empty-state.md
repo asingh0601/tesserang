@@ -107,7 +107,7 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngEmptyState } from 'tesserang';`
 
-A placeholder for a region with nothing to show. Project your own picture in `<div tngIllustration>` or pick a built-in one with `illustration`; project buttons in `<div tngActions>`; any other content goes below the description.
+A placeholder for a region with nothing to show. Project your own picture in `<div tngIllustration>` or pick a built-in one with `illustration`; project buttons in `<div tngActions>`; any other content goes below the description. For a title or description with markup (a link, a bold word) project `<span tngTitle>` or `<span tngDescription>` instead of the text inputs. `size="xs"` is a one-line variant for a table cell or a small list.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 

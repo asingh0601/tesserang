@@ -109,12 +109,14 @@ describe('TngFileManager flat mode', () => {
     await flush();
     const added = host.items().find((i) => i.name === 'p.png')!;
     expect(added.parentId).toBeNull();
-    expect(added.status).toBe('uploading');
+    // the state is the manager's own (it never writes `items` when an upload ends), so look at the row
+    const chip = () => el.querySelector(`[data-id="${added.id}"] .tng-fm__chip`)?.textContent?.trim();
+    expect(chip()).toBe('Uploading');
     expect(host.uploads.length).toBe(1);
     host.release();
     await flush();
     await flush();
-    expect(host.items().find((i) => i.name === 'p.png')!.status).toBeUndefined();
+    expect(chip()).toBeUndefined();
   });
 });
 
@@ -432,5 +434,235 @@ describe('TngFileManager', () => {
     await flush();
     await flush();
     expect(live.textContent).toContain('1 item(s) deleted');
+  });
+});
+
+@Component({
+  imports: [TngFileManager],
+  template: `
+    <tng-file-manager
+      [(items)]="items"
+      [(selection)]="selection"
+      [flat]="true"
+      [confirmDelete]="false"
+      [uploadHandler]="handler"
+      [canDelete]="canDelete"
+      [canRename]="canRename"
+      [allowDownload]="allowDownload()"
+      [beforeRemove]="guard"
+      (remove)="removed.push($event)"
+      (uploadFailed)="failed.push($event)"
+    >
+      <ng-template #icon let-item let-kind="kind"><b class="my-icon">{{ kind }}:{{ item.id }}</b></ng-template>
+    </tng-file-manager>
+  `,
+})
+class RulesHost {
+  items = signal<TngFileItem[]>([
+    { id: 'a', name: 'a.txt', type: 'file', parentId: null, size: 1, modified: new Date(2026, 0, 2) },
+    { id: 'b', name: 'b.txt', type: 'file', parentId: null, size: 2, thumbnailUrl: 'https://example.test/t.png' },
+  ]);
+  selection = signal<string[]>([]);
+  allowDownload = signal(true);
+  canDelete = (i: TngFileItem) => i.id === 'a';
+  canRename = (i: TngFileItem) => i.id === 'b';
+  allowRemove = true;
+  guard = async () => this.allowRemove;
+  removed: TngFileItem[][] = [];
+  failed: { event: TngFileUploadEvent; error: unknown }[] = [];
+  handlerResult: unknown = undefined;
+  handler = async (ev: TngFileUploadEvent) => {
+    ev.progress?.(ev.items[0].id, 40);
+    return this.handlerResult;
+  };
+}
+
+describe('TngFileManager rules, results and slots (22.0.1)', () => {
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  async function setup() {
+    TestBed.configureTestingModule({ imports: [RulesHost] });
+    const f = TestBed.createComponent(RulesHost);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const mgr = f.debugElement.children[0].componentInstance as TngFileManager;
+    return { f, el: f.nativeElement as HTMLElement, mgr, host: f.componentInstance };
+  }
+
+  it('deletes only what canDelete allows, and asks beforeRemove first', async () => {
+    const { f, host, mgr } = await setup();
+    host.selection.set(['b']);
+    f.detectChanges();
+    await mgr.requestDelete();
+    expect(host.items().length).toBe(2); // b is not deletable
+    host.selection.set(['a']);
+    f.detectChanges();
+    host.allowRemove = false;
+    await mgr.requestDelete();
+    expect(host.items().length).toBe(2); // the guard said no
+    host.allowRemove = true;
+    await mgr.requestDelete();
+    f.detectChanges();
+    expect(host.items().map((i) => i.id)).toEqual(['b']);
+    expect(host.removed.length).toBe(1);
+  });
+
+  it('renames only what canRename allows', async () => {
+    const { f, host, mgr, el } = await setup();
+    host.selection.set(['a']);
+    f.detectChanges();
+    mgr.startRename();
+    f.detectChanges();
+    expect(el.querySelector('.tng-fm__rename')).toBeNull();
+    host.selection.set(['b']);
+    f.detectChanges();
+    mgr.startRename();
+    f.detectChanges();
+    expect(el.querySelector('.tng-fm__rename')).toBeTruthy();
+  });
+
+  it('allowDownload=false removes the button; the icon slot and thumbnails are drawn; singular count', async () => {
+    const { f, host, el } = await setup();
+    expect(el.querySelector('.my-icon')?.textContent).toBe('text:a');
+    expect(el.querySelectorAll('img.tng-fm__thumb').length).toBe(1);
+    expect(el.querySelector('.tng-fm__row-title, [title="a.txt"]')).toBeTruthy();
+    expect(el.querySelector('[aria-label="Download"]')).toBeTruthy();
+    host.allowDownload.set(false);
+    f.detectChanges();
+    expect(el.querySelector('[aria-label="Download"]')).toBeNull();
+    host.items.set([host.items()[0]]);
+    f.detectChanges();
+    expect(el.querySelector('.tng-fm__status')?.textContent).toContain('1 item');
+    expect(el.querySelector('.tng-fm__status')?.textContent).not.toContain('1 items');
+  });
+
+  it('a per-file result fails only that row, replaces the temporary row, and keeps what the app set meanwhile', async () => {
+    const { f, host, mgr, el } = await setup();
+    host.handlerResult = undefined;
+    mgr.addFiles([new File(['1'], 'one.txt'), new File(['2'], 'two.txt')], null);
+    f.detectChanges();
+    const [t1, t2] = host.items().slice(2);
+    // the app reloads items itself while the upload runs: what finishes must not write the old list back
+    host.items.set([...host.items().filter((i) => !i.id.startsWith('fm-')), { id: 'srv1', name: 'one.txt', type: 'file', parentId: null, badge: 'saved' }]);
+    host.handlerResult = [
+      { id: t1.id, ok: true },
+      { id: t2.id, ok: false, error: 'nope' },
+    ];
+    await tick();
+    await tick();
+    f.detectChanges();
+    expect(host.items().some((i) => i.id === 'srv1' && i.badge === 'saved')).toBe(true);
+    expect(host.items().some((i) => i.id.startsWith('fm-'))).toBe(false);
+    expect(el.querySelectorAll('.tng-fm__chip.is-error').length).toBe(0); // the failed temporary row was replaced away by the app
+  });
+
+  it('shows a failed row with Remove and Try again, and Remove drops it without a confirmation', async () => {
+    const { f, host, mgr, el } = await setup();
+    host.handlerResult = undefined;
+    mgr.addFiles([new File(['1'], 'bad.txt')], null);
+    f.detectChanges();
+    const t = host.items()[2];
+    host.handlerResult = [{ id: t.id, ok: false, error: new Error('x') }];
+    await tick();
+    await tick();
+    f.detectChanges();
+    expect(host.failed.length).toBe(1);
+    expect(el.querySelector('.tng-fm__chip.is-error')).toBeTruthy();
+    expect(Array.from(el.querySelectorAll('.tng-fm__mini')).length).toBe(2);
+    (el.querySelectorAll('.tng-fm__mini')[1] as HTMLElement).click();
+    f.detectChanges();
+    expect(host.items().some((i) => i.id === t.id)).toBe(false);
+  });
+});
+
+@Component({
+  imports: [TngFileManager],
+  template: `
+    <tng-file-manager
+      [(items)]="items"
+      [flat]="true"
+      [richPreview]="true"
+      [previewMode]="mode()"
+      [previewSource]="source"
+      [openUnpreviewable]="unpreviewable()"
+      [previewOptions]="{ maxTextSize: 100, wrap: true }"
+      [autoDownload]="false"
+      (download)="downloads.push($event)"
+    />
+  `,
+})
+class RichHost {
+  items = signal<TngFileItem[]>([
+    { id: 't', name: 'notes.txt', type: 'file', parentId: null, size: 5, mime: 'text/plain' },
+    { id: 'z', name: 'bundle.zip', type: 'file', parentId: null, size: 9, mime: 'application/zip' },
+    { id: 'bad', name: 'broken.txt', type: 'file', parentId: null, size: 1, mime: 'text/plain' },
+  ]);
+  mode = signal<'drawer' | 'dialog'>('drawer');
+  unpreviewable = signal<'download' | 'note'>('note');
+  downloads: TngFileItem[][] = [];
+  source = (it: TngFileItem): Promise<Blob> => (it.id === 'bad' ? Promise.reject(new Error('401')) : Promise.resolve(new Blob(['hello'], { type: 'text/plain' })));
+}
+
+describe('TngFileManager rich preview', () => {
+  const settle = async (f: { detectChanges(): void; whenStable(): Promise<unknown> }) => {
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, 0));
+      f.detectChanges();
+      await f.whenStable();
+    }
+  };
+  async function setup() {
+    TestBed.configureTestingModule({ imports: [RichHost] });
+    const f = TestBed.createComponent(RichHost);
+    f.detectChanges();
+    await f.whenStable();
+    const mgr = f.debugElement.children[0].componentInstance as TngFileManager;
+    return { f, host: f.componentInstance, mgr };
+  }
+  const find = (sel: string) => document.body.querySelector(sel);
+
+  it('draws tng-file-preview from the Blob that previewSource returns, in the drawer', async () => {
+    const { f, host, mgr } = await setup();
+    mgr.open(host.items()[0]);
+    f.detectChanges();
+    await settle(f);
+    expect(find('.tng-drawer')).toBeTruthy();
+    expect(find('tng-file-preview')).toBeTruthy();
+  });
+
+  it('shows the failed text when previewSource rejects', async () => {
+    const { f, host, mgr } = await setup();
+    mgr.open(host.items()[2]);
+    f.detectChanges();
+    await settle(f);
+    expect(find('tng-file-preview')).toBeNull();
+    expect(find('.tng-fm__preview-note')?.textContent).toContain('could not be loaded');
+  });
+
+  it('opens in a dialog when previewMode is dialog', async () => {
+    const { f, host, mgr } = await setup();
+    host.mode.set('dialog');
+    f.detectChanges();
+    mgr.open(host.items()[0]);
+    f.detectChanges();
+    await settle(f);
+    expect(find('.tng-dialog')).toBeTruthy();
+    expect(find('tng-file-preview')).toBeTruthy();
+  });
+
+  it('a file that cannot be previewed downloads on open when openUnpreviewable is download, else shows the note', async () => {
+    const { f, host, mgr } = await setup();
+    mgr.open(host.items()[1]);
+    f.detectChanges();
+    await settle(f);
+    expect(host.downloads.length).toBe(0);
+    expect(find('.tng-fm__card .tng-fm__preview-note')).toBeTruthy();
+    (find('.tng-drawer .tng-button--outline') as HTMLElement | null)?.click();
+    host.unpreviewable.set('download');
+    f.detectChanges();
+    mgr.open(host.items()[1]);
+    f.detectChanges();
+    await settle(f);
+    expect(host.downloads.length).toBe(1);
   });
 });

@@ -376,7 +376,7 @@ export class TngKpiGrid {
         id,
         n,
         item,
-        valueText: tngKpiFormat(item.value, { locale, compact, style: item.format, currency: item.currency }),
+        valueText: tngKpiFormat(item.value, { locale, compact, style: item.format, currency: item.currency, minimumFractionDigits: item.fractionDigits, maximumFractionDigits: item.fractionDigits }),
         delta,
         spark,
         stroke,

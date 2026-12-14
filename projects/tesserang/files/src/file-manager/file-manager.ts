@@ -23,6 +23,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { TngButton } from 'tesserang';
+import { TngFilePreview, TngFilePreviewLabels, tngPreviewDetect } from 'tesserang/editors';
 import { TngConfirm } from 'tesserang';
 import { TngContextMenu } from 'tesserang';
 import { TngDialog } from 'tesserang';
@@ -98,6 +99,11 @@ export interface TngFileManagerLabels {
   folderKind: string;
   fileKind: string;
   itemCount: string;
+  itemCountOne: string;
+  emptyFlat: string;
+  dismissFailed: string;
+  retryUpload: string;
+  uploadingPercent: string;
   selectedCount: string;
   deleteTitle: string;
   deleteOne: string;
@@ -172,6 +178,11 @@ const DEFAULT_LABELS: TngFileManagerLabels = {
   folderKind: 'Folder',
   fileKind: 'File',
   itemCount: '{count} items',
+  itemCountOne: '{count} item',
+  emptyFlat: 'No files yet',
+  dismissFailed: 'Remove failed upload',
+  retryUpload: 'Try again',
+  uploadingPercent: 'Uploading {percent}%',
   selectedCount: '{count} selected',
   deleteTitle: 'Delete',
   deleteOne: 'Delete "{name}"? This cannot be undone.',
@@ -269,6 +280,42 @@ interface DragState {
 }
 
 /** Details of an `upload` event. */
+/**
+ * What `uploadHandler` may resolve with, one entry per uploaded item (matched by `id`). An item without an entry counts as uploaded.
+ * `ok: false` marks only that row as failed; `item` replaces the temporary row (for example with the id, name and url the server gave it).
+ */
+export interface TngFileUploadResult {
+  /** The id of the temporary item the manager created (`event.items[n].id`). */
+  id: string;
+  ok: boolean;
+  /** The saved file as the server knows it; replaces the temporary row, keeping it selected. */
+  item?: TngFileItem;
+  /** Why it failed; passed on in `uploadFailed`. */
+  error?: unknown;
+}
+
+/** Options passed to the built-in `tng-file-preview` (see `richPreview`); every one is optional. */
+export interface TngFileManagerPreviewOptions {
+  /** Largest file shown, in bytes (default 50 MB); a bigger one gets a message. */
+  maxSize?: number;
+  /** Largest text file read, in bytes (default 1 MB); the rest is cut. */
+  maxTextSize?: number;
+  /** Most rows of a CSV or TSV file drawn (default 500). */
+  maxRows?: number;
+  /** Treats the first CSV row as column headings (default true). */
+  csvHeader?: boolean;
+  /** Wraps long lines of text and code (default false). */
+  wrap?: boolean;
+  /** Colours code (default true). */
+  highlight?: boolean;
+  /** Shows the JSON format switch (default true). */
+  formatTools?: boolean;
+  /** Height of the preview area, a CSS length; the default fits the drawer or dialog. */
+  height?: string;
+  /** Overrides for the preview's own texts (the file manager's `labels` do not reach it). */
+  labels?: Partial<TngFilePreviewLabels>;
+}
+
 export interface TngFileUploadEvent {
   /** The files the user chose or dropped; keep them, the manager does not store the content. */
   files: File[];
@@ -276,6 +323,8 @@ export interface TngFileUploadEvent {
   folderId: string | null;
   /** The items added to `items` for these files (names made unique), in the same order as `files`. */
   items: TngFileItem[];
+  /** Reports the progress (0 to 100) of one of `items`, shown on its row. */
+  progress?: (id: string, percent: number) => void;
 }
 
 /** Details of a `rename` event. */
@@ -317,7 +366,7 @@ function newId(): string {
  */
 @Component({
   selector: 'tng-file-manager',
-  imports: [NgTemplateOutlet, TngButton, TngContextMenu, TngMenu, TngDrawer, TngDialog, TngFmIcon],
+  imports: [NgTemplateOutlet, TngButton, TngContextMenu, TngMenu, TngDrawer, TngDialog, TngFmIcon, TngFilePreview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './file-manager.scss',
@@ -326,6 +375,7 @@ function newId(): string {
     <div
       class="tng-fm"
       [class.tng-fm--grid]="viewMode() === 'grid'"
+      [class.tng-fm--nosize]="!hasSize()"
       [attr.aria-busy]="loading() || null"
       (dragenter)="onFileDrag($event)"
       (dragover)="onFileDrag($event)"
@@ -344,19 +394,27 @@ function newId(): string {
             <tng-fm-icon name="newfolder" /><span class="tng-fm__tool-text">{{ L().newFolder }}</span>
           </button>
           }
+          @if (allowUpload()) {
           <button type="button" class="tng-fm__tool" [attr.aria-label]="L().upload" [title]="L().upload" (click)="fileInput.click()">
             <tng-fm-icon name="upload" /><span class="tng-fm__tool-text">{{ L().upload }}</span>
           </button>
-          <button type="button" class="tng-fm__tool" [attr.aria-label]="L().rename" [title]="L().rename + ' (F2)'" [disabled]="selectedIds().length !== 1" (click)="startRename()">
+          }
+          @if (allowRename()) {
+          <button type="button" class="tng-fm__tool" [attr.aria-label]="L().rename" [title]="L().rename + ' (F2)'" [disabled]="!renameOk()" (click)="startRename()">
             <tng-fm-icon name="rename" /><span class="tng-fm__tool-text">{{ L().rename }}</span>
           </button>
-          <button type="button" class="tng-fm__tool tng-fm__tool--danger" [attr.aria-label]="L().delete" [title]="L().delete + ' (Delete)'" [disabled]="!selectedIds().length" (click)="requestDelete()">
+          }
+          @if (allowDelete()) {
+          <button type="button" class="tng-fm__tool tng-fm__tool--danger" [attr.aria-label]="L().delete" [title]="L().delete + ' (Delete)'" [disabled]="!deleteOk()" (click)="requestDelete()">
             <tng-fm-icon name="trash" /><span class="tng-fm__tool-text">{{ L().delete }}</span>
           </button>
+          }
         }
+        @if (allowDownload()) {
         <button type="button" class="tng-fm__tool" [attr.aria-label]="L().download" [title]="L().download" [disabled]="!selectedFiles().length" (click)="downloadSelected()">
           <tng-fm-icon name="download" /><span class="tng-fm__tool-text">{{ L().download }}</span>
         </button>
+        }
         <span class="tng-fm__spacer"></span>
         <label class="tng-fm__search">
           <tng-fm-icon name="search" />
@@ -365,7 +423,9 @@ function newId(): string {
         <div class="tng-fm__sort">
           <select [attr.aria-label]="L().sortBy" [value]="sortKey()" (change)="sortKey.set($any($event.target).value)">
             <option value="name" [selected]="sortKey() === 'name'">{{ L().name }}</option>
+            @if (hasSize()) {
             <option value="size" [selected]="sortKey() === 'size'">{{ L().size }}</option>
+            }
             <option value="modified" [selected]="sortKey() === 'modified'">{{ L().modified }}</option>
           </select>
           <button type="button" class="tng-fm__tool tng-fm__tool--icon" [attr.aria-label]="sortDir() === 'asc' ? L().sortAscending : L().sortDescending" [title]="sortDir() === 'asc' ? L().sortAscending : L().sortDescending" (click)="sortDir.set(sortDir() === 'asc' ? 'desc' : 'asc')">
@@ -410,7 +470,9 @@ function newId(): string {
           @if (viewMode() === 'list' && visible().length) {
             <div class="tng-fm__head">
               <button type="button" class="tng-fm__col tng-fm__col--name" [attr.aria-label]="L().sortBy + ' ' + L().name" (click)="sortBy('name')">{{ L().name }}<tng-fm-icon [class.is-hidden]="sortKey() !== 'name'" [name]="sortDir() === 'asc' ? 'up' : 'down'" /></button>
+              @if (hasSize()) {
               <button type="button" class="tng-fm__col tng-fm__col--size" [attr.aria-label]="L().sortBy + ' ' + L().size" (click)="sortBy('size')">{{ L().size }}<tng-fm-icon [class.is-hidden]="sortKey() !== 'size'" [name]="sortDir() === 'asc' ? 'up' : 'down'" /></button>
+              }
               <button type="button" class="tng-fm__col tng-fm__col--mod" [attr.aria-label]="L().sortBy + ' ' + L().modified" (click)="sortBy('modified')">{{ L().modified }}<tng-fm-icon [class.is-hidden]="sortKey() !== 'modified'" [name]="sortDir() === 'asc' ? 'up' : 'down'" /></button>
             </div>
           }
@@ -440,6 +502,7 @@ function newId(): string {
                 role="option"
                 [id]="uid + '-o' + i"
                 [attr.data-id]="it.id"
+                [attr.title]="it.name"
                 [attr.data-fm-drop]="it.type === 'folder' ? it.id : null"
                 [attr.aria-selected]="isSelected(it.id)"
                 [attr.aria-label]="renamingId() === it.id ? null : describe(it)"
@@ -453,8 +516,10 @@ function newId(): string {
                 (dblclick)="onItemDblClick($event, it)"
                 (contextmenu)="onContext($event, it)"
               >
-                @if (viewMode() === 'grid' && thumb(it); as src) {
+                @if (thumb(it); as src) {
                   <img class="tng-fm__thumb" [src]="src" alt="" loading="lazy" draggable="false" />
+                } @else if (iconRef(); as ic) {
+                  <span class="tng-fm__ico tng-fm__ico--{{ kind(it) }} tng-fm__ico--custom"><ng-container *ngTemplateOutlet="ic; context: { $implicit: it, item: it, kind: kind(it) }" /></span>
                 } @else {
                   <span class="tng-fm__ico tng-fm__ico--{{ kind(it) }}"><tng-fm-icon [name]="kind(it)" /></span>
                 }
@@ -480,10 +545,18 @@ function newId(): string {
                   } @else {
                     <span class="tng-fm__label">{{ it.name }}</span>
                   }
-                  @if (it.badge || it.status || (it.toggle !== undefined && it.type === 'file') || extraRef()) {
+                  @if (it.badge || statusOf(it) || (it.toggle !== undefined && it.type === 'file') || extraRef()) {
                     <span class="tng-fm__extras" (click)="$event.stopPropagation()" (dblclick)="$event.stopPropagation()" (pointerdown)="$event.stopPropagation()">
-                      @if (it.status) {
-                        <span class="tng-fm__chip" [class.is-error]="it.status === 'error'">{{ it.status === 'error' ? L().uploadFailed : L().uploading }}</span>
+                      @if (statusOf(it); as st) {
+                        <span class="tng-fm__chip" [class.is-error]="st === 'error'">{{ st === 'error' ? L().uploadFailed : (progressOf(it) !== null ? fmt(L().uploadingPercent, { percent: progressOf(it)! }) : L().uploading) }}</span>
+                        @if (st === 'error') {
+                          @if (canRetry(it)) {
+                            <button type="button" class="tng-fm__mini" (click)="retryUpload(it)">{{ L().retryUpload }}</button>
+                          }
+                          <button type="button" class="tng-fm__mini" [attr.aria-label]="L().dismissFailed + ' ' + it.name" [title]="L().dismissFailed" (click)="dismissFailed(it)">
+                            <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
+                          </button>
+                        }
                       }
                       @if (it.badge) {
                         <span class="tng-fm__chip">{{ it.badge }}</span>
@@ -497,29 +570,31 @@ function newId(): string {
                     </span>
                   }
                 </span>
+                @if (hasSize()) {
                 <span class="tng-fm__size">{{ it.type === 'file' ? fmtSize(it.size) : '' }}</span>
+                }
                 <span class="tng-fm__mod">{{ fmtDate(it.modified) }}</span>
               </div>
             }
             @if (!visible().length && !loading()) {
               <div class="tng-fm__empty" role="presentation">
                 <tng-fm-icon name="folder" />
-                <strong>{{ query() ? L().noResults : L().emptyFolder }}</strong>
-                @if (!query() && !readonly()) {<span>{{ L().emptyFolderHint }}</span>}
+                <strong>{{ query() ? L().noResults : flat() ? L().emptyFlat : L().emptyFolder }}</strong>
+                @if (!query() && !uploadBlocked()) {<span>{{ L().emptyFolderHint }}</span>}
               </div>
             }
           </div>
           @if (loading()) {
             <div class="tng-fm__loading" role="status"><span class="tng-fm__spinner"></span>{{ L().loading }}</div>
           }
-          @if (fileDrop() && !readonly()) {
+          @if (fileDrop() && !uploadBlocked()) {
             <div class="tng-fm__dropzone" aria-hidden="true"><tng-fm-icon name="upload" />{{ L().dropFiles }}</div>
           }
         </section>
       </div>
 
       <div class="tng-fm__status">
-        <span>{{ fmt(L().itemCount, { count: visible().length }) }}</span>
+        <span>{{ fmt(visible().length === 1 ? L().itemCountOne : L().itemCount, { count: visible().length }) }}</span>
         @if (selectedIds().length) {<span>{{ fmt(L().selectedCount, { count: selectedIds().length }) }}</span>}
         @if (readonly()) {<span class="tng-fm__badge">{{ L().readonly }}</span>}
       </div>
@@ -579,12 +654,40 @@ function newId(): string {
       </tng-drawer>
     }
 
-    <tng-drawer [visible]="!!preview()" (visibleChange)="!$event && closePreview()" [header]="preview()?.name ?? ''" width="min(30rem, 100vw)" [closeLabel]="L().close">
+    <ng-template #previewBody>
       @if (preview(); as p) {
         <div class="tng-fm-pop tng-fm__preview">
-          @if (previewKind() === 'image') {
+          @if (richPreview() && !richUnsupported()) {
+            @switch (richState()) {
+              @case ('loading') {
+                <p class="tng-fm__preview-note" role="status">{{ L().previewLoading }}</p>
+              }
+              @case ('ready') {
+                <tng-file-preview
+                  class="tng-fm__rich"
+                  [source]="richSource()"
+                  [name]="p.name"
+                  [type]="p.mime || ''"
+                  [showHeader]="false"
+                  [showDownload]="false"
+                  [height]="richHeight()"
+                  [maxSize]="previewOptions().maxSize ?? 52428800"
+                  [maxTextSize]="previewOptions().maxTextSize ?? 1048576"
+                  [maxRows]="previewOptions().maxRows ?? 500"
+                  [csvHeader]="previewOptions().csvHeader ?? true"
+                  [wrap]="previewOptions().wrap ?? false"
+                  [highlight]="previewOptions().highlight ?? true"
+                  [formatTools]="previewOptions().formatTools ?? true"
+                  [labels]="previewOptions().labels ?? {}"
+                />
+              }
+              @default {
+                <p class="tng-fm__preview-note" role="alert">{{ L().previewFailed }}</p>
+              }
+            }
+          } @else if (previewKind() === 'image' && !richPreview()) {
             <img class="tng-fm__preview-img" [src]="previewUrl()" [alt]="p.name" />
-          } @else if (previewKind() === 'text') {
+          } @else if (previewKind() === 'text' && !richPreview()) {
             @if (previewText() !== null) {
               <pre class="tng-fm__preview-text" tabindex="0">{{ previewText() }}</pre>
             } @else if (previewFailed()) {
@@ -606,11 +709,25 @@ function newId(): string {
           </dl>
         </div>
       }
-      <div tngFooter>
-        <button type="button" tng-button variant="outline" (click)="closePreview()">{{ L().close }}</button>
+    </ng-template>
+    <ng-template #previewFooter>
+      <button type="button" tng-button variant="outline" (click)="closePreview()">{{ L().close }}</button>
+      @if (allowDownload()) {
         <button type="button" tng-button (click)="downloadPreview()">{{ L().download }}</button>
-      </div>
-    </tng-drawer>
+      }
+    </ng-template>
+
+    @if (previewMode() === 'dialog') {
+      <tng-dialog [visible]="!!preview()" (visibleChange)="!$event && closePreview()" [header]="preview()?.name ?? ''" width="min(60rem, 96vw)" [breakpoints]="{ '640': '100vw' }" [closeLabel]="L().close">
+        <ng-container *ngTemplateOutlet="previewBody" />
+        <div tngFooter><ng-container *ngTemplateOutlet="previewFooter" /></div>
+      </tng-dialog>
+    } @else {
+      <tng-drawer [visible]="!!preview()" (visibleChange)="!$event && closePreview()" [header]="preview()?.name ?? ''" [width]="richPreview() ? 'min(44rem, 100vw)' : 'min(30rem, 100vw)'" [closeLabel]="L().close">
+        <ng-container *ngTemplateOutlet="previewBody" />
+        <div tngFooter><ng-container *ngTemplateOutlet="previewFooter" /></div>
+      </tng-drawer>
+    }
 
     <tng-dialog [visible]="moveDialog()" (visibleChange)="!$event && closeMoveDialog()" [header]="L().moveToTitle" width="min(26rem, 94vw)" [closeLabel]="L().close">
       <div class="tng-fm-pop tng-fm__move" role="radiogroup" [attr.aria-label]="L().moveToTitle">
@@ -666,7 +783,32 @@ export class TngFileManager {
   readonly loading = input(false, { transform: booleanAttribute });
   /** Only browsing, searching, preview and download; no change to the data. */
   readonly readonly = input(false, { transform: booleanAttribute });
-  /** Overrides for any of the texts; missing keys keep the English default. */
+  /** Whether the user may upload (picker, drop and paste). Turn off when the app has no upload; `readonly` already turns everything off. */
+  readonly allowUpload = input(true, { transform: booleanAttribute });
+  /** Whether the user may rename (button, F2, context menu). */
+  readonly allowRename = input(true, { transform: booleanAttribute });
+  /** Whether the user may delete (button, Delete key, context menu). */
+  readonly allowDelete = input(true, { transform: booleanAttribute });
+  /** Whether the user may download (button, context menu, `downloadItems`). */
+  readonly allowDownload = input(true, { transform: booleanAttribute });
+  /**
+   * Which items may be renamed: `true` for all, or a function of the item, for example `(f) => f.owner === me`. It applies to the button, F2 and the
+   * context menu together; the selection must be one allowed item.
+   */
+  readonly canRename = input<boolean | ((item: TngFileItem) => boolean)>(true);
+  /** Which items may be deleted: `true` for all, or a function of the item. Every selected item must pass for Delete to work. */
+  readonly canDelete = input<boolean | ((item: TngFileItem) => boolean)>(true);
+  /**
+   * Called after the user confirmed a delete and before the rows are removed. Return (or resolve) `false` to keep them, for example when the server
+   * refused. When it returns true the rows go and `remove` fires; do the server call here to avoid removing rows the server still has.
+   */
+  readonly beforeRemove = input<((items: TngFileItem[]) => boolean | Promise<boolean>) | null>(null);
+  /** Where pasted files are listened for with `pasteUpload`: inside the manager (default) or anywhere in the page, for a manager inside a dialog. */
+  readonly pasteTarget = input<'component' | 'window'>('component');
+  /**
+   * Overrides for any of the texts; missing keys keep the English default. The translation keys are `tng.fileManager.labels.<key>`
+   * (for example `tng.fileManager.labels.emptyFolder`), one level deeper than the other components because there are many.
+   */
   readonly labels = input<Partial<TngFileManagerLabels>>({});
   /** Accessible name of the file list. */
   readonly ariaLabel = input<string>();
@@ -678,6 +820,28 @@ export class TngFileManager {
   readonly autoDownload = input(true, { transform: booleanAttribute });
   /** Opens the preview drawer when a file is opened. */
   readonly previewOnOpen = input(true, { transform: booleanAttribute });
+  /**
+   * Shows the file in the full `tng-file-preview` (pictures, PDF, audio, video, text and code, JSON, CSV and TSV) instead of the small built-in
+   * preview that knows only pictures and text. Off by default. This pulls `tesserang/editors` into your bundle only where you turn it on and use
+   * the manager. The preview's own download link is hidden: the Download button of the panel uses the manager's download route (`allowDownload`,
+   * `autoDownload` and the `download` output).
+   */
+  readonly richPreview = input(false, { transform: booleanAttribute });
+  /**
+   * Supplies the content of a file to preview instead of its `url`: return an address, a `Blob`/`File`, or a promise of one. Use it when files come
+   * from an authenticated download address or another origin, so the app fetches them itself. The panel shows the loading text while the
+   * promise is pending and the failed text when it rejects. Needs `richPreview`.
+   */
+  readonly previewSource = input<((item: TngFileItem) => string | Blob | File | Promise<string | Blob | File>) | null>(null);
+  /** Where the preview opens: the side `drawer` (default) or a `dialog`, which is full screen on a phone. A PDF reads better in the dialog. */
+  readonly previewMode = input<'drawer' | 'dialog'>('drawer');
+  /** Options of the built-in preview (see `TngFileManagerPreviewOptions`): size limits, CSV header, wrap, its own texts. Needs `richPreview`. */
+  readonly previewOptions = input<TngFileManagerPreviewOptions>({});
+  /**
+   * What opening a file that cannot be previewed (Word, Excel, an archive) does: `'note'` (default) shows the panel with a "no preview" note,
+   * `'download'` downloads it at once (it honours `allowDownload`). Applies when `previewOnOpen` is on.
+   */
+  readonly openUnpreviewable = input<'download' | 'note'>('note');
   /** Gives uploaded files an object URL as `url` so they can be previewed; revoked when removed or destroyed. */
   readonly objectUrls = input(true, { transform: booleanAttribute });
   /** Longest breadcrumb trail before the middle collapses into a menu. */
@@ -709,6 +873,8 @@ export class TngFileManager {
   readonly itemToggle = output<{ item: TngFileItem; value: boolean }>();
   /** Emits the event and the error when `uploadHandler` fails. */
   readonly uploadFailed = output<{ event: TngFileUploadEvent; error: unknown }>();
+  /** Emits a failed upload row the user dismissed with its remove button (nothing is deleted on a server). */
+  readonly uploadDismissed = output<TngFileItem>();
   /** Emits the folder the user created with New folder (it is then renamed inline). */
   readonly createFolder = output<TngFileItem>();
 
@@ -720,6 +886,8 @@ export class TngFileManager {
   private readonly listRef = viewChild<ElementRef<HTMLElement>>('list');
   /** Optional template drawn at the end of each row's name: `<ng-template #itemExtra let-item>`. */
   protected readonly extraRef = contentChild('itemExtra', { read: TemplateRef });
+  /** Template `#icon` replaces the type icon of every row and tile: context `$implicit`/`item` (the item) and `kind` (`'pdf'`, `'image'`, `'folder'`...). */
+  protected readonly iconRef = contentChild('icon', { read: TemplateRef });
   private readonly ctxRef = viewChild.required<TngContextMenu>('ctx');
 
   private readonly i18n = inject(TngI18n);
@@ -749,6 +917,10 @@ export class TngFileManager {
   protected readonly preview = signal<TngFileItem | null>(null);
   protected readonly previewText = signal<string | null>(null);
   protected readonly previewFailed = signal(false);
+  /** What the rich preview shows: the address or Blob, and whether it is still being fetched or failed. */
+  protected readonly richSource = signal<string | Blob | File | null>(null);
+  protected readonly richState = signal<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  private richToken = 0;
   protected readonly moveDialog = signal(false);
   private moveIds: string[] = [];
   protected readonly moveTarget = signal<string | null | undefined>(undefined);
@@ -766,6 +938,35 @@ export class TngFileManager {
 
   // ---- derived ----
   protected readonly hasTree = computed(() => this.showTree() && !this.flat());
+  /** Upload state kept here, not in `items`, so finishing an upload never writes an older copy of `items` over the app's own update. */
+  private readonly marks = signal<ReadonlyMap<string, 'uploading' | 'error'>>(new Map());
+  private readonly progressMap = signal<ReadonlyMap<string, number>>(new Map());
+  /** Files of failed rows, kept so the row can try again. */
+  private readonly failedFiles = new Map<string, File>();
+  protected statusOf(it: TngFileItem): 'uploading' | 'error' | undefined {
+    return this.marks().get(it.id) ?? it.status;
+  }
+  protected progressOf(it: TngFileItem): number | null {
+    const p = this.progressMap().get(it.id) ?? it.progress;
+    return typeof p === 'number' && Number.isFinite(p) ? Math.max(0, Math.min(100, Math.round(p))) : null;
+  }
+  protected readonly uploadBlocked = computed(() => this.readonly() || !this.allowUpload());
+  protected readonly hasSize = computed(() => this.list().some((i) => i.type === 'file' && typeof i.size === 'number'));
+  private mayDo(rule: boolean | ((item: TngFileItem) => boolean), it: TngFileItem): boolean {
+    try {
+      return typeof rule === 'function' ? !!rule(it) : rule !== false;
+    } catch {
+      return false;
+    }
+  }
+  protected readonly renameOk = computed(() => {
+    const sel = this.selectedItems();
+    return !this.readonly() && this.allowRename() && sel.length === 1 && this.mayDo(this.canRename(), sel[0]);
+  });
+  protected readonly deleteOk = computed(() => {
+    const sel = this.selectedItems();
+    return !this.readonly() && this.allowDelete() && sel.length > 0 && sel.every((i) => this.mayDo(this.canDelete(), i));
+  });
   private readonly byId = computed(() => new Map(this.list().map((i) => [i.id, i])));
   /** The open folder (null = top level), corrected when the id does not exist. */
   protected readonly cwd = computed(() => {
@@ -849,6 +1050,15 @@ export class TngFileManager {
   });
 
   protected readonly previewUrl = computed(() => safeFileUrl(this.preview()?.url));
+  /** The rich preview can draw this item (it is not "unsupported"), whatever its source turns out to be. */
+  private richCanShow(it: TngFileItem): boolean {
+    return tngPreviewDetect(it.mime, it.name) !== 'unsupported';
+  }
+  protected readonly richUnsupported = computed(() => {
+    const p = this.preview();
+    return !!p && !this.richCanShow(p);
+  });
+  protected readonly richHeight = computed(() => this.previewOptions().height ?? (this.previewMode() === 'dialog' ? 'min(70vh, 48rem)' : 'calc(100dvh - 15rem)'));
   protected readonly previewKind = computed<'image' | 'text' | 'other'>(() => {
     const p = this.preview();
     if (!p || !this.previewUrl()) return 'other';
@@ -867,19 +1077,19 @@ export class TngFileManager {
       return [
         { label: L.open, icon: 'folder', visible: single, command: () => this.open(sel[0]) },
         { label: L.select, visible: single, command: () => this.toggleSelect(sel[0].id) },
-        { label: L.download, icon: 'download', disabled: !this.selectedFiles().length, command: () => this.downloadSelected() },
+        { label: L.download, icon: 'download', visible: this.allowDownload(), disabled: !this.selectedFiles().length, command: () => this.downloadSelected() },
         { separator: true, visible: !ro },
-        { label: L.rename, visible: !ro && single, command: () => this.startRename() },
+        { label: L.rename, visible: !ro && this.allowRename() && single && this.renameOk(), command: () => this.startRename() },
         { label: L.cut, visible: !ro && !flat, command: () => this.cut() },
         { label: L.paste, visible: !ro && !flat && single && sel[0].type === 'folder', disabled: !hasClip, command: () => this.paste(sel[0].id) },
         { label: L.moveTo, visible: !ro && !flat, command: () => this.openMoveDialog() },
         { separator: true, visible: !ro },
-        { label: L.delete, icon: 'x', danger: true, visible: !ro, command: () => this.requestDelete() },
+        { label: L.delete, icon: 'x', danger: true, visible: !ro && this.allowDelete() && this.deleteOk(), command: () => this.requestDelete() },
       ];
     }
     return [
       { label: L.newFolder, visible: !ro && !flat, command: () => this.newFolder() },
-      { label: L.upload, visible: !ro, command: () => this.fileInputRef().nativeElement.click() },
+      { label: L.upload, visible: !ro && this.allowUpload(), command: () => this.fileInputRef().nativeElement.click() },
       { label: L.paste, visible: !ro && !flat, disabled: !hasClip, command: () => this.paste(this.cwd()) },
     ];
   });
@@ -892,6 +1102,17 @@ export class TngFileManager {
       if (this.noticeTimer) clearTimeout(this.noticeTimer);
       this.objectUrlMap.forEach((u) => URL.revokeObjectURL?.(u));
       this.objectUrlMap.clear();
+    });
+
+    // Pasted files anywhere in the page (a manager inside a dialog has no focus inside it until the user clicks).
+    effect((onCleanup) => {
+      if (!this.browser || !this.pasteUpload() || this.pasteTarget() !== 'window') return;
+      const handler = (e: Event) => {
+        if (this.host.nativeElement.contains(e.target as Node | null)) return; // the host listener already handled it
+        this.onPaste(e as ClipboardEvent);
+      };
+      this.doc.addEventListener('paste', handler);
+      onCleanup(() => this.doc.removeEventListener('paste', handler));
     });
 
     // When the open folder changes (by the user or by the app): clear the selection and show the folder in the tree.
@@ -921,16 +1142,56 @@ export class TngFileManager {
       this.stopObserve = () => ro.disconnect();
     });
 
-    // Load the text of a previewed file.
+    // Get the content for the rich preview: the item's address, or whatever `previewSource` hands over.
+    effect(() => {
+      const p = this.preview();
+      const rich = this.richPreview();
+      const fn = this.previewSource();
+      untracked(() => {
+        const token = ++this.richToken;
+        if (!p || !rich) {
+          this.richSource.set(null);
+          this.richState.set('idle');
+          return;
+        }
+        if (!fn) {
+          const url = safeFileUrl(p.url);
+          this.richSource.set(url);
+          this.richState.set(url ? 'ready' : 'failed');
+          return;
+        }
+        this.richSource.set(null);
+        this.richState.set('loading');
+        const done = (v: string | Blob | File) => {
+          if (token !== this.richToken) return;
+          const src = typeof v === 'string' ? safeFileUrl(v) : v;
+          this.richSource.set(src);
+          this.richState.set(src ? 'ready' : 'failed');
+        };
+        const fail = () => {
+          if (token === this.richToken) this.richState.set('failed');
+        };
+        try {
+          const v = fn(p);
+          if (v && typeof (v as Promise<unknown>).then === 'function') (v as Promise<string | Blob | File>).then(done, fail);
+          else done(v as string | Blob | File);
+        } catch {
+          fail();
+        }
+      });
+    });
+
+    // Load the text of a previewed file (the small built-in preview only).
     effect(() => {
       const p = this.preview();
       const kind = this.previewKind();
       const url = this.previewUrl();
+      const rich = this.richPreview();
       untracked(() => {
         this.previewAbort?.abort();
         this.previewText.set(null);
         this.previewFailed.set(false);
-        if (!p || kind !== 'text' || !url || !this.browser || typeof fetch === 'undefined') return;
+        if (!p || rich || kind !== 'text' || !url || !this.browser || typeof fetch === 'undefined') return;
         const ac = (this.previewAbort = new AbortController());
         fetch(url, { signal: ac.signal })
           .then((r) => (r.ok ? r.text() : Promise.reject(new Error('http'))))
@@ -957,7 +1218,10 @@ export class TngFileManager {
     return fileKind(it);
   }
   protected thumb(it: TngFileItem): string | null {
-    return it.type === 'file' && fileKind(it) === 'image' ? safeFileUrl(it.url) : null;
+    const own = safeFileUrl(it.thumbnailUrl);
+    if (own) return own;
+    // an image shows itself in the grid; the list keeps the small type icon unless the app gave a thumbnail
+    return this.viewMode() === 'grid' && it.type === 'file' && fileKind(it) === 'image' ? safeFileUrl(it.url) : null;
   }
   protected ghostKind(id: string): string {
     const i = this.byId().get(id);
@@ -1161,7 +1425,17 @@ export class TngFileManager {
       return;
     }
     this.fileOpen.emit(it);
-    if (this.previewOnOpen()) this.preview.set(it);
+    if (!this.previewOnOpen()) return;
+    if (this.openUnpreviewable() === 'download' && !this.canPreview(it)) {
+      this.downloadItems([it]);
+      return;
+    }
+    this.preview.set(it);
+  }
+  /** Whether a preview panel has something to draw for the item. */
+  private canPreview(it: TngFileItem): boolean {
+    if (this.richPreview()) return this.richCanShow(it) && (!!this.previewSource() || !!safeFileUrl(it.url));
+    return !!safeFileUrl(it.url) && (fileKind(it) === 'image' || isTextual(it));
   }
   protected closePreview(): void {
     this.preview.set(null);
@@ -1331,10 +1605,10 @@ export class TngFileManager {
   }
   /** Starts inline rename of an item (default: the single selected item). */
   startRename(id?: string): void {
-    if (this.readonly()) return;
+    if (this.readonly() || !this.allowRename()) return;
     const target = id ?? (this.selectedIds().length === 1 ? this.selectedIds()[0] : this.activeId());
     const it = target ? this.byId().get(target) : undefined;
-    if (!it) return;
+    if (!it || !this.mayDo(this.canRename(), it)) return;
     this.renamingId.set(it.id);
     this.renameText.set(it.name);
     this.renameError.set('');
@@ -1398,9 +1672,9 @@ export class TngFileManager {
   // ---- delete ----
   /** Deletes the selected items after a confirmation. */
   async requestDelete(): Promise<void> {
-    if (this.readonly()) return;
+    if (this.readonly() || !this.allowDelete()) return;
     const sel = this.selectedItems();
-    if (!sel.length) return;
+    if (!sel.length || !sel.every((i) => this.mayDo(this.canDelete(), i))) return;
     const L = this.L();
     if (this.confirmDelete()) {
       const hasContent = (i: TngFileItem) => i.type === 'folder' && this.list().some((c) => c.parentId === i.id);
@@ -1416,6 +1690,19 @@ export class TngFileManager {
         acceptVariant: 'danger',
       });
       if (!ok) {
+        this.focusList();
+        return;
+      }
+    }
+    const guard = this.beforeRemove();
+    if (guard) {
+      let allowed = false;
+      try {
+        allowed = !!(await guard(sel));
+      } catch {
+        allowed = false;
+      }
+      if (!allowed) {
         this.focusList();
         return;
       }
@@ -1456,7 +1743,7 @@ export class TngFileManager {
   /** Emits `download` for the files and, with `autoDownload`, saves those that have a `url`. */
   downloadItems(files: TngFileItem[]): void {
     const list = files.filter((f) => f.type === 'file');
-    if (!list.length) return;
+    if (!list.length || !this.allowDownload()) return;
     this.download.emit(list);
     if (!this.autoDownload() || !this.browser) return;
     for (const f of list) {
@@ -1616,19 +1903,99 @@ export class TngFileManager {
   }
 
   // ---- upload and file drop ----
+  private setMarks(ids: readonly string[], status: 'uploading' | 'error' | null): void {
+    this.marks.update((m) => {
+      const n = new Map(m);
+      for (const id of ids) status ? n.set(id, status) : n.delete(id);
+      return n;
+    });
+    if (status !== 'uploading') {
+      this.progressMap.update((m) => {
+        const n = new Map(m);
+        for (const id of ids) n.delete(id);
+        return n;
+      });
+    }
+  }
   private runHandler(event: TngFileUploadEvent): void {
     const handler = this.uploadHandler();
     if (!handler) return;
-    const ids = new Set(event.items.map((i) => i.id));
-    const mark = (status: TngFileItem['status']) => this.items.set(this.list().map((x) => (ids.has(x.id) ? { ...x, status } : x)));
-    mark('uploading');
+    const ids = event.items.map((i) => i.id);
+    event.progress = (id, percent) => {
+      if (!ids.includes(id) || !Number.isFinite(percent)) return;
+      this.progressMap.update((m) => new Map(m).set(id, Math.max(0, Math.min(100, percent))));
+    };
+    this.setMarks(ids, 'uploading');
     Promise.resolve()
       .then(() => handler(event))
-      .then(() => mark(undefined))
+      .then((result) => this.finishUpload(event, result))
       .catch((error) => {
-        mark('error');
+        this.setMarks(ids, 'error');
         this.uploadFailed.emit({ event, error });
       });
+  }
+  private finishUpload(event: TngFileUploadEvent, result: unknown): void {
+    const ids = event.items.map((i) => i.id);
+    const results = new Map<string, TngFileUploadResult>();
+    if (Array.isArray(result)) {
+      for (const r of result as TngFileUploadResult[]) if (r && typeof r === 'object' && typeof r.id === 'string') results.set(r.id, r);
+    }
+    const failed = ids.filter((id) => results.get(id)?.ok === false);
+    const okIds = ids.filter((id) => !failed.includes(id));
+    this.setMarks(okIds, null);
+    this.setMarks(failed, 'error');
+    okIds.forEach((id) => this.failedFiles.delete(id));
+    // A row the server answered for replaces the temporary one. Only this write touches `items`, and only when the handler asked for it.
+    const replace = new Map<string, TngFileItem>();
+    for (const id of okIds) {
+      const item = results.get(id)?.item;
+      if (item && typeof item.id === 'string') replace.set(id, item);
+    }
+    if (replace.size) {
+      this.items.set(this.list().map((x) => replace.get(x.id) ?? x));
+      const moved = (id: string) => replace.get(id)?.id ?? id;
+      this.selection.update((sel) => sel.map(moved));
+      const active = this.activeId();
+      if (active) this.activeId.set(moved(active));
+      replace.forEach((item, oldId) => {
+        const u = this.objectUrlMap.get(oldId);
+        if (u && item.url !== u) {
+          URL.revokeObjectURL?.(u);
+          this.objectUrlMap.delete(oldId);
+        }
+      });
+    }
+    if (failed.length) {
+      const failedItems = event.items.filter((i) => failed.includes(i.id));
+      const errors = failed.map((id) => results.get(id)?.error);
+      const files = failedItems.map((i) => event.files[event.items.indexOf(i)]).filter((f): f is File => !!f);
+      this.uploadFailed.emit({ event: { ...event, files, items: failedItems }, error: errors.length === 1 ? errors[0] : errors });
+    }
+  }
+  protected canRetry(it: TngFileItem): boolean {
+    return !!this.uploadHandler() && this.failedFiles.has(it.id) && !this.uploadBlocked();
+  }
+  /** Runs `uploadHandler` again for a failed row. */
+  retryUpload(it: TngFileItem): void {
+    const file = this.failedFiles.get(it.id);
+    const row = this.byId().get(it.id);
+    if (!file || !row || this.statusOf(row) !== 'error') return;
+    this.runHandler({ files: [file], folderId: row.parentId, items: [row] });
+  }
+  /** Removes a failed upload row without a confirmation and without a server call; emits `uploadDismissed`. */
+  dismissFailed(it: TngFileItem): void {
+    const row = this.byId().get(it.id);
+    if (!row || this.statusOf(row) !== 'error') return;
+    this.items.set(this.list().filter((x) => x.id !== row.id));
+    this.setMarks([row.id], null);
+    this.failedFiles.delete(row.id);
+    this.selection.update((s) => s.filter((id) => id !== row.id));
+    const u = this.objectUrlMap.get(row.id);
+    if (u) {
+      URL.revokeObjectURL?.(u);
+      this.objectUrlMap.delete(row.id);
+    }
+    this.uploadDismissed.emit(row);
   }
   protected onFileInput(e: Event): void {
     const input = e.target as HTMLInputElement;
@@ -1649,7 +2016,7 @@ export class TngFileManager {
   protected onFileDrag(e: DragEvent): void {
     if (!this.hasFiles(e)) return;
     e.preventDefault();
-    if (this.readonly()) {
+    if (this.uploadBlocked()) {
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'none';
       return;
     }
@@ -1671,7 +2038,7 @@ export class TngFileManager {
     const t = this.flat() ? { folderId: null, specific: false } : this.dropFolder(e);
     this.fileDrop.set(false);
     this.fileDropOver.set(undefined);
-    if (this.readonly()) return;
+    if (this.uploadBlocked()) return;
     const files = Array.from(e.dataTransfer?.files ?? []);
     if (files.length) this.addFiles(files, t.folderId);
   }
@@ -1682,7 +2049,7 @@ export class TngFileManager {
     this.itemToggle.emit({ item: { ...it, toggle: value }, value });
   }
   protected onPaste(e: ClipboardEvent): void {
-    if (!this.pasteUpload() || this.readonly()) return;
+    if (!this.pasteUpload() || this.uploadBlocked()) return;
     if ((e.target as HTMLElement | null)?.closest?.('input,textarea')) return;
     const files = Array.from(e.clipboardData?.files ?? []);
     if (!files.length) return;
@@ -1691,7 +2058,7 @@ export class TngFileManager {
   }
   /** Adds files to a folder: new items (unique names) in `items`, then the `upload` output. */
   addFiles(files: File[], folderId: string | null): void {
-    if (this.readonly() || !files.length) return;
+    if (this.uploadBlocked() || !files.length) return;
     let working = this.list();
     const created: TngFileItem[] = [];
     for (const f of files) {
@@ -1708,6 +2075,7 @@ export class TngFileManager {
         url,
       };
       if (url) this.objectUrlMap.set(item.id, url);
+      this.failedFiles.set(item.id, f);
       working = [...working, item];
       created.push(item);
     }

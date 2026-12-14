@@ -15,6 +15,11 @@
     "aiPage": "Every component has a Markdown page,",
     "aiRest": "and an MCP server, so coding agents can use it correctly."
   },
+  "clients": {
+    "eyebrow": "Built with TesseraNG",
+    "heading": "Products that run on it",
+    "goezlaw": "Legal services platform for law offices"
+  },
   "gallery": {
     "eyebrow": "The components",
     "heading": "More than a form kit",

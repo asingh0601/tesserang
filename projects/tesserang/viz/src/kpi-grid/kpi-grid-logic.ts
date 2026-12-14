@@ -19,6 +19,8 @@ export interface TngKpiItem {
   format?: TngKpiValueStyle;
   /** ISO currency code for the `currency` format (default USD). */
   currency?: string;
+  /** Exact number of fraction digits shown (for example 2 prints `$1,200.00`); by default up to 2, none forced. */
+  fractionDigits?: number;
   /** Unit written after the value in a smaller size, for example `ms` or `users`. */
   unit?: string;
   /** Change since the last period; shown with its sign, arrow and good/bad colour. */
@@ -67,6 +69,8 @@ export interface TngKpiFormatOptions {
   compact?: boolean;
   /** Most fraction digits (default 2, or 1 when compact). */
   maximumFractionDigits?: number;
+  /** Fewest fraction digits (default 0; use 2 to print `$1,200.00`). It never exceeds the most digits. */
+  minimumFractionDigits?: number;
 }
 
 /** Texts spoken by the live region; `{title}`, `{position}` and `{total}` are replaced. */
@@ -97,7 +101,7 @@ export function tngKpiFill(template: string, vars: Record<string, string | numbe
 const formatters = new Map<string, Intl.NumberFormat>();
 
 function formatterFor(o: TngKpiFormatOptions): Intl.NumberFormat {
-  const key = JSON.stringify([o.locale, o.style, o.currency, o.compact, o.maximumFractionDigits]);
+  const key = JSON.stringify([o.locale, o.style, o.currency, o.compact, o.maximumFractionDigits, o.minimumFractionDigits]);
   let f = formatters.get(key);
   if (f) return f;
   const opts: Intl.NumberFormatOptions = {
@@ -107,6 +111,10 @@ function formatterFor(o: TngKpiFormatOptions): Intl.NumberFormat {
   if (o.style === 'currency') {
     opts.currency = o.currency || 'USD';
     opts.minimumFractionDigits = 0;
+  }
+  if (o.minimumFractionDigits !== undefined) {
+    opts.minimumFractionDigits = o.minimumFractionDigits;
+    if (opts.maximumFractionDigits! < o.minimumFractionDigits) opts.maximumFractionDigits = o.minimumFractionDigits;
   }
   if (o.compact) opts.notation = 'compact';
   try {

@@ -150,7 +150,9 @@ A kanban board: columns of cards you move with the pointer (mouse, touch, pen) o
 | `cardRoleDescription` | `string` | `'draggable card'` | Role description announced for a card by screen readers. |
 | `instructions` | `string` | `'Press Space or Enter to pick up this card, then use the arrow keys to move it and Space or Enter to drop it. Escape cancels.'` | Keyboard instructions read for every card. |
 | `messages` | `Partial<TngKanbanMessages>` | `{}` | Replaces any of the texts spoken by the live region (for translation). |
+| `narrowLayout` | `'stack' \| 'scroll'` | `'stack'` | What the board does when it is narrower than 40rem (a phone): `'stack'` (default) puts the columns one under the other, `'scroll'` keeps them side by side and scrolls the board sideways. Set the width of a column with `--tng-kanban-column-width`. |
 | `canDrop` | `((card: T, from: TngKanbanColumn<T>, to: TngKanbanColumn<T>) => boolean)` | `null` | Decides whether a card may go from one column to another (default `null`: any column); a column it refuses cannot be dropped on. |
+| `canReorder` | `((card: T, column: TngKanbanColumn<T>) => boolean)` | `null` | Called while a card is dragged inside its own column: return false to keep it in place (the placeholder does not move and a drop there is not a move). `canDrop` is only asked about other columns. Use it for columns whose order is fixed, because `beforeMove` is asked only at the drop. |
 | `beforeMove` | `((move: TngKanbanMove<T>) => boolean \| Promise<boolean>)` | `null` | Asks before a move is applied (default `null`); return or resolve `false` to keep the card where it was. `cardMoved` fires only after `true`. |
 | `enterAction` | `'pickup' \| 'open'` | `'pickup'` | What Enter does on a card that is not picked up: `pickup` (default) or `open`, which emits `cardOpened` and leaves picking up to Space. |
 | `collapseLabel` | `string` | `'Collapse column'` | Text of the button that collapses a column. |

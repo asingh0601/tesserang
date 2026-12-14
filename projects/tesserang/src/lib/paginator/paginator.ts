@@ -1,16 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, numberAttribute, output, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, model, numberAttribute, output, ViewEncapsulation } from '@angular/core';
 import { TngI18n, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 
 export interface TngPageEvent {
   first: number;
   rows: number;
+  /** Zero based page index (the first page is 0). Use `pageNumber` for the 1-based number most REST APIs expect. */
   page: number;
+  /** One based page number (the first page is 1). */
+  pageNumber: number;
   pageCount: number;
 }
 
 /**
  * First, previous, page numbers, next, last, a rows-per-page picker and a "x to y of z" report.
+ * Pages are counted from 0 in `page` (and `first` is a record index); `pageNumber` in the event is 1-based.
+ * Set `cursor` for token paging (no total): only Previous and Next are drawn, driven by `hasPrevious` and `hasNext`.
  *
  * @example
  * ```html
@@ -24,7 +29,13 @@ export interface TngPageEvent {
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-paginator' },
   template: `
-    @if (visible()) {
+    @if (cursor()) {
+      <nav class="tng-paginator__bar tng-paginator__bar--cursor" [attr.aria-label]="tx().label">
+        <span class="tng-paginator__spacer"></span>
+        <button type="button" class="tng-paginator__btn" [disabled]="!hasPrevious()" [attr.aria-label]="tx().prevLabel" (click)="previous.emit()"><tng-icon name="chevron-left" /></button>
+        <button type="button" class="tng-paginator__btn" [disabled]="!hasNext()" [attr.aria-label]="tx().nextLabel" (click)="next.emit()"><tng-icon name="chevron-right" /></button>
+      </nav>
+    } @else if (visible()) {
       <nav class="tng-paginator__bar" [attr.aria-label]="tx().label">
         @if (showReport()) {
           <span class="tng-paginator__report">{{ report() }}</span>
@@ -134,6 +145,17 @@ export class TngPaginator {
   /** Keeps the paginator visible when there is only one page when true (default). */
   readonly alwaysShow = input(true);
 
+  /** Token or cursor paging: draws only Previous and Next, with no page numbers, report or total. */
+  readonly cursor = input(false, { transform: booleanAttribute });
+  /** In `cursor` mode: whether a previous page exists. */
+  readonly hasPrevious = input(false, { transform: booleanAttribute });
+  /** In `cursor` mode: whether a next page exists. */
+  readonly hasNext = input(false, { transform: booleanAttribute });
+  /** In `cursor` mode: emits when Previous is pressed. */
+  readonly previous = output<void>();
+  /** In `cursor` mode: emits when Next is pressed. */
+  readonly next = output<void>();
+
   /** Accessible name of the pagination navigation. */
   readonly label = input('Pagination');
   /** Label of the rows-per-page dropdown. */
@@ -217,6 +239,6 @@ export class TngPaginator {
   private emit(page: number, rows: number): void {
     const first = page * rows;
     this.first.set(first);
-    this.pageChange.emit({ first, rows, page, pageCount: Math.max(1, Math.ceil(this.total() / rows)) });
+    this.pageChange.emit({ first, rows, page, pageNumber: page + 1, pageCount: Math.max(1, Math.ceil(this.total() / rows)) });
   }
 }

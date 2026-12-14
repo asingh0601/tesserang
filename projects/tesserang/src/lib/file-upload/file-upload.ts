@@ -109,8 +109,8 @@ export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown
       <svg class="tng-file-upload__icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
       <span class="tng-file-upload__prompt">{{ tx().dropLabel }}</span>
       <span class="tng-file-upload__button">{{ tx().chooseLabel }}</span>
-      @if (hint()) {
-        <span class="tng-file-upload__hint">{{ hint() }}</span>
+      @if (hintText()) {
+        <span class="tng-file-upload__hint">{{ hintText() }}</span>
       }
       <input
         #picker
@@ -120,6 +120,7 @@ export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown
         aria-hidden="true"
         [multiple]="multiple()"
         [attr.accept]="accept() || null"
+        [attr.capture]="captureAttr()"
         [attr.name]="name() || null"
         [disabled]="isDisabled()"
         (click)="$event.stopPropagation()"
@@ -167,7 +168,7 @@ export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown
       </ul>
       @if (!isDisabled() && (uploadHandler() || showClear())) {
         <div class="tng-file-upload__actions">
-          @if (uploadHandler()) {
+          @if (uploadHandler() && !autoUpload()) {
             <button type="button" class="tng-file-upload__action tng-file-upload__action--primary" [disabled]="busy() || !pendingCount()" (click)="upload()">
               {{ tx().uploadLabel }}
             </button>
@@ -185,6 +186,13 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
   readonly multiple = input(false, { transform: booleanAttribute });
   /** Same syntax as the HTML attribute: `.pdf,image/*`. */
   readonly accept = input<string>();
+  /**
+   * Opens the camera on phones instead of the file chooser: `'environment'` (rear camera), `'user'` (front camera) or `true` (the
+   * browser's choice). Combine with `accept="image/*"`.
+   */
+  readonly capture = input<'user' | 'environment' | boolean>(false);
+  /** The line under the button. Empty (`hint=""`) hides it, any text replaces it; by default it lists the accepted types, size and file count. */
+  readonly hint = input<string | null>(null);
   /** Largest file in bytes; bigger files are rejected. */
   readonly maxFileSize = input<number | null, unknown>(null, { transform: (v) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)) });
   /** Largest number of files accepted; empty means no limit. */
@@ -278,7 +286,15 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
       } as Record<TngFileStatus, string>,
     };
   });
-  protected readonly hint = computed(() => {
+  protected readonly captureAttr = computed(() => {
+    const c = this.capture();
+    return c === true ? '' : c || null;
+  });
+  protected readonly hintText = computed(() => {
+    const own = this.hint();
+    return own !== null ? own : this.autoHint();
+  });
+  private readonly autoHint = computed(() => {
     const parts: string[] = [];
     if (this.accept()) parts.push(this.accept()!);
     if (this.maxFileSize()) parts.push(tngText(this.i18n, 'tng.fileUpload.hintMaxSize', undefined, 'max {size}', { size: this.size(this.maxFileSize()!) }));
@@ -460,17 +476,19 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
     if (!files.length) return;
     this.busyState.set(true);
     this.setStatus(files, 'uploading');
+    let failure: { error: unknown } | null = null;
     try {
       const extras = new Map<File, unknown>(this.entries().filter((e) => files.includes(e.file)).map((e) => [e.file, e.extra]));
       await handler(files, extras);
       this.setStatus(files, 'done');
-      this.uploaded.emit(files);
     } catch (error) {
       this.setStatus(files, 'error');
-      this.uploadFailed.emit({ files, error });
-    } finally {
-      this.busyState.set(false);
+      failure = { error };
     }
+    // Not busy any more before the outputs fire, so a listener can call clear() (for example to empty the list after a success).
+    this.busyState.set(false);
+    if (failure) this.uploadFailed.emit({ files, error: failure.error });
+    else this.uploaded.emit(files);
   }
 
   writeValue(v: unknown): void {

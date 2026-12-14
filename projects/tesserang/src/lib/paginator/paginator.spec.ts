@@ -77,7 +77,7 @@ describe('TngPaginator', () => {
     await settle(fx);
     expect(h.first()).toBe(10);
     expect(current(fx)).toBe('2');
-    expect(h.events.at(-1)).toEqual({ first: 10, rows: 10, page: 1, pageCount: 10 });
+    expect(h.events.at(-1)).toEqual({ first: 10, rows: 10, page: 1, pageNumber: 2, pageCount: 10 });
     byLabel(fx, 'Last page').click();
     await settle(fx);
     expect(h.first()).toBe(90);
@@ -230,7 +230,7 @@ describe('TngPaginator', () => {
     await settle(fx);
     expect(h.rows()).toBe(50);
     expect(h.first()).toBe(50);
-    expect(h.events.at(-1)).toEqual({ first: 50, rows: 50, page: 1, pageCount: 2 });
+    expect(h.events.at(-1)).toEqual({ first: 50, rows: 50, page: 1, pageNumber: 2, pageCount: 2 });
     expect(report(fx)).toBe('Showing 51 to 95 of 95');
   });
 

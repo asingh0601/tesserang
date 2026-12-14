@@ -19,6 +19,9 @@
     "grid": {
       "title": "Grid view with images"
     },
+    "rich": {
+      "title": "Full preview in a dialog"
+    },
     "readOnly": {
       "title": "Read only"
     },

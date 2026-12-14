@@ -110,7 +110,7 @@ describe('buildMembers on the generated API', () => {
 
 describe('generated search index', () => {
   // every indexed page is a component page or one of the guide pages (the router table is not imported: it would pull in every page)
-  const paths = new Set([...COMPONENTS.map((c) => c.link), '/theming', '/shell', '/components', '/installation', '/playground', '/ai']);
+  const paths = new Set([...COMPONENTS.map((c) => c.link), '/theming', '/layout', '/variants', '/shell', '/components', '/installation', '/playground', '/ai']);
 
   it('is not empty and has the expected shape', () => {
     expect(SEARCH_INDEX.length).toBeGreaterThan(200);

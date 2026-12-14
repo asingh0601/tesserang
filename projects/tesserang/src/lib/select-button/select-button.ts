@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngIcon } from '../shell/icon';
 import { optionDisabledOf, optionLabelOf, optionValueOf, valuesEqual } from '../common/list-utils';
 
 export interface TngSelectButtonChange {
@@ -39,7 +40,7 @@ export interface TngSelectButtonOptionClick {
  */
 @Component({
   selector: 'tng-select-button',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './select-button.scss',
@@ -51,6 +52,8 @@ export interface TngSelectButtonOptionClick {
     '[attr.aria-label]': 'ariaLabel() || null',
     '[class.tng-invalid]': 'invalid()',
     '[class.tng-disabled]': 'isDisabled()',
+    '[class.tng-select-button--wrap]': 'overflow() === "wrap"',
+    '[class.tng-select-button--scroll]': 'overflow() === "scroll"',
   },
   template: `
     @for (o of rows(); track $index; let i = $index) {
@@ -59,7 +62,7 @@ export interface TngSelectButtonOptionClick {
         class="tng-select-button__item"
         [class.tng-select-button__item--on]="isChecked(o.value)"
         [attr.aria-pressed]="isChecked(o.value)"
-        [attr.aria-label]="o.label || null"
+        [attr.aria-label]="itemTpl() ? null : o.badge !== null ? o.label + ', ' + o.badge : o.label || null"
         [disabled]="isDisabled() || o.disabled"
         [attr.tabindex]="tabbable(i) ? 0 : -1"
         (click)="onClick($event, o, i)"
@@ -69,7 +72,13 @@ export interface TngSelectButtonOptionClick {
         @if (itemTpl(); as tpl) {
           <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: o.option, index: i }" />
         } @else {
+          @if (o.icon) {
+            <tng-icon [name]="o.icon" />
+          }
           <span>{{ o.label }}</span>
+          @if (o.badge !== null) {
+            <span class="tng-select-button__badge" aria-hidden="true">{{ o.badge }}</span>
+          }
         }
       </button>
     }
@@ -94,6 +103,12 @@ export class TngSelectButton implements ControlValueAccessor {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Marks the control as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Property of an option object holding a count or short text shown as a small badge after the label. It is added to the button's accessible name. */
+  readonly optionBadge = input<string>();
+  /** Property of an option object holding a `tng-icon` name shown before the label. */
+  readonly optionIcon = input<string>();
+  /** What happens when there are more buttons than room: `none` (default, one row), `scroll` (the row scrolls sideways) or `wrap` (buttons flow onto more lines). */
+  readonly overflow = input<'none' | 'scroll' | 'wrap'>('none');
   /** Property that uniquely identifies an option object, used to compare values. */
   readonly dataKey = input<string>();
   /** Id of the element that labels the group. */
@@ -121,8 +136,16 @@ export class TngSelectButton implements ControlValueAccessor {
       label: optionLabelOf(o, this.optionLabel()),
       value: optionValueOf(o, this.optionValue()),
       disabled: optionDisabledOf(o, this.optionDisabled()),
+      badge: this.prop(o, this.optionBadge()),
+      icon: this.prop(o, this.optionIcon()) as string | null,
     })),
   );
+
+  private prop(o: unknown, key: string | undefined): string | number | null {
+    if (!key || o === null || typeof o !== 'object') return null;
+    const v = (o as Record<string, unknown>)[key];
+    return v === undefined || v === null || v === '' ? null : (v as string | number);
+  }
 
   writeValue(v: unknown): void {
     this.model.set(v ?? null);

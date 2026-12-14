@@ -4,6 +4,14 @@ export const SEO_PAGES: Record<string, { title: string; description: string }> =
   "title": "TesseraNG",
   "description": "TesseraNG is an Angular UI suite of 260+ standalone components with signal inputs, full keyboard support and light and dark themes. MIT licensed."
  },
+ "/variants": {
+  "title": "Variants and states · TesseraNG",
+  "description": "TesseraNG is an Angular UI suite of 260+ standalone components with signal inputs, full keyboard support and light and dark themes. MIT licensed."
+ },
+ "/layout": {
+  "title": "Layout layer and tokens · TesseraNG",
+  "description": "TesseraNG is an Angular UI suite of 260+ standalone components with signal inputs, full keyboard support and light and dark themes. MIT licensed."
+ },
  "/theming": {
   "title": "Theme designer · TesseraNG",
   "description": "TesseraNG is an Angular UI suite of 260+ standalone components with signal inputs, full keyboard support and light and dark themes. MIT licensed."

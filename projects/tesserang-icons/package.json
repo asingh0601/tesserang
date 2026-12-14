@@ -1,7 +1,7 @@
 {
   "name": "tesserang-icons",
-  "version": "22.0.0",
-  "description": "The TesseraNG icon pack and more: 160 original line icons plus the major open-source icon sets (Lucide, Tabler, Heroicons, Bootstrap Icons, Material, Phosphor and more), all usable as <tng-icon name=\"home\" /> with no per-set setup. Optional add-on for the tesserang Angular UI library.",
+  "version": "22.0.1",
+  "description": "The TesseraNG icon pack and more: 160 original line icons, 580 extra solid and brand glyphs, country flags plus the major open-source icon sets (Lucide, Tabler, Heroicons, Bootstrap Icons, Material, Phosphor and more), all usable as <tng-icon name=\"home\" /> with no per-set setup. Optional add-on for the tesserang Angular UI library.",
   "license": "MIT",
   "author": "Abhishek Singh",
   "homepage": "https://tesserang.dev/icons",

@@ -33,6 +33,7 @@ export interface TngSwitchChange {
     class: 'tng-switch',
     '[class.tng-switch--checked]': 'model() === true',
     '[class.tng-disabled]': 'isDisabled()',
+    '[class.tng-switch--labelled]': 'label() || hint()',
   },
   template: `
     <input
@@ -42,17 +43,32 @@ export interface TngSwitchChange {
       [attr.id]="inputId() || null"
       [checked]="model() === true"
       [disabled]="isDisabled()"
-      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-label]="ariaLabel() || label() || null"
+      [attr.aria-description]="hint() || null"
       (change)="toggle($event)"
       (blur)="onTouched()"
     />
     <span class="tng-switch__track" aria-hidden="true"><span class="tng-switch__handle"></span></span>
+    @if (label() || hint()) {
+      <span class="tng-switch__text">
+        @if (label()) {
+          <span class="tng-switch__label">{{ label() }}</span>
+        }
+        @if (hint()) {
+          <span class="tng-switch__hint">{{ hint() }}</span>
+        }
+      </span>
+    }
   `,
 })
 export class TngToggleSwitch implements ControlValueAccessor {
 
   /** The id applied to the inner input so an external label can point at it. */
   readonly inputId = input<string>();
+  /** Title text drawn beside the switch; clicking it flips the switch, and it names the switch for screen readers. */
+  readonly label = input('');
+  /** A smaller helper line under the label (what turning it on does). */
+  readonly hint = input('');
   /** Accessible name announced by screen readers. */
   readonly ariaLabel = input<string>();
   /** Disables the control and blocks user interaction. */

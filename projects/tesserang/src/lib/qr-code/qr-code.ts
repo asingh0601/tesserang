@@ -242,3 +242,65 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.src = src;
   });
 }
+
+/** Options of {@link tngQrSvg} and {@link tngQrDataUrl}. */
+export interface TngQrExportOptions {
+  /** Width and height in pixels. Default 192 for SVG; PNG defaults to twice that for sharp printing. */
+  size?: number;
+  /** Quiet zone in modules; the standard asks for 4 (default). */
+  margin?: number;
+  /** Error correction level, default `M`. */
+  errorCorrection?: TngQrErrorCorrection;
+  /** Colour of the dark modules, default black. */
+  foreground?: string;
+  /** Background colour, default white. */
+  background?: string;
+  /** Output of {@link tngQrDataUrl}: `png` (default, needs a browser) or `svg`. */
+  format?: TngQrFormat;
+}
+
+/**
+ * The QR code for `text` as a standalone SVG string, without any component. Returns `''` for an empty text and throws
+ * `TngQrError` when the text is too long for a QR code.
+ *
+ * @example
+ * ```ts
+ * const svg = tngQrSvg('https://example.com/pay/1042', { size: 240 });
+ * ```
+ */
+export function tngQrSvg(text: string, options: TngQrExportOptions = {}): string {
+  if (!text) return '';
+  const m = tngEncodeQr(text, options.errorCorrection ?? 'M');
+  const v = buildView(m, Math.max(0, Math.floor(options.margin ?? 4)), 0);
+  const px = Math.round(options.size ?? 192);
+  return `<svg xmlns="${NS}" viewBox="${v.viewBox}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img"><rect width="${v.total}" height="${v.total}" fill="${esc(options.background ?? '#ffffff')}"/><path d="${v.path}" fill="${esc(options.foreground ?? '#000000')}"/></svg>`;
+}
+
+/**
+ * The QR code for `text` as a data URL, ready for an `<img src>`, a download link or a print page, with no component and no
+ * canvas code in your app. PNG (the default) is drawn on a canvas in the browser; `format: 'svg'` works anywhere, also on the server.
+ *
+ * @example
+ * ```ts
+ * img.src = await tngQrDataUrl(link, { size: 300 });
+ * ```
+ */
+export async function tngQrDataUrl(text: string, options: TngQrExportOptions = {}): Promise<string> {
+  if (!text) return '';
+  if (options.format === 'svg') return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(tngQrSvg(text, options));
+  if (typeof document === 'undefined') throw new Error('PNG export needs a browser; use format "svg" on the server');
+  const m = tngEncodeQr(text, options.errorCorrection ?? 'M');
+  const v = buildView(m, Math.max(0, Math.floor(options.margin ?? 4)), 0);
+  const px = Math.round(options.size ?? 384);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = px;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available');
+  const k = px / v.total;
+  ctx.fillStyle = options.background ?? '#ffffff';
+  ctx.fillRect(0, 0, px, px);
+  ctx.scale(k, k);
+  ctx.fillStyle = options.foreground ?? '#000000';
+  ctx.fill(new Path2D(v.path));
+  return canvas.toDataURL('image/png');
+}

@@ -29,6 +29,17 @@
     "codeTitle": "Texts in code",
     "codeText": "Good for a few labels, or merge JSON you loaded yourself with <code>addMessages()</code>."
   },
+  "adv": {
+    "heading": "Going further",
+    "title": "Loader, server rendering and options",
+    "use": "<code>use()</code> returns a promise and switches only when the texts have arrived; a failed load keeps the language and shows up in <code>loadError()</code>. <code>switching()</code> names the language being loaded.",
+    "loader": "<code>loader</code> replaces <code>url</code> when you need a version in the address, a timeout or <code>HttpClient</code>. It can return a promise or an observable. The default language is always loaded.",
+    "ssr": "On the server the loaded texts reach the browser through TransferState, so nothing is fetched twice. <code>initialLanguage</code> can be a function that reads the request, and it wins over a stale stored choice.",
+    "merge": "<code>addMessages()</code> merges level by level: adding <code>nav.contact</code> keeps <code>nav.home</code>.",
+    "safe": "An empty or missing key gives an empty string and never throws. Params may be numbers, booleans, dates or dotted names like <code>{{user.name}}</code>. The pipe remembers its last answer.",
+    "migrate": "Coming from ngx-translate: <code>| translate</code> becomes <code>| tngT</code>, <code>TranslateService.instant()</code> becomes <code>TngI18n.t()</code>, <code>currentLang</code> becomes <code>language()</code>. <code>onLangChange</code> is <code>toObservable(i18n.language)</code> and <code>onTranslationChange</code> is <code>toObservable(i18n.messages)</code>, or use <code>effect()</code> and <code>computed()</code>. A <code>null</code> or <code>undefined</code> param keeps its placeholder, as in ngx-translate; single braces <code>{name}</code> are also filled.",
+    "hooks": "<code>missingKey</code>, <code>onMissingKey</code>, <code>onLoadError</code>, <code>storageKey</code> and <code>setHtmlLang</code> let the app keep its own SEO service and logging."
+  },
   "good": {
     "heading": "Good to know",
     "keys": "Keys are dotted paths into nested JSON (<code>demo.actions.save</code>). A missing text falls back to the default language, then to the key.",

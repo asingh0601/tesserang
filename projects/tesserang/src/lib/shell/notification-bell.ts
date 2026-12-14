@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, ViewEncapsulation } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input, output, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 import { TngIcon } from './icon';
 import { TngPopup } from './popup';
@@ -12,6 +13,20 @@ export interface TngNotification {
   read?: boolean;
   link?: string;
   data?: unknown;
+  /** A `tng-icon` name drawn in front of the entry instead of the unread dot. */
+  icon?: string;
+  /** Colours the icon: `info`, `success`, `warning` or `danger`. */
+  tone?: 'info' | 'success' | 'warning' | 'danger';
+}
+
+/** An action offered on every notification of the bell (shown as a small icon button on the row). */
+export interface TngNotificationAction {
+  /** Passed back in `itemAction`. */
+  id: string;
+  /** Accessible name and tooltip. */
+  label: string;
+  /** A `tng-icon` name. Default `more-horizontal`. */
+  icon?: string;
 }
 
 /**
@@ -29,7 +44,7 @@ export interface TngNotification {
  */
 @Component({
   selector: 'tng-notification-bell',
-  imports: [TngIcon, TngPopup, TngTextPipe],
+  imports: [TngIcon, TngPopup, TngTextPipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-bell' },
@@ -41,6 +56,11 @@ export interface TngNotification {
           <span class="tng-bell__badge">{{ unread() > 99 ? '99+' : unread() }}</span>
         }
       </button>
+      @if (panelTpl(); as tpl) {
+        <div class="tng-bell__panel tng-bell__panel--custom">
+          <ng-container *ngTemplateOutlet="tpl; context: { $implicit: p.close.bind(p), close: p.close.bind(p), unread: unread() }" />
+        </div>
+      } @else {
       <div class="tng-bell__panel">
         <div class="tng-bell__head">
           <strong>{{ labelText() }}</strong>
@@ -51,9 +71,13 @@ export interface TngNotification {
         @if (items().length) {
           <ul class="tng-bell__list">
             @for (n of items(); track n.id) {
-              <li>
+              <li class="tng-bell__row">
                 <button type="button" class="tng-bell__item" [class.is-unread]="!n.read" (click)="itemClicked.emit(n); p.close()">
-                  <span class="tng-bell__dot" aria-hidden="true"></span>
+                  @if (n.icon) {
+                    <tng-icon class="tng-bell__icon" [class]="'tng-bell__icon tng-bell__icon--' + (n.tone ?? 'info')" [name]="n.icon" />
+                  } @else {
+                    <span class="tng-bell__dot" aria-hidden="true"></span>
+                  }
                   <span class="tng-bell__body">
                     <span class="tng-bell__title">{{ n.title }}</span>
                     @if (n.text) {
@@ -64,6 +88,11 @@ export interface TngNotification {
                     }
                   </span>
                 </button>
+                @for (a of itemActions(); track a.id) {
+                  <button type="button" class="tng-bell__action" [attr.aria-label]="a.label" [title]="a.label" (click)="itemAction.emit({ item: n, action: a.id })">
+                    <tng-icon [name]="a.icon ?? 'more-horizontal'" />
+                  </button>
+                }
               </li>
             }
           </ul>
@@ -71,9 +100,25 @@ export interface TngNotification {
           <p class="tng-bell__empty">{{ emptyLabel() | tngText: 'tng.notificationBell.emptyLabel' : 'You have no notifications' }}</p>
         }
       </div>
+      }
     </tng-popup>
   `,
   styles: `
+    .tng-bell__row { display: flex; align-items: flex-start; }
+    .tng-bell__row .tng-bell__item { flex: 1; min-width: 0; }
+    .tng-bell__action {
+      flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; margin: 0.4rem 0.2rem 0 0;
+      border: 0; border-radius: var(--tng-radius-sm); background: none; color: var(--tng-text-muted); cursor: pointer; opacity: 0.55;
+    }
+    .tng-bell__row:hover .tng-bell__action, .tng-bell__action:focus-visible { opacity: 1; }
+    .tng-bell__action:hover { background: var(--tng-surface-raised); color: var(--tng-text); }
+    .tng-bell__action:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tng-focus-ring); }
+    .tng-bell__icon { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; color: var(--tng-primary); }
+    .tng-bell__icon--success { color: var(--tng-success); }
+    .tng-bell__icon--warning { color: var(--tng-warning); }
+    .tng-bell__icon--danger { color: var(--tng-danger); }
+    .tng-bell__icon--info { color: var(--tng-info); }
+    .tng-bell__panel--custom { min-width: 0; }
     .tng-bell__badge {
       position: absolute;
       top: 0.1rem;
@@ -185,9 +230,19 @@ export class TngNotificationBell {
   readonly markAllLabel = input('Mark all as read');
   /** Text shown when there are no notifications. */
   readonly emptyLabel = input('You have no notifications');
+  /** Small icon buttons shown on every row (for example mark as read, mute, dismiss). Clicks come out of `itemAction`. */
+  readonly itemActions = input<TngNotificationAction[]>([]);
+  /**
+   * A `#panel` template replaces the whole dropdown, so the bell can host `tng-notification-list` (tabs, day groups, load more):
+   * `<tng-notification-bell [count]="n"><ng-template #panel let-close><tng-notification-list [items]="items" /></ng-template></tng-notification-bell>`.
+   * The context's `$implicit`/`close` closes the popup; `unread` is the count.
+   */
+  protected readonly panelTpl = contentChild<TemplateRef<{ $implicit: () => void; close: () => void; unread: number }>>('panel');
 
   /** Emits the notification when the user clicks it. */
   readonly itemClicked = output<TngNotification>();
+  /** Emits when a row action (see `itemActions`) is clicked: the notification and the action id. */
+  readonly itemAction = output<{ item: TngNotification; action: string }>();
   /** Emits when the user clicks the mark all as read button. */
   readonly markAllRead = output<void>();
   /** Emits when the notification popup opens. */

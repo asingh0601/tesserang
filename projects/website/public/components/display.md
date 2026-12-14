@@ -30,6 +30,8 @@ Setup of the package itself (`npm install tesserang`, the stylesheet, `provideTe
 
 ```html
 <tng-tag [rounded]="false" severity="primary">v1.4</tng-tag>
+<tng-tag severity="success" dot>Paid</tng-tag>
+<tng-tag icon="clock" size="sm" color="#7c3aed">Review</tng-tag>
 ```
 
 ```ts
@@ -41,6 +43,8 @@ import { TngTag } from 'tesserang';
   imports: [TngTag],
   template: `
     <tng-tag [rounded]="false" severity="primary">v1.4</tng-tag>
+    <tng-tag severity="success" dot>Paid</tng-tag>
+    <tng-tag icon="clock" size="sm" color="#7c3aed">Review</tng-tag>
   `,
 })
 export class Example {}
@@ -56,6 +60,12 @@ export class Example {}
 <tng-tag severity="success">Paid</tng-tag>
 <tng-tag severity="warn">Pending</tng-tag>
 <tng-tag severity="danger">Overdue</tng-tag>
+```
+
+### display.tag.square
+
+```html
+<tng-tag [rounded]="false" severity="primary">v1.4</tng-tag>
 ```
 
 ### display.avatar.initials
@@ -106,18 +116,6 @@ refunds = [4, 3, 5, 2, 3, 4, 2, 3];
 users = [12, 12, 13, 12, 12, 13, 12];
 ```
 
-### display.segmented.twoWay
-
-```html
-<tng-segmented [options]="views" [(value)]="view" label="View" />
-
-views: TngSegmentOption[] = [
-  { label: 'List', value: 'list' },
-  { label: 'Board', value: 'board' },
-  { label: 'Calendar', value: 'calendar' },
-];
-```
-
 ## API
 
 Generated from the library source. Inputs are signal inputs; two-way models use `[(name)]`.
@@ -134,6 +132,10 @@ A small status label, e.g. "Paid" or "Draft".
 | --- | --- | --- | --- |
 | `severity` | `TngSeverity` | `'neutral'` | Colour meaning of the tag, for example neutral (default), primary, success, warn or danger. |
 | `rounded` | `boolean` | `true` | Whether the tag has fully rounded (pill) corners; true by default. |
+| `size` | `TngTagSize` | `'md'` | Size: sm, md (default) or lg. |
+| `icon` | `string` |  | A `tng-icon` name drawn before the text. |
+| `dot` | `boolean` | `false` | Draws a small coloured dot before the text (a status dot). |
+| `color` | `string` |  | Any CSS colour: replaces the severity colour (text, tint and dot). Dark mode lightens it like the others. |
 
 ### TngAvatar (`tng-avatar`)
 
@@ -147,7 +149,12 @@ A round avatar: an image, or the initials of `label`.
 | --- | --- | --- | --- |
 | `label` | `string` | `''` | Text shown in the avatar, usually initials. |
 | `image` | `string` | `null` | URL of the picture to show instead of the label. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size of the avatar: sm, md (default) or lg. |
+| `size` | `TngAvatarSize` | `'md'` | Size of the avatar: sm, md (default) or lg. |
+| `tone` | `TngAvatarTone` | `'primary'` | Colour of the tint and the initials: primary (default), success, warning, danger, info or neutral. Give each person their own. |
+| `status` | `TngAvatarStatus` |  | A small presence dot at the corner: online, away, busy or offline. It is added to the accessible name. |
+| `icon` | `string` |  | A `tng-icon` name shown when there is no picture, for organisations and groups. |
+| `shape` | `'circle' \| 'square'` | `'circle'` | `circle` (default) or `square` with softly rounded corners. |
+| `initialsMode` | `'first-two' \| 'first-last'` | `'first-two'` | How initials are made: `first-two` (default) takes the first letter of the first two words, a single word gives one letter; `first-last` takes the first and last word and gives two letters from a single word. |
 
 ### TngCard (`tng-card`)
 
@@ -161,6 +168,15 @@ A bordered surface with an optional title bar and footer.
 | --- | --- | --- | --- |
 | `title` | `string` | `''` | Title shown in the card header. |
 | `subtitle` | `string` | `''` | Secondary line shown under the title. |
+| `icon` | `string` |  | A `tng-icon` name shown in a tinted square before the title. |
+| `tone` | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Accent colour: a stripe on the left edge and the icon tint. `primary`, `success`, `warning`, `danger` or `info`; none by default. |
+| `interactive` | `boolean` | `false` | Makes the whole card clickable: it gets the button role, a hover and focus style, and Enter or Space activates it. Listen to `(activated)`. |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(activated)` | `Event` | Emits when an interactive card is clicked or activated with the keyboard. |
 
 ### TngStat (`tng-stat`)
 
@@ -188,6 +204,8 @@ A key figure with a label and an optional change, e.g. "+12%". It can also show 
 | `tone` | `TngStatTone` | `'default'` | Colour meaning of the card: default, success, warning, danger or info; it tints the left edge and the value. |
 | `note` | `string` | `''` | A small line of text under the figures, for example "Updated 5 minutes ago"; empty (default) shows none. |
 | `accent` | `string` | `''` | Any CSS colour (for example #0d9488 or var(--brand)) for the left edge and the value; it wins over `tone`; empty (default) uses the tone. |
+| `goodWhen` | `'up' \| 'down' \| 'neutral'` | `'up'` | Which direction of `delta` is good news: `'up'` (default, a rise is green and a fall amber), `'down'` (for example churn or cost) or `'neutral'` (no colour). |
+| `deltaLabel` | `string` | `''` | Text after the change chip, for example `vs last month`. |
 
 ### TngSegmented (`tng-segmented`)
 
@@ -221,6 +239,12 @@ The path to the current page, e.g. Data / Data grid. With `maxItems`, the middle
 | `items` (required) | `TngBreadcrumbItem[]` |  | The trail of breadcrumb items, from root to current page. |
 | `maxItems` | `number, unknown` | `Number.POSITIVE_INFINITY` | Most items shown at once (at least 2); the first and the last stay, the middle ones collapse into an ellipsis menu. Unlimited by default. |
 | `moreLabel` | `string` | `'Show hidden items'` | Accessible name of the ellipsis button and of the menu of hidden items. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#item` | `ng-template` | Template `#item` draws each crumb yourself: context `$implicit`/`item` (the item) and `last`. The separators stay. |
 
 ### TngCodeBlock (`tng-code-block`)
 

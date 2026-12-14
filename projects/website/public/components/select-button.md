@@ -95,6 +95,9 @@ A row of toggle buttons bound to one value (or an array with `multiple`). Provid
 | `multiple` | `boolean` | `false` | Allows several options to be selected at once when true. |
 | `disabled` | `boolean` | `false` | Disables the whole control when true. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid when true. |
+| `optionBadge` | `string` |  | Property of an option object holding a count or short text shown as a small badge after the label. It is added to the button's accessible name. |
+| `optionIcon` | `string` |  | Property of an option object holding a `tng-icon` name shown before the label. |
+| `overflow` | `'none' \| 'scroll' \| 'wrap'` | `'none'` | What happens when there are more buttons than room: `none` (default, one row), `scroll` (the row scrolls sideways) or `wrap` (buttons flow onto more lines). |
 | `dataKey` | `string` |  | Property that uniquely identifies an option object, used to compare values. |
 | `ariaLabelledBy` | `string` |  | Id of the element that labels the group. |
 | `ariaLabel` | `string` |  | Accessible name of the group when there is no visible label. |

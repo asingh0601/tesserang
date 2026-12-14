@@ -282,3 +282,12 @@ describe('TngKpiGrid', () => {
     expect(f.nativeElement.querySelector('.tng-kpi__grip')).toBeNull();
   });
 });
+
+describe('tngKpiFormat fraction digits (22.0.1)', () => {
+  it('prints cents when asked and keeps whole dollars by default', async () => {
+    const { tngKpiFormat } = await import('./kpi-grid-logic');
+    expect(tngKpiFormat(1200, { style: 'currency', currency: 'USD', locale: 'en-US' })).toBe('$1,200');
+    expect(tngKpiFormat(1200, { style: 'currency', currency: 'USD', locale: 'en-US', minimumFractionDigits: 2, maximumFractionDigits: 2 })).toBe('$1,200.00');
+    expect(tngKpiFormat(1200, { style: 'currency', currency: 'USD', locale: 'en-US', minimumFractionDigits: 3 })).toBe('$1,200.000');
+  });
+});

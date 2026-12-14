@@ -4,11 +4,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
   ElementRef,
   inject,
   Injector,
   input,
   output,
+  TemplateRef,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -104,15 +106,20 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
     <tng-popover #pop [placement]="placement()" [ariaLabel]="txt().menuLabel" (shown)="onShown()" (hidden)="onHidden()">
       <div class="tng-profile__panel" (keydown)="onPanelKey($event)">
-        <div class="tng-profile__header">
-          <tng-avatar [label]="u().name" [image]="u().avatar ?? null" size="lg" />
-          <div class="tng-profile__who">
-            <div class="tng-profile__name">{{ u().name }}</div>
-            @if (u().email) {
-              <div class="tng-profile__email">{{ u().email }}</div>
-            }
+        @if (headerTpl(); as tpl) {
+          <ng-container *ngTemplateOutlet="tpl; context: { $implicit: u(), user: u() }" />
+        } @else {
+          <div class="tng-profile__header">
+            <tng-avatar [label]="u().name" [image]="u().avatar ?? null" size="lg" />
+            <div class="tng-profile__who">
+              <div class="tng-profile__name">{{ u().name }}</div>
+              @if (u().email) {
+                <div class="tng-profile__email">{{ u().email }}</div>
+              }
+            </div>
           </div>
-        </div>
+        }
+        <div class="tng-profile__card"><ng-content select="[tngProfileCard]" /></div>
 
         <div class="tng-profile__list" role="menu" [attr.aria-label]="txt().menuLabel">
           @for (b of blocks(); track $index) {
@@ -159,6 +166,8 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
           <div class="tng-profile__slot"><ng-content select="[tngLanguage]" /></div>
         </div>
 
+        <div class="tng-profile__footer"><ng-content select="[tngProfileFooter]" /></div>
+
         @if (showSignOut()) {
           <div class="tng-profile__foot" role="menu" [attr.aria-label]="txt().signOutLabel">
             <button type="button" class="tng-profile__item tng-profile__item--danger" role="menuitem" tabindex="-1" (click)="doSignOut()">
@@ -193,6 +202,11 @@ export class TngProfileMenu {
   private typed = '';
   private typedAt = 0;
 
+  /**
+   * `#header` template replaces the default name and e-mail block (context `$implicit`/`user`: the person). To keep that block and add to it, project content
+   * with the attribute `tngProfileCard` (shown under it, for a role, plan or balance) and `tngProfileFooter` (shown above sign out).
+   */
+  protected readonly headerTpl = contentChild<TemplateRef<{ $implicit: TngProfileUser; user: TngProfileUser }>>('header');
   /** The signed in person. */
   readonly user = input<TngProfileUser>({ name: '' });
   /** Menu entries: items, `{ separator: true }` lines and `{ section: 'Title' }` group headings. Sign out is separate. */

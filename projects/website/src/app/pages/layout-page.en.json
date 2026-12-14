@@ -1,0 +1,36 @@
+{
+  "title": "Layout layer and tokens",
+  "lead": "A small layout layer (container, 12 column grid, stack, cluster, spacing, display, flex and text helpers) and the tone, shadow and spacing tokens, so an app can leave Bootstrap behind.",
+  "install": {
+    "heading": "Add it",
+    "text": "The layer is a second, optional stylesheet. It lives in the cascade layer <code>tng-layout</code>, so any CSS of your own wins over it, with no specificity tricks and no <code>!important</code>. Every class starts with <code>tng-</code>.",
+    "note": "Breakpoints are Bootstrap's (sm 576, md 768, lg 992, xl 1200, xxl 1400 px) and spacing steps 0 to 5 are Bootstrap's (0, 0.25, 0.5, 1, 1.5 and 3 rem), so a layout keeps its look when you rename the classes."
+  },
+  "grid": {
+    "heading": "Grid, stack and cluster",
+    "demo": "Columns that change at the md breakpoint",
+    "stack": "Stack and cluster",
+    "auto": "Auto grid: as many columns as fit",
+    "col": "Column",
+    "wide": "Wide",
+    "narrow": "Narrow"
+  },
+  "tokens": {
+    "heading": "Tones, shadows and spacing",
+    "lead": "Every tone (primary, success, warning, danger, info) has four tokens: the colour itself, <code>-subtle</code> (tinted background), <code>-border</code> and <code>-emphasis</code> (text on the tint). They follow the colour mode.",
+    "tone": "Tone",
+    "shadows": "Shadows",
+    "spacing": "Spacing scale"
+  },
+  "map": {
+    "heading": "Moving from Bootstrap",
+    "lead": "The same mapping ships as <code>tesserang/styles/bootstrap-map.json</code>, ready for a codemod: each class rule is a regular expression and its replacement.",
+    "vars": "Variables",
+    "classes": "Class names",
+    "bootstrap": "Bootstrap",
+    "tesserang": "TesseraNG",
+    "note": "Note",
+    "from": "Pattern",
+    "to": "Becomes"
+  }
+}

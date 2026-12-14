@@ -73,6 +73,11 @@ export class TngIcon {
   readonly size = input<string | number | undefined>();
   /** Shows the icon as a block centred in its container (large state icons); it stays inline by default. */
   readonly block = input(false, { transform: booleanAttribute });
+  /**
+   * Draws the solid (filled) style of the icon: `<tng-icon name="lock" filled />` shows `lock-fill` when the set has it and the normal icon when it does
+   * not. You can also write the name yourself (`lock-fill`, or `tng-plus:lock-fill`). The solid icons are in the `tng-plus` set of `tesserang-icons`.
+   */
+  readonly filled = input(false, { transform: booleanAttribute });
   /** Accessible name. Without it the icon is decorative and hidden from screen readers; with it the icon is an image with this name. */
   readonly label = input<string | undefined>();
 
@@ -84,18 +89,29 @@ export class TngIcon {
 
   protected readonly icon = computed(() => {
     const n = this.name();
-    return n ? this.registry.resolve(n) : null;
+    if (!n) return null;
+    if (this.filled() && !n.endsWith('-fill')) {
+      const solid = this.registry.resolve(`${n}-fill`);
+      if (solid) return solid;
+    }
+    return this.registry.resolve(n);
   });
 
   constructor() {
     effect(() => {
       const icon = this.icon();
-      for (const c of Array.from(this.host.children)) if (c.tagName.toLowerCase() === 'svg') c.remove();
+      const name = (this.name() ?? '') + (this.filled() ? '+fill' : '');
+      const old = Array.from(this.host.children).filter((c) => c.tagName.toLowerCase() === 'svg');
       if (!icon) {
+        // The set is still loading. An svg already there for this very name (drawn on the server) stays until the client can draw its own,
+        // so the icon does not vanish and come back one network round trip later.
+        for (const c of old) if (c.getAttribute('data-tng-icon') !== name || !name) c.remove();
         this.warnIfUnknown();
         return;
       }
+      for (const c of old) c.remove();
       const svg = this.doc.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('data-tng-icon', name);
       svg.setAttribute('viewBox', icon.viewBox);
       svg.setAttribute('focusable', 'false');
       for (const n of icon.nodes) svg.appendChild(draw(this.doc, n));

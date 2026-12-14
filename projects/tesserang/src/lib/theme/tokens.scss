@@ -26,6 +26,36 @@
   --tng-danger: #dc2626;
   --tng-success: #16a34a;
   --tng-warning: #d97706;
+  --tng-info: #0284c7;
+  --tng-primary-subtle: color-mix(in srgb, var(--tng-primary) 12%, var(--tng-surface));
+  --tng-primary-border: color-mix(in srgb, var(--tng-primary) 32%, var(--tng-surface));
+  --tng-primary-emphasis: color-mix(in srgb, var(--tng-primary) 70%, black);
+  --tng-success-subtle: color-mix(in srgb, var(--tng-success) 12%, var(--tng-surface));
+  --tng-success-border: color-mix(in srgb, var(--tng-success) 32%, var(--tng-surface));
+  --tng-success-emphasis: color-mix(in srgb, var(--tng-success) 70%, black);
+  --tng-warning-subtle: color-mix(in srgb, var(--tng-warning) 12%, var(--tng-surface));
+  --tng-warning-border: color-mix(in srgb, var(--tng-warning) 32%, var(--tng-surface));
+  --tng-warning-emphasis: color-mix(in srgb, var(--tng-warning) 70%, black);
+  --tng-danger-subtle: color-mix(in srgb, var(--tng-danger) 12%, var(--tng-surface));
+  --tng-danger-border: color-mix(in srgb, var(--tng-danger) 32%, var(--tng-surface));
+  --tng-danger-emphasis: color-mix(in srgb, var(--tng-danger) 70%, black);
+  --tng-info-subtle: color-mix(in srgb, var(--tng-info) 12%, var(--tng-surface));
+  --tng-info-border: color-mix(in srgb, var(--tng-info) 32%, var(--tng-surface));
+  --tng-info-emphasis: color-mix(in srgb, var(--tng-info) 70%, black);
+
+  // Elevation: one shadow colour (darker in dark mode), three sizes
+  --tng-shadow-color: rgba(15, 23, 42, 0.14);
+  --tng-shadow-sm: 0 1px 2px color-mix(in srgb, var(--tng-shadow-color) 60%, transparent);
+  --tng-shadow-md: 0 4px 12px var(--tng-shadow-color);
+  --tng-shadow-lg: 0 12px 32px var(--tng-shadow-color);
+
+  // Spacing scale: the same steps as Bootstrap's 1 to 5, so `m-3` and `--tng-space-3` mean the same thing
+  --tng-space-0: 0;
+  --tng-space-1: 0.25rem;
+  --tng-space-2: 0.5rem;
+  --tng-space-3: 1rem;
+  --tng-space-4: 1.5rem;
+  --tng-space-5: 3rem;
 
   // Shape and type
   --tng-radius: 8px;
@@ -52,6 +82,13 @@
   --tng-primary-hover: var(--tng-brand-300);
   --tng-on-primary: #031a2b;
   --tng-focus-ring: color-mix(in srgb, var(--tng-brand-300) 40%, transparent);
+  --tng-info: #38bdf8;
+  --tng-primary-emphasis: color-mix(in srgb, var(--tng-primary) 60%, white);
+  --tng-success-emphasis: color-mix(in srgb, var(--tng-success) 60%, white);
+  --tng-warning-emphasis: color-mix(in srgb, var(--tng-warning) 60%, white);
+  --tng-danger-emphasis: color-mix(in srgb, var(--tng-danger) 60%, white);
+  --tng-info-emphasis: color-mix(in srgb, var(--tng-info) 60%, white);
+  --tng-shadow-color: rgba(0, 0, 0, 0.5);
 }
 
 :root[data-tng-mode='dark'] {

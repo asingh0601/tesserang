@@ -115,6 +115,29 @@ protected readonly gallery = signal<TngFileItem[]>([
 ]);
 ```
 
+### file-manager.demos.rich.title
+
+```html
+<tng-file-manager
+  [items]="items"
+  [flat]="true"
+  [richPreview]="true"
+  previewMode="dialog"
+  openUnpreviewable="download"
+  [previewSource]="source"
+  [previewOptions]="{ maxTextSize: 200000, wrap: true }" />
+```
+
+```ts
+// richPreview draws the full preview (pictures, PDF, audio, video, text and code, JSON, CSV).
+// previewSource hands over the content when the file's address cannot be opened directly (a login, another origin).
+protected readonly source = async (item: TngFileItem): Promise<Blob> => {
+  const res = await fetch('/api/files/' + item.id, { credentials: 'include' });
+  if (!res.ok) throw new Error('Could not load the file');
+  return res.blob();
+};
+```
+
 ### file-manager.demos.readOnly.title
 
 ```html
@@ -157,12 +180,25 @@ A file explorer driven by your data: folder tree, breadcrumb, toolbar, list or g
 | --- | --- | --- | --- |
 | `loading` | `boolean` | `false` | Shows a busy state over the content while the app loads the data. |
 | `readonly` | `boolean` | `false` | Only browsing, searching, preview and download; no change to the data. |
-| `labels` | `Partial<TngFileManagerLabels>` | `{}` | Overrides for any of the texts; missing keys keep the English default. |
+| `allowUpload` | `boolean` | `true` | Whether the user may upload (picker, drop and paste). Turn off when the app has no upload; `readonly` already turns everything off. |
+| `allowRename` | `boolean` | `true` | Whether the user may rename (button, F2, context menu). |
+| `allowDelete` | `boolean` | `true` | Whether the user may delete (button, Delete key, context menu). |
+| `allowDownload` | `boolean` | `true` | Whether the user may download (button, context menu, `downloadItems`). |
+| `canRename` | `boolean \| ((item: TngFileItem) => boolean)` | `true` | Which items may be renamed: `true` for all, or a function of the item, for example `(f) => f.owner === me`. It applies to the button, F2 and the context menu together; the selection must be one allowed item. |
+| `canDelete` | `boolean \| ((item: TngFileItem) => boolean)` | `true` | Which items may be deleted: `true` for all, or a function of the item. Every selected item must pass for Delete to work. |
+| `beforeRemove` | `((items: TngFileItem[]) => boolean \| Promise<boolean>)` | `null` | Called after the user confirmed a delete and before the rows are removed. Return (or resolve) `false` to keep them, for example when the server refused. When it returns true the rows go and `remove` fires; do the server call here to avoid removing rows the server still has. |
+| `pasteTarget` | `'component' \| 'window'` | `'component'` | Where pasted files are listened for with `pasteUpload`: inside the manager (default) or anywhere in the page, for a manager inside a dialog. |
+| `labels` | `Partial<TngFileManagerLabels>` | `{}` | Overrides for any of the texts; missing keys keep the English default. The translation keys are `tng.fileManager.labels.<key>` (for example `tng.fileManager.labels.emptyFolder`), one level deeper than the other components because there are many. |
 | `ariaLabel` | `string` |  | Accessible name of the file list. |
 | `accept` | `string` | `''` | `accept` attribute of the upload picker, e.g. `image/*,.pdf`. |
 | `confirmDelete` | `boolean` | `true` | Asks before deleting. Needs a `tng-confirm-dialog` in the app. |
 | `autoDownload` | `boolean` | `true` | Saves items that have a `url` when downloading; turn off to handle the `download` output yourself. |
 | `previewOnOpen` | `boolean` | `true` | Opens the preview drawer when a file is opened. |
+| `richPreview` | `boolean` | `false` | Shows the file in the full `tng-file-preview` (pictures, PDF, audio, video, text and code, JSON, CSV and TSV) instead of the small built-in preview that knows only pictures and text. Off by default. This pulls `tesserang/editors` into your bundle only where you turn it on and use the manager. The preview's own download link is hidden: the Download button of the panel uses the manager's download route (`allowDownload`, `autoDownload` and the `download` output). |
+| `previewSource` | `((item: TngFileItem) => string \| Blob \| File \| Promise<string \| Blob \| File>)` | `null` | Supplies the content of a file to preview instead of its `url`: return an address, a `Blob`/`File`, or a promise of one. Use it when files come from an authenticated download address or another origin, so the app fetches them itself. The panel shows the loading text while the promise is pending and the failed text when it rejects. Needs `richPreview`. |
+| `previewMode` | `'drawer' \| 'dialog'` | `'drawer'` | Where the preview opens: the side `drawer` (default) or a `dialog`, which is full screen on a phone. A PDF reads better in the dialog. |
+| `previewOptions` | `TngFileManagerPreviewOptions` | `{}` | Options of the built-in preview (see `TngFileManagerPreviewOptions`): size limits, CSV header, wrap, its own texts. Needs `richPreview`. |
+| `openUnpreviewable` | `'download' \| 'note'` | `'note'` | What opening a file that cannot be previewed (Word, Excel, an archive) does: `'note'` (default) shows the panel with a "no preview" note, `'download'` downloads it at once (it honours `allowDownload`). Applies when `previewOnOpen` is on. |
 | `objectUrls` | `boolean` | `true` | Gives uploaded files an object URL as `url` so they can be previewed; revoked when removed or destroyed. |
 | `maxBreadcrumbs` | `number` | `4` | Longest breadcrumb trail before the middle collapses into a menu. |
 | `showTree` | `boolean` | `true` | Shows the folder tree (a drawer on narrow screens). |
@@ -194,6 +230,7 @@ A file explorer driven by your data: folder tree, breadcrumb, toolbar, list or g
 | `(download)` | `TngFileItem[]` | Emits the files the user asked to download. |
 | `(itemToggle)` | `{ item: TngFileItem; value: boolean }` | Emits the file and its new state when the user flips a row's switch (`toggle` on the item). |
 | `(uploadFailed)` | `{ event: TngFileUploadEvent; error: unknown }` | Emits the event and the error when `uploadHandler` fails. |
+| `(uploadDismissed)` | `TngFileItem` | Emits a failed upload row the user dismissed with its remove button (nothing is deleted on a server). |
 | `(createFolder)` | `TngFileItem` | Emits the folder the user created with New folder (it is then renamed inline). |
 
 **Template slots** (`<ng-template #name let-item>` as a content child)
@@ -201,6 +238,7 @@ A file explorer driven by your data: folder tree, breadcrumb, toolbar, list or g
 | Slot | Type | Description |
 | --- | --- | --- |
 | `#itemExtra` | `ng-template` | Optional template drawn at the end of each row's name: `<ng-template #itemExtra let-item>`. |
+| `#icon` | `ng-template` | Template `#icon` replaces the type icon of every row and tile: context `$implicit`/`item` (the item) and `kind` (`'pdf'`, `'image'`, `'folder'`...). |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -213,6 +251,8 @@ A file explorer driven by your data: folder tree, breadcrumb, toolbar, list or g
 | `startRename` | `(id?: string): void` | Starts inline rename of an item (default: the single selected item). |
 | `requestDelete` | `(): Promise<void>` | Deletes the selected items after a confirmation. |
 | `downloadItems` | `(files: TngFileItem[]): void` | Emits `download` for the files and, with `autoDownload`, saves those that have a `url`. |
+| `retryUpload` | `(it: TngFileItem): void` | Runs `uploadHandler` again for a failed row. |
+| `dismissFailed` | `(it: TngFileItem): void` | Removes a failed upload row without a confirmation and without a server call; emits `uploadDismissed`. |
 | `addFiles` | `(files: File[], folderId: string \| null): void` | Adds files to a folder: new items (unique names) in `items`, then the `upload` output. |
 
 ## Related

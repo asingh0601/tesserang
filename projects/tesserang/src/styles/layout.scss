@@ -1,0 +1,265 @@
+// TesseraNG layout layer: container, 12-column grid, stack and cluster, spacing, display, flex and text helpers.
+// Everything is in the cascade layer `tng-layout`, so ANY unlayered CSS of the app wins over it without specificity tricks.
+// Breakpoints match Bootstrap (sm 576, md 768, lg 992, xl 1200, xxl 1400) so a migration keeps its layouts.
+// Prefix: every class starts with `tng-` (tng-row, tng-col-md-6, tng-mt-3, tng-d-flex ...). Steps 0 to 5 use --tng-space-0..5.
+
+@use 'sass:math';
+@use 'sass:map';
+
+@layer tng-layout;
+
+@mixin columns($infix) {
+  .tng-col#{$infix} {
+    flex: 1 0 0%;
+  }
+  .tng-col#{$infix}-auto {
+    flex: 0 0 auto;
+    width: auto;
+  }
+  @for $i from 1 through 12 {
+    .tng-col#{$infix}-#{$i} {
+      flex: 0 0 auto;
+      width: math.percentage(math.div($i, 12));
+    }
+    .tng-offset#{$infix}-#{$i} {
+      margin-inline-start: math.percentage(math.div($i, 12));
+    }
+  }
+  .tng-offset#{$infix}-0 {
+    margin-inline-start: 0;
+  }
+  @for $i from 1 through 6 {
+    .tng-row-cols#{$infix}-#{$i} > * {
+      flex: 0 0 auto;
+      width: math.percentage(math.div(1, $i));
+    }
+  }
+}
+
+
+$breakpoints: (
+  'sm': 576px,
+  'md': 768px,
+  'lg': 992px,
+  'xl': 1200px,
+  'xxl': 1400px,
+);
+$spaces: (0, 1, 2, 3, 4, 5);
+$sides: (
+  '': ('',),
+  't': ('-top',),
+  'b': ('-bottom',),
+  's': ('-inline-start',),
+  'e': ('-inline-end',),
+  'x': ('-inline-start', '-inline-end'),
+  'y': ('-top', '-bottom'),
+);
+
+// Runs a block at the base size ('') and again inside each breakpoint (infix '-md').
+@mixin each-size {
+  @content ('');
+  @each $name, $min in $breakpoints {
+    @media (min-width: $min) {
+      @content ('-#{$name}');
+    }
+  }
+}
+
+@layer tng-layout {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  // ---- container ----
+  .tng-container,
+  .tng-container-fluid {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: calc(var(--tng-gutter, 1.5rem) * 0.5);
+  }
+
+  $container-widths: ('sm': 540px, 'md': 720px, 'lg': 960px, 'xl': 1140px, 'xxl': 1320px);
+  @each $name, $min in $breakpoints {
+    @media (min-width: $min) {
+      .tng-container {
+        max-width: map.get($container-widths, $name);
+      }
+    }
+  }
+
+  // ---- 12 column grid (flex, gutters from --tng-gutter) ----
+  .tng-row {
+    --tng-gutter: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: calc(var(--tng-gutter) * -0.5);
+    margin-top: calc(var(--tng-gutter-y, 0px) * -1);
+
+    > * {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 100%;
+      padding-inline: calc(var(--tng-gutter) * 0.5);
+      margin-top: var(--tng-gutter-y, 0px);
+    }
+  }
+
+  @each $n in $spaces {
+    .tng-g-#{$n},
+    .tng-gx-#{$n} {
+      --tng-gutter: var(--tng-space-#{$n});
+    }
+    .tng-g-#{$n},
+    .tng-gy-#{$n} {
+      --tng-gutter-y: var(--tng-space-#{$n});
+    }
+  }
+
+  @include columns('');
+  @each $name, $min in $breakpoints {
+    @media (min-width: $min) {
+      @include columns('-#{$name}');
+    }
+  }
+
+  // ---- auto grid: as many columns as fit, each at least --tng-min wide ----
+  .tng-auto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--tng-min, 16rem), 100%), 1fr));
+    gap: var(--tng-gap, var(--tng-space-3));
+  }
+
+  // ---- stack and cluster ----
+  .tng-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tng-gap, var(--tng-space-3));
+  }
+  .tng-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tng-gap, var(--tng-space-2));
+  }
+  .tng-spacer {
+    flex: 1 1 auto;
+  }
+
+  // ---- display, flex, alignment, text: base and per breakpoint ----
+  @include each-size using ($i) {
+    @each $v in (none, block, inline, inline-block, flex, inline-flex, grid) {
+      .tng-d#{$i}-#{$v} {
+        display: $v;
+      }
+    }
+    .tng-flex#{$i}-row { flex-direction: row; }
+    .tng-flex#{$i}-column { flex-direction: column; }
+    .tng-flex#{$i}-row-reverse { flex-direction: row-reverse; }
+    .tng-flex#{$i}-wrap { flex-wrap: wrap; }
+    .tng-flex#{$i}-nowrap { flex-wrap: nowrap; }
+    .tng-flex#{$i}-fill { flex: 1 1 auto; }
+    .tng-flex#{$i}-grow-1 { flex-grow: 1; }
+    .tng-flex#{$i}-shrink-0 { flex-shrink: 0; }
+    .tng-justify#{$i}-start { justify-content: flex-start; }
+    .tng-justify#{$i}-end { justify-content: flex-end; }
+    .tng-justify#{$i}-center { justify-content: center; }
+    .tng-justify#{$i}-between { justify-content: space-between; }
+    .tng-justify#{$i}-around { justify-content: space-around; }
+    .tng-items#{$i}-start { align-items: flex-start; }
+    .tng-items#{$i}-end { align-items: flex-end; }
+    .tng-items#{$i}-center { align-items: center; }
+    .tng-items#{$i}-baseline { align-items: baseline; }
+    .tng-items#{$i}-stretch { align-items: stretch; }
+    .tng-self#{$i}-start { align-self: flex-start; }
+    .tng-self#{$i}-end { align-self: flex-end; }
+    .tng-self#{$i}-center { align-self: center; }
+    .tng-self#{$i}-stretch { align-self: stretch; }
+    .tng-text#{$i}-start { text-align: start; }
+    .tng-text#{$i}-center { text-align: center; }
+    .tng-text#{$i}-end { text-align: end; }
+    @each $n in $spaces {
+      .tng-gap#{$i}-#{$n} { gap: var(--tng-space-#{$n}); }
+    }
+  }
+
+  // ---- spacing: tng-m-3, tng-mt-2, tng-px-4, tng-mx-auto, and per breakpoint tng-mb-md-0 ----
+  @include each-size using ($i) {
+    @each $key, $props in $sides {
+      @each $n in $spaces {
+        .tng-m#{$key}#{$i}-#{$n} {
+          @each $p in $props { margin#{$p}: var(--tng-space-#{$n}); }
+        }
+        .tng-p#{$key}#{$i}-#{$n} {
+          @each $p in $props { padding#{$p}: var(--tng-space-#{$n}); }
+        }
+      }
+      .tng-m#{$key}#{$i}-auto {
+        @each $p in $props { margin#{$p}: auto; }
+      }
+    }
+  }
+
+  // ---- sizing, position, overflow, text, borders, colours (one set, no breakpoints) ----
+  .tng-w-100 { width: 100%; }
+  .tng-w-auto { width: auto; }
+  .tng-h-100 { height: 100%; }
+  .tng-min-w-0 { min-width: 0; }
+  .tng-mw-100 { max-width: 100%; }
+  .tng-position-relative { position: relative; }
+  .tng-position-absolute { position: absolute; }
+  .tng-position-sticky { position: sticky; top: 0; }
+  .tng-overflow-hidden { overflow: hidden; }
+  .tng-overflow-auto { overflow: auto; }
+  .tng-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .tng-text-muted { color: var(--tng-text-muted); }
+  .tng-text-body { color: var(--tng-text); }
+  .tng-text-nowrap { white-space: nowrap; }
+  .tng-text-wrap { white-space: normal; }
+  .tng-text-break { overflow-wrap: anywhere; }
+  .tng-text-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tng-text-uppercase { text-transform: uppercase; }
+  .tng-text-capitalize { text-transform: capitalize; }
+  .tng-text-sm { font-size: 0.875em; }
+  .tng-text-lg { font-size: 1.125em; }
+  .tng-fw-normal { font-weight: 400; }
+  .tng-fw-medium { font-weight: 500; }
+  .tng-fw-semibold { font-weight: 600; }
+  .tng-fw-bold { font-weight: 700; }
+  .tng-fst-italic { font-style: italic; }
+  .tng-font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  @each $tone in (primary, success, warning, danger, info) {
+    .tng-text-#{$tone} { color: var(--tng-#{$tone}); }
+    .tng-text-#{$tone}-emphasis { color: var(--tng-#{$tone}-emphasis); }
+    .tng-bg-#{$tone}-subtle { background-color: var(--tng-#{$tone}-subtle); }
+    .tng-border-#{$tone} { border-color: var(--tng-#{$tone}-border); }
+  }
+  .tng-bg-body { background-color: var(--tng-bg); }
+  .tng-bg-surface { background-color: var(--tng-surface); }
+  .tng-bg-raised { background-color: var(--tng-surface-raised); }
+  .tng-border { border: 1px solid var(--tng-border); }
+  .tng-border-top { border-top: 1px solid var(--tng-border); }
+  .tng-border-bottom { border-bottom: 1px solid var(--tng-border); }
+  .tng-border-0 { border: 0; }
+  .tng-rounded { border-radius: var(--tng-radius); }
+  .tng-rounded-sm { border-radius: var(--tng-radius-sm); }
+  .tng-rounded-circle { border-radius: 50%; }
+  .tng-rounded-pill { border-radius: 999px; }
+  .tng-shadow-sm { box-shadow: var(--tng-shadow-sm); }
+  .tng-shadow { box-shadow: var(--tng-shadow-md); }
+  .tng-shadow-lg { box-shadow: var(--tng-shadow-lg); }
+  .tng-shadow-none { box-shadow: none; }
+}

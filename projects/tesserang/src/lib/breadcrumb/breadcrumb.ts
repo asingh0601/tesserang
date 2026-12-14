@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TngI18n, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
@@ -8,6 +9,8 @@ export interface TngBreadcrumbItem {
   label: string;
   /** Router link; leave out for the current page. */
   link?: string;
+  /** Icon name (see `tng-icon`) shown before the label. */
+  icon?: string;
 }
 
 interface Crumb {
@@ -32,7 +35,7 @@ function toMaxItems(v: unknown): number {
  */
 @Component({
   selector: 'tng-breadcrumb',
-  imports: [RouterLink, TngIcon, TngMenu],
+  imports: [RouterLink, TngIcon, TngMenu, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-breadcrumb', role: 'navigation', '[attr.aria-label]': 'navLabel()' },
@@ -44,10 +47,16 @@ function toMaxItems(v: unknown): number {
         </button>
         <tng-menu #m [popup]="true" [items]="c.more" [ariaLabel]="moreText()" />
       } @else if (c.item; as i) {
-        @if (i.link && !c.last) {
-          <a [routerLink]="i.link">{{ i.label }}</a>
+        @if (itemTpl(); as tpl) {
+          <ng-container *ngTemplateOutlet="tpl; context: { $implicit: i, item: i, last: c.last }" />
+        } @else if (i.link && !c.last) {
+          <a [routerLink]="i.link">
+            @if (i.icon) {<tng-icon [name]="i.icon" />}{{ i.label }}
+          </a>
         } @else {
-          <span [class.is-current]="c.last" [attr.aria-current]="c.last ? 'page' : null">{{ i.label }}</span>
+          <span [class.is-current]="c.last" [attr.aria-current]="c.last ? 'page' : null">
+            @if (i.icon) {<tng-icon [name]="i.icon" />}{{ i.label }}
+          </span>
         }
       }
       @if (!c.last) {
@@ -58,6 +67,7 @@ function toMaxItems(v: unknown): number {
   styles: `
     .tng-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; color: var(--tng-text-muted); font-size: 0.8125rem; }
     .tng-breadcrumb a { color: inherit; text-decoration: none; }
+    .tng-breadcrumb a, .tng-breadcrumb span { display: inline-flex; align-items: center; gap: 0.3rem; }
     .tng-breadcrumb a:hover { color: var(--tng-text); }
     .tng-breadcrumb .tng-icon { width: 0.85rem; height: 0.85rem; }
     .tng-breadcrumb .is-current { color: var(--tng-primary); font-weight: 600; }
@@ -75,6 +85,8 @@ export class TngBreadcrumb {
 
   /** The trail of breadcrumb items, from root to current page. */
   readonly items = input.required<TngBreadcrumbItem[]>();
+  /** Template `#item` draws each crumb yourself: context `$implicit`/`item` (the item) and `last`. The separators stay. */
+  protected readonly itemTpl = contentChild('item', { read: TemplateRef });
   /** Most items shown at once (at least 2); the first and the last stay, the middle ones collapse into an ellipsis menu. Unlimited by default. */
   readonly maxItems = input<number, unknown>(Number.POSITIVE_INFINITY, { transform: toMaxItems });
   /** Accessible name of the ellipsis button and of the menu of hidden items. */

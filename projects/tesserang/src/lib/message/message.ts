@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { TngTextPipe } from '../i18n/i18n';
+import { TngIcon } from '../shell/icon';
 
 export type TngMessageSeverity = 'info' | 'success' | 'warn' | 'error' | 'secondary';
 
@@ -27,6 +28,7 @@ const ICONS: Record<TngMessageSeverity, string> = {
 /**
  * An inline notice in a severity colour. Close it with the button, or let `life` (ms) dismiss it.
  * Errors and warnings are announced as alerts, the rest as status updates.
+ * Add a bold `title`, a custom `icon`, and buttons with the attribute `actions` (a row under the text); a list or any markup can be projected as the content.
  *
  *     <tng-message severity="warn" [closable]="true">Your trial ends soon.</tng-message>
  *
@@ -39,7 +41,7 @@ const ICONS: Record<TngMessageSeverity, string> = {
   selector: 'tng-message',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [TngTextPipe],
+  imports: [TngTextPipe, TngIcon],
   styleUrl: './message.scss',
   host: {
     '[class]': '"tng-message tng-message--" + severity()',
@@ -48,9 +50,18 @@ const ICONS: Record<TngMessageSeverity, string> = {
   },
   template: `
     @if (showIcon()) {
-      <svg class="tng-message__icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="path()" /></svg>
+      @if (icon(); as ic) {
+        <tng-icon class="tng-message__icon tng-message__icon--custom" [name]="ic" />
+      } @else {
+        <svg class="tng-message__icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="path()" /></svg>
+      }
     }
-    <div class="tng-message__text">{{ text() }}<ng-content /></div>
+    <div class="tng-message__text">
+      @if (title()) {
+        <strong class="tng-message__title">{{ title() }}</strong>
+      }
+      {{ text() }}<ng-content /><div class="tng-message__actions"><ng-content select="[actions]" /></div>
+    </div>
     @if (closable()) {
       <button type="button" class="tng-message__close" [attr.aria-label]="closeLabel() | tngText: 'tng.message.closeLabel' : 'Close'" (click)="close()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -65,6 +76,10 @@ export class TngMessage {
   readonly severity = input<TngMessageSeverity>('info');
   /** Plain text; content can be projected instead or as well. */
   readonly text = input('');
+  /** A bold line above the text. */
+  readonly title = input('');
+  /** A `tng-icon` name instead of the severity icon. Hide the icon with `[showIcon]="false"`. */
+  readonly icon = input<string | null | undefined>();
   /** Shows a close button when true. */
   readonly closable = input(false, { transform: booleanAttribute });
   /** Shows the severity icon when true (default). */

@@ -15,6 +15,28 @@
   font-size: var(--tng-font-size);
   color: var(--tng-text);
 
+  &--xs {
+    --tng-es-art: 1.4rem;
+    --tng-es-pad: 0.5rem 0.5rem;
+    --tng-es-title: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.6rem;
+    text-align: left;
+
+    .tng-empty__title,
+    .tng-empty__desc {
+      margin: 0;
+    }
+    .tng-empty__title {
+      font-weight: 600;
+    }
+    .tng-empty__desc {
+      font-size: 0.85rem;
+    }
+  }
   &--sm {
     --tng-es-art: 4.5rem;
     --tng-es-pad: 1rem 0.75rem;
@@ -61,6 +83,10 @@
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
+}
+.tng-empty__title--rich:empty,
+.tng-empty__desc--rich:empty {
+  display: none;
 }
 .tng-empty__art:empty + .tng-empty__title,
 .tng-result__art:empty + .tng-result__title {

@@ -48,6 +48,23 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  &__icon--custom {
+    stroke: none;
+    color: var(--tng-msg);
+  }
+  &__title {
+    display: block;
+    margin-bottom: 0.1rem;
+  }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    &:not(:empty) {
+      margin-top: 0.6rem;
+    }
+  }
   &__text {
     flex: 1;
     min-width: 0;

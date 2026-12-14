@@ -37,12 +37,15 @@ export type TngStatTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
         <span class="tng-stat__change" [class.is-up]="trend() === 'up'" [class.is-down]="trend() === 'down'">{{ change() }}</span>
       }
       @if (deltaText(); as d) {
-        <span class="tng-stat__delta" [class.is-up]="deltaTrend() === 'up'" [class.is-down]="deltaTrend() === 'down'" [attr.aria-label]="deltaWord() + ' ' + d">
+        <span class="tng-stat__delta" [class.is-up]="deltaTone() === 'good'" [class.is-down]="deltaTone() === 'bad'" [attr.aria-label]="deltaWord() + ' ' + d + (deltaLabel() ? ' ' + deltaLabel() : '')">
           @if (deltaTrend() !== 'flat') {
             <tng-icon [name]="deltaTrend() === 'up' ? 'arrow-up' : 'arrow-down'" />
           }
           {{ d }}
         </span>
+        @if (deltaLabel()) {
+          <span class="tng-stat__delta-label">{{ deltaLabel() }}</span>
+        }
       }
     </p>
     @if (sparkline()?.length) {
@@ -76,6 +79,7 @@ export type TngStatTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
     .tng-stat__delta .tng-icon { width: 0.8rem; height: 0.8rem; }
     .tng-stat__delta.is-up { color: var(--tng-success); background: color-mix(in srgb, var(--tng-success) 14%, transparent); }
     .tng-stat__delta.is-down { color: var(--tng-warning); background: color-mix(in srgb, var(--tng-warning) 16%, transparent); }
+    .tng-stat__delta-label { color: var(--tng-text-muted); font-size: 0.75rem; }
     .tng-stat__spark { margin-top: 0.6rem; }
     .tng-stat__note { margin: 0.35rem 0 0; color: var(--tng-text-muted); font-size: 0.78rem; }
     .tng-stat--success { --tng-stat-accent: var(--tng-success); }
@@ -126,6 +130,10 @@ export class TngStat {
   readonly note = input('');
   /** Any CSS colour (for example #0d9488 or var(--brand)) for the left edge and the value; it wins over `tone`; empty (default) uses the tone. */
   readonly accent = input('');
+  /** Which direction of `delta` is good news: `'up'` (default, a rise is green and a fall amber), `'down'` (for example churn or cost) or `'neutral'` (no colour). */
+  readonly goodWhen = input<'up' | 'down' | 'neutral'>('up');
+  /** Text after the change chip, for example `vs last month`. */
+  readonly deltaLabel = input('');
 
   protected readonly accentColor = computed(() => this.accent().trim() || null);
 
@@ -134,6 +142,11 @@ export class TngStat {
   protected readonly deltaTrend = computed<'up' | 'down' | 'flat'>(() => {
     const d = this.delta();
     return d === null || d === undefined || Number.isNaN(d) || d === 0 ? 'flat' : d > 0 ? 'up' : 'down';
+  });
+  protected readonly deltaTone = computed<'good' | 'bad' | 'neutral'>(() => {
+    const t = this.deltaTrend();
+    const g = this.goodWhen();
+    return t === 'flat' || g === 'neutral' ? 'neutral' : t === g ? 'good' : 'bad';
   });
   protected readonly deltaWord = computed(() =>
     this.deltaTrend() === 'up'

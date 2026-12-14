@@ -11,7 +11,8 @@
     "build:site": "ng build website && node tools/mark-version-build.mjs",
     "build:lib": "node tools/sync-readme.mjs && ng build tesserang && ng build tesserang-icons && node tools/build-icon-css.mjs && node tools/gen-icon-packs.mjs dist/tesserang-icons/sets && node tools/build-styles.mjs && node tools/build-schematics.mjs && node tools/export-tokens.mjs && node tools/build-ai.mjs",
     "test:schematics": "vitest run --root projects/tesserang/schematics",
-    "test:ai": "node tools/test-ai-layer.mjs"
+    "test:ai": "node tools/test-ai-layer.mjs",
+    "test:layout": "node tools/check-layout.mjs"
   },
   "private": true,
   "packageManager": "npm@11.16.0",
@@ -51,6 +52,7 @@
     "@iconify-json/ri": "^1.2.10",
     "@iconify-json/simple-icons": "^1.2.107",
     "@iconify-json/tabler": "^1.2.51",
+    "flag-icons": "^7.8.0",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "puppeteer-core": "^26.1.0",

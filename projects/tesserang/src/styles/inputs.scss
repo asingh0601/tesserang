@@ -3,7 +3,7 @@
 
 .tng-inputtext {
   box-sizing: border-box;
-  height: var(--tng-control-height);
+  height: var(--tng-input-height, var(--tng-control-height));
   padding: 0 0.75rem;
   border: 1px solid var(--tng-border-strong);
   border-radius: var(--tng-radius);

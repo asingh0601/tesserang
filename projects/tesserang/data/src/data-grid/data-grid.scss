@@ -739,3 +739,32 @@
     text-align: left;
   }
 }
+
+// ---- a custom stacked row (#stackRow) and row state classes ----
+.tng-grid--stacked .tng-grid__table tbody td.tng-grid__stackcell {
+  display: block;
+  text-align: left;
+  padding: 0;
+}
+
+.tng-grid__table tbody tr {
+  &.tng-row--muted td {
+    color: var(--tng-text-muted);
+  }
+  &.tng-row--disabled td {
+    color: var(--tng-text-muted);
+    opacity: 0.6;
+  }
+  &.tng-row--success td {
+    background: color-mix(in srgb, var(--tng-success) 10%, var(--tng-surface));
+  }
+  &.tng-row--warning td {
+    background: color-mix(in srgb, var(--tng-warning) 12%, var(--tng-surface));
+  }
+  &.tng-row--danger td {
+    background: color-mix(in srgb, var(--tng-danger) 10%, var(--tng-surface));
+  }
+  &.tng-row--info td {
+    background: color-mix(in srgb, var(--tng-info) 10%, var(--tng-surface));
+  }
+}

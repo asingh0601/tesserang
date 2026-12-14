@@ -100,6 +100,7 @@ let uid = 0;
     class: 'tng-kanban',
     '[class.tng-kanban--dragging]': 'active()?.mode === "pointer"',
     '[class.tng-kanban--disabled]': 'disabled()',
+    '[class.tng-kanban--scroll]': "narrowLayout() === 'scroll'",
     '(pointermove)': 'onPointerMove($event)',
     '(pointerup)': 'onPointerUp($event)',
     '(pointercancel)': 'onPointerCancel($event)',
@@ -243,8 +244,18 @@ export class TngKanban<T = any> {
   readonly instructions = input('Press Space or Enter to pick up this card, then use the arrow keys to move it and Space or Enter to drop it. Escape cancels.');
   /** Replaces any of the texts spoken by the live region (for translation). */
   readonly messages = input<Partial<TngKanbanMessages>>({});
+  /**
+   * What the board does when it is narrower than 40rem (a phone): `'stack'` (default) puts the columns one under the other, `'scroll'` keeps
+   * them side by side and scrolls the board sideways. Set the width of a column with `--tng-kanban-column-width`.
+   */
+  readonly narrowLayout = input<'stack' | 'scroll'>('stack');
   /** Decides whether a card may go from one column to another (default `null`: any column); a column it refuses cannot be dropped on. */
   readonly canDrop = input<((card: T, from: TngKanbanColumn<T>, to: TngKanbanColumn<T>) => boolean) | null>(null);
+  /**
+   * Called while a card is dragged inside its own column: return false to keep it in place (the placeholder does not move and a drop there is
+   * not a move). `canDrop` is only asked about other columns. Use it for columns whose order is fixed, because `beforeMove` is asked only at the drop.
+   */
+  readonly canReorder = input<((card: T, column: TngKanbanColumn<T>) => boolean) | null>(null);
   /** Asks before a move is applied (default `null`); return or resolve `false` to keep the card where it was. `cardMoved` fires only after `true`. */
   readonly beforeMove = input<((move: TngKanbanMove<T>) => boolean | Promise<boolean>) | null>(null);
   /** What Enter does on a card that is not picked up: `pickup` (default) or `open`, which emits `cardOpened` and leaves picking up to Space. */
@@ -365,7 +376,10 @@ export class TngKanban<T = any> {
 
   /** Whether the card being moved may land in the column: not locked, not collapsed and accepted by `canDrop`. */
   private allowed(a: TngKanbanActive, colKey: string): boolean {
-    if (colKey === a.fromCol) return true;
+    if (colKey === a.fromCol) {
+      const own = this.columnOf(colKey);
+      return !own || this.canReorder()?.(a.card, own) !== false;
+    }
     const to = this.columnOf(colKey);
     const from = this.columnOf(a.fromCol);
     if (!to || !from || to.disabled || this.isCollapsed(to)) return false;

@@ -36,7 +36,7 @@
   }
 
   // the phone input: hide its example number while the label rests on it
-  &:has(> .tng-phone-input:not(.tng-filled):not(.tng-focus)) .tng-phone-input__number::placeholder {
+  &:has(.tng-phone-input:not(.tng-filled):not(.tng-focus)) .tng-phone-input__number::placeholder {
     color: transparent;
   }
 

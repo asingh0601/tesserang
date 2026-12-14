@@ -1011,10 +1011,45 @@ export const API: Record<string, ApiEntry> = {
    },
    {
     "name": "size",
-    "type": "'sm' | 'md' | 'lg'",
+    "type": "TngAvatarSize",
     "default": "'md'",
     "required": false,
     "description": "Size of the avatar: sm, md (default) or lg."
+   },
+   {
+    "name": "tone",
+    "type": "TngAvatarTone",
+    "default": "'primary'",
+    "required": false,
+    "description": "Colour of the tint and the initials: primary (default), success, warning, danger, info or neutral. Give each person their own."
+   },
+   {
+    "name": "status",
+    "type": "TngAvatarStatus",
+    "default": "",
+    "required": false,
+    "description": "A small presence dot at the corner: online, away, busy or offline. It is added to the accessible name."
+   },
+   {
+    "name": "icon",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "A `tng-icon` name shown when there is no picture, for organisations and groups."
+   },
+   {
+    "name": "shape",
+    "type": "'circle' | 'square'",
+    "default": "'circle'",
+    "required": false,
+    "description": "`circle` (default) or `square` with softly rounded corners."
+   },
+   {
+    "name": "initialsMode",
+    "type": "'first-two' | 'first-last'",
+    "default": "'first-two'",
+    "required": false,
+    "description": "How initials are made: `first-two` (default) takes the first letter of the first two words, a single word gives one letter; `first-last` takes the first and last word and gives two letters from a single word."
    }
   ],
   "outputs": [],
@@ -1022,7 +1057,7 @@ export const API: Record<string, ApiEntry> = {
   "templates": [],
   "methods": [],
   "description": "A round avatar: an image, or the initials of `label`.",
-  "example": "<tng-avatar label=\"Asha Rao\" image=\"/assets/asha.jpg\" size=\"lg\" />",
+  "example": "<tng-avatar label=\"Asha Rao\" image=\"/assets/asha.jpg\" size=\"lg\" />\n<tng-avatar label=\"Ravi Kumar\" [size]=\"48\" tone=\"success\" status=\"online\" initials=\"first-last\" />\n<tng-avatar label=\"Acme Law\" icon=\"building\" shape=\"square\" />",
   "importPath": "tesserang"
  },
  "TngAvatarGroup": {
@@ -1301,7 +1336,13 @@ export const API: Record<string, ApiEntry> = {
   ],
   "outputs": [],
   "models": [],
-  "templates": [],
+  "templates": [
+   {
+    "name": "#item",
+    "type": "ng-template",
+    "description": "Template `#item` draws each crumb yourself: context `$implicit`/`item` (the item) and `last`. The separators stay."
+   }
+  ],
   "methods": [],
   "description": "The path to the current page, e.g. Data / Data grid. With `maxItems`, the middle items collapse into an ellipsis button that opens a menu of the hidden items.",
   "example": "<tng-breadcrumb [items]=\"trail\" [maxItems]=\"2\" moreLabel=\"Show the pages in between\" />",
@@ -1337,7 +1378,7 @@ export const API: Record<string, ApiEntry> = {
     "type": "TngButtonSeverity",
     "default": "undefined",
     "required": false,
-    "description": "Colour of the button: success, secondary, warn, info, help or contrast; none (default) keeps the variant's own colour."
+    "description": "Colour of the button: success, secondary, warn, danger, info, help or contrast; none (default) keeps the variant's own colour."
    },
    {
     "name": "rounded",
@@ -1352,6 +1393,13 @@ export const API: Record<string, ApiEntry> = {
     "default": "false",
     "required": false,
     "description": "Adds a drop shadow; false by default."
+   },
+   {
+    "name": "block",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Stretches the button to the full width of its container; false by default."
    },
    {
     "name": "iconOnly",
@@ -1386,9 +1434,36 @@ export const API: Record<string, ApiEntry> = {
     "default": "''",
     "required": false,
     "description": "Secondary line shown under the title."
+   },
+   {
+    "name": "icon",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "A `tng-icon` name shown in a tinted square before the title."
+   },
+   {
+    "name": "tone",
+    "type": "'primary' | 'success' | 'warning' | 'danger' | 'info'",
+    "default": "",
+    "required": false,
+    "description": "Accent colour: a stripe on the left edge and the icon tint. `primary`, `success`, `warning`, `danger` or `info`; none by default."
+   },
+   {
+    "name": "interactive",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Makes the whole card clickable: it gets the button role, a hover and focus style, and Enter or Space activates it. Listen to `(activated)`."
    }
   ],
-  "outputs": [],
+  "outputs": [
+   {
+    "name": "activated",
+    "type": "Event",
+    "description": "Emits when an interactive card is clicked or activated with the keyboard."
+   }
+  ],
   "models": [],
   "templates": [],
   "methods": [],
@@ -1747,6 +1822,20 @@ export const API: Record<string, ApiEntry> = {
     "default": "false",
     "required": false,
     "description": "Marks the control as invalid and shows the error styling."
+   },
+   {
+    "name": "size",
+    "type": "'sm' | 'md' | 'lg'",
+    "default": "'md'",
+    "required": false,
+    "description": "Size of the box: sm (1rem), md (1.25rem, default) or lg (1.6rem)."
+   },
+   {
+    "name": "tone",
+    "type": "'primary' | 'success' | 'warning' | 'danger' | 'info'",
+    "default": "",
+    "required": false,
+    "description": "Colour of the checked box: primary (default), success, warning, danger or info."
    },
    {
     "name": "trueValue",
@@ -2231,6 +2320,81 @@ export const API: Record<string, ApiEntry> = {
   "formControl": true,
   "importPath": "tesserang"
  },
+ "TngChoiceCards": {
+  "selector": "tng-choice-cards",
+  "kind": "component",
+  "inputs": [
+   {
+    "name": "options",
+    "type": "readonly TngChoiceOption<T>[]",
+    "default": "[]",
+    "required": false,
+    "description": "The tiles."
+   },
+   {
+    "name": "multiple",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Several tiles can be selected (the model is an array). Default one."
+   },
+   {
+    "name": "columns",
+    "type": "number",
+    "default": "",
+    "required": false,
+    "description": "Number of columns; by default as many as fit."
+   },
+   {
+    "name": "disabled",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Disables every tile."
+   },
+   {
+    "name": "ariaLabel",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "Accessible name of the group."
+   }
+  ],
+  "outputs": [
+   {
+    "name": "changed",
+    "type": "T | T[] | null",
+    "description": "Emits the new value (an array when `multiple`) when the user picks."
+   }
+  ],
+  "models": [],
+  "templates": [],
+  "methods": [],
+  "description": "A group of large selectable tiles (a radio group, or a checkbox group with `multiple`) for plans, roles and delivery choices. It works with `ngModel`, reactive forms and `[formField]`. Arrow keys move inside the group.",
+  "example": "<tng-choice-cards [(ngModel)]=\"plan\" [options]=\"plans\" [columns]=\"3\" ariaLabel=\"Plan\" />",
+  "formControl": true,
+  "importPath": "tesserang"
+ },
+ "TngClearable": {
+  "selector": "tng-clearable",
+  "kind": "component",
+  "inputs": [
+   {
+    "name": "label",
+    "type": "string",
+    "default": "'Clear'",
+    "required": false,
+    "description": "Accessible name of the clear button."
+   }
+  ],
+  "outputs": [],
+  "models": [],
+  "templates": [],
+  "methods": [],
+  "description": "Adds a clear (x) button to the text box inside it. The button shows while the box has text; pressing it empties the box, tells `ngModel`, reactive forms and signal forms, and puts the focus back in the box.",
+  "example": "<tng-clearable><input tngInputText [(ngModel)]=\"query\" placeholder=\"Search\" /></tng-clearable>",
+  "importPath": "tesserang"
+ },
  "TngCodeBlock": {
   "selector": "tng-code-block",
   "kind": "component",
@@ -2452,6 +2616,11 @@ export const API: Record<string, ApiEntry> = {
    }
   ],
   "outputs": [
+   {
+    "name": "query",
+    "type": "string",
+    "description": "Emits the search text each time the user types in the search box, for example to load commands from a server. Bind it as `(query)`; the class field is called `query$` only because `query` is taken by the internal signal."
+   },
    {
     "name": "run",
     "type": "TngCommand",
@@ -4771,7 +4940,7 @@ export const API: Record<string, ApiEntry> = {
     "type": "boolean",
     "default": "true",
     "required": false,
-    "description": "Shows a close button and lets the user dismiss it."
+    "description": "Shows a close button and lets the user dismiss it. When false, Escape and a click on the mask do not close it either: close it from your own code."
    },
    {
     "name": "closeOnEscape",
@@ -5440,7 +5609,7 @@ export const API: Record<string, ApiEntry> = {
   "models": [],
   "templates": [],
   "methods": [],
-  "description": "A placeholder for a region with nothing to show. Project your own picture in `<div tngIllustration>` or pick a built-in one with `illustration`; project buttons in `<div tngActions>`; any other content goes below the description.",
+  "description": "A placeholder for a region with nothing to show. Project your own picture in `<div tngIllustration>` or pick a built-in one with `illustration`; project buttons in `<div tngActions>`; any other content goes below the description. For a title or description with markup (a link, a bold word) project `<span tngTitle>` or `<span tngDescription>` instead of the text inputs. `size=\"xs\"` is a one-line variant for a table cell or a small list.",
   "example": "<tng-empty-state illustration=\"error\" title=\"Could not load\" />",
   "importPath": "tesserang"
  },
@@ -5654,6 +5823,20 @@ export const API: Record<string, ApiEntry> = {
     "default": "",
     "required": false,
     "description": "Same syntax as the HTML attribute: `.pdf,image/*`."
+   },
+   {
+    "name": "capture",
+    "type": "'user' | 'environment' | boolean",
+    "default": "false",
+    "required": false,
+    "description": "Opens the camera on phones instead of the file chooser: `'environment'` (rear camera), `'user'` (front camera) or `true` (the browser's choice). Combine with `accept=\"image/*\"`."
+   },
+   {
+    "name": "hint",
+    "type": "string",
+    "default": "null",
+    "required": false,
+    "description": "The line under the button. Empty (`hint=\"\"`) hides it, any text replaces it; by default it lists the accepted types, size and file count."
    },
    {
     "name": "maxFileSize",
@@ -6376,31 +6559,36 @@ export const API: Record<string, ApiEntry> = {
   "methods": [
    {
     "name": "use",
-    "type": "(language: string): void",
-    "description": "Switches the language (if it is one of `languages`), remembers it and loads its texts when needed."
+    "type": "(language: string): Promise<void>",
+    "description": "Switches the language (if it is one of `languages`), remembers it and loads its texts first when needed. The promise resolves once the switch is done; it never rejects. An unknown code or a failed load leaves the language as it was and is reported in `loadError`."
+   },
+   {
+    "name": "whenLoaded",
+    "type": "(language: string = this.language()): Promise<void>",
+    "description": "Resolves when the texts of a language (default: the current one) and of the default language are loaded or have failed to load."
    },
    {
     "name": "addMessages",
-    "type": "(language: string, messages: TngMessages): void",
-    "description": "Adds or merges texts for a language, for example after loading a JSON file yourself."
+    "type": "(language: string, messages: TngMessages, options?: { replace?: boolean }): void",
+    "description": "Adds texts for a language. They are merged into what exists level by level; pass `{ replace: true }` to replace that language's texts instead."
    },
    {
     "name": "t",
-    "type": "(key: string, params?: Record<string, string | number>): string",
-    "description": "Translates a key. Falls back to the default language, then to the key itself. Reads signals, so it is reactive."
+    "type": "(key: string, params?: TngI18nParams): string",
+    "description": "Translates a key. Falls back to the default language, then to the key itself (or `''` with `missingKey: 'empty'`). An empty or non-text key gives `''`."
    },
    {
     "name": "tr",
-    "type": "(key: string, fallback: string, params?: Record<string, string | number>): string",
+    "type": "(key: string, fallback: string, params?: TngI18nParams): string",
     "description": "Like `t()` for the texts a component shows by default: the translation of `key` in the current language, else in the default language, else `fallback` (the English written in the component). It never returns the key, so an app that has no translation layer sees the built-in English."
    },
    {
     "name": "has",
     "type": "(key: string): boolean",
-    "description": "True when a text exists for the key in the current language."
+    "description": "True when a text exists for the key in the current language or, failing that, in the default language."
    }
   ],
-  "description": "A small translation layer with no extra packages. It holds the current language, the texts of each language (given in code or fetched from JSON) and a `t()` that reads signals, so views update when the language or the texts change.",
+  "description": "A small translation layer with no extra packages. It holds the current language, the texts of each language (given in code, fetched from JSON or produced by your own loader) and a `t()` that reads signals, so views update when the language or the texts change. - `t()`, `tr()` and the `tngT` pipe never throw: an empty or missing key gives `''`. - `use(language)` returns a promise and switches only once the texts are in (watch `switching` and `loading`); a failed load keeps the current language and is reported in `loadError` and `onLoadError`. - The default language is always loaded and is the fallback of `t()` and `has()`. - On the server the loaded texts reach the browser through TransferState; `initialLanguage` can read a cookie or `?lang=`. - Placeholders are written `{{name}}` (the single brace `{name}` works too, so texts with literal braces need care) and accept text, numbers, booleans, dates, null and dotted names.",
   "example": "provideTngI18n({ languages: [{ key: 'en', label: 'English' }, { key: 'es', label: 'Español' }],\n  messages: { en: { hello: 'Hello {{name}}' }, es: { hello: 'Hola {{name}}' } } });",
   "importPath": "tesserang"
  },
@@ -6414,8 +6602,8 @@ export const API: Record<string, ApiEntry> = {
   "methods": [
    {
     "name": "transform",
-    "type": "(key: string, params?: Record<string, string | number>): string",
-    "description": ""
+    "type": "(key: string, params?: TngI18nParams): string",
+    "description": "Remembers the last answer: with the same key, the same params, the same language and the same texts it returns it without a lookup."
    }
   ],
   "description": "`{{ 'nav.home' | tngT }}` or `{{ 'hello' | tngT: { name } }}`. Re-evaluates when the language or texts change.",
@@ -6432,7 +6620,7 @@ export const API: Record<string, ApiEntry> = {
   "methods": [
    {
     "name": "transform",
-    "type": "(value: string | null | undefined, key: string, fallback: string, params?: Record<string, string | number>): string",
+    "type": "(value: string | null | undefined, key: string, fallback: string, params?: TngI18nParams): string",
     "description": ""
    }
   ],
@@ -7375,7 +7563,7 @@ export const API: Record<string, ApiEntry> = {
   "importPath": "tesserang"
  },
  "TngInputText": {
-  "selector": "input[tngInputText]",
+  "selector": "input[tngInputText], textarea[tngInputText]",
   "kind": "directive",
   "inputs": [
    {
@@ -7404,7 +7592,7 @@ export const API: Record<string, ApiEntry> = {
   "models": [],
   "templates": [],
   "methods": [],
-  "description": "Text box styling for a native input: `<input tngInputText />`. Keeps the `tng-filled` class in step with the value so floating labels can use it.",
+  "description": "Text box styling for a native input or textarea: `<input tngInputText />`, `<textarea tngInputText></textarea>`. The height follows `--tng-input-height` (default: the control height); set it to `auto` on a wrapper for tall designs. Keeps the `tng-filled` class in step with the value so floating labels can use it.",
   "example": "<input tngInputText type=\"tel\" autocomplete=\"tel\" inputmode=\"tel\" [(ngModel)]=\"phone\" />",
   "importPath": "tesserang"
  },
@@ -7608,11 +7796,25 @@ export const API: Record<string, ApiEntry> = {
     "description": "Replaces any of the texts spoken by the live region (for translation)."
    },
    {
+    "name": "narrowLayout",
+    "type": "'stack' | 'scroll'",
+    "default": "'stack'",
+    "required": false,
+    "description": "What the board does when it is narrower than 40rem (a phone): `'stack'` (default) puts the columns one under the other, `'scroll'` keeps them side by side and scrolls the board sideways. Set the width of a column with `--tng-kanban-column-width`."
+   },
+   {
     "name": "canDrop",
     "type": "((card: T, from: TngKanbanColumn<T>, to: TngKanbanColumn<T>) => boolean)",
     "default": "null",
     "required": false,
     "description": "Decides whether a card may go from one column to another (default `null`: any column); a column it refuses cannot be dropped on."
+   },
+   {
+    "name": "canReorder",
+    "type": "((card: T, column: TngKanbanColumn<T>) => boolean)",
+    "default": "null",
+    "required": false,
+    "description": "Called while a card is dragged inside its own column: return false to keep it in place (the placeholder does not move and a drop there is not a move). `canDrop` is only asked about other columns. Use it for columns whose order is fixed, because `beforeMove` is asked only at the drop."
    },
    {
     "name": "beforeMove",
@@ -8491,6 +8693,20 @@ export const API: Record<string, ApiEntry> = {
     "description": "Plain text; content can be projected instead or as well."
    },
    {
+    "name": "title",
+    "type": "string",
+    "default": "''",
+    "required": false,
+    "description": "A bold line above the text."
+   },
+   {
+    "name": "icon",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "A `tng-icon` name instead of the severity icon. Hide the icon with `[showIcon]=\"false\"`."
+   },
+   {
     "name": "closable",
     "type": "boolean",
     "default": "false",
@@ -8517,20 +8733,6 @@ export const API: Record<string, ApiEntry> = {
     "default": "'Close'",
     "required": false,
     "description": "Accessible label of the close button."
-   },
-   {
-    "name": "severity",
-    "type": "TngMessageSeverity",
-    "default": "'error'",
-    "required": false,
-    "description": "Tone of the inline message: error (default), info, success or warn."
-   },
-   {
-    "name": "text",
-    "type": "string",
-    "default": "''",
-    "required": false,
-    "description": "Text of the inline message."
    }
   ],
   "outputs": [
@@ -8557,7 +8759,7 @@ export const API: Record<string, ApiEntry> = {
     "description": ""
    }
   ],
-  "description": "An inline notice in a severity colour. Close it with the button, or let `life` (ms) dismiss it. Errors and warnings are announced as alerts, the rest as status updates. <tng-message severity=\"warn\" [closable]=\"true\">Your trial ends soon.</tng-message>",
+  "description": "An inline notice in a severity colour. Close it with the button, or let `life` (ms) dismiss it. Errors and warnings are announced as alerts, the rest as status updates. Add a bold `title`, a custom `icon`, and buttons with the attribute `actions` (a row under the text); a list or any markup can be projected as the content. <tng-message severity=\"warn\" [closable]=\"true\">Your trial ends soon.</tng-message>",
   "example": "<tng-message severity=\"warn\" text=\"Your trial ends in 3 days.\" />",
   "importPath": "tesserang"
  },
@@ -9427,6 +9629,27 @@ export const API: Record<string, ApiEntry> = {
     "description": "Keeps the paginator visible when there is only one page when true (default)."
    },
    {
+    "name": "cursor",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Token or cursor paging: draws only Previous and Next, with no page numbers, report or total."
+   },
+   {
+    "name": "hasPrevious",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "In `cursor` mode: whether a previous page exists."
+   },
+   {
+    "name": "hasNext",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "In `cursor` mode: whether a next page exists."
+   },
+   {
     "name": "label",
     "type": "string",
     "default": "'Pagination'",
@@ -9478,6 +9701,16 @@ export const API: Record<string, ApiEntry> = {
   ],
   "outputs": [
    {
+    "name": "previous",
+    "type": "void",
+    "description": "In `cursor` mode: emits when Previous is pressed."
+   },
+   {
+    "name": "next",
+    "type": "void",
+    "description": "In `cursor` mode: emits when Next is pressed."
+   },
+   {
     "name": "pageChange",
     "type": "TngPageEvent",
     "description": "Emits the new page, first index and rows per page when the user changes the page or rows."
@@ -9501,7 +9734,7 @@ export const API: Record<string, ApiEntry> = {
   ],
   "templates": [],
   "methods": [],
-  "description": "First, previous, page numbers, next, last, a rows-per-page picker and a \"x to y of z\" report.",
+  "description": "First, previous, page numbers, next, last, a rows-per-page picker and a \"x to y of z\" report. Pages are counted from 0 in `page` (and `first` is a record index); `pageNumber` in the event is 1-based. Set `cursor` for token paging (no total): only Previous and Next are drawn, driven by `hasPrevious` and `hasNext`.",
   "example": "<tng-paginator />",
   "importPath": "tesserang"
  },
@@ -10452,7 +10685,7 @@ export const API: Record<string, ApiEntry> = {
     "description": "Moves focus to the number box."
    }
   ],
-  "description": "A phone number field with a searchable country picker and a national number box that groups digits as you type. The model is the number in E.164 form (`+14155552671`) or an object, `null` while empty. Validation is a plausibility check on the digit count of the country; it cannot tell whether the number is assigned or reachable.",
+  "description": "A phone number field with a searchable country picker and a national number box that groups digits as you type. The model is the number in E.164 form (`+14155552671`) or an object, `null` while empty. Validation is a plausibility check on the digit count of the country; it cannot tell whether the number is assigned or reachable. Slot: put `<ng-template tngPhoneFlag let-country>` inside the element to draw the flag yourself (an `<img>`, an icon) in the button and the list; the template context's `$implicit` is the country. Without it flags are emoji, or a two-letter code where the system has no flag emoji.",
   "example": "<tng-phone-input formControlName=\"mobile\" valueType=\"object\" country=\"GB\" />",
   "formControl": true,
   "importPath": "tesserang"
@@ -10857,7 +11090,7 @@ export const API: Record<string, ApiEntry> = {
     "type": "string",
     "default": "''",
     "required": false,
-    "description": "Extra classes on the overlay pane the panel is drawn in. The classes of `<tng-popover class=\"x\">` are copied there too, so `.x .tng-popover` matches."
+    "description": "Extra classes on the overlay pane (`.tng-overlay-pane`, the element that holds the `.tng-popover` panel inside `document.body`). The classes of `<tng-popover class=\"x\">` are copied to the same element, so write `.x .tng-popover` to style the panel."
    }
   ],
   "outputs": [
@@ -11215,6 +11448,27 @@ export const API: Record<string, ApiEntry> = {
     "description": "Any CSS length."
    },
    {
+    "name": "svg",
+    "type": "string, string",
+    "default": "",
+    "required": false,
+    "description": "Your own picture instead of the ring: SVG markup (`<svg viewBox=\"0 0 24 24\">…</svg>`). Scripts, event handlers and external links are removed."
+   },
+   {
+    "name": "icon",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "Your own picture instead of the ring: the name of any icon (`tng-plus:gavel`, `lucide:loader`). `svg` wins when both are set."
+   },
+   {
+    "name": "animation",
+    "type": "TngSpinnerAnimation",
+    "default": "'spin'",
+    "required": false,
+    "description": "How a custom picture (`svg` or `icon`) moves. Default `spin`. The ring keeps its own motion. Turning: `spin`, `spin-reverse`, `spin-slow`, `spin-steps` (ticks in eight steps), `flip`. Swaying: `swing`, `wobble`, `shake`. Scaling and fading: `pulse`, `beat` (heartbeat), `zoom`, `fade`, `blink`. Moving: `bounce`, `float`. Drawing: `ping` (a ring that spreads from the picture) and `draw` (outlines draw themselves; best for line pictures). `none` keeps it still."
+   },
+   {
     "name": "label",
     "type": "string",
     "default": "'Loading'",
@@ -11227,7 +11481,7 @@ export const API: Record<string, ApiEntry> = {
   "templates": [],
   "methods": [],
   "description": "A circular progress indicator: indeterminate (spinning) or determinate (`value` 0 to 100).",
-  "example": "<tng-progress-spinner [value]=\"68\" size=\"4rem\" />",
+  "example": "<tng-progress-spinner [value]=\"68\" size=\"4rem\" />\n\nUse your own picture instead of the ring with `svg` (any SVG markup) or `icon` (any icon name), and pick how it moves with `animation`:\n\n<tng-progress-spinner animation=\"pulse\" icon=\"tng-plus:gavel\" />\n<tng-progress-spinner [svg]=\"logoSvg\" animation=\"spin\" size=\"3rem\" />\n\nThe picture is drawn in the current colour when it uses `currentColor`; scripts, event handlers and external links in `svg` are removed.",
   "importPath": "tesserang"
  },
  "TngQrCode": {
@@ -12419,7 +12673,7 @@ export const API: Record<string, ApiEntry> = {
     "type": "boolean",
     "default": "false",
     "required": false,
-    "description": "Lets the user type a custom value that is not in the list (default false)."
+    "description": "Lets the user type a custom value that is not in the list (default false). A typed value is emitted as a string, even when the options are numbers; `TngSelectChange.value` is typed `unknown`, so narrow it (`typeof v === 'string'`) before use."
    },
    {
     "name": "checkmark",
@@ -12456,6 +12710,11 @@ export const API: Record<string, ApiEntry> = {
     "name": "closed",
     "type": "void",
     "description": "Emits when the option list closes."
+   },
+   {
+    "name": "focused",
+    "type": "Event",
+    "description": ""
    },
    {
     "name": "blurred",
@@ -12567,6 +12826,27 @@ export const API: Record<string, ApiEntry> = {
     "default": "false",
     "required": false,
     "description": "Marks the control as invalid when true."
+   },
+   {
+    "name": "optionBadge",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "Property of an option object holding a count or short text shown as a small badge after the label. It is added to the button's accessible name."
+   },
+   {
+    "name": "optionIcon",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "Property of an option object holding a `tng-icon` name shown before the label."
+   },
+   {
+    "name": "overflow",
+    "type": "'none' | 'scroll' | 'wrap'",
+    "default": "'none'",
+    "required": false,
+    "description": "What happens when there are more buttons than room: `none` (default, one row), `scroll` (the row scrolls sideways) or `wrap` (buttons flow onto more lines)."
    },
    {
     "name": "dataKey",
@@ -12720,6 +13000,27 @@ export const API: Record<string, ApiEntry> = {
     "default": "'Back to top'",
     "required": false,
     "description": "Accessible name of the back-to-top button."
+   },
+   {
+    "name": "showSidebar",
+    "type": "boolean",
+    "default": "true",
+    "required": false,
+    "description": "Shows the sidebar (default true). Switch it off for pages without one; the header's menu button goes with it."
+   },
+   {
+    "name": "showHeader",
+    "type": "boolean",
+    "default": "true",
+    "required": false,
+    "description": "Shows the header (default true). With none, the page starts at the top and the sidebar sticks to the top edge."
+   },
+   {
+    "name": "showFooter",
+    "type": "boolean",
+    "default": "true",
+    "required": false,
+    "description": "Shows the footer (default true)."
    }
   ],
   "outputs": [],
@@ -12740,7 +13041,7 @@ export const API: Record<string, ApiEntry> = {
     "description": ""
    }
   ],
-  "description": "The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>`. The footer sits under the body, beside the sidebar, so a sticky sidebar keeps its full height to the end of the page. Below 900px the sidebar is a drawer, opened by the header's menu button. Add `scrollTop` for a back-to-top button on every page.",
+  "description": "The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>`. The footer sits under the body, beside the sidebar, so a sticky sidebar keeps its full height to the end of the page. Below 900px the sidebar is a drawer, opened by the header's menu button. Add `scrollTop` for a back-to-top button on every page. One shell can serve every kind of page. `[showSidebar]`, `[showHeader]` and `[showFooter]` (all default true) switch a part off, for example from route data, so a public page without a sidebar uses the same shell: with no sidebar the header's menu button and the phone drawer go too, and with no header the page starts at the top.",
   "example": "<tng-app-shell scrollTop>\n  <tng-header>...</tng-header>\n  <tng-sidebar [items]=\"nav\" />\n  <tng-body><router-outlet /></tng-body>\n  <tng-footer>...</tng-footer>\n</tng-app-shell>",
   "importPath": "tesserang"
  },
@@ -12804,7 +13105,13 @@ export const API: Record<string, ApiEntry> = {
     "description": "Label of the dark mode option."
    }
   ],
-  "outputs": [],
+  "outputs": [
+   {
+    "name": "changed",
+    "type": "TngMode",
+    "description": "Emits the mode the person chose (`light`, `system` or `dark`), so the app can save it. `TngTheme` also applies and remembers it."
+   }
+  ],
   "models": [],
   "templates": [],
   "methods": [],
@@ -12868,6 +13175,13 @@ export const API: Record<string, ApiEntry> = {
     "default": "false",
     "required": false,
     "description": "Shows the icon as a block centred in its container (large state icons); it stays inline by default."
+   },
+   {
+    "name": "filled",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Draws the solid (filled) style of the icon: `<tng-icon name=\"lock\" filled />` shows `lock-fill` when the set has it and the normal icon when it does not. You can also write the name yourself (`lock-fill`, or `tng-plus:lock-fill`). The solid icons are in the `tng-plus` set of `tesserang-icons`."
    },
    {
     "name": "label",
@@ -12964,6 +13278,13 @@ export const API: Record<string, ApiEntry> = {
     "default": "'You have no notifications'",
     "required": false,
     "description": "Text shown when there are no notifications."
+   },
+   {
+    "name": "itemActions",
+    "type": "TngNotificationAction[]",
+    "default": "[]",
+    "required": false,
+    "description": "Small icon buttons shown on every row (for example mark as read, mute, dismiss). Clicks come out of `itemAction`."
    }
   ],
   "outputs": [
@@ -12971,6 +13292,11 @@ export const API: Record<string, ApiEntry> = {
     "name": "itemClicked",
     "type": "TngNotification",
     "description": "Emits the notification when the user clicks it."
+   },
+   {
+    "name": "itemAction",
+    "type": "{ item: TngNotification; action: string }",
+    "description": "Emits when a row action (see `itemActions`) is clicked: the notification and the action id."
    },
    {
     "name": "markAllRead",
@@ -13171,12 +13497,79 @@ export const API: Record<string, ApiEntry> = {
     "default": "'default'",
     "required": false,
     "description": "`rail` draws a guide line beside text-only entries, as documentation sites do."
+   },
+   {
+    "name": "collapsible",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Shows a button at the bottom that collapses and expands the sidebar."
+   },
+   {
+    "name": "persistKey",
+    "type": "string",
+    "default": "null",
+    "required": false,
+    "description": "Remembers the collapsed state in this browser under `tng-sidebar:<key>`. Leave empty to not remember it."
    }
   ],
-  "outputs": [],
-  "models": [],
-  "templates": [],
-  "methods": [],
+  "outputs": [
+   {
+    "name": "groupToggled",
+    "type": "{ item: TngNavItem; open: boolean }",
+    "description": "Emits when a group is opened or closed by the person."
+   },
+   {
+    "name": "itemClicked",
+    "type": "TngNavItem",
+    "description": "Emits the entry a person clicked (links, external links and groups with a link)."
+   }
+  ],
+  "models": [
+   {
+    "name": "collapsed",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "The collapsed icon rail: only icons show (the label becomes the tooltip) and the sidebar narrows to `--tng-sidebar-collapsed-width` (4rem). Two way bindable. On a phone the sidebar is a drawer and ignores this."
+   },
+   {
+    "name": "expanded",
+    "type": "string[]",
+    "default": "[]",
+    "required": false,
+    "description": "Labels of the groups that are open. Two way bindable: bind it to open or close groups from outside, and read it to see what the person opened."
+   }
+  ],
+  "templates": [
+   {
+    "name": "#item",
+    "type": "ng-template",
+    "description": "`#item` template that draws the inside of every entry (icon, label, badge): context `$implicit`/`item`, `depth`, `active`, `collapsed`. The link, its active style and the groups stay."
+   }
+  ],
+  "methods": [
+   {
+    "name": "setGroupOpen",
+    "type": "(label: string, open: boolean, item?: TngNavItem): void",
+    "description": "Opens or closes the group with this label."
+   },
+   {
+    "name": "expandAll",
+    "type": "(): void",
+    "description": "Opens every group."
+   },
+   {
+    "name": "collapseAll",
+    "type": "(): void",
+    "description": "Closes every group, the one holding the open page as well."
+   },
+   {
+    "name": "toggleCollapsed",
+    "type": "(): void",
+    "description": "Narrows the sidebar to the icon rail, or widens it again."
+   }
+  ],
   "description": "Data driven navigation. Hide what a person may not open with `visible`; category headings and groups that end up empty disappear, and a group with one child shows that child directly.",
   "example": "<tng-sidebar [items]=\"nav\" />",
   "importPath": "tesserang"
@@ -13235,7 +13628,13 @@ export const API: Record<string, ApiEntry> = {
     "description": "Accessible label of the reset button."
    }
   ],
-  "outputs": [],
+  "outputs": [
+   {
+    "name": "changed",
+    "type": "number",
+    "description": "Emits the new size in percent when the person changes it (not for the size restored at start)."
+   }
+  ],
   "models": [],
   "templates": [],
   "methods": [],
@@ -13262,7 +13661,13 @@ export const API: Record<string, ApiEntry> = {
     "description": "Accessible name of the theme control."
    }
   ],
-  "outputs": [],
+  "outputs": [
+   {
+    "name": "changed",
+    "type": "TngThemeChoice",
+    "description": "Emits the colour the person picked, so the app can save it (the choice is also applied and remembered by `TngTheme`)."
+   }
+  ],
   "models": [],
   "templates": [],
   "methods": [],
@@ -14848,6 +15253,20 @@ export const API: Record<string, ApiEntry> = {
     "default": "''",
     "required": false,
     "description": "Any CSS colour (for example #0d9488 or var(--brand)) for the left edge and the value; it wins over `tone`; empty (default) uses the tone."
+   },
+   {
+    "name": "goodWhen",
+    "type": "'up' | 'down' | 'neutral'",
+    "default": "'up'",
+    "required": false,
+    "description": "Which direction of `delta` is good news: `'up'` (default, a rise is green and a fall amber), `'down'` (for example churn or cost) or `'neutral'` (no colour)."
+   },
+   {
+    "name": "deltaLabel",
+    "type": "string",
+    "default": "''",
+    "required": false,
+    "description": "Text after the change chip, for example `vs last month`."
    }
   ],
   "outputs": [],
@@ -15215,13 +15634,25 @@ export const API: Record<string, ApiEntry> = {
   "example": "<tng-tab value=\"a\"><ng-template tngTabLabel let-active=\"active\">Inbox <span class=\"badge\">3</span></ng-template>...</tng-tab>",
   "importPath": "tesserang"
  },
+ "TngTabContent": {
+  "selector": "ng-template[tngTabContent]",
+  "kind": "directive",
+  "inputs": [],
+  "outputs": [],
+  "models": [],
+  "templates": [],
+  "methods": [],
+  "description": "Marks an `<ng-template>` inside a `<tng-tab>` as the tab's lazy content: it is created when the tab is first opened, not with the page. Use it for heavy panels (grids, charts, editors). Without it the tab's plain content is built up front.",
+  "example": "<tng-tab value=\"log\" label=\"Log\"><ng-template tngTabContent><app-log /></ng-template></tng-tab>",
+  "importPath": "tesserang"
+ },
  "TngTab": {
   "selector": "tng-tab",
   "kind": "component",
   "inputs": [
    {
     "name": "value",
-    "type": "string | number",
+    "type": "T",
     "default": "",
     "required": true,
     "description": "Identifier of the tab, used to match the active value."
@@ -15259,27 +15690,41 @@ export const API: Record<string, ApiEntry> = {
     "default": "false",
     "required": false,
     "description": "Hides the tab strip, for when something else sets `value`. Defaults to `false`."
+   },
+   {
+    "name": "hidePanels",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Draws only the strip and no panels, for tabs that filter one list that sits elsewhere; read `value` or `(changed)`. Defaults to `false`."
+   },
+   {
+    "name": "keepAlive",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Keeps a panel alive after its tab was opened (it is hidden, not destroyed), so half-typed input and scroll positions survive a tab switch. Defaults to `false`."
    }
   ],
   "outputs": [
    {
     "name": "changed",
-    "type": "string | number",
+    "type": "T",
     "description": "Emits the new active tab value when the user selects a tab."
    }
   ],
   "models": [
    {
     "name": "value",
-    "type": "string | number",
+    "type": "T",
     "default": "",
     "required": false,
-    "description": "The selected tab's `value`. Defaults to the first tab."
+    "description": "The selected tab's `value`. Defaults to the first tab. The type follows what you bind, for example a union of strings."
    }
   ],
   "templates": [],
   "methods": [],
-  "description": "Tabs with a header strip and one visible panel. <tng-tabs [(value)]=\"tab\"><tng-tab value=\"a\" label=\"First\">...</tng-tab></tng-tabs>",
+  "description": "Tabs with a header strip and one visible panel. A tab's label can be markup (an icon, a count badge): put an `<ng-template tngTabLabel>` inside the `tng-tab`; its context has `$implicit` (the tab value) and `active`. <tng-tabs [(value)]=\"tab\"><tng-tab value=\"a\" label=\"First\">...</tng-tab></tng-tabs>",
   "example": "<tng-tabs [(value)]=\"tab\">\n  <tng-tab value=\"a\" label=\"Overview\"><p>Overview content.</p></tng-tab>\n  <tng-tab value=\"b\" label=\"Activity\"><p>Activity content.</p></tng-tab>\n  <tng-tab value=\"c\" label=\"Disabled\" [disabled]=\"true\">...</tng-tab>\n</tng-tabs>",
   "importPath": "tesserang"
  },
@@ -15300,6 +15745,34 @@ export const API: Record<string, ApiEntry> = {
     "default": "true",
     "required": false,
     "description": "Whether the tag has fully rounded (pill) corners; true by default."
+   },
+   {
+    "name": "size",
+    "type": "TngTagSize",
+    "default": "'md'",
+    "required": false,
+    "description": "Size: sm, md (default) or lg."
+   },
+   {
+    "name": "icon",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "A `tng-icon` name drawn before the text."
+   },
+   {
+    "name": "dot",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Draws a small coloured dot before the text (a status dot)."
+   },
+   {
+    "name": "color",
+    "type": "string",
+    "default": "",
+    "required": false,
+    "description": "Any CSS colour: replaces the severity colour (text, tint and dot). Dark mode lightens it like the others."
    }
   ],
   "outputs": [],
@@ -15307,7 +15780,7 @@ export const API: Record<string, ApiEntry> = {
   "templates": [],
   "methods": [],
   "description": "A small status label, e.g. \"Paid\" or \"Draft\".",
-  "example": "<tng-tag [rounded]=\"false\" severity=\"primary\">v1.4</tng-tag>",
+  "example": "<tng-tag [rounded]=\"false\" severity=\"primary\">v1.4</tng-tag>\n<tng-tag severity=\"success\" dot>Paid</tng-tag>\n<tng-tag icon=\"clock\" size=\"sm\" color=\"#7c3aed\">Review</tng-tag>",
   "importPath": "tesserang"
  },
  "TngTagInput": {
@@ -16405,6 +16878,20 @@ export const API: Record<string, ApiEntry> = {
     "default": "",
     "required": false,
     "description": "The id applied to the inner input so an external label can point at it."
+   },
+   {
+    "name": "label",
+    "type": "string",
+    "default": "''",
+    "required": false,
+    "description": "Title text drawn beside the switch; clicking it flips the switch, and it names the switch for screen readers."
+   },
+   {
+    "name": "hint",
+    "type": "string",
+    "default": "''",
+    "required": false,
+    "description": "A smaller helper line under the label (what turning it on does)."
    },
    {
     "name": "ariaLabel",
@@ -20849,10 +21336,10 @@ export const API: Record<string, ApiEntry> = {
    },
    {
     "name": "paginator",
-    "type": "boolean",
+    "type": "boolean | 'external', boolean | 'external' | string",
     "default": "true",
     "required": false,
-    "description": "Shows the paging controls."
+    "description": "Shows the paging controls. `true` (default) draws the built-in paginator under the grid, `false` shows every row, and `'external'` pages the rows but draws no paginator, so you can place your own `tng-paginator` anywhere and bind it with `[(first)]`, `[(rows)]` and `rowCount()`."
    },
    {
     "name": "rowsPerPageOptions",
@@ -20895,6 +21382,13 @@ export const API: Record<string, ApiEntry> = {
     "default": "0",
     "required": false,
     "description": "Total number of rows on the server, used in lazy mode."
+   },
+   {
+    "name": "rowClass",
+    "type": "((row: T, index: number) => string | string[] | Record<string, boolean>)",
+    "default": "",
+    "required": false,
+    "description": "Extra classes per row, for state: a function `(row, index) => string | string[] | Record<string, boolean>`."
    }
   ],
   "outputs": [
@@ -20989,6 +21483,11 @@ export const API: Record<string, ApiEntry> = {
     "name": "#rowDetail",
     "type": "ng-template",
     "description": "Content of an expanded row: `<ng-template #rowDetail let-row>`."
+   },
+   {
+    "name": "#stackRow",
+    "type": "ng-template",
+    "description": "Draws each row as one block while the grid is stacked (see `stackBelow`): `<ng-template #stackRow let-row let-index=\"index\">`. Without it the cells are stacked with their labels."
    }
   ],
   "methods": [
@@ -21380,7 +21879,7 @@ export const API: Record<string, ApiEntry> = {
   "models": [],
   "templates": [],
   "methods": [],
-  "description": "Gives a plain native table the look of the data grid: header band, row lines, hover, tokens and dark mode. Add `tngTable` to a `<table>`. Add the class `tng-table--striped` for zebra rows, `tng-table--compact` for tighter cells, and `tng-table--stack` to show each row as a card on narrow screens (put `data-label=\"Header\"` on every `td`). Wrap the table in an element with `overflow-x: auto` to scroll it sideways on a phone instead.",
+  "description": "Gives a plain native table the look of the data grid: header band, row lines, hover, tokens and dark mode. Add `tngTable` to a `<table>`. Add the class `tng-table--striped` for zebra rows, `tng-table--compact` for tighter cells, and `tng-table--stack` to show each row as a card on narrow screens (put `data-label=\"Header\"` on every `td`). Other modifiers: `tng-table--bare` (no frame: for a table inside a card or dialog), `tng-table--sticky` (the header stays at the top of a scrolling box; set `--tng-table-sticky-top` when something else is pinned above it), `tng-table--no-hover`, `tng-table--caps` (small upper-case headers), and `tng-table--cards` (on phones each row becomes a card: `tng-cell-title` cells head the card without a label, `tng-cell-hide-sm` cells are left out, `tng-cell-actions` cells run along the bottom). Row classes for state: `tng-row--muted`, `tng-row--disabled`, `tng-row--success`, `tng-row--warning`, `tng-row--danger`, `tng-row--info`. Tokens: `--tng-table-cell-padding`, `--tng-table-head-size`, `--tng-table-head-weight`, `--tng-table-head-spacing`, `--tng-table-head-transform`. Wrap the table in an element with `overflow-x: auto` to scroll it sideways on a phone instead.",
   "example": "<table tngTable class=\"tng-table--striped\">\n  <thead><tr><th>Name</th><th>Plan</th></tr></thead>\n  <tbody><tr><td data-label=\"Name\">Ada</td><td data-label=\"Plan\">Pro</td></tr></tbody>\n</table>",
   "importPath": "tesserang/data"
  },
@@ -24929,11 +25428,67 @@ export const API: Record<string, ApiEntry> = {
     "description": "Only browsing, searching, preview and download; no change to the data."
    },
    {
+    "name": "allowUpload",
+    "type": "boolean",
+    "default": "true",
+    "required": false,
+    "description": "Whether the user may upload (picker, drop and paste). Turn off when the app has no upload; `readonly` already turns everything off."
+   },
+   {
+    "name": "allowRename",
+    "type": "boolean",
+    "default": "true",
+    "required": false,
+    "description": "Whether the user may rename (button, F2, context menu)."
+   },
+   {
+    "name": "allowDelete",
+    "type": "boolean",
+    "default": "true",
+    "required": false,
+    "description": "Whether the user may delete (button, Delete key, context menu)."
+   },
+   {
+    "name": "allowDownload",
+    "type": "boolean",
+    "default": "true",
+    "required": false,
+    "description": "Whether the user may download (button, context menu, `downloadItems`)."
+   },
+   {
+    "name": "canRename",
+    "type": "boolean | ((item: TngFileItem) => boolean)",
+    "default": "true",
+    "required": false,
+    "description": "Which items may be renamed: `true` for all, or a function of the item, for example `(f) => f.owner === me`. It applies to the button, F2 and the context menu together; the selection must be one allowed item."
+   },
+   {
+    "name": "canDelete",
+    "type": "boolean | ((item: TngFileItem) => boolean)",
+    "default": "true",
+    "required": false,
+    "description": "Which items may be deleted: `true` for all, or a function of the item. Every selected item must pass for Delete to work."
+   },
+   {
+    "name": "beforeRemove",
+    "type": "((items: TngFileItem[]) => boolean | Promise<boolean>)",
+    "default": "null",
+    "required": false,
+    "description": "Called after the user confirmed a delete and before the rows are removed. Return (or resolve) `false` to keep them, for example when the server refused. When it returns true the rows go and `remove` fires; do the server call here to avoid removing rows the server still has."
+   },
+   {
+    "name": "pasteTarget",
+    "type": "'component' | 'window'",
+    "default": "'component'",
+    "required": false,
+    "description": "Where pasted files are listened for with `pasteUpload`: inside the manager (default) or anywhere in the page, for a manager inside a dialog."
+   },
+   {
     "name": "labels",
     "type": "Partial<TngFileManagerLabels>",
     "default": "{}",
     "required": false,
-    "description": "Overrides for any of the texts; missing keys keep the English default."
+    "description": "Overrides for any of the texts; missing keys keep the English default. The translation keys are `tng.fileManager.labels.<key>` (for example `tng.fileManager.labels.emptyFolder`), one level deeper than the other components because there are many."
    },
    {
     "name": "ariaLabel",
@@ -24969,6 +25524,41 @@ export const API: Record<string, ApiEntry> = {
     "default": "true",
     "required": false,
     "description": "Opens the preview drawer when a file is opened."
+   },
+   {
+    "name": "richPreview",
+    "type": "boolean",
+    "default": "false",
+    "required": false,
+    "description": "Shows the file in the full `tng-file-preview` (pictures, PDF, audio, video, text and code, JSON, CSV and TSV) instead of the small built-in preview that knows only pictures and text. Off by default. This pulls `tesserang/editors` into your bundle only where you turn it on and use the manager. The preview's own download link is hidden: the Download button of the panel uses the manager's download route (`allowDownload`, `autoDownload` and the `download` output)."
+   },
+   {
+    "name": "previewSource",
+    "type": "((item: TngFileItem) => string | Blob | File | Promise<string | Blob | File>)",
+    "default": "null",
+    "required": false,
+    "description": "Supplies the content of a file to preview instead of its `url`: return an address, a `Blob`/`File`, or a promise of one. Use it when files come from an authenticated download address or another origin, so the app fetches them itself. The panel shows the loading text while the promise is pending and the failed text when it rejects. Needs `richPreview`."
+   },
+   {
+    "name": "previewMode",
+    "type": "'drawer' | 'dialog'",
+    "default": "'drawer'",
+    "required": false,
+    "description": "Where the preview opens: the side `drawer` (default) or a `dialog`, which is full screen on a phone. A PDF reads better in the dialog."
+   },
+   {
+    "name": "previewOptions",
+    "type": "TngFileManagerPreviewOptions",
+    "default": "{}",
+    "required": false,
+    "description": "Options of the built-in preview (see `TngFileManagerPreviewOptions`): size limits, CSV header, wrap, its own texts. Needs `richPreview`."
+   },
+   {
+    "name": "openUnpreviewable",
+    "type": "'download' | 'note'",
+    "default": "'note'",
+    "required": false,
+    "description": "What opening a file that cannot be previewed (Word, Excel, an archive) does: `'note'` (default) shows the panel with a \"no preview\" note, `'download'` downloads it at once (it honours `allowDownload`). Applies when `previewOnOpen` is on."
    },
    {
     "name": "objectUrls",
@@ -25062,6 +25652,11 @@ export const API: Record<string, ApiEntry> = {
     "description": "Emits the event and the error when `uploadHandler` fails."
    },
    {
+    "name": "uploadDismissed",
+    "type": "TngFileItem",
+    "description": "Emits a failed upload row the user dismissed with its remove button (nothing is deleted on a server)."
+   },
+   {
     "name": "createFolder",
     "type": "TngFileItem",
     "description": "Emits the folder the user created with New folder (it is then renamed inline)."
@@ -25116,6 +25711,11 @@ export const API: Record<string, ApiEntry> = {
     "name": "#itemExtra",
     "type": "ng-template",
     "description": "Optional template drawn at the end of each row's name: `<ng-template #itemExtra let-item>`."
+   },
+   {
+    "name": "#icon",
+    "type": "ng-template",
+    "description": "Template `#icon` replaces the type icon of every row and tile: context `$implicit`/`item` (the item) and `kind` (`'pdf'`, `'image'`, `'folder'`...)."
    }
   ],
   "methods": [
@@ -25153,6 +25753,16 @@ export const API: Record<string, ApiEntry> = {
     "name": "downloadItems",
     "type": "(files: TngFileItem[]): void",
     "description": "Emits `download` for the files and, with `autoDownload`, saves those that have a `url`."
+   },
+   {
+    "name": "retryUpload",
+    "type": "(it: TngFileItem): void",
+    "description": "Runs `uploadHandler` again for a failed row."
+   },
+   {
+    "name": "dismissFailed",
+    "type": "(it: TngFileItem): void",
+    "description": "Removes a failed upload row without a confirmation and without a server call; emits `uploadDismissed`."
    },
    {
     "name": "addFiles",
@@ -26668,7 +27278,13 @@ export const API: Record<string, ApiEntry> = {
    }
   ],
   "models": [],
-  "templates": [],
+  "templates": [
+   {
+    "name": "#header",
+    "type": "ng-template",
+    "description": "`#header` template replaces the default name and e-mail block (context `$implicit`/`user`: the person). To keep that block and add to it, project content with the attribute `tngProfileCard` (shown under it, for a role, plan or balance) and `tngProfileFooter` (shown above sign out)."
+   }
+  ],
   "methods": [
    {
     "name": "open",

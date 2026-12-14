@@ -134,6 +134,8 @@ A drag and drop zone with a file picker. It only collects files (the model is a 
 | --- | --- | --- | --- |
 | `multiple` | `boolean` | `false` | Allows choosing more than one file. |
 | `accept` | `string` |  | Same syntax as the HTML attribute: `.pdf,image/*`. |
+| `capture` | `'user' \| 'environment' \| boolean` | `false` | Opens the camera on phones instead of the file chooser: `'environment'` (rear camera), `'user'` (front camera) or `true` (the browser's choice). Combine with `accept="image/*"`. |
+| `hint` | `string` | `null` | The line under the button. Empty (`hint=""`) hides it, any text replaces it; by default it lists the accepted types, size and file count. |
 | `maxFileSize` | `number, unknown` | `null` | Largest file in bytes; bigger files are rejected. |
 | `maxFiles` | `number, unknown` | `null` | Largest number of files accepted; empty means no limit. |
 | `uploadHandler` | `TngUploadHandler` | `null` | Called with the pending files when Upload is pressed; the Upload button shows only when set. |

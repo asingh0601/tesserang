@@ -162,6 +162,12 @@ Light, dark or system. `variant="segmented"` shows all three; `variant="button"`
 | `systemLabel` | `string` | `'System'` | Label of the follow-the-system option. |
 | `darkLabel` | `string` | `'Dark'` | Label of the dark mode option. |
 
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(changed)` | `TngMode` | Emits the mode the person chose (`light`, `system` or `dark`), so the app can save it. `TngTheme` also applies and remembers it. |
+
 ### TngThemeChanger (`tng-theme-changer`)
 
 Import: `import { TngThemeChanger } from 'tesserang';`
@@ -174,6 +180,12 @@ A palette button that re-brands the whole app and remembers the choice.
 | --- | --- | --- | --- |
 | `themes` | `TngThemeChoice[]` | `TNG_DEFAULT_THEMES` | Theme colors the user can choose from. |
 | `label` | `string` | `'Theme colour'` | Accessible name of the theme control. |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(changed)` | `TngThemeChoice` | Emits the colour the person picked, so the app can save it (the choice is also applied and remembered by `TngTheme`). |
 
 ### TngTextZoom (`tng-text-zoom`)
 
@@ -193,6 +205,12 @@ Smaller, reset, larger: scales the whole page by changing the root font size.
 | `largerLabel` | `string` | `'Larger text'` | Accessible label of the larger text button. |
 | `resetLabel` | `string` | `'Reset text size'` | Accessible label of the reset button. |
 
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(changed)` | `number` | Emits the new size in percent when the person changes it (not for the size restored at start). |
+
 ### TngNotificationBell (`tng-notification-bell`)
 
 Import: `import { TngNotificationBell } from 'tesserang';`
@@ -208,12 +226,14 @@ A bell with an unread badge and a dropdown list. It holds no data of its own: pa
 | `label` | `string` | `'Notifications'` | Accessible name of the bell button. |
 | `markAllLabel` | `string` | `'Mark all as read'` | Label of the button that marks all notifications as read. |
 | `emptyLabel` | `string` | `'You have no notifications'` | Text shown when there are no notifications. |
+| `itemActions` | `TngNotificationAction[]` | `[]` | Small icon buttons shown on every row (for example mark as read, mute, dismiss). Clicks come out of `itemAction`. |
 
 **Outputs**
 
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(itemClicked)` | `TngNotification` | Emits the notification when the user clicks it. |
+| `(itemAction)` | `{ item: TngNotification; action: string }` | Emits when a row action (see `itemActions`) is clicked: the notification and the action id. |
 | `(markAllRead)` | `void` | Emits when the user clicks the mark all as read button. |
 | `(opened)` | `void` | Emits when the notification popup opens. |
 

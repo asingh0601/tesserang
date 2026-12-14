@@ -49,6 +49,19 @@ registerEn('i18n', en);
       <p class="muted" [tHtml]="'i18n.setup.codeText'"></p>
     </web-demo>
 
+    <h2>{{ 'i18n.adv.heading' | t }}</h2>
+    <web-demo [title]="'i18n.adv.title' | t" [code]="advancedCode">
+      <ul class="muted">
+        <li [tHtml]="'i18n.adv.use'"></li>
+        <li [tHtml]="'i18n.adv.loader'"></li>
+        <li [tHtml]="'i18n.adv.ssr'"></li>
+        <li [tHtml]="'i18n.adv.merge'"></li>
+        <li [tHtml]="'i18n.adv.safe'"></li>
+        <li [tHtml]="'i18n.adv.hooks'"></li>
+        <li [tHtml]="'i18n.adv.migrate'"></li>
+      </ul>
+    </web-demo>
+
     <h2>{{ 'i18n.good.heading' | t }}</h2>
     <ul>
       <li [tHtml]="'i18n.good.keys'"></li>
@@ -128,4 +141,20 @@ export const appConfig = {
 
 // later, add or merge texts for a language
 inject(TngI18n).addMessages('es', { bye: 'Adiós' });`;
+
+  protected readonly advancedCode = `provideTngI18n({
+  languages: [{ key: 'en', label: 'English' }, { key: 'es', label: 'Español' }],
+  defaultLanguage: 'en',                       // always loaded, the fallback of t() and has()
+  loader: (lang) => fetch('/i18n/' + lang + '.json?v=' + BUILD).then((r) => r.json()),  // a promise or an observable
+  initialLanguage: () => inject(REQUEST_LANG, { optional: true }) ?? readCookie('lang'), // wins over the stored choice
+  storageKey: null,                            // or your own key; null turns remembering off
+  setHtmlLang: false,                          // you set <html lang> yourself
+  missingKey: 'empty',                         // 'key' (default) or ''
+  onMissingKey: (key, lang) => log.warn('missing text', key, lang),
+  onLoadError: (lang, err) => log.error('could not load', lang, err),
+});
+
+await i18n.use('es');          // switches once the texts are in; i18n.switching() shows the target meanwhile
+i18n.loadError();              // { language, error } of the last failure, language stays as it was
+i18n.addMessages('en', { nav: { contact: 'Contact' } });   // deep merge; { replace: true } replaces`;
 }

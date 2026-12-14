@@ -19,7 +19,7 @@ import { TngTextPipe } from '../i18n/i18n';
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-header' },
   template: `
-    @if (shell) {
+    @if (shell?.hasSidebar()) {
       <button type="button" class="tng-iconbtn tng-header__burger" [attr.aria-label]="menuLabel() | tngText: 'tng.header.menuLabel' : 'Menu'" (click)="shell.toggleMenu()">
         <tng-icon name="menu" />
       </button>

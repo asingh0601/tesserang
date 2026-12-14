@@ -12,6 +12,8 @@ registerEn('siteSearch', en);
 /** Guide pages that are not component cards but should be found by name (texts under `siteSearch.guide.<id>`). */
 const GUIDE_PAGES: (Omit<SearchComponent, 'label' | 'desc' | 'badge'> & { id: string })[] = [
   { id: 'components', link: '/components', tags: [], keywords: keywordsFor('/components') },
+  { id: 'variants', link: '/variants', tags: [], keywords: 'variants states tag message card avatar tabs lazy select button badge table bare sticky choice cards clearable checkbox switch' },
+  { id: 'layout', link: '/layout', tags: [], keywords: 'layout grid container row col stack cluster spacing utilities bootstrap migrate tone tokens shadow' },
   { id: 'theming', link: '/theming', tags: ['TngTheme'], keywords: 'theme theming brand colour color tokens design tokens figma tailwind export dark mode css variables' },
   { id: 'shell', link: '/shell', tags: ['tng-app-shell', 'tng-header', 'tng-sidebar'], keywords: keywordsFor('/shell') },
   { id: 'installation', link: '/installation', tags: [], keywords: 'install installation ng add schematic setup getting started npm provideTesserang' },

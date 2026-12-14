@@ -17,6 +17,16 @@ interface OrderRow {
   amount: number;
 }
 
+interface Client {
+  name: string;
+  logo: string;
+  /** Translation key of the one-line description. */
+  what: string;
+}
+
+/** The products built on TesseraNG. Add one here and it joins the strip (the list is repeated to fill the width, so a few entries are enough). */
+const CLIENTS: Client[] = [{ name: 'GoEzLaw', logo: '/clients/goezlaw.png', what: 'home.clients.goezlaw' }];
+
 const SWATCHES = [
   { name: 'home.theming.colours.ocean', color: '#0369a1' },
   { name: 'home.theming.colours.navy', color: '#1e3a8a' },
@@ -123,6 +133,22 @@ const SWATCHES = [
             </tng-data-grid>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Clients: a slow moving strip of the products that run on TesseraNG (paused on hover or focus, still when the visitor prefers less motion) -->
+    <section class="wrap block clients" [attr.aria-label]="'home.clients.heading' | t">
+      <p class="eyebrow">{{ 'home.clients.eyebrow' | t }}</p>
+      <h2 class="block__title">{{ 'home.clients.heading' | t }}</h2>
+      <div class="marquee">
+        <ul class="marquee__track">
+          @for (c of marqueeItems; track $index) {
+            <li class="client" [attr.aria-hidden]="c.hidden ? 'true' : null">
+              <img class="client__logo" [src]="c.logo" alt="" width="40" height="38" loading="lazy" decoding="async" />
+              <span class="client__text"><strong>{{ c.name }}</strong><small>{{ c.what | t }}</small></span>
+            </li>
+          }
+        </ul>
       </div>
     </section>
 
@@ -260,6 +286,12 @@ const SWATCHES = [
 export class HomePage {
   private readonly theme = inject(TngTheme);
 
+  protected readonly clients = CLIENTS;
+  /** One half of the strip is the list repeated until it is wider than a large screen; the strip shows it twice so the loop has no gap. */
+  protected readonly marqueeItems = (() => {
+    const half = Array.from({ length: Math.max(1, Math.ceil(8 / CLIENTS.length)) * CLIENTS.length }, (_, i) => CLIENTS[i % CLIENTS.length]);
+    return [...half, ...half].map((c, i) => ({ ...c, hidden: i > 0 }));
+  })();
   protected readonly shots = [
     { slug: 'grid', link: '/grid', w: 778, h: 668, title: 'home.gallery.shots.grid.title', text: 'home.gallery.shots.grid.text', alt: 'home.gallery.shots.grid.alt' },
     { slug: 'gantt', link: '/gantt', w: 778, h: 545, title: 'home.gallery.shots.gantt.title', text: 'home.gallery.shots.gantt.text', alt: 'home.gallery.shots.gantt.alt' },

@@ -88,12 +88,19 @@ queue = signal<Task[]>([{ id: 1, title: 'Write the release notes' }, ...]);
 <tng-progress-spinner [value]="68" size="4rem" />
 ```
 
-### lists-indicators.avatars.demo
+### lists-indicators.spinner.custom
 
 ```html
-<tng-avatar-group [items]="people" [max]="4" />
+<tng-progress-spinner [svg]="logoSvg" animation="pulse" size="3rem" />
+<tng-progress-spinner [svg]="gearSvg" animation="spin" size="3rem" />
+<tng-progress-spinner icon="tng-plus:gavel" animation="pulse" size="3rem" />
+```
 
-people: TngAvatarGroupItem[] = [{ label: 'Mei Tanaka' }, { label: 'Omar Haddad', image: 'omar.jpg' }];
+### lists-indicators.spinner.all
+
+```html
+<tng-progress-spinner [svg]="logo" animation="beat" />
+<!-- spin, spin-reverse, spin-slow, spin-steps, flip, swing, wobble, shake, pulse, beat, zoom, fade, blink, bounce, float, ping, draw, none -->
 ```
 
 ## API
@@ -227,6 +234,9 @@ A circular progress indicator: indeterminate (spinning) or determinate (`value` 
 | `value` | `number, unknown` | `null` | Determinate value 0 to 100. Leave `null` for an indeterminate spinner. |
 | `strokeWidth` | `number` | `8` | Stroke width in a 100 unit box. |
 | `size` | `string` | `'2.5rem'` | Any CSS length. |
+| `svg` | `string, string` |  | Your own picture instead of the ring: SVG markup (`<svg viewBox="0 0 24 24">…</svg>`). Scripts, event handlers and external links are removed. |
+| `icon` | `string` |  | Your own picture instead of the ring: the name of any icon (`tng-plus:gavel`, `lucide:loader`). `svg` wins when both are set. |
+| `animation` | `TngSpinnerAnimation` | `'spin'` | How a custom picture (`svg` or `icon`) moves. Default `spin`. The ring keeps its own motion. Turning: `spin`, `spin-reverse`, `spin-slow`, `spin-steps` (ticks in eight steps), `flip`. Swaying: `swing`, `wobble`, `shake`. Scaling and fading: `pulse`, `beat` (heartbeat), `zoom`, `fade`, `blink`. Moving: `bounce`, `float`. Drawing: `ping` (a ring that spreads from the picture) and `draw` (outlines draw themselves; best for line pictures). `none` keeps it still. |
 | `label` | `string` | `'Loading'` | Accessible label announced to screen readers (default Loading). |
 
 ### TngAvatarGroup (`tng-avatar-group`)

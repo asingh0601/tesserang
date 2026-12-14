@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input, model, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, model, ViewEncapsulation } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -10,6 +10,9 @@ import { TngTextPipe } from '../i18n/i18n';
  * Below 900px the sidebar is a drawer, opened by the header's menu button.
  *
  * Add `scrollTop` for a back-to-top button on every page.
+ *
+ * One shell can serve every kind of page. `[showSidebar]`, `[showHeader]` and `[showFooter]` (all default true) switch a part off, for example from route data, so a
+ * public page without a sidebar uses the same shell: with no sidebar the header's menu button and the phone drawer go too, and with no header the page starts at the top.
  *
  * ```html
  * <tng-app-shell scrollTop>
@@ -27,14 +30,17 @@ import { TngTextPipe } from '../i18n/i18n';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'tng-shell',
-    '[class.tng-shell--menu-open]': 'menuOpen()',
+    '[class.tng-shell--menu-open]': 'menuOpen() && hasSidebar()',
+    '[class.tng-shell--no-sidebar]': '!hasSidebar()',
+    '[class.tng-shell--no-header]': '!showHeader()',
+    '[class.tng-shell--no-footer]': '!showFooter()',
     '(keydown.escape)': 'menuOpen.set(false)',
   },
   template: `
     <ng-content select="tng-header" />
     <div class="tng-shell__row">
       <ng-content select="tng-sidebar" />
-      @if (menuOpen()) {
+      @if (menuOpen() && hasSidebar()) {
         <div class="tng-shell__scrim" (click)="menuOpen.set(false)"></div>
       }
       <div class="tng-shell__col">
@@ -74,6 +80,14 @@ import { TngTextPipe } from '../i18n/i18n';
     .tng-shell__scrim {
       display: none;
     }
+    .tng-shell--no-sidebar .tng-sidebar,
+    .tng-shell--no-header .tng-header,
+    .tng-shell--no-footer .tng-footer {
+      display: none;
+    }
+    .tng-shell--no-header {
+      --tng-header-height: 0px;
+    }
     @media (max-width: 900px) {
       .tng-shell__scrim {
         display: block;
@@ -93,6 +107,16 @@ export class TngAppShell {
   readonly scrollTopThreshold = input(400);
   /** Accessible name of the back-to-top button. */
   readonly scrollTopLabel = input('Back to top');
+
+  /** Shows the sidebar (default true). Switch it off for pages without one; the header's menu button goes with it. */
+  readonly showSidebar = input(true, { transform: booleanAttribute });
+  /** Shows the header (default true). With none, the page starts at the top and the sidebar sticks to the top edge. */
+  readonly showHeader = input(true, { transform: booleanAttribute });
+  /** Shows the footer (default true). */
+  readonly showFooter = input(true, { transform: booleanAttribute });
+
+  /** True while the sidebar is shown (`showSidebar`). The header uses it to show its menu button. */
+  readonly hasSidebar = computed(() => this.showSidebar());
 
   readonly menuOpen = model(false);
 

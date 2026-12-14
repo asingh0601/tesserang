@@ -172,7 +172,7 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | `size` | `'small' \| 'large'` |  | Visual size of the control: small, large, or medium when unset. |
 | `loading` | `boolean` | `false` | Shows a spinner and marks the control busy while options load (default false). |
 | `loadingMessage` | `string` | `'Loading...'` | Text shown in the empty list while `loading` is on. |
-| `editable` | `boolean` | `false` | Lets the user type a custom value that is not in the list (default false). |
+| `editable` | `boolean` | `false` | Lets the user type a custom value that is not in the list (default false). A typed value is emitted as a string, even when the options are numbers; `TngSelectChange.value` is typed `unknown`, so narrow it (`typeof v === 'string'`) before use. |
 | `checkmark` | `boolean` | `true` | Shows a check mark on the selected option (default true). |
 | `ariaLabelledBy` | `string` |  | Id of the element that labels the control, for `aria-labelledby`. |
 
@@ -184,6 +184,7 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | `(cleared)` | `Event` | Emits the event when the user clears the selection. |
 | `(opened)` | `void` | Emits when the option list opens. |
 | `(closed)` | `void` | Emits when the option list closes. |
+| `(focused)` | `Event` |  |
 | `(blurred)` | `Event` | Emits the event when the control loses focus. |
 | `(filtered)` | `string` | Emits the search text when the user types in the search box. |
 | `(filterChange)` | `string` | Emits the search text when it changes (same as `filtered`); use it to load matching options from a server. |

@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, PLATFORM_ID
 export type TngButtonVariant = 'solid' | 'outline' | 'text' | 'danger';
 export type TngButtonSize = 'sm' | 'md' | 'lg';
 /** Colour of the button: it replaces the primary colour of the solid, outline and text variants. */
-export type TngButtonSeverity = 'success' | 'secondary' | 'warn' | 'info' | 'help' | 'contrast';
+export type TngButtonSeverity = 'success' | 'secondary' | 'warn' | 'danger' | 'info' | 'help' | 'contrast';
 
 /**
  * Use on a native button or link: <button tng-button variant="outline">Save</button>
@@ -39,12 +39,14 @@ export class TngButton {
   readonly size = input<TngButtonSize>('md');
   /** Shows a spinner and blocks clicks while true. */
   readonly loading = input(false);
-  /** Colour of the button: success, secondary, warn, info, help or contrast; none (default) keeps the variant's own colour. */
+  /** Colour of the button: success, secondary, warn, danger, info, help or contrast; none (default) keeps the variant's own colour. */
   readonly severity = input<TngButtonSeverity | null | undefined>(undefined);
   /** Makes the button fully rounded (a pill); false by default. */
   readonly rounded = input(false, { transform: booleanAttribute });
   /** Adds a drop shadow; false by default. */
   readonly raised = input(false, { transform: booleanAttribute });
+  /** Stretches the button to the full width of its container; false by default. */
+  readonly block = input(false, { transform: booleanAttribute });
   /** Makes the button a square for an icon alone; false by default. It needs an aria-label (or aria-labelledby or title) because it has no text. */
   readonly iconOnly = input(false, { transform: booleanAttribute });
 
@@ -55,7 +57,8 @@ export class TngButton {
       (sev ? ` tng-button--sev-${sev}` : '') +
       (this.rounded() ? ' tng-button--rounded' : '') +
       (this.raised() ? ' tng-button--raised' : '') +
-      (this.iconOnly() ? ' tng-button--icon' : '')
+      (this.iconOnly() ? ' tng-button--icon' : '') +
+      (this.block() ? ' tng-button--block' : '')
     );
   });
 

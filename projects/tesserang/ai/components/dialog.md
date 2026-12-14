@@ -111,7 +111,7 @@ A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngH
 | --- | --- | --- | --- |
 | `header` | `string` | `''` | Title text shown in the header. |
 | `modal` | `boolean` | `true` | Shows a backdrop and blocks interaction with the page behind. |
-| `closable` | `boolean` | `true` | Shows a close button and lets the user dismiss it. |
+| `closable` | `boolean` | `true` | Shows a close button and lets the user dismiss it. When false, Escape and a click on the mask do not close it either: close it from your own code. |
 | `closeOnEscape` | `boolean` | `true` | Closes when the user presses Escape. |
 | `dismissableMask` | `boolean` | `false` | Close when the backdrop is pressed. |
 | `draggable` | `boolean` | `false` | Lets the user drag the dialog by its header. |

@@ -2,6 +2,8 @@ import { ActivatedRouteSnapshot, Routes, RouterStateSnapshot } from '@angular/ro
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', title: 'TesseraNG', loadComponent: () => import('./pages/home').then((m) => m.HomePage) },
+  { path: 'variants', title: 'Variants and states · TesseraNG', loadComponent: () => import('./pages/variants-page').then((m) => m.VariantsPage) },
+  { path: 'layout', title: 'Layout layer and tokens · TesseraNG', loadComponent: () => import('./pages/layout-page').then((m) => m.LayoutPage) },
   { path: 'theming', title: 'Theme designer · TesseraNG', loadComponent: () => import('./pages/theming-page').then((m) => m.ThemingPage) },
   { path: 'input-text', title: 'Input text · TesseraNG', loadComponent: () => import('./pages/input-text-page').then((m) => m.InputTextPage) },
   { path: 'forms', title: 'Forms integration · TesseraNG', loadComponent: () => import('./pages/forms-integration-page').then((m) => m.FormsIntegrationPage) },

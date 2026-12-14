@@ -65,6 +65,42 @@
     }
   }
 
+  &__badge {
+    min-width: 1.35em;
+    padding: 0 0.4em;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  &--scroll {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    .tng-select-button__item {
+      flex: none;
+    }
+  }
+
+  &--wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    .tng-select-button__item,
+    .tng-select-button__item:first-child,
+    .tng-select-button__item:last-child {
+      margin: 0;
+      border-radius: var(--tng-radius);
+    }
+  }
+
   &.tng-invalid &__item {
     border-color: var(--tng-danger);
   }

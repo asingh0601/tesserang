@@ -1,0 +1,13 @@
+{
+  "title": "Variants and states",
+  "lead": "The small switches that stop you hand-making UI: tag, message, card, avatar, tabs, select button, table, choice cards and more.",
+  "tag": { "heading": "Tag", "demo": "Severity, size, dot, icon and your own colour" },
+  "message": { "heading": "Message", "demo": "Title, custom icon, action row, no icon", "title": "Payment failed", "text": "Your card was declined.", "retry": "Retry", "plain": "Saved." },
+  "card": { "heading": "Card", "demo": "Icon, tone and a clickable card", "title": "Open invoices", "sub": "3 need attention", "body": "Press the card with the mouse or Enter." },
+  "avatar": { "heading": "Avatar", "demo": "Any pixel size, tone, status dot, icon and initials mode" },
+  "tabs": { "heading": "Tabs", "demo": "Lazy content and keepAlive: type in a tab, switch away and back", "one": "Notes", "two": "Heavy panel", "three": "Strip only", "typed": "Typed text stays while you switch." },
+  "select": { "heading": "Select button", "demo": "Counts and icons, wrapping when there are many" },
+  "table": { "heading": "Table modifiers", "demo": "Bare frame, caps header, row states, phone cards" },
+  "choice": { "heading": "Choice cards and clearable input", "demo": "A tile group bound with ngModel, and a clear button" },
+  "toggle": { "heading": "Checkbox and switch", "demo": "Checkbox size and tone, a switch with label and hint", "alerts": "E-mail alerts", "alertsHint": "Send a mail when an invoice is overdue." }
+}

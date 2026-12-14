@@ -79,6 +79,10 @@ function textUrl(text: string, type = 'text/plain'): string {
       <tng-file-manager [(items)]="gallery" [(viewMode)]="gridView" [(path)]="galleryPath" [showTree]="false" style="--tng-fm-height: 30rem" />
     </web-demo>
 
+    <web-demo [title]="'file-manager.demos.rich.title' | t" [code]="richCode" [ts]="richTs">
+      <tng-file-manager [items]="richItems" [flat]="true" [richPreview]="true" previewMode="dialog" openUnpreviewable="download" [previewSource]="richSource" style="--tng-fm-height: 20rem" />
+    </web-demo>
+
     <web-demo [title]="'file-manager.demos.readOnly.title' | t" [code]="readonlyCode" [ts]="readonlyTs">
       <tng-file-manager [items]="readonlyItems()" [readonly]="true" style="--tng-fm-height: 26rem" />
     </web-demo>
@@ -158,6 +162,22 @@ export class FileManagerPage {
   protected readonly stored = signal<string[]>([]);
 
   protected readonly noItems: TngFileItem[] = [];
+
+  protected readonly richItems: TngFileItem[] = [
+    { id: 'r1', name: 'notes.txt', type: 'file', parentId: null, mime: 'text/plain', size: 96, modified: day(1) },
+    { id: 'r2', name: 'sales.csv', type: 'file', parentId: null, mime: 'text/csv', size: 82, modified: day(2) },
+    { id: 'r3', name: 'settings.json', type: 'file', parentId: null, mime: 'application/json', size: 70, modified: day(3) },
+    { id: 'r4', name: 'bundle.zip', type: 'file', parentId: null, mime: 'application/zip', size: 2048, modified: day(4) },
+  ];
+  // The app supplies the content itself, as it would from an authenticated download address.
+  protected readonly richSource = (item: TngFileItem): Promise<Blob> => {
+    const text: Record<string, string> = {
+      r1: 'Meeting notes\n\n- Ship the file manager\n- Check the preview on a phone\n',
+      r2: 'Region,Units,Revenue\nNorth,120,4800\nSouth,98,3920\nEast,143,5720\n',
+      r3: '{"theme":"ocean","density":"comfortable","features":{"preview":true}}',
+    };
+    return new Promise((resolve) => setTimeout(() => resolve(new Blob([text[item.id] ?? ''], { type: item.mime })), 300));
+  };
   protected readonly loading = signal(true);
   protected readonly spanish = {
     root: 'Archivos',
@@ -267,6 +287,23 @@ protected readonly gallery = signal<TngFileItem[]>([
   { id: 'p1', name: 'Sunrise.jpg', type: 'file', parentId: null, mime: 'image/jpeg', size: 240000, url: '/photos/sunrise.jpg' },
   { id: 'p2', name: 'Harbour.jpg', type: 'file', parentId: 'g1', mime: 'image/jpeg', size: 310000, url: '/photos/harbour.jpg' },
 ]);`;
+
+  protected readonly richCode = `<tng-file-manager
+  [items]="items"
+  [flat]="true"
+  [richPreview]="true"
+  previewMode="dialog"
+  openUnpreviewable="download"
+  [previewSource]="source"
+  [previewOptions]="{ maxTextSize: 200000, wrap: true }" />`;
+
+  protected readonly richTs = `// richPreview draws the full preview (pictures, PDF, audio, video, text and code, JSON, CSV).
+// previewSource hands over the content when the file's address cannot be opened directly (a login, another origin).
+protected readonly source = async (item: TngFileItem): Promise<Blob> => {
+  const res = await fetch('/api/files/' + item.id, { credentials: 'include' });
+  if (!res.ok) throw new Error('Could not load the file');
+  return res.blob();
+};`;
 
   protected readonly readonlyCode = `<tng-file-manager [items]="items()" [readonly]="true" />`;
 

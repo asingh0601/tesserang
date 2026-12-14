@@ -307,7 +307,10 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   readonly loading = input(false, { transform: booleanAttribute });
   /** Text shown in the empty list while `loading` is on. */
   readonly loadingMessage = input('Loading...');
-  /** Lets the user type a custom value that is not in the list (default false). */
+  /**
+   * Lets the user type a custom value that is not in the list (default false). A typed value is emitted as a string, even when the options
+   * are numbers; `TngSelectChange.value` is typed `unknown`, so narrow it (`typeof v === 'string'`) before use.
+   */
   readonly editable = input(false, { transform: booleanAttribute });
   /** Shows a check mark on the selected option (default true). */
   readonly checkmark = input(true, { transform: booleanAttribute });

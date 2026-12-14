@@ -121,7 +121,7 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngPhoneInput } from 'tesserang';`
 
-A phone number field with a searchable country picker and a national number box that groups digits as you type. The model is the number in E.164 form (`+14155552671`) or an object, `null` while empty. Validation is a plausibility check on the digit count of the country; it cannot tell whether the number is assigned or reachable.
+A phone number field with a searchable country picker and a national number box that groups digits as you type. The model is the number in E.164 form (`+14155552671`) or an object, `null` while empty. Validation is a plausibility check on the digit count of the country; it cannot tell whether the number is assigned or reachable. Slot: put `<ng-template tngPhoneFlag let-country>` inside the element to draw the flag yourself (an `<img>`, an icon) in the button and the list; the template context's `$implicit` is the country. Without it flags are emoji, or a two-letter code where the system has no flag emoji.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 

@@ -24,16 +24,29 @@ const STORAGE_KEY = 'tng-language';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-langswitch' },
+  styles: `
+    .tng-langswitch__flag { display: inline-block; width: 1.25rem; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px var(--tng-border); vertical-align: middle; flex: none; }
+    .tng-langswitch .tng-menu__item { display: flex; align-items: center; gap: 0.5rem; }
+  `,
   template: `
     <tng-popup #p>
       <button trigger type="button" class="tng-iconbtn" aria-haspopup="listbox" [attr.aria-expanded]="p.open()" [attr.aria-label]="label() | tngText: 'tng.languageSwitcher.label' : 'Language'">
-        <tng-icon name="globe" />
+        @if (currentLang()?.flag; as f) {
+          <img class="tng-langswitch__flag" [src]="f" alt="" width="20" height="15" />
+        } @else {
+          <tng-icon [name]="currentLang()?.icon || 'globe'" />
+        }
         <span>{{ currentShort() }}</span>
       </button>
       <ul class="tng-menu" role="listbox" [attr.aria-label]="label() | tngText: 'tng.languageSwitcher.label' : 'Language'">
         @for (l of list(); track l.key) {
           <li role="option" [attr.aria-selected]="l.key === current()">
             <button type="button" class="tng-menu__item" [class.is-selected]="l.key === current()" (click)="choose(l.key); p.close()">
+              @if (l.flag) {
+                <img class="tng-langswitch__flag" [src]="l.flag" alt="" width="20" height="15" />
+              } @else if (l.icon) {
+                <tng-icon [name]="l.icon" />
+              }
               <span>{{ l.label }}</span>
               @if (l.key === current()) {
                 <tng-icon name="check" />
@@ -61,8 +74,9 @@ export class TngLanguageSwitcher {
   protected readonly list = computed(() => this.languages() ?? this.i18n?.languages() ?? []);
   private readonly current = computed(() => (this.i18n ? this.i18n.language() : this.value()));
 
+  protected readonly currentLang = computed(() => this.list().find((x) => x.key === this.current()) ?? this.list()[0]);
   protected readonly currentShort = computed(() => {
-    const l = this.list().find((x) => x.key === this.current()) ?? this.list()[0];
+    const l = this.currentLang();
     return l?.short ?? l?.key.toUpperCase() ?? '';
   });
 
@@ -93,7 +107,7 @@ export class TngLanguageSwitcher {
 
   protected choose(key: string): void {
     this.value.set(key);
-    this.i18n?.use(key);
+    void this.i18n?.use(key);
     try {
       this.doc.defaultView?.localStorage.setItem(STORAGE_KEY, key);
     } catch {

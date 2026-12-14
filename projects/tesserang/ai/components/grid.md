@@ -181,13 +181,14 @@ A data grid: sorting (shift-click for several columns), column and global filter
 | `stateKey` | `string` |  | Key under which the column order and visibility are kept in localStorage; nothing is stored without it. |
 | `footer` | `boolean` | `false` | Shows a footer row with the grand aggregate of every column that has an `aggregate`. |
 | `pivot` | `TngGridPivot` | `null` | Shows a read-only cross-tab instead of the rows: row fields, a column field, a value field and how to aggregate it. |
-| `paginator` | `boolean` | `true` | Shows the paging controls. |
+| `paginator` | `boolean \| 'external', boolean \| 'external' \| string` | `true` | Shows the paging controls. `true` (default) draws the built-in paginator under the grid, `false` shows every row, and `'external'` pages the rows but draws no paginator, so you can place your own `tng-paginator` anywhere and bind it with `[(first)]`, `[(rows)]` and `rowCount()`. |
 | `rowsPerPageOptions` | `number[]` | `[10, 25, 50, 100]` | Page sizes offered in the paging controls. |
 | `virtual` | `boolean` | `false` | Render only the rows in view: for thousands of rows. Needs `height`; replaces paging. |
 | `rowHeight` | `number` | `44` | Row height in pixels, used by virtual scrolling. |
 | `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | Row selection: none (default), single or multiple. |
 | `lazy` | `boolean` | `false` | Sorting, filtering and paging are done by you: react to `lazyLoad` and set `totalRecords`. |
 | `totalRecords` | `number` | `0` | Total number of rows on the server, used in lazy mode. |
+| `rowClass` | `((row: T, index: number) => string \| string[] \| Record<string, boolean>)` |  | Extra classes per row, for state: a function `(row, index) => string \| string[] \| Record<string, boolean>`. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -217,6 +218,7 @@ A data grid: sorting (shift-click for several columns), column and global filter
 | Slot | Type | Description |
 | --- | --- | --- |
 | `#rowDetail` | `ng-template` | Content of an expanded row: `<ng-template #rowDetail let-row>`. |
+| `#stackRow` | `ng-template` | Draws each row as one block while the grid is stacked (see `stackBelow`): `<ng-template #stackRow let-row let-index="index">`. Without it the cells are stacked with their labels. |
 
 **Methods** (call through a template reference or `viewChild`)
 

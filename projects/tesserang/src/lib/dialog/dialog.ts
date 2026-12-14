@@ -80,6 +80,7 @@ export type TngDialogPosition = 'center' | 'top' | 'bottom';
           [style.width]="shownWidth()"
           [style.height]="sizeH() === null ? null : sizeH() + 'px'"
           [style.max-width]="fullScreen() ? '100vw' : maxWidth()"
+          [style.max-height]="fullScreen() ? '100dvh' : null"
           [style.transform]="offsetX() || offsetY() ? 'translate(' + offsetX() + 'px,' + offsetY() + 'px)' : null"
           (keydown)="onKeydown($event)"
         >
@@ -122,7 +123,7 @@ export class TngDialog implements OnDestroy {
   readonly header = input('');
   /** Shows a backdrop and blocks interaction with the page behind. */
   readonly modal = input(true, { transform: booleanAttribute });
-  /** Shows a close button and lets the user dismiss it. */
+  /** Shows a close button and lets the user dismiss it. When false, Escape and a click on the mask do not close it either: close it from your own code. */
   readonly closable = input(true, { transform: booleanAttribute });
   /** Closes when the user presses Escape. */
   readonly closeOnEscape = input(true, { transform: booleanAttribute });

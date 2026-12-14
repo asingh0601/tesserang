@@ -1,8 +1,10 @@
 .tng-checkbox {
   position: relative;
   display: inline-flex;
-  width: 1.25rem;
-  height: 1.25rem;
+  --_cb: 1.25rem;
+  --_tone: var(--tng-primary);
+  width: var(--_cb);
+  height: var(--_cb);
   flex: none;
   vertical-align: middle;
 
@@ -37,7 +39,7 @@
   }
 
   &:hover &__input:not(:disabled) + &__box {
-    border-color: var(--tng-primary);
+    border-color: var(--_tone);
   }
 
   &__input:focus-visible + &__box {
@@ -45,9 +47,28 @@
     border-color: var(--tng-primary);
   }
 
+  &--sm {
+    --_cb: 1rem;
+  }
+  &--lg {
+    --_cb: 1.6rem;
+  }
+  &--tone-success {
+    --_tone: var(--tng-success);
+  }
+  &--tone-warning {
+    --_tone: var(--tng-warning);
+  }
+  &--tone-danger {
+    --_tone: var(--tng-danger);
+  }
+  &--tone-info {
+    --_tone: var(--tng-info);
+  }
+
   &--checked &__box {
-    background: var(--tng-primary);
-    border-color: var(--tng-primary);
+    background: var(--_tone);
+    border-color: var(--_tone);
   }
 
   &.tng-invalid &__box {

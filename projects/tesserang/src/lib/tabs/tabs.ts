@@ -12,7 +12,9 @@ import {
   inject,
   input,
   model,
+  effect,
   output,
+  signal,
   TemplateRef,
   viewChild,
   viewChildren,
@@ -37,6 +39,20 @@ export class TngTabLabel {
 }
 
 /**
+ * Marks an `<ng-template>` inside a `<tng-tab>` as the tab's lazy content: it is created when the tab is first opened,
+ * not with the page. Use it for heavy panels (grids, charts, editors). Without it the tab's plain content is built up front.
+ *
+ * @example
+ * ```html
+ * <tng-tab value="log" label="Log"><ng-template tngTabContent><app-log /></ng-template></tng-tab>
+ * ```
+ */
+@Directive({ selector: 'ng-template[tngTabContent]' })
+export class TngTabContent {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+/**
  * One tab. Its content is the tab's panel and shows while the tab is selected.
  *
  * @example
@@ -50,20 +66,25 @@ export class TngTabLabel {
   encapsulation: ViewEncapsulation.None,
   template: '<ng-template><ng-content /></ng-template>',
 })
-export class TngTab {
+export class TngTab<T extends string | number = string | number> {
   /** Identifier of the tab, used to match the active value. */
-  readonly value = input.required<string | number>();
+  readonly value = input.required<T>();
   /** Text shown on the tab button. */
   readonly label = input('');
   /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Custom label template (`<ng-template tngTabLabel>`); replaces `label` when present. */
   readonly labelTpl = contentChild(TngTabLabel);
+  /** Lazy content (`<ng-template tngTabContent>`); built when the tab is first opened. */
+  readonly lazyTpl = contentChild(TngTabContent);
   readonly template = viewChild.required(TemplateRef);
+  /** The template the tabs component draws as this tab's panel. */
+  readonly body = computed(() => this.lazyTpl()?.template ?? this.template());
 }
 
 /**
- * Tabs with a header strip and one visible panel.
+ * Tabs with a header strip and one visible panel. A tab's label can be markup (an icon, a count badge): put an `<ng-template tngTabLabel>` inside the
+ * `tng-tab`; its context has `$implicit` (the tab value) and `active`.
  *
  *     <tng-tabs [(value)]="tab"><tng-tab value="a" label="First">...</tng-tab></tng-tabs>
  *
@@ -95,7 +116,7 @@ export class TngTab {
           [class.tng-tabs__tab--active]="i === activeIndex()"
           [attr.id]="uid + '-tab-' + i"
           [attr.aria-selected]="i === activeIndex()"
-          [attr.aria-controls]="i === activeIndex() ? uid + '-panel' : null"
+          [attr.aria-controls]="!hidePanels() && (keepAlive() || i === activeIndex()) ? panelId(i) : null"
           [attr.tabindex]="i === activeIndex() ? 0 : -1"
           [disabled]="t.disabled()"
           (click)="select(i)"
@@ -109,28 +130,55 @@ export class TngTab {
       }
     </div>
     }
-    @if (active(); as a) {
-      <div class="tng-tabs__panel" role="tabpanel" [attr.id]="uid + '-panel'" [attr.aria-labelledby]="hideHeader() ? null : uid + '-tab-' + activeIndex()">
-        <ng-container [ngTemplateOutlet]="a.template()" />
-      </div>
+    @if (!hidePanels()) {
+      @if (keepAlive()) {
+        @for (t of tabs(); track t.value(); let i = $index) {
+          @if (i === activeIndex() || visited().has(t.value())) {
+            <div class="tng-tabs__panel" role="tabpanel" [hidden]="i !== activeIndex()" [attr.id]="panelId(i)" [attr.aria-labelledby]="hideHeader() ? null : uid + '-tab-' + i">
+              <ng-container [ngTemplateOutlet]="t.body()" />
+            </div>
+          }
+        }
+      } @else if (active(); as a) {
+        <div class="tng-tabs__panel" role="tabpanel" [attr.id]="panelId(activeIndex())" [attr.aria-labelledby]="hideHeader() ? null : uid + '-tab-' + activeIndex()">
+          <ng-container [ngTemplateOutlet]="a.body()" />
+        </div>
+      }
     }
   `,
 })
-export class TngTabs {
+export class TngTabs<T extends string | number = string | number> {
   protected readonly uid = tngUid('tng-tabs');
 
-  /** The selected tab's `value`. Defaults to the first tab. */
-  readonly value = model<string | number | undefined>();
+  /** The selected tab's `value`. Defaults to the first tab. The type follows what you bind, for example a union of strings. */
+  readonly value = model<T | undefined>();
   /** Hides the tab strip, for when something else sets `value`. Defaults to `false`. */
   readonly hideHeader = input(false, { transform: booleanAttribute });
+  /** Draws only the strip and no panels, for tabs that filter one list that sits elsewhere; read `value` or `(changed)`. Defaults to `false`. */
+  readonly hidePanels = input(false, { transform: booleanAttribute });
+  /** Keeps a panel alive after its tab was opened (it is hidden, not destroyed), so half-typed input and scroll positions survive a tab switch. Defaults to `false`. */
+  readonly keepAlive = input(false, { transform: booleanAttribute });
   /** Emits the new active tab value when the user selects a tab. */
-  readonly changed = output<string | number>();
+  readonly changed = output<T>();
 
-  protected readonly tabs = contentChildren(forwardRef(() => TngTab));
+  protected readonly tabs = contentChildren<TngTab<T>>(forwardRef(() => TngTab) as never);
+  protected readonly visited = signal<ReadonlySet<T>>(new Set());
   private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('btn');
 
+  protected panelId(i: number): string {
+    return this.keepAlive() ? `${this.uid}-panel-${i}` : `${this.uid}-panel`;
+  }
+
   constructor() {
+    effect(() => {
+      if (!this.keepAlive()) return;
+      const a = this.active();
+      if (a) {
+        const v = a.value();
+        if (!this.visited().has(v)) this.visited.update((s) => new Set(s).add(v));
+      }
+    });
     // Keeps the active tab inside the scrolled strip (phones). Scrolls the strip only, never the page.
     afterRenderEffect(() => {
       const strip = this.strip()?.nativeElement;

@@ -86,25 +86,27 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngTabs } from 'tesserang';`
 
-Tabs with a header strip and one visible panel. <tng-tabs [(value)]="tab"><tng-tab value="a" label="First">...</tng-tab></tng-tabs>
+Tabs with a header strip and one visible panel. A tab's label can be markup (an icon, a count badge): put an `<ng-template tngTabLabel>` inside the `tng-tab`; its context has `$implicit` (the tab value) and `active`. <tng-tabs [(value)]="tab"><tng-tab value="a" label="First">...</tng-tab></tng-tabs>
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `hideHeader` | `boolean` | `false` | Hides the tab strip, for when something else sets `value`. Defaults to `false`. |
+| `hidePanels` | `boolean` | `false` | Draws only the strip and no panels, for tabs that filter one list that sits elsewhere; read `value` or `(changed)`. Defaults to `false`. |
+| `keepAlive` | `boolean` | `false` | Keeps a panel alive after its tab was opened (it is hidden, not destroyed), so half-typed input and scroll positions survive a tab switch. Defaults to `false`. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `[(value)]` | `string \| number` |  | The selected tab's `value`. Defaults to the first tab. |
+| `[(value)]` | `T` |  | The selected tab's `value`. Defaults to the first tab. The type follows what you bind, for example a union of strings. |
 
 **Outputs**
 
 | Name | Payload | Description |
 | --- | --- | --- |
-| `(changed)` | `string \| number` | Emits the new active tab value when the user selects a tab. |
+| `(changed)` | `T` | Emits the new active tab value when the user selects a tab. |
 
 ### TngAccordion (`tng-accordion`)
 

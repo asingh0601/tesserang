@@ -6,7 +6,7 @@
 
   &__strip {
     display: flex;
-    gap: 0.25rem;
+    gap: var(--tng-tabs-gap, 0.25rem);
     border-bottom: 1px solid var(--tng-border);
     overflow-x: auto;
     overflow-y: hidden;
@@ -35,7 +35,7 @@
     margin: 0 0 -1px;
     padding: 0.7rem 1rem;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: var(--tng-tabs-line, 2px) solid transparent;
     background: none;
     color: var(--tng-text-muted);
     font: inherit;
@@ -62,12 +62,16 @@
     }
 
     &--active {
-      color: var(--tng-primary);
-      border-bottom-color: var(--tng-primary);
+      color: var(--tng-tabs-active, var(--tng-primary));
+      border-bottom-color: var(--tng-tabs-active, var(--tng-primary));
     }
   }
 
   &__panel {
-    padding: 1rem 0.25rem;
+    padding: var(--tng-tabs-panel-padding, 1rem 0.25rem);
+
+    &[hidden] {
+      display: none;
+    }
   }
 }

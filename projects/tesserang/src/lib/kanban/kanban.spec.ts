@@ -286,3 +286,12 @@ describe('TngKanban custom column header', () => {
     expect(el.querySelector('.tng-kanban__count')).toBeNull();
   });
 });
+
+describe('TngKanban canReorder', () => {
+  it('is an input that defaults to no restriction', () => {
+    const f = TestBed.createComponent(Host2);
+    f.detectChanges();
+    const k = f.debugElement.children[0].componentInstance as TngKanban<Task>;
+    expect(k.canReorder()).toBeNull();
+  });
+});

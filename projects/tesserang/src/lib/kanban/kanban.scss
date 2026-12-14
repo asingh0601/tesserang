@@ -299,13 +299,13 @@
 
 // Stacked layout: columns one under the other when the board itself is narrow.
 @container (max-width: 40rem) {
-  .tng-kanban__board {
+  .tng-kanban:not(.tng-kanban--scroll) .tng-kanban__board {
     flex-direction: column;
     align-items: stretch;
     overflow-x: visible;
   }
 
-  .tng-kanban__col {
+  .tng-kanban:not(.tng-kanban--scroll) .tng-kanban__col {
     flex: 0 0 auto;
     width: 100%;
   }

@@ -15,6 +15,14 @@
       "label": "All components",
       "desc": "Every component with search and categories."
     },
+    "variants": {
+      "label": "Variants and states",
+      "desc": "Tag, message, card and avatar variants, lazy tabs, select button counts, table modifiers, choice cards, clearable input."
+    },
+    "layout": {
+      "label": "Layout layer and tokens",
+      "desc": "Container, grid, stack, spacing helpers, tone tokens and a Bootstrap mapping table."
+    },
     "theming": {
       "label": "Theme designer",
       "desc": "Change colours and radius, export tokens for Figma, Tailwind and more."

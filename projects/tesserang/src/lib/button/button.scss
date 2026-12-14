@@ -97,6 +97,10 @@
     --_c: var(--tng-help, #7c3aed);
     --_on: #fff;
   }
+  &--sev-danger {
+    --_c: var(--tng-danger);
+    --_on: #fff;
+  }
   &--sev-contrast {
     --_c: var(--tng-text);
     --_on: var(--tng-surface);
@@ -125,6 +129,11 @@
 
   &--rounded {
     border-radius: 999px;
+  }
+
+  &--block {
+    display: flex;
+    width: 100%;
   }
 
   &--raised {

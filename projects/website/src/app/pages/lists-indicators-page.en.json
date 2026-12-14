@@ -19,6 +19,8 @@
   },
   "spinner": {
     "heading": "Progress spinner",
+    "all": "All the motions (spin, flip, swing, beat, ping, draw and more)",
+    "custom": "Your own picture (svg or icon) with spin, pulse or bounce",
     "demo": "Indeterminate and determinate"
   },
   "avatars": {

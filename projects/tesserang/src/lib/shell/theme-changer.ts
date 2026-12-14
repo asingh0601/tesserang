@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, ViewEncapsulation } from '@angular/core';
 import { TngI18n, tngText } from '../i18n/i18n';
 import { TngTheme } from '../theme/theme.service';
 import { TngIcon } from './icon';
@@ -108,6 +108,8 @@ export class TngThemeChanger {
   readonly themes = input<TngThemeChoice[]>(TNG_DEFAULT_THEMES);
   /** Accessible name of the theme control. */
   readonly label = input('Theme colour');
+  /** Emits the colour the person picked, so the app can save it (the choice is also applied and remembered by `TngTheme`). */
+  readonly changed = output<TngThemeChoice>();
 
   protected readonly labelText = computed(() => tngText(this.i18n, 'tng.themeChanger.label', this.label(), 'Theme colour'));
   /** The themes with the built-in names translated (themes passed by the app are shown as given). */
@@ -122,5 +124,6 @@ export class TngThemeChanger {
 
   protected pick(t: TngThemeChoice): void {
     this.theme.setBrand(t.color);
+    this.changed.emit(t);
   }
 }

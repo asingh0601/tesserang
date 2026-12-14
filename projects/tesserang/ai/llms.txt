@@ -1,6 +1,6 @@
 # TesseraNG
 
-> TesseraNG is an Angular UI suite of 270+ standalone components, directives and services (forms, data grid, Gantt, charts, overlays, navigation, an app shell) with signal inputs, OnPush change detection, full keyboard support and one set of `--tng-*` CSS design tokens in light and dark. Works with ngModel, reactive forms and Signal Forms. Version 22.0.0, MIT licensed.
+> TesseraNG is an Angular UI suite of 270+ standalone components, directives and services (forms, data grid, Gantt, charts, overlays, navigation, an app shell) with signal inputs, OnPush change detection, full keyboard support and one set of `--tng-*` CSS design tokens in light and dark. Works with ngModel, reactive forms and Signal Forms. Version 22.0.1, MIT licensed.
 
 Install and set up:
 
@@ -20,6 +20,8 @@ Read AGENTS.md first for the rules, then pick a component below and fetch its ma
 - [AGENTS.md](../AGENTS.md): rules, setup, forms, theming, pitfalls and an "I need X, use Y" table
 - [Component manifest](./manifest.json): machine-readable catalogue of every component (selectors, inputs, outputs, examples)
 - [llms-full.txt](./llms-full.txt): AGENTS.md and every component page in one file
+- [Variants and states](./components/variants.md): Variants and states
+- [Layout layer and tokens](./components/layout.md): Layout layer and tokens
 - [Theme designer](./components/theming.md): Theme designer
 - [App shell](./components/shell.md): App shell
 - [AI agents](./components/ai.md): How AI coding agents find and use TesseraNG: llms.txt, a component manifest, AGENTS.md, per-page Markdown and an MCP server

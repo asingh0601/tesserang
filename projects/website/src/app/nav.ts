@@ -185,6 +185,8 @@ export const SYNONYMS: Record<string, string> = {
   '/header-tools': 'header tools dark mode switcher light dark theme toggle color mode appearance night mode language switcher language picker locale translate font size increase decrease bigger smaller text size text zoom accessibility zoom a+ a- notification bell notifications alerts inbox bell badge theme changer brand colour color palette',
   '/i18n': 'i18n internationalization internationalisation translation translate translator language languages locale localization localisation l10n multilingual messages json ngx-translate transloco switch language tngT pipe',
   '/ai': 'ai agents llm llms.txt agents.md mcp model context protocol claude code cursor copilot chatgpt copilot prompt prompts manifest markdown machine readable documentation for ai coding assistant vibe coding',
+  '/variants': 'variants states tag dot icon colour message title action avatar status tone card interactive tabs lazy keep alive select button badge table bare sticky row state cards choice cards clearable checkbox size switch label hint',
+  '/layout': 'layout grid container row col stack cluster spacing utilities bootstrap migrate tokens shadows tones subtle emphasis responsive breakpoint flex',
   '/theming': 'theme theming colour color brand palette dark mode light mode tokens css variables design tokens customise customize designer',
   '/shell': 'app shell layout header navbar sidebar footer body search bar notification bell language switcher theme changer dark mode toggle text zoom admin layout dashboard layout',
   '/button': 'button buttons click action primary outline danger loading spinner link button',
@@ -308,6 +310,8 @@ export const CATEGORIES = ['Form', 'Data', 'Media', 'Overlay', 'Navigation', 'La
 export const NAV: TngNavItem[] = [
   { label: 'Introduction', link: '/', icon: 'home', category: 'Get started', exact: true, keywords: 'home start install getting started overview' },
   { label: 'Theme designer', link: '/theming', icon: 'palette', category: 'Get started', keywords: keywordsFor('/theming') },
+  { label: 'Variants and states', link: '/variants', icon: 'sliders', category: 'Get started', keywords: keywordsFor('/variants') },
+  { label: 'Layout layer and tokens', link: '/layout', icon: 'layers', category: 'Get started', keywords: keywordsFor('/layout') },
   { label: 'App shell', link: '/shell', icon: 'menu', category: 'Get started', keywords: keywordsFor('/shell') },
   { label: 'AI agents', link: '/ai', icon: 'zap', category: 'Get started', keywords: keywordsFor('/ai') },
   { label: 'All components', link: '/components', icon: 'grid', category: 'Components', keywords: 'overview list index catalogue catalog' },

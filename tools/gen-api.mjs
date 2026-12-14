@@ -152,7 +152,7 @@ for (const file of files) {
     if (doc.example) entry.example = doc.example;
     if (/NG_VALUE_ACCESSOR|ControlValueAccessor/.test(d[0]) || new RegExp('class ' + cls + '[^{]*ControlValueAccessor').test(text)) entry.formControl = true;
     entry.importPath = importPath;
-    const member = /\n[ \t]*(?:public )?readonly (\w+)\s*(?::[^=\n]+)?=\s*(input|output|model)(\.required)?\s*/g;
+    const member = /\n[ \t]*(?:public )?readonly ([\w$]+)\s*(?::[^=\n]+)?=\s*(input|output|model)(\.required)?\s*/g;
     let m;
     while ((m = member.exec(body))) {
       const [, property, fn, req] = m;

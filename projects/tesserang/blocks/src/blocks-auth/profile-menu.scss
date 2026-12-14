@@ -198,3 +198,15 @@
     color: var(--tng-brand-300);
   }
 }
+
+.tng-profile__card:empty,
+.tng-profile__footer:empty {
+  display: none;
+}
+.tng-profile__card {
+  padding: 0 1rem 0.75rem;
+}
+.tng-profile__footer {
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--tng-border);
+}

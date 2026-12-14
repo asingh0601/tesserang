@@ -364,7 +364,7 @@ function compare(a: unknown, b: unknown): number {
                 </tr>
               } @else {
                 @let row = it.row!;
-                <tr [class.is-selected]="isSelected(row)" [class.is-expanded]="isExpanded(row)" [attr.aria-selected]="selectable() ? isSelected(row) : null" (click)="onRowClick(row)">
+                <tr [class]="rowCls(row, it.ri)" [class.is-selected]="isSelected(row)" [class.is-expanded]="isExpanded(row)" [attr.aria-selected]="selectable() ? isSelected(row) : null" (click)="onRowClick(row)">
                   @if (expandable()) {
                     <td class="tng-grid__exp" (click)="$event.stopPropagation()">
                       <button type="button" class="tng-grid__toggle tng-grid__toggle--row" [attr.aria-expanded]="isExpanded(row)" [attr.aria-controls]="isExpanded(row) ? detailId(it.ri) : null" [attr.aria-label]="isExpanded(row) ? text().collapseRow : text().expandRow" (click)="toggleExpand(row)">
@@ -377,6 +377,11 @@ function compare(a: unknown, b: unknown): number {
                       <input type="checkbox" class="tng-grid__check" [attr.aria-label]="text().selectRow" [checked]="isSelected(row)" (change)="toggleRow(row)" />
                     </td>
                   }
+                  @if (stacked() && stackRowTpl(); as st) {
+                    <td class="tng-grid__stackcell" [attr.colspan]="colCount() - (expandable() ? 1 : 0) - (selectable() ? 1 : 0)">
+                      <ng-container *ngTemplateOutlet="st; context: { $implicit: row, row: row, index: it.ri }" />
+                    </td>
+                  } @else {
                   @for (c of visibleColumns(); track c.field) {
                     <td
                       [class]="cellClass(c)"
@@ -425,6 +430,7 @@ function compare(a: unknown, b: unknown): number {
                       }
                     </td>
                   }
+                  }
                 </tr>
                 @if (expandable() && isExpanded(row) && detailTemplate(); as dt) {
                   <tr class="tng-grid__detail" [id]="detailId(it.ri)">
@@ -466,7 +472,7 @@ function compare(a: unknown, b: unknown): number {
         }
       </div>
 
-      @if (paginate() && !pivotModel()) {
+      @if (paginator() === true && paginate() && !pivotModel()) {
         <tng-paginator
           [totalRecords]="total()"
           [rows]="rows()"
@@ -538,8 +544,10 @@ export class TngDataGrid<T extends object = any> {
   readonly expandedRows = model<T[]>([]);
 
   // ---- paging ----
-  /** Shows the paging controls. */
-  readonly paginator = input(true, { transform: booleanAttribute });
+  /** Shows the paging controls. `true` (default) draws the built-in paginator under the grid, `false` shows every row, and `'external'` pages the rows but draws no paginator, so you can place your own `tng-paginator` anywhere and bind it with `[(first)]`, `[(rows)]` and `rowCount()`. */
+  readonly paginator = input<boolean | 'external', boolean | 'external' | string | null | undefined>(true, {
+    transform: (v) => (v === 'external' ? 'external' : booleanAttribute(v)),
+  });
   /** Number of rows per page (two-way). */
   readonly rows = model(10);
   /** Index of the first row on the current page (two-way). */
@@ -584,6 +592,18 @@ export class TngDataGrid<T extends object = any> {
   /** Content of an expanded row: `<ng-template #rowDetail let-row>`. */
   readonly rowDetail = contentChild('rowDetail', { read: TemplateRef });
   private readonly rowDetailDirective = contentChild(TngGridRowDetail);
+  /** Draws each row as one block while the grid is stacked (see `stackBelow`): `<ng-template #stackRow let-row let-index="index">`. Without it the cells are stacked with their labels. */
+  protected readonly stackRowTpl = contentChild('stackRow', { read: TemplateRef });
+  /** Extra classes per row, for state: a function `(row, index) => string | string[] | Record<string, boolean>`. */
+  readonly rowClass = input<((row: T, index: number) => string | string[] | Record<string, boolean> | null | undefined) | null | undefined>();
+  protected rowCls(row: T, index: number): string {
+    const fn = this.rowClass();
+    const v = fn ? fn(row, index) : null;
+    if (!v) return '';
+    if (typeof v === 'string') return v;
+    if (Array.isArray(v)) return v.filter(Boolean).join(' ');
+    return Object.keys(v).filter((k) => v[k]).join(' ');
+  }
   private readonly injector = inject(Injector);
   private readonly uid = ++nextGridId;
   protected readonly errorId = `tng-grid-err-${this.uid}`;
@@ -713,6 +733,8 @@ export class TngDataGrid<T extends object = any> {
   });
 
   protected readonly total = computed(() => (this.lazy() ? this.totalRecords() : this.sorted().length));
+  /** Number of rows after filtering and searching, before paging: the `totalRecords` of an external paginator. */
+  readonly rowCount = computed(() => this.total());
 
   /** First row actually shown: pulled back when the data shrank below the current page. */
   protected readonly firstShown = computed(() => {

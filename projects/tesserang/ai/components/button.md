@@ -93,9 +93,10 @@ Use on a native button or link: <button tng-button variant="outline">Save</butto
 | `variant` | `TngButtonVariant` | `'solid'` | Visual style of the button, such as solid (default). |
 | `size` | `TngButtonSize` | `'md'` | Size of the button: sm, md (default) or lg. |
 | `loading` | `boolean` | `false` | Shows a spinner and blocks clicks while true. |
-| `severity` | `TngButtonSeverity` | `undefined` | Colour of the button: success, secondary, warn, info, help or contrast; none (default) keeps the variant's own colour. |
+| `severity` | `TngButtonSeverity` | `undefined` | Colour of the button: success, secondary, warn, danger, info, help or contrast; none (default) keeps the variant's own colour. |
 | `rounded` | `boolean` | `false` | Makes the button fully rounded (a pill); false by default. |
 | `raised` | `boolean` | `false` | Adds a drop shadow; false by default. |
+| `block` | `boolean` | `false` | Stretches the button to the full width of its container; false by default. |
 | `iconOnly` | `boolean` | `false` | Makes the button a square for an icon alone; false by default. It needs an aria-label (or aria-labelledby or title) because it has no text. |
 
 ## Gotchas

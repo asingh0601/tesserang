@@ -69,7 +69,10 @@ export class TngPopover implements OnDestroy {
   readonly dismissable = input(true, { transform: booleanAttribute });
   /** Gap between anchor and panel in px. */
   readonly offset = input(8);
-  /** Extra classes on the overlay pane the panel is drawn in. The classes of `<tng-popover class="x">` are copied there too, so `.x .tng-popover` matches. */
+  /**
+   * Extra classes on the overlay pane (`.tng-overlay-pane`, the element that holds the `.tng-popover` panel inside `document.body`). The classes of
+   * `<tng-popover class="x">` are copied to the same element, so write `.x .tng-popover` to style the panel.
+   */
   readonly panelClass = input<string>('');
   private stopClassSync: (() => void) | null = null;
 

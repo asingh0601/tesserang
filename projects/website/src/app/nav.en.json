@@ -14,6 +14,12 @@
     "home": {
       "label": "Introduction"
     },
+    "variants": {
+      "label": "Variants and states"
+    },
+    "layout": {
+      "label": "Layout layer and tokens"
+    },
     "theming": {
       "label": "Theme designer"
     },

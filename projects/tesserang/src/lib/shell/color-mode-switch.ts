@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, ViewEncapsulation } from '@angular/core';
 import { TngMode, TngTheme } from '../theme/theme.service';
 import { TngIcon } from './icon';
 import { TngI18n, tngText } from '../i18n/i18n';
@@ -33,7 +33,7 @@ import { TngI18n, tngText } from '../i18n/i18n';
             [attr.aria-checked]="theme.mode() === m"
             [attr.aria-label]="texts()[m]"
             [title]="texts()[m]"
-            (click)="theme.set(m)"
+            (click)="pick(m)"
           >
             <tng-icon [name]="icon(m)" />
           </button>
@@ -83,6 +83,8 @@ export class TngColorModeSwitch {
   private readonly i18n = inject(TngI18n);
   protected readonly modes: TngMode[] = ['light', 'system', 'dark'];
 
+  /** Emits the mode the person chose (`light`, `system` or `dark`), so the app can save it. `TngTheme` also applies and remembers it. */
+  readonly changed = output<TngMode>();
   /** Look of the switch: segmented buttons (default) or a single cycling button. */
   readonly variant = input<'segmented' | 'button'>('segmented');
   /** Accessible name of the switch. */
@@ -105,8 +107,13 @@ export class TngColorModeSwitch {
     return m === 'light' ? 'sun' : m === 'dark' ? 'moon' : 'monitor';
   }
 
+  protected pick(mode: TngMode): void {
+    this.theme.set(mode);
+    this.changed.emit(mode);
+  }
+
   protected cycle(): void {
     const next: Record<TngMode, TngMode> = { light: 'dark', dark: 'system', system: 'light' };
-    this.theme.set(next[this.theme.mode()]);
+    this.pick(next[this.theme.mode()]);
   }
 }

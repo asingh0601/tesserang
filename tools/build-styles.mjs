@@ -1,7 +1,7 @@
 // Compiles the library's global stylesheet (design tokens, directive control styles, shell helpers)
 // to dist/tesserang/styles/tesserang.css so consumers can add it to angular.json "styles".
 // Runs after `ng build tesserang` (see npm run build:lib).
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
@@ -17,4 +17,8 @@ if (!existsSync(join(root, 'dist', 'tesserang'))) {
 const result = sass.compile(entry, { style: 'compressed' });
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'tesserang.css'), result.css);
+const layout = sass.compile(join(root, 'projects', 'tesserang', 'src', 'styles', 'layout.scss'), { style: 'compressed' });
+writeFileSync(join(outDir, 'tesserang-layout.css'), layout.css);
+copyFileSync(join(root, 'projects', 'tesserang', 'src', 'styles', 'bootstrap-map.json'), join(outDir, 'bootstrap-map.json'));
+console.log(`build-styles: layout ${layout.css.length} bytes -> dist/tesserang/styles/tesserang-layout.css`);
 console.log(`build-styles: ${result.css.length} bytes -> dist/tesserang/styles/tesserang.css`);

@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, Injector, input, signal, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, contentChild, effect, ElementRef, Injector, input, model, output, PLATFORM_ID, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -26,6 +27,25 @@ export interface TngNavItem {
   keepHeading?: boolean;
   /** Match the link exactly (default for "/"). */
   exact?: boolean;
+  /** An address outside the app (or any plain address). Drawn as a normal `<a href>`, not a router link. */
+  href?: string;
+  /** Where `href` opens, for example `_blank` (adds `rel="noopener noreferrer"`). */
+  target?: string;
+  /** Shown greyed out and not clickable (`aria-disabled`). */
+  disabled?: boolean;
+  /** Tooltip. In the collapsed icon rail the label is the tooltip when this is not set. */
+  title?: string;
+}
+
+/** Context of the `#item` template of `tng-sidebar`. */
+export interface TngSidebarItemContext {
+  $implicit: TngNavItem;
+  item: TngNavItem;
+  depth: number;
+  /** True when this entry is the open page. */
+  active: boolean;
+  /** True while the sidebar is the collapsed icon rail. */
+  collapsed: boolean;
 }
 
 interface Entry {
@@ -48,7 +68,7 @@ interface Entry {
   imports: [RouterLink, TngIcon, NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'tng-sidebar', '[class.tng-sidebar--rail]': "variant() === 'rail'" },
+  host: { class: 'tng-sidebar', '[class.tng-sidebar--rail]': "variant() === 'rail'", '[class.tng-sidebar--collapsed]': 'collapsed()' },
   template: `
     @if (filterable()) {
       <label class="tng-nav__filter">
@@ -69,22 +89,34 @@ interface Entry {
       }
     </nav>
 
+    <ng-template #content let-item let-depth="depth">
+      @if (itemTpl(); as tpl) {
+        <ng-container *ngTemplateOutlet="tpl; context: { $implicit: item, item: item, depth: depth, active: groupActive(item), collapsed: collapsed() }" />
+      } @else {
+        @if (item.icon ?? (depth ? 'dot' : undefined); as ic) {
+          <tng-icon [name]="ic" />
+        }
+        <span class="tng-nav__label">{{ item.label }}</span>
+        @if (item.badge !== undefined && item.badge !== '') {
+          <span class="tng-nav__badge">{{ item.badge }}</span>
+        }
+      }
+    </ng-template>
+
     <ng-template #node let-item let-depth="depth">
       @if (item.children?.length) {
         <div class="tng-nav__row">
           @if (item.link && !item.expandOnly) {
-            <a class="tng-nav__link" [class.is-active]="active(item.link, item.exact)" [routerLink]="item.link" [style.padding-left.rem]="pad(depth)">
-              <tng-icon [name]="item.icon" />
-              <span class="tng-nav__label">{{ item.label }}</span>
+            <a class="tng-nav__link" [class.is-active]="active(item.link, item.exact)" [routerLink]="item.link" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="itemClicked.emit(item)">
+              <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
             </a>
             <button type="button" class="tng-nav__toggle" [attr.aria-expanded]="isOpen(item)" [attr.aria-label]="item.label" (click)="toggle(item)">
               <tng-icon [name]="isOpen(item) ? 'chevron-down' : 'chevron-right'" />
             </button>
           } @else {
-            <button type="button" class="tng-nav__link tng-nav__group" [class.is-active]="groupActive(item)" [attr.aria-expanded]="isOpen(item)" [style.padding-left.rem]="pad(depth)" (click)="toggle(item)">
-              <tng-icon [name]="item.icon" />
-              <span class="tng-nav__label">{{ item.label }}</span>
-              <tng-icon [name]="isOpen(item) ? 'chevron-down' : 'chevron-right'" />
+            <button type="button" class="tng-nav__link tng-nav__group" [class.is-active]="groupActive(item)" [attr.aria-expanded]="isOpen(item)" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="toggle(item)">
+              <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
+              <tng-icon class="tng-nav__chev" [name]="isOpen(item) ? 'chevron-down' : 'chevron-right'" />
             </button>
           }
         </div>
@@ -95,18 +127,26 @@ interface Entry {
             }
           </ul>
         }
+      } @else if (item.href && !item.disabled) {
+        <a class="tng-nav__link" [href]="item.href" [attr.target]="item.target ?? null" [attr.rel]="item.target === '_blank' ? 'noopener noreferrer' : null" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="itemClicked.emit(item)">
+          <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
+        </a>
+      } @else if (item.disabled) {
+        <span class="tng-nav__link is-disabled" role="link" aria-disabled="true" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null">
+          <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
+        </span>
       } @else {
-        <a class="tng-nav__link" [class.is-active]="active(item.link, item.exact)" [routerLink]="item.link" [style.padding-left.rem]="pad(depth)">
-          @if (item.icon ?? (depth ? 'dot' : undefined); as ic) {
-            <tng-icon [name]="ic" />
-          }
-          <span class="tng-nav__label">{{ item.label }}</span>
-          @if (item.badge !== undefined && item.badge !== '') {
-            <span class="tng-nav__badge">{{ item.badge }}</span>
-          }
+        <a class="tng-nav__link" [class.is-active]="active(item.link, item.exact)" [routerLink]="item.link" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" [attr.aria-current]="active(item.link, item.exact) ? 'page' : null" (click)="itemClicked.emit(item)">
+          <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
         </a>
       }
     </ng-template>
+
+    @if (collapsible()) {
+      <button type="button" class="tng-nav__collapse" [attr.aria-pressed]="collapsed()" [attr.aria-label]="(collapsed() ? 'Expand sidebar' : 'Collapse sidebar') | tngText: (collapsed() ? 'tng.sidebar.expand' : 'tng.sidebar.collapse') : (collapsed() ? 'Expand sidebar' : 'Collapse sidebar')" (click)="toggleCollapsed()">
+        <tng-icon [name]="collapsed() ? 'chevrons-right' : 'chevrons-left'" />
+      </button>
+    }
   `,
   styles: `
     .tng-sidebar {
@@ -214,7 +254,29 @@ interface Entry {
       line-height: 1.25rem;
       text-align: center;
     }
+    .tng-nav__link.is-disabled { opacity: 0.5; cursor: not-allowed; }
+    .tng-nav__link.is-disabled:hover { background: none; }
+    .tng-nav__collapse {
+      position: sticky; bottom: -0.75rem; display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 0.75rem; padding: 0.5rem;
+      border: 1px solid var(--tng-border); border-radius: var(--tng-radius-sm); background: var(--tng-bg); color: var(--tng-text-muted); cursor: pointer;
+    }
+    .tng-nav__collapse:hover { background: var(--tng-surface-raised); color: var(--tng-text); }
+    .tng-nav__collapse:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tng-focus-ring); }
+    .tng-sidebar { transition: width var(--tng-transition); }
+    @media (min-width: 901px) {
+      .tng-sidebar--collapsed { width: var(--tng-sidebar-collapsed-width, 4rem); padding-inline: 0.5rem; overflow-x: hidden; }
+      .tng-sidebar--collapsed .tng-nav__label,
+      .tng-sidebar--collapsed .tng-nav__badge,
+      .tng-sidebar--collapsed .tng-nav__chev,
+      .tng-sidebar--collapsed .tng-nav__toggle,
+      .tng-sidebar--collapsed .tng-nav__filter,
+      .tng-sidebar--collapsed .tng-nav__list--sub,
+      .tng-sidebar--collapsed .tng-nav__empty { display: none; }
+      .tng-sidebar--collapsed .tng-nav__link { justify-content: center; padding-inline: 0 !important; }
+      .tng-sidebar--collapsed .tng-nav__heading { height: 1px; margin: 0.75rem 0.5rem; padding: 0; overflow: hidden; background: var(--tng-border); font-size: 0; opacity: 1; }
+    }
     @media (max-width: 900px) {
+      .tng-nav__collapse { display: none; }
       .tng-sidebar {
         position: fixed;
         top: var(--tng-header-height);
@@ -247,10 +309,28 @@ export class TngSidebar {
   readonly filterPlaceholder = input('Filter');
   /** `rail` draws a guide line beside text-only entries, as documentation sites do. */
   readonly variant = input<'default' | 'rail'>('default');
+  /**
+   * The collapsed icon rail: only icons show (the label becomes the tooltip) and the sidebar narrows to `--tng-sidebar-collapsed-width` (4rem).
+   * Two way bindable. On a phone the sidebar is a drawer and ignores this.
+   */
+  readonly collapsed = model(false);
+  /** Shows a button at the bottom that collapses and expands the sidebar. */
+  readonly collapsible = input(false);
+  /** Remembers the collapsed state in this browser under `tng-sidebar:<key>`. Leave empty to not remember it. */
+  readonly persistKey = input<string | null>(null);
+  /** Labels of the groups that are open. Two way bindable: bind it to open or close groups from outside, and read it to see what the person opened. */
+  readonly expanded = model<string[]>([]);
+  /** Emits when a group is opened or closed by the person. */
+  readonly groupToggled = output<{ item: TngNavItem; open: boolean }>();
+  /** Emits the entry a person clicked (links, external links and groups with a link). */
+  readonly itemClicked = output<TngNavItem>();
+  /** `#item` template that draws the inside of every entry (icon, label, badge): context `$implicit`/`item`, `depth`, `active`, `collapsed`. The link, its active style and the groups stay. */
+  protected readonly itemTpl = contentChild<TemplateRef<TngSidebarItemContext>>('item');
   protected readonly query = signal('');
 
   private readonly url = signal(this.router.url);
   private readonly openGroups = signal<Record<string, boolean>>({});
+  private readonly handOpened = new Set<string>();
 
   protected readonly entries = computed<Entry[]>(() => {
     const keep = this.visible();
@@ -280,10 +360,38 @@ export class TngSidebar {
       .subscribe(() => {
         this.url.set(this.router.url);
         this.openGroups.set({});
+        // groups the person opened by hand close again; the ones the app put in `expanded` stay
+        if (this.handOpened.size) this.expanded.update((list) => list.filter((l) => !this.handOpened.has(l)));
+        this.handOpened.clear();
         this.revealActive();
       });
     // a page opened by its own address (or after a reload) shows its entry too
     this.revealActive();
+    // the collapsed state is restored after the first render (never during it, so server and browser HTML agree) and written on every change
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
+    let restored = false;
+    afterNextRender(() => {
+      const key = this.persistKey();
+      if (key) {
+        try {
+          const v = localStorage.getItem(`tng-sidebar:${key}`);
+          if (v === '1' || v === '0') this.collapsed.set(v === '1');
+        } catch {
+          // storage can be blocked
+        }
+      }
+      restored = true;
+    });
+    effect(() => {
+      const key = this.persistKey();
+      const value = this.collapsed();
+      if (!browser || !restored || !key) return;
+      try {
+        localStorage.setItem(`tng-sidebar:${key}`, value ? '1' : '0');
+      } catch {
+        // ignore
+      }
+    });
   }
 
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -333,11 +441,62 @@ export class TngSidebar {
   }
 
   protected isOpen(item: TngNavItem): boolean {
-    return this.openGroups()[item.label] ?? this.groupActive(item);
+    return this.openGroups()[item.label] ?? (this.expanded().includes(item.label) || this.groupActive(item));
   }
 
   protected toggle(item: TngNavItem): void {
-    this.openGroups.update((g) => ({ ...g, [item.label]: !this.isOpen(item) }));
+    // a group cannot show its children in the icon rail: open the sidebar first
+    if (this.collapsed() && !this.isOpen(item)) this.collapsed.set(false);
+    this.setGroupOpen(item.label, !this.isOpen(item), item);
+  }
+
+  /** Opens or closes the group with this label. */
+  setGroupOpen(label: string, open: boolean, item?: TngNavItem): void {
+    this.openGroups.update((g) => ({ ...g, [label]: open }));
+    if (open && !this.expanded().includes(label)) this.handOpened.add(label);
+    else this.handOpened.delete(label);
+    this.expanded.update((list) => (open ? (list.includes(label) ? list : [...list, label]) : list.filter((l) => l !== label)));
+    this.groupToggled.emit({ item: item ?? this.find(label) ?? { label }, open });
+  }
+
+  /** Opens every group. */
+  expandAll(): void {
+    this.expanded.set(this.groupLabels());
+    this.openGroups.set(Object.fromEntries(this.groupLabels().map((l) => [l, true])));
+  }
+
+  /** Closes every group, the one holding the open page as well. */
+  collapseAll(): void {
+    this.expanded.set([]);
+    this.openGroups.set(Object.fromEntries(this.groupLabels().map((l) => [l, false])));
+  }
+
+  /** Narrows the sidebar to the icon rail, or widens it again. */
+  toggleCollapsed(): void {
+    this.collapsed.update((v) => !v);
+  }
+
+  protected tip(item: TngNavItem): string | null {
+    return item.title ?? (this.collapsed() ? item.label : null);
+  }
+
+  private groupLabels(): string[] {
+    const out: string[] = [];
+    const walk = (list: TngNavItem[]) => list.forEach((i) => { if (i.children?.length) { out.push(i.label); walk(i.children); } });
+    walk(this.items());
+    return out;
+  }
+
+  private find(label: string): TngNavItem | undefined {
+    const walk = (list: TngNavItem[]): TngNavItem | undefined => {
+      for (const i of list) {
+        if (i.label === label) return i;
+        const f = i.children && walk(i.children);
+        if (f) return f;
+      }
+      return undefined;
+    };
+    return walk(this.items());
   }
 
   /** Drops hidden entries and children; a group left with no children and no link disappears. */

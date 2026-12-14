@@ -1,0 +1,330 @@
+{
+ "variables": [
+  {
+   "bootstrap": "--bs-body-color",
+   "tesserang": "--tng-text",
+   "note": "Body text"
+  },
+  {
+   "bootstrap": "--bs-secondary-color",
+   "tesserang": "--tng-text-muted",
+   "note": "Secondary text"
+  },
+  {
+   "bootstrap": "--bs-secondary",
+   "tesserang": "--tng-text-muted",
+   "note": "Secondary (grey) colour"
+  },
+  {
+   "bootstrap": "--bs-border-color",
+   "tesserang": "--tng-border",
+   "note": "Hairline border"
+  },
+  {
+   "bootstrap": "--bs-body-bg",
+   "tesserang": "--tng-bg",
+   "note": "Page background"
+  },
+  {
+   "bootstrap": "--bs-tertiary-bg",
+   "tesserang": "--tng-surface-raised",
+   "note": "Subtle raised background"
+  },
+  {
+   "bootstrap": "--bs-secondary-bg",
+   "tesserang": "--tng-surface-raised",
+   "note": "Subtle raised background"
+  },
+  {
+   "bootstrap": "--bs-card-bg",
+   "tesserang": "--tng-surface",
+   "note": "Cards and panels"
+  },
+  {
+   "bootstrap": "--bs-primary",
+   "tesserang": "--tng-primary",
+   "note": "Primary colour"
+  },
+  {
+   "bootstrap": "--bs-link-color",
+   "tesserang": "--tng-primary",
+   "note": "Links"
+  },
+  {
+   "bootstrap": "--bs-success",
+   "tesserang": "--tng-success",
+   "note": "Success"
+  },
+  {
+   "bootstrap": "--bs-warning",
+   "tesserang": "--tng-warning",
+   "note": "Warning"
+  },
+  {
+   "bootstrap": "--bs-danger",
+   "tesserang": "--tng-danger",
+   "note": "Danger"
+  },
+  {
+   "bootstrap": "--bs-info",
+   "tesserang": "--tng-info",
+   "note": "Info"
+  },
+  {
+   "bootstrap": "--bs-primary-bg-subtle",
+   "tesserang": "--tng-primary-subtle",
+   "note": "Tinted background"
+  },
+  {
+   "bootstrap": "--bs-success-bg-subtle",
+   "tesserang": "--tng-success-subtle",
+   "note": "Tinted background"
+  },
+  {
+   "bootstrap": "--bs-warning-bg-subtle",
+   "tesserang": "--tng-warning-subtle",
+   "note": "Tinted background"
+  },
+  {
+   "bootstrap": "--bs-danger-bg-subtle",
+   "tesserang": "--tng-danger-subtle",
+   "note": "Tinted background"
+  },
+  {
+   "bootstrap": "--bs-info-bg-subtle",
+   "tesserang": "--tng-info-subtle",
+   "note": "Tinted background"
+  },
+  {
+   "bootstrap": "--bs-primary-border-subtle",
+   "tesserang": "--tng-primary-border",
+   "note": "Tinted border"
+  },
+  {
+   "bootstrap": "--bs-success-border-subtle",
+   "tesserang": "--tng-success-border",
+   "note": "Tinted border"
+  },
+  {
+   "bootstrap": "--bs-warning-border-subtle",
+   "tesserang": "--tng-warning-border",
+   "note": "Tinted border"
+  },
+  {
+   "bootstrap": "--bs-danger-border-subtle",
+   "tesserang": "--tng-danger-border",
+   "note": "Tinted border"
+  },
+  {
+   "bootstrap": "--bs-info-border-subtle",
+   "tesserang": "--tng-info-border",
+   "note": "Tinted border"
+  },
+  {
+   "bootstrap": "--bs-primary-text-emphasis",
+   "tesserang": "--tng-primary-emphasis",
+   "note": "Text on a tinted background"
+  },
+  {
+   "bootstrap": "--bs-success-text-emphasis",
+   "tesserang": "--tng-success-emphasis",
+   "note": "Text on a tinted background"
+  },
+  {
+   "bootstrap": "--bs-warning-text-emphasis",
+   "tesserang": "--tng-warning-emphasis",
+   "note": "Text on a tinted background"
+  },
+  {
+   "bootstrap": "--bs-danger-text-emphasis",
+   "tesserang": "--tng-danger-emphasis",
+   "note": "Text on a tinted background"
+  },
+  {
+   "bootstrap": "--bs-info-text-emphasis",
+   "tesserang": "--tng-info-emphasis",
+   "note": "Text on a tinted background"
+  },
+  {
+   "bootstrap": "--bs-border-radius",
+   "tesserang": "--tng-radius",
+   "note": "Corner radius"
+  },
+  {
+   "bootstrap": "--bs-border-radius-sm",
+   "tesserang": "--tng-radius-sm",
+   "note": "Small corner radius"
+  },
+  {
+   "bootstrap": "--bs-font-sans-serif",
+   "tesserang": "--tng-font",
+   "note": "Font family"
+  },
+  {
+   "bootstrap": "--bs-body-font-family",
+   "tesserang": "--tng-font",
+   "note": "Font family"
+  },
+  {
+   "bootstrap": "--bs-body-font-size",
+   "tesserang": "--tng-font-size",
+   "note": "Base font size"
+  },
+  {
+   "bootstrap": "--bs-box-shadow-sm",
+   "tesserang": "--tng-shadow-sm",
+   "note": "Small shadow"
+  },
+  {
+   "bootstrap": "--bs-box-shadow",
+   "tesserang": "--tng-shadow-md",
+   "note": "Medium shadow"
+  },
+  {
+   "bootstrap": "--bs-box-shadow-lg",
+   "tesserang": "--tng-shadow-lg",
+   "note": "Large shadow"
+  },
+  {
+   "bootstrap": "--bs-focus-ring-color",
+   "tesserang": "--tng-focus-ring",
+   "note": "Focus ring colour"
+  }
+ ],
+ "classes": [
+  {
+   "from": "^container$",
+   "to": "tng-container"
+  },
+  {
+   "from": "^container-fluid$",
+   "to": "tng-container-fluid"
+  },
+  {
+   "from": "^row$",
+   "to": "tng-row"
+  },
+  {
+   "from": "^(g|gx|gy)-([0-5])$",
+   "to": "tng-$1-$2"
+  },
+  {
+   "from": "^col$",
+   "to": "tng-col"
+  },
+  {
+   "from": "^col-(auto|[1-9]|1[0-2])$",
+   "to": "tng-col-$1"
+  },
+  {
+   "from": "^col-(sm|md|lg|xl|xxl)(-(auto|[1-9]|1[0-2]))?$",
+   "to": "tng-col-$1$2"
+  },
+  {
+   "from": "^offset(-(sm|md|lg|xl|xxl))?-([0-9]|1[0-1])$",
+   "to": "tng-offset$1-$3"
+  },
+  {
+   "from": "^row-cols(-(sm|md|lg|xl|xxl))?-([1-6])$",
+   "to": "tng-row-cols$1-$3"
+  },
+  {
+   "from": "^d(-(sm|md|lg|xl|xxl))?-(none|block|inline|inline-block|flex|inline-flex|grid)$",
+   "to": "tng-d$1-$3"
+  },
+  {
+   "from": "^flex(-(sm|md|lg|xl|xxl))?-(row|column|row-reverse|wrap|nowrap|fill|grow-1|shrink-0)$",
+   "to": "tng-flex$1-$3"
+  },
+  {
+   "from": "^justify-content(-(sm|md|lg|xl|xxl))?-(start|end|center|between|around)$",
+   "to": "tng-justify$1-$3"
+  },
+  {
+   "from": "^align-items(-(sm|md|lg|xl|xxl))?-(start|end|center|baseline|stretch)$",
+   "to": "tng-items$1-$3"
+  },
+  {
+   "from": "^align-self(-(sm|md|lg|xl|xxl))?-(start|end|center|stretch)$",
+   "to": "tng-self$1-$3"
+  },
+  {
+   "from": "^text(-(sm|md|lg|xl|xxl))?-(start|center|end)$",
+   "to": "tng-text$1-$3"
+  },
+  {
+   "from": "^gap(-(sm|md|lg|xl|xxl))?-([0-5])$",
+   "to": "tng-gap$1-$3"
+  },
+  {
+   "from": "^(m|p)([tbsexy]?)(-(sm|md|lg|xl|xxl))?-([0-5]|auto)$",
+   "to": "tng-$1$2$3-$5"
+  },
+  {
+   "from": "^w-100$",
+   "to": "tng-w-100"
+  },
+  {
+   "from": "^h-100$",
+   "to": "tng-h-100"
+  },
+  {
+   "from": "^w-auto$",
+   "to": "tng-w-auto"
+  },
+  {
+   "from": "^position-(relative|absolute|sticky)$",
+   "to": "tng-position-$1"
+  },
+  {
+   "from": "^overflow-(hidden|auto)$",
+   "to": "tng-overflow-$1"
+  },
+  {
+   "from": "^visually-hidden$",
+   "to": "tng-visually-hidden"
+  },
+  {
+   "from": "^text-(muted|body|truncate|nowrap|wrap|break|uppercase|capitalize)$",
+   "to": "tng-text-$1"
+  },
+  {
+   "from": "^text-(primary|success|warning|danger|info)$",
+   "to": "tng-text-$1"
+  },
+  {
+   "from": "^text-(primary|success|warning|danger|info)-emphasis$",
+   "to": "tng-text-$1-emphasis"
+  },
+  {
+   "from": "^bg-(primary|success|warning|danger|info)-subtle$",
+   "to": "tng-bg-$1-subtle"
+  },
+  {
+   "from": "^fw-(normal|bold|semibold)$",
+   "to": "tng-fw-$1"
+  },
+  {
+   "from": "^fst-italic$",
+   "to": "tng-fst-italic"
+  },
+  {
+   "from": "^border(-top|-bottom|-0)?$",
+   "to": "tng-border$1"
+  },
+  {
+   "from": "^rounded(-circle|-pill)?$",
+   "to": "tng-rounded$1"
+  },
+  {
+   "from": "^shadow(-sm|-lg|-none)?$",
+   "to": "tng-shadow$1"
+  }
+ ],
+ "notes": [
+  "Bootstrap's `ms-*` and `me-*` become `tng-ms-*` and `tng-me-*` (logical start and end, so right-to-left pages flip them).",
+  "Display helpers are not `!important`: the layer is meant to lose to your own CSS. If a component sets its own display, set it in your CSS.",
+  "`btn-*`, `form-control`, `card`, `badge`, `alert` and the rest of the Bootstrap components are replaced by TesseraNG components, not class names: tng-button, tng-input-text, tng-card, tng-tag, tng-message.",
+  "Breakpoints are the same as Bootstrap's: sm 576, md 768, lg 992, xl 1200, xxl 1400 px."
+ ]
+}

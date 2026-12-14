@@ -4,6 +4,8 @@
   "demos": {
     "together": "Putting it together",
     "togetherNote": "Look at this page: header on top, sidebar on the left (a drawer on phones), footer below.",
+    "rail": "Collapsible icon rail, external and disabled entries, open groups from outside",
+    "railNote": "The button at the bottom collapses the sidebar; the state is remembered.",
     "nav": "Navigation data",
     "navBefore": "Entries grouped by category. Hide what a person may not open with the",
     "navAfter": "function; empty groups and headings disappear on their own."

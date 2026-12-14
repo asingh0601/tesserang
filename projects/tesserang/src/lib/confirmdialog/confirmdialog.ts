@@ -29,7 +29,13 @@ export interface TngConfirmOptions {
   dismissable?: boolean;
   /** Optional width, e.g. `26rem`. */
   width?: string;
+  /** Meaning of the request. `danger` makes the accept button red and tints the icon; `warning`, `info` and `success` tint the icon. Sets a default icon and a `tng-confirm--<severity>` class on the dialog panel. An explicit `acceptVariant` or `icon` wins. */
+  severity?: 'danger' | 'warning' | 'info' | 'success';
+  /** Extra class or classes put on the dialog panel, so a page can restyle this one prompt. */
+  panelClass?: string | string[];
 }
+
+const SEVERITY_ICON: Record<NonNullable<TngConfirmOptions['severity']>, string> = { danger: 'alert-triangle', warning: 'alert-triangle', info: 'info', success: 'check-circle' };
 
 /**
  * Opens confirmation dialogs. Place one `<tng-confirm-dialog />` in the app, then call `confirm()`.
@@ -106,6 +112,10 @@ export class TngConfirm {
       height: 1.75rem;
       color: var(--tng-text-muted);
     }
+    .tng-confirm--danger .tng-confirm__icon { color: var(--tng-danger); }
+    .tng-confirm--warning .tng-confirm__icon { color: var(--tng-warning); }
+    .tng-confirm--info .tng-confirm__icon { color: var(--tng-info); }
+    .tng-confirm--success .tng-confirm__icon { color: var(--tng-success); }
   `,
   template: `
     <tng-dialog
@@ -113,14 +123,15 @@ export class TngConfirm {
       (visibleChange)="onVisible($event)"
       [header]="req()?.header ?? headerText()"
       [width]="req()?.width ?? '26rem'"
+      [panelClass]="panelClasses()"
       [closable]="req()?.dismissable !== false"
       [dismissableMask]="req()?.dismissable !== false"
       [closeOnEscape]="req()?.dismissable !== false"
       [closeLabel]="closeText()"
     >
       <div class="tng-confirm__body">
-        @if (req()?.icon) {
-          <tng-icon class="tng-confirm__icon" [name]="req()?.icon" />
+        @if (iconName(); as ic) {
+          <tng-icon class="tng-confirm__icon" [name]="ic" />
         }
         <p class="tng-confirm__message">{{ req()?.message }}</p>
       </div>
@@ -130,7 +141,7 @@ export class TngConfirm {
             {{ req()?.rejectLabel ?? rejectText() }}
           </button>
         }
-        <button type="button" tng-button [variant]="req()?.acceptVariant ?? 'solid'" autofocus (click)="answer('accept')">
+        <button type="button" tng-button [variant]="req()?.acceptVariant ?? (req()?.severity === 'danger' ? 'danger' : 'solid')" autofocus (click)="answer('accept')">
           {{ req()?.acceptLabel ?? acceptText() }}
         </button>
       </div>
@@ -151,6 +162,15 @@ export class TngConfirmDialog {
 
   protected readonly req = this.service.request;
   protected readonly open = computed(() => this.req() !== null);
+  protected readonly iconName = computed(() => {
+    const r = this.req();
+    return r?.icon ?? (r?.severity ? SEVERITY_ICON[r.severity] : null);
+  });
+  protected readonly panelClasses = computed(() => {
+    const r = this.req();
+    const extra = r?.panelClass ? (Array.isArray(r.panelClass) ? r.panelClass : [r.panelClass]) : [];
+    return ['tng-confirm', ...(r?.severity ? [`tng-confirm--${r.severity}`] : []), ...extra].join(' ');
+  });
   private readonly i18n = inject(TngI18n);
   protected readonly headerText = computed(() => tngText(this.i18n, 'tng.confirmDialog.defaultHeader', this.defaultHeader(), 'Confirm'));
   protected readonly acceptText = computed(() => tngText(this.i18n, 'tng.confirmDialog.acceptLabel', this.acceptLabel(), 'Yes'));

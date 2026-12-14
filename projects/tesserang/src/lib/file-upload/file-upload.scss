@@ -59,6 +59,9 @@
   &__hint {
     font-size: 0.8125rem;
     color: var(--tng-text-muted);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
   &__native {
     position: absolute;

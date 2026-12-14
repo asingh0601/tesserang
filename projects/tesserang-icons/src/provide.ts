@@ -1,5 +1,5 @@
-import { DOCUMENT } from '@angular/common';
-import { EnvironmentProviders, inject, makeEnvironmentProviders, provideEnvironmentInitializer } from '@angular/core';
+import { DOCUMENT, isPlatformServer } from '@angular/common';
+import { EnvironmentProviders, inject, makeEnvironmentProviders, PLATFORM_ID, provideEnvironmentInitializer } from '@angular/core';
 import { provideTngIcons, TngIconRegistry, TngIconSet, tngIconSetFromPaths } from 'tesserang';
 import { TESSERA_ICON_PATHS } from './tessera-icons';
 
@@ -13,11 +13,29 @@ export const TESSERA_ICON_SET: TngIconSet = tngIconSetFromPaths(TESSERA_ICON_PAT
   author: { name: 'Abhishek Singh', url: 'https://tesserang.dev' },
 });
 
+/**
+ * Icon set files already fetched by this server process, by URL. The files are static assets of the deployed app (a new deploy starts a new
+ * process), so one fetch serves every later render instead of a 1 MB download and parse per request. A failed fetch is forgotten, never kept.
+ */
+const serverFiles = new Map<string, Promise<unknown>>();
+
 /** The other icon sets that come with the package, in the order a bare name is looked up in them. */
 export const TESSERA_ICON_SET_PREFIXES = [
-  'lucide', 'tabler', 'heroicons', 'bi', 'ph', 'ri', 'ion', 'feather', 'carbon', 'mdi', 'material-symbols', 'fa6-solid', 'fa6-regular',
+  'tng-plus', 'lucide', 'tabler', 'heroicons', 'bi', 'ph', 'ri', 'ion', 'feather', 'carbon', 'mdi', 'material-symbols', 'fa6-solid', 'fa6-regular',
   'fa6-brands', 'simple-icons',
 ] as const;
+
+/**
+ * The address of a country flag for `tng-phone-input` and `tng-select`'s `flagUrl`: `[flagUrl]="tesseraFlagUrl()"`. The flags (4:3 SVG) are in
+ * the package's `sets/flags/` folder, served with the other sets (`ng add tesserang --icons` serves them under `/tng-icons/flags/`).
+ */
+export function tesseraFlagUrl(baseUrl = '/tng-icons'): (iso2: string) => string {
+  const base = baseUrl.replace(/\/+$/, '');
+  return (iso2: string) => {
+    const code = String(iso2 ?? '').toLowerCase();
+    return /^[a-z]{2}(-[a-z]{3})?$/.test(code) ? `${base}/flags/${code}.svg` : '';
+  };
+}
 
 /** Options of `provideTesseraIcons()`. */
 export interface TesseraIconsOptions {
@@ -50,8 +68,20 @@ export function provideTesseraIcons(options: TesseraIconsOptions = {}): Environm
       // Node's fetch rejects a relative URL, so on a server the address is made absolute with the origin of the request being rendered
       // (read per application, so concurrent requests never share it). An absolute `baseUrl` is used as given.
       const origin = /^[a-z][a-z0-9+.-]*:|^\/\//i.test(base) ? '' : (inject(DOCUMENT).location?.origin ?? '');
-      const get = <T>(file: string) =>
-        fetch(`${origin}${base}/${file}`).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`${file}: ${r.status}`))));
+      const server = isPlatformServer(inject(PLATFORM_ID));
+      const load = <T>(url: string, file: string) =>
+        fetch(url).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`${file}: ${r.status}`))));
+      const get = <T>(file: string): Promise<T> => {
+        const url = `${origin}${base}/${file}`;
+        if (!server) return load<T>(url, file);
+        let p = serverFiles.get(url) as Promise<T> | undefined;
+        if (!p) {
+          p = load<T>(url, file);
+          serverFiles.set(url, p);
+          p.catch(() => serverFiles.delete(url));
+        }
+        return p;
+      };
       for (const p of TESSERA_ICON_SET_PREFIXES) registry.addLoader(p, () => get<TngIconSet>(`${p}.json`));
       registry.setNameIndex(() => get<Record<string, string[]>>('index.json'));
     }),

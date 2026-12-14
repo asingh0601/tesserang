@@ -1,13 +1,14 @@
 {
   "name": "tesserang",
-  "version": "22.0.0",
+  "version": "22.0.1",
   "description": "Angular UI suite built from tiles: forms, data grid, Gantt, charts, overlays, message builders, an app shell and a design-token theme. Signals, standalone, OnPush, dark mode, and AI-agent ready (llms.txt, AGENTS.md, MCP server).",
   "license": "MIT",
   "author": "Abhishek Singh",
   "homepage": "https://tesserang.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/asingh0601/tesserang.git"
+    "url": "git+https://github.com/asingh0601/tesserang.git",
+    "directory": "projects/tesserang"
   },
   "bugs": {
     "url": "https://github.com/asingh0601/tesserang/issues"

@@ -4,7 +4,7 @@
 
 - Docs page: https://tesserang.dev/input-text
 - Category: Form
-- Selectors: `input[tngInputText]`, `textarea[tngTextarea]`
+- Selectors: `input[tngInputText]`, `textarea[tngInputText]`, `textarea[tngTextarea]`
 - Classes: `TngInputText`, `TngTextarea`
 - Import from: `tesserang`
 
@@ -101,7 +101,7 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngInputText } from 'tesserang';`
 
-Text box styling for a native input: `<input tngInputText />`. Keeps the `tng-filled` class in step with the value so floating labels can use it.
+Text box styling for a native input or textarea: `<input tngInputText />`, `<textarea tngInputText></textarea>`. The height follows `--tng-input-height` (default: the control height); set it to `auto` on a wrapper for tall designs. Keeps the `tng-filled` class in step with the value so floating labels can use it.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -130,7 +130,7 @@ Import: `import { TngTextarea } from 'tesserang';`
 
 - It is an attribute directive on `input[tngInputText]`, there is no `<tng-input-text>` tag.
 - Use `fluid` for full width and `invalid` to show the error state.
-- `TngInputText` is a directive: put `input[tngInputText]` on an element, it is not a tag of its own.
+- `TngInputText` is a directive: put `input[tngInputText], textarea[tngInputText]` on an element, it is not a tag of its own.
 - `TngTextarea` is a directive: put `textarea[tngTextarea]` on an element, it is not a tag of its own.
 
 ## Related

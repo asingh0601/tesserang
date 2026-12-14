@@ -31,10 +31,10 @@ export interface TngCheckboxChange {
   styleUrl: './checkbox.scss',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngCheckbox), multi: true }],
   host: {
-    class: 'tng-checkbox',
+    '[class.tng-invalid]': 'invalid()',
+    '[class]': '"tng-checkbox tng-checkbox--" + size() + (tone() ? " tng-checkbox--tone-" + tone() : "")',
     '[class.tng-checkbox--checked]': 'checked()',
     '[class.tng-disabled]': 'isDisabled()',
-    '[class.tng-invalid]': 'invalid()',
   },
   template: `
     <input
@@ -75,6 +75,10 @@ export class TngCheckbox implements ControlValueAccessor {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Size of the box: sm (1rem), md (1.25rem, default) or lg (1.6rem). */
+  readonly size = input<'sm' | 'md' | 'lg'>('md');
+  /** Colour of the checked box: primary (default), success, warning, danger or info. */
+  readonly tone = input<'primary' | 'success' | 'warning' | 'danger' | 'info' | null | undefined>();
   /** Model value when checked in binary mode. */
   readonly trueValue = input<unknown>(true);
   /** Model value when unchecked in binary mode. */

@@ -95,6 +95,8 @@ Import: `import { TngCheckbox } from 'tesserang';`
 | `tabindex` | `number` |  | Tab order of the control. |
 | `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size of the box: sm (1rem), md (1.25rem, default) or lg (1.6rem). |
+| `tone` | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` |  | Colour of the checked box: primary (default), success, warning, danger or info. |
 | `trueValue` | `unknown` | `true` | Model value when checked in binary mode. |
 | `falseValue` | `unknown` | `false` | Model value when unchecked in binary mode. |
 
@@ -142,6 +144,8 @@ Import: `import { TngToggleSwitch } from 'tesserang';`
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `inputId` | `string` |  | The id applied to the inner input so an external label can point at it. |
+| `label` | `string` | `''` | Title text drawn beside the switch; clicking it flips the switch, and it names the switch for screen readers. |
+| `hint` | `string` | `''` | A smaller helper line under the label (what turning it on does). |
 | `ariaLabel` | `string` |  | Accessible name announced by screen readers. |
 | `disabled` | `boolean` | `false` | Disables the control and blocks user interaction. |
 

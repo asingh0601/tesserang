@@ -6,6 +6,37 @@
   flex: none;
   vertical-align: middle;
 
+  &--labelled {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    width: auto;
+    height: auto;
+    min-height: 1.4rem;
+    font-family: var(--tng-font);
+    font-size: var(--tng-font-size);
+    color: var(--tng-text);
+
+    .tng-switch__track {
+      flex: none;
+      width: 2.5rem;
+      height: 1.4rem;
+    }
+  }
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  &__label {
+    font-weight: 600;
+  }
+  &__hint {
+    color: var(--tng-text-muted);
+    font-size: 0.8125rem;
+  }
+
   &__input {
     position: absolute;
     inset: 0;

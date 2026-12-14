@@ -8,7 +8,7 @@ export type TngHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 export type TngEmptyIllustration = 'no-data' | 'no-results' | 'inbox' | 'error' | 'offline';
 
 /** Size of an empty state or result. */
-export type TngEmptySize = 'sm' | 'md' | 'lg';
+export type TngEmptySize = 'xs' | 'sm' | 'md' | 'lg';
 
 /** The status of a result. */
 export type TngResultStatus = 'success' | 'error' | 'warning' | 'info' | '404' | '403' | '500';
@@ -26,6 +26,8 @@ const RESULT_TEXT: Record<TngResultStatus, { title: string; subtitle: string }> 
 /**
  * A placeholder for a region with nothing to show. Project your own picture in `<div tngIllustration>` or pick a built-in
  * one with `illustration`; project buttons in `<div tngActions>`; any other content goes below the description.
+ * For a title or description with markup (a link, a bold word) project `<span tngTitle>` or `<span tngDescription>` instead of the text inputs.
+ * `size="xs"` is a one-line variant for a table cell or a small list.
  *
  * @example
  * ```html
@@ -40,6 +42,7 @@ const RESULT_TEXT: Record<TngResultStatus, { title: string; subtitle: string }> 
   imports: [TngIcon],
   host: {
     class: 'tng-empty',
+    '[class.tng-empty--xs]': 'size() === "xs"',
     '[class.tng-empty--sm]': 'size() === "sm"',
     '[class.tng-empty--lg]': 'size() === "lg"',
     '[attr.title]': 'null',
@@ -99,9 +102,11 @@ const RESULT_TEXT: Record<TngResultStatus, { title: string; subtitle: string }> 
     @if (title()) {
       <div class="tng-empty__title" [attr.role]="headingLevel() ? 'heading' : null" [attr.aria-level]="headingLevel()">{{ title() }}</div>
     }
+    <div class="tng-empty__title tng-empty__title--rich" [attr.role]="headingLevel() ? 'heading' : null" [attr.aria-level]="headingLevel()"><ng-content select="[tngTitle]" /></div>
     @if (description()) {
       <p class="tng-empty__desc">{{ description() }}</p>
     }
+    <p class="tng-empty__desc tng-empty__desc--rich"><ng-content select="[tngDescription]" /></p>
     <ng-content />
     <div class="tng-empty__actions"><ng-content select="[tngActions]" /></div>
   `,

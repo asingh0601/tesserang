@@ -100,7 +100,7 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 | `ariaLabel` | `string` |  | Accessible name of the popover. |
 | `dismissable` | `boolean` | `true` | Close when a press lands outside. Default true. |
 | `offset` | `number` | `8` | Gap between anchor and panel in px. |
-| `panelClass` | `string` | `''` | Extra classes on the overlay pane the panel is drawn in. The classes of `<tng-popover class="x">` are copied there too, so `.x .tng-popover` matches. |
+| `panelClass` | `string` | `''` | Extra classes on the overlay pane (`.tng-overlay-pane`, the element that holds the `.tng-popover` panel inside `document.body`). The classes of `<tng-popover class="x">` are copied to the same element, so write `.x .tng-popover` to style the panel. |
 
 **Outputs**
 

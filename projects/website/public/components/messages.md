@@ -97,7 +97,7 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngMessage } from 'tesserang';`
 
-An inline notice in a severity colour. Close it with the button, or let `life` (ms) dismiss it. Errors and warnings are announced as alerts, the rest as status updates. <tng-message severity="warn" [closable]="true">Your trial ends soon.</tng-message>
+An inline notice in a severity colour. Close it with the button, or let `life` (ms) dismiss it. Errors and warnings are announced as alerts, the rest as status updates. Add a bold `title`, a custom `icon`, and buttons with the attribute `actions` (a row under the text); a list or any markup can be projected as the content. <tng-message severity="warn" [closable]="true">Your trial ends soon.</tng-message>
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -105,12 +105,12 @@ An inline notice in a severity colour. Close it with the button, or let `life` (
 | --- | --- | --- | --- |
 | `severity` | `TngMessageSeverity` | `'info'` | Tone of the message: info (default), success, warn or error. |
 | `text` | `string` | `''` | Plain text; content can be projected instead or as well. |
+| `title` | `string` | `''` | A bold line above the text. |
+| `icon` | `string` |  | A `tng-icon` name instead of the severity icon. Hide the icon with `[showIcon]="false"`. |
 | `closable` | `boolean` | `false` | Shows a close button when true. |
 | `showIcon` | `boolean` | `true` | Shows the severity icon when true (default). |
 | `life` | `number` | `0` | Milliseconds until it dismisses itself; 0 keeps it. |
 | `closeLabel` | `string` | `'Close'` | Accessible label of the close button. |
-| `severity` | `TngMessageSeverity` | `'error'` | Tone of the inline message: error (default), info, success or warn. |
-| `text` | `string` | `''` | Text of the inline message. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 

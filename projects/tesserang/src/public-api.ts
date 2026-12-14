@@ -75,6 +75,8 @@ export * from './lib/input-group/input-group';
 export * from './lib/skeleton/skeleton';
 export * from './lib/stepper/stepper';
 export * from './lib/tabs/tabs';
+export * from './lib/choice-card/choice-card';
+export * from './lib/clearable/clearable';
 export * from './lib/scroll-top/scroll-top';
 export * from './lib/progress-bar/progress-bar';
 export * from './lib/badge/badge';

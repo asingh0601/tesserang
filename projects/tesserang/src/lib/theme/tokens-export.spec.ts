@@ -57,7 +57,7 @@ describe('tngExportTokens', () => {
     expect(css).toContain('--tng-primary: var(--tng-brand-600);');
     const dark = css.slice(css.indexOf("data-tng-mode='dark'"));
     expect(dark).toContain('--tng-bg: #0a1220;');
-    expect(dark).not.toContain('--tng-danger');
+    expect(dark).not.toContain('--tng-danger:');
     expect(tngExportTokens('css', { mode: 'light' })).not.toContain('data-tng-mode');
   });
 

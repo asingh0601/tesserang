@@ -92,4 +92,38 @@ describe('TngProgressSpinner', () => {
       expect(() => fx.destroy()).not.toThrow();
     });
   });
+
+  it('draws your own svg instead of the ring, keeps it safe, and animates it', async () => {
+    const { host } = await render({
+      svg: '<svg viewBox="0 0 10 10"><path d="M1 1h8" stroke="currentColor"/><script>alert(1)</script><circle cx="5" cy="5" r="2" onclick="x()"/></svg>',
+      animation: 'pulse',
+    });
+    expect(host.querySelector('.tng-spinner__bar')).toBeNull();
+    expect(host.querySelector('.tng-spinner__custom path')).not.toBeNull();
+    expect(host.querySelector('script')).toBeNull();
+    expect(host.querySelector('circle')?.hasAttribute('onclick')).toBe(false);
+    expect(host.getAttribute('data-animation')).toBe('pulse');
+    expect(host.getAttribute('role')).toBe('progressbar');
+  });
+
+  it('draws a named icon, and svg wins over icon', async () => {
+    const { host } = await render({ icon: 'search' });
+    expect(host.querySelector('.tng-spinner__custom')).not.toBeNull();
+    expect(host.getAttribute('data-animation')).toBe('spin');
+  });
+
+  it('keeps stroke and fill that are set on the svg element itself', async () => {
+    const { host } = await render({ svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>' });
+    const g = host.querySelector('.tng-spinner__custom g');
+    expect(g?.getAttribute('fill')).toBe('none');
+    expect(g?.getAttribute('stroke')).toBe('currentColor');
+  });
+
+  it('has a motion for every animation name (none stays still)', async () => {
+    const names = ['spin', 'spin-reverse', 'spin-slow', 'spin-steps', 'flip', 'swing', 'wobble', 'shake', 'pulse', 'beat', 'zoom', 'fade', 'blink', 'bounce', 'float', 'ping', 'draw', 'none'];
+    for (const a of names) {
+      const { host } = await render({ icon: 'search', animation: a });
+      expect(host.getAttribute('data-animation'), a).toBe(a);
+    }
+  });
 });

@@ -4,7 +4,8 @@ import { NgControl } from '@angular/forms';
 export type TngControlSize = 'small' | 'large' | null | undefined;
 
 /**
- * Text box styling for a native input: `<input tngInputText />`.
+ * Text box styling for a native input or textarea: `<input tngInputText />`, `<textarea tngInputText></textarea>`.
+ * The height follows `--tng-input-height` (default: the control height); set it to `auto` on a wrapper for tall designs.
  * Keeps the `tng-filled` class in step with the value so floating labels can use it.
  *
  * @example
@@ -13,9 +14,10 @@ export type TngControlSize = 'small' | 'large' | null | undefined;
  * ```
  */
 @Directive({
-  selector: 'input[tngInputText]',
+  selector: 'input[tngInputText], textarea[tngInputText]',
   host: {
     class: 'tng-inputtext',
+    '[class.tng-textarea]': 'isTextarea',
     '[class.tng-inputtext--sm]': 'tngSize() === "small"',
     '[class.tng-inputtext--lg]': 'tngSize() === "large"',
     '[class.tng-fluid]': 'fluid()',
@@ -25,7 +27,8 @@ export type TngControlSize = 'small' | 'large' | null | undefined;
   },
 })
 export class TngInputText {
-  private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
+  private readonly el = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);
+  protected readonly isTextarea = this.el.nativeElement.tagName === 'TEXTAREA';
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
 
   /** Visual size of the control: small, medium or large. */

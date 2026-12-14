@@ -118,3 +118,47 @@ describe('tng-profile-menu', () => {
     expect(document.querySelector('.tng-profile__panel')).toBeTruthy();
   });
 });
+
+@Component({
+  imports: [TngProfileMenu],
+  template: `
+    <tng-profile-menu [user]="{ name: 'Ana Pérez' }" [items]="[]">
+      @if (header) {
+        <ng-template #header let-u><div class="my-head">{{ u.name }} (custom)</div></ng-template>
+      }
+      <div tngProfileCard class="my-card">Plan: Pro</div>
+      <div tngProfileFooter class="my-foot">Wallet: $12</div>
+    </tng-profile-menu>
+  `,
+})
+class SlotHost {
+  header = false;
+}
+
+describe('tng-profile-menu header and footer slots', () => {
+  async function open(header: boolean) {
+    TestBed.configureTestingModule({ imports: [SlotHost] });
+    const f = TestBed.createComponent(SlotHost);
+    f.componentInstance.header = header;
+    f.detectChanges();
+    await f.whenStable();
+    (f.nativeElement.querySelector('.tng-profile__trigger') as HTMLElement).click();
+    f.detectChanges();
+    await f.whenStable();
+    return f;
+  }
+  it('shows projected card and footer content, and keeps the default header', async () => {
+    const f = await open(false);
+    const doc = document.body;
+    expect(doc.querySelector('.tng-profile__card .my-card')?.textContent).toContain('Plan: Pro');
+    expect(doc.querySelector('.tng-profile__footer .my-foot')?.textContent).toContain('Wallet');
+    expect(doc.querySelector('.tng-profile__header')).not.toBeNull();
+    f.destroy();
+  });
+  it('replaces the default header with a #header template', async () => {
+    const f = await open(true);
+    expect(document.body.querySelector('.my-head')?.textContent).toContain('Ana Pérez (custom)');
+    expect(document.body.querySelector('.tng-profile__header')).toBeNull();
+    f.destroy();
+  });
+});

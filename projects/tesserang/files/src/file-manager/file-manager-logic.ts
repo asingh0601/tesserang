@@ -20,8 +20,12 @@ export interface TngFileItem {
   toggle?: boolean;
   /** Accessible name of the switch (default: the file name). */
   toggleLabel?: string;
-  /** Upload state set by the manager while `uploadHandler` runs. */
+  /** Upload state. The manager tracks it itself while `uploadHandler` runs; you may also set it on items you load. */
   status?: 'uploading' | 'error';
+  /** Upload progress 0 to 100 shown next to the "Uploading" chip. The handler can also report it with `event.progress(id, percent)`. */
+  progress?: number;
+  /** Address of a small picture of the file, shown instead of the type icon in the list and the grid (use it for PDFs, videos, or smaller copies of images). */
+  thumbnailUrl?: string;
 }
 
 export type TngFileSortKey = 'name' | 'size' | 'modified';

@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, ViewEncapsulation } from '@angular/core';
 import { TngI18n, tngText } from '../i18n/i18n';
 
 const STORAGE_KEY = 'tng-zoom';
@@ -77,6 +77,10 @@ export class TngTextZoom {
   readonly resetLabel = input('Reset text size');
 
   protected readonly percent = signal(100);
+  /** The current text size in percent (100 is normal). */
+  readonly value = this.percent.asReadonly();
+  /** Emits the new size in percent when the person changes it (not for the size restored at start). */
+  readonly changed = output<number>();
   protected readonly labelText = computed(() => tngText(this.i18n, 'tng.textZoom.label', this.label(), 'Text size'));
   protected readonly smallerText = computed(() => tngText(this.i18n, 'tng.textZoom.smallerLabel', this.smallerLabel(), 'Smaller text'));
   protected readonly largerText = computed(() => tngText(this.i18n, 'tng.textZoom.largerLabel', this.largerLabel(), 'Larger text'));
@@ -94,6 +98,7 @@ export class TngTextZoom {
   protected set(value: number): void {
     const next = Math.min(this.max(), Math.max(this.min(), value));
     this.percent.set(next);
+    this.changed.emit(next);
     this.doc.documentElement.style.fontSize = next === 100 ? '' : `${next}%`;
     try {
       this.doc.defaultView?.localStorage.setItem(STORAGE_KEY, String(next));
