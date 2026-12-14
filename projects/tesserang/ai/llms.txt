@@ -1,6 +1,6 @@
 # TesseraNG
 
-> TesseraNG is an Angular UI suite of 270+ standalone components, directives and services (forms, data grid, Gantt, charts, overlays, navigation, an app shell) with signal inputs, OnPush change detection, full keyboard support and one set of `--tng-*` CSS design tokens in light and dark. Works with ngModel, reactive forms and Signal Forms. Version 22.0.2, MIT licensed.
+> TesseraNG is an Angular UI suite of 270+ standalone components, directives and services (forms, data grid, Gantt, charts, overlays, navigation, an app shell) with signal inputs, OnPush change detection, full keyboard support and one set of `--tng-*` CSS design tokens in light and dark. Works with ngModel, reactive forms and Signal Forms. Version 22.0.3, MIT licensed.
 
 Install and set up:
 

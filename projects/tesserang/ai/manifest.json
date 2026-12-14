@@ -3,7 +3,7 @@
  "name": "tesserang",
  "title": "TesseraNG",
  "description": "Angular UI suite: forms, data grid, Gantt, charts, overlays, navigation and an app shell, all standalone components with signal inputs, themed by one set of CSS design tokens in light and dark.",
- "version": "22.0.2",
+ "version": "22.0.3",
  "homepage": "https://tesserang.dev",
  "llms": "https://tesserang.dev/llms.txt",
  "llmsFull": "https://tesserang.dev/llms-full.txt",

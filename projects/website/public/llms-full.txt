@@ -1,6 +1,6 @@
 # TesseraNG: full documentation for AI agents
 
-Version 22.0.2. Site: https://tesserang.dev. Everything below is also available per page under https://tesserang.dev/components/<slug>.md.
+Version 22.0.3. Site: https://tesserang.dev. Everything below is also available per page under https://tesserang.dev/components/<slug>.md.
 
 
 ---
