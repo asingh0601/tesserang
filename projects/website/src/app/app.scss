@@ -109,6 +109,23 @@
   }
 }
 
+// The search box must never be squeezed to nothing by the links and tools around it.
+tng-search {
+  min-width: 12rem;
+}
+
+@media (max-width: 1199px) {
+  .tools tng-text-zoom {
+    display: none;
+  }
+}
+
+@media (max-width: 1060px) {
+  .topnav {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
   .topnav,
   .hide-md {

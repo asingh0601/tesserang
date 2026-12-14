@@ -12,7 +12,6 @@
       <a class="nav-lo" routerLink="/theming" routerLinkActive="is-active">{{ 'siteShell.topnav.theming' | t }}</a>
       <a routerLink="/icons" routerLinkActive="is-active">{{ 'siteShell.topnav.icons' | t }}</a>
       <a routerLink="/installation" routerLinkActive="is-active">{{ 'siteShell.topnav.install' | t }}</a>
-      <a class="nav-lo" routerLink="/playground" routerLinkActive="is-active">{{ 'siteShell.topnav.playground' | t }}</a>
       <a routerLink="/ai" routerLinkActive="is-active">{{ 'siteShell.topnav.ai' | t }}</a>
     </nav>
 
@@ -21,12 +20,10 @@
     <div end class="tools">
       <web-support-menu />
       <web-version-picker class="hide-sm" />
-      <tng-text-zoom class="hide-md" />
       <tng-language-switcher translate="no" />
       <tng-theme-changer />
       <tng-color-mode-switch class="hide-sm" />
       <tng-color-mode-switch variant="button" class="show-sm" />
-      <tng-notification-bell [items]="notifications()" (itemClicked)="read($event)" (markAllRead)="markAllRead()" />
     </div>
   </tng-header>
 
