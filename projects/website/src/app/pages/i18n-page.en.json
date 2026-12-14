@@ -1,6 +1,7 @@
 {
   "title": "Translation",
   "lead": "A small translation layer is built in. Give it your language JSON, drop in the language switcher, and every <code>tngT</code> pipe or <code>t()</code> call updates when the language changes. No extra package, no build step per language.",
+  "compatible": "Every text a component shows can be replaced, so any language works. English is the built-in default and needs no setup. Every component page lists its text inputs, and the built-in texts also have translation keys named <code>tng.&lt;component&gt;.&lt;input&gt;</code>.",
   "how": {
     "heading": "How it works",
     "provide": {

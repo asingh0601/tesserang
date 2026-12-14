@@ -12,6 +12,7 @@ registerEn('i18n', en);
   template: `
     <h1>{{ 'i18n.title' | t }}</h1>
     <p class="lead" [tHtml]="'i18n.lead'"></p>
+    <p [tHtml]="'i18n.compatible'"></p>
 
     <h2>{{ 'i18n.how.heading' | t }}</h2>
     <ol class="steps">

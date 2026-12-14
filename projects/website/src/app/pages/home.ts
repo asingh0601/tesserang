@@ -352,6 +352,7 @@ export class Settings {
     { icon: 'layers', hue: '#0d9488', title: 'home.features.items.shell.title', text: 'home.features.items.shell.text' },
     { icon: 'grid', hue: '#d97706', title: 'home.features.items.grid.title', text: 'home.features.items.grid.text' },
     { icon: 'shield', hue: '#16a34a', title: 'home.features.items.accessible.title', text: 'home.features.items.accessible.text' },
+    { icon: 'globe', hue: '#0284c7', title: 'home.features.items.i18n.title', text: 'home.features.items.i18n.text' },
     { icon: 'zap', hue: '#db2777', title: 'home.features.items.modern.title', text: 'home.features.items.modern.text' },
   ];
 

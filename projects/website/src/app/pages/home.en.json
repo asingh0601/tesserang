@@ -85,6 +85,10 @@
         "title": "Accessible",
         "text": "Native elements first, with keyboard support, labels and focus rings."
       },
+      "i18n": {
+        "title": "Ready for any language",
+        "text": "Every text a component shows can be replaced, so any language works. English is the built-in default and needs no setup."
+      },
       "modern": {
         "title": "Modern Angular",
         "text": "Standalone, signal based and OnPush. Import what you use and nothing else."
