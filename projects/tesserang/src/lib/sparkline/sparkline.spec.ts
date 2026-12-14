@@ -141,3 +141,32 @@ describe('gauge centre text and sub-label', () => {
     expect(el.getAttribute('aria-valuetext')).toContain('of 4 GB');
   });
 });
+
+describe('gauge ring, names, tone and bare mode', () => {
+  const make = (inputs: Record<string, unknown>) => {
+    TestBed.configureTestingModule({ imports: [TngGauge] });
+    const f = TestBed.createComponent(TngGauge);
+    for (const [k, v] of Object.entries(inputs)) f.componentRef.setInput(k, v);
+    f.detectChanges();
+    return f.nativeElement as HTMLElement;
+  };
+
+  it('draws a full ring with arc=360', () => {
+    const el = make({ type: 'circle', arc: 360, value: 50 });
+    const d = el.querySelector('.tng-gauge__track')!.getAttribute('d')!;
+    expect(d.match(/A/g)!.length).toBe(2);
+  });
+
+  it('ariaLabel and valueText replace the spoken name and value', () => {
+    const el = make({ value: 73, label: '73 %', ariaLabel: 'Storage', valueText: '73% used, 4.1 GB free' });
+    expect(el.getAttribute('aria-label')).toBe('Storage');
+    expect(el.getAttribute('aria-valuetext')).toBe('73% used, 4.1 GB free');
+  });
+
+  it('tone colours the fill and showValue=false prints nothing', () => {
+    const el = make({ type: 'meter', value: 30, tone: 'danger', showValue: false, label: 'CPU', ariaLabel: 'CPU' });
+    expect(el.style.getPropertyValue('--tng-gauge-color')).toContain('--tng-danger');
+    expect(el.querySelector('.tng-gauge__value')).toBeNull();
+    expect(el.querySelector('.tng-gauge__label')).toBeNull();
+  });
+});

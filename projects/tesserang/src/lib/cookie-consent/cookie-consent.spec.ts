@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TngConsent, TngConsentRecord, TngCookieConsent } from './cookie-consent';
+import { TngConsent, TngConsentRecord, TngCookieConsent, tngPlainConsentStorage } from './cookie-consent';
 
 @Component({
   imports: [TngCookieConsent],
@@ -143,5 +143,37 @@ describe('TngCookieConsent', () => {
       return render((h) => (h.policy = '/privacy'));
     })();
     expect(q(g, '.tng-consent__link')?.getAttribute('href')).toBe('/privacy');
+  });
+});
+
+describe('tngPlainConsentStorage', () => {
+  it('reads and writes the plain accepted / declined word', () => {
+    localStorage.removeItem('plain-consent');
+    const st = tngPlainConsentStorage({ key: 'plain-consent' });
+    expect(st.read()).toBeNull();
+    st.write({ categories: { necessary: true, analytics: true }, version: 1, date: '' });
+    expect(localStorage.getItem('plain-consent')).toBe('accepted');
+    expect(st.read()!.categories['analytics']).toBe(true);
+    st.write({ categories: { necessary: true, analytics: false, marketing: false, preferences: false }, version: 1, date: '' });
+    expect(localStorage.getItem('plain-consent')).toBe('declined');
+    expect(st.read()!.categories['analytics']).toBe(false);
+    st.clear();
+    expect(localStorage.getItem('plain-consent')).toBeNull();
+  });
+
+  it('the banner uses the storage instead of its own record', async () => {
+    localStorage.setItem('plain-consent', 'declined');
+    @Component({ imports: [TngCookieConsent], template: `<tng-cookie-consent inline [storage]="st" />` })
+    class H {
+      st = tngPlainConsentStorage({ key: 'plain-consent' });
+    }
+    TestBed.configureTestingModule({ imports: [H] });
+    const f = TestBed.createComponent(H);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    expect(TestBed.inject(TngConsent).decided()).toBe(true);
+    expect(TestBed.inject(TngConsent).has('analytics')()).toBe(false);
+    localStorage.removeItem('plain-consent');
   });
 });

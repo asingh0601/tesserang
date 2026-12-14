@@ -2131,6 +2131,9 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | `group` | `boolean` | `false` | Options are groups: `{ label, items: [...] }`. |
 | `placeholder` | `string` |  | Text shown when nothing is selected. |
 | `showClear` | `boolean` | `false` | Shows a button that clears the selection when true. |
+| `autocomplete` | `string` | `'off'` | The `autocomplete` attribute of the text field, for example `address-level1`. Only an `editable` select has a text field; a plain select is not an input, so the browser cannot fill it. Default `off`. |
+| `emptyValue` | `unknown` | `null` | What clearing writes to the form: `null` (default) or, for forms whose "nothing chosen" is empty text, `''`. |
+| `resetAfterSelect` | `boolean` | `false` | For a select used as an action ("add item"): the pick is announced and written, then the field shows nothing again. |
 | `filter` | `boolean` | `false` | Shows a search box at the top of the list. |
 | `filterBy` | `string` |  | Comma separated fields to match the search text against; defaults to the label. |
 | `filterPlaceholder` | `string` | `'Search'` | Placeholder of the search box. |
@@ -2761,6 +2764,15 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 | `dismissable` | `boolean` | `true` | Close when a press lands outside. Default true. |
 | `offset` | `number` | `8` | Gap between anchor and panel in px. |
 | `panelClass` | `string` | `''` | Extra classes on the overlay pane (`.tng-overlay-pane`, the element that holds the `.tng-popover` panel inside `document.body`). The classes of `<tng-popover class="x">` are copied to the same element, so write `.x .tng-popover` to style the panel. |
+| `menu` | `boolean` | `false` | A menu: the panel gets `role="menu"`, arrow keys, Home and End move between its items, and Tab closes it. |
+| `closeOnItemClick` | `boolean` | `false` | Close when an item inside is activated: a link, a button or an element with `role="menuitem"` (not `aria-haspopup`/`aria-expanded` controls). |
+| `autoFocus` | `boolean` | `true` | Move focus into the panel on open (default true). Turn off for a hover card or a panel opened from a field being typed in. |
+| `keepMounted` | `boolean` | `false` | Keep the content in the page (hidden) while the panel is closed, so crawlers and server-rendered HTML contain its links. It is moved into the floating panel on open and back on close. |
+| `closeOnScroll` | `boolean` | `false` | Close when the page or any ancestor of the anchor scrolls (not when the panel itself scrolls). |
+| `sheet` | `'never' \| 'phone'` | `'never'` | `phone` shows the panel as a bottom sheet across the full width below 640px. |
+| `group` | `string` |  | Only one popover with the same group name is open at a time. |
+| `openDelay` | `number` | `0` | Delay in ms before `hoverEnter()` opens. |
+| `closeDelay` | `number` | `150` | Delay in ms before `hoverLeave()` closes; moving onto the panel cancels it. |
 
 **Outputs**
 
@@ -2777,6 +2789,8 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 | `show` | `(target?: Event \| HTMLElement): void` |  |
 | `hide` | `(): void` |  |
 | `reposition` | `(): void` | Re-measures after the content changes size. |
+| `hoverEnter` | `(target?: Event \| HTMLElement): void` | Opens after `openDelay` (use from `mouseenter` or `focusin` of the anchor). Does not move focus unless `autoFocus` is on. |
+| `hoverLeave` | `(): void` | Closes after `closeDelay` (use from `mouseleave` or `focusout` of the anchor); the panel cancels it while the pointer is on it. |
 
 ## Accessibility and keyboard
 
@@ -2912,8 +2926,8 @@ A calendar for picking a date or a date range, as an input with a popup or inlin
 | --- | --- | --- | --- |
 | `selectionMode` | `TngDateSelectionMode` | `'single'` | What the user picks: single (default), multiple or range. |
 | `inline` | `boolean` | `false` | Show the calendar in the page instead of a popup. |
-| `min` | `Date` | `null` | Earliest selectable date. |
-| `max` | `Date` | `null` | Latest selectable date. |
+| `min` | `Date \| string` | `null` | Earliest selectable date. |
+| `max` | `Date \| string` | `null` | Latest selectable date. |
 | `disabledDates` | `Date[]` | `[]` | Specific dates that cannot be picked. |
 | `disabledDays` | `number[]` | `[]` | Weekdays that cannot be picked, 0 = Sunday. |
 | `weekStart` | `number` | `undefined` | First day of the week, 0 = Sunday. Defaults to the locale's. |
@@ -2936,7 +2950,7 @@ A calendar for picking a date or a date range, as an input with a popup or inlin
 | `toggleLabel` | `string` | `'Choose date'` | Accessible text of the button that opens the calendar. |
 | `showTime` | `boolean` | `false` | Adds spinner columns for a time of day under the calendar (single selection only). The value is a `Date` with that time. |
 | `timeOnly` | `boolean` | `false` | Shows only the time spinner, no calendar (single selection only). The value is a `Date`; its date part is kept or today's. |
-| `hourFormat` | `12 \| 24, unknown` | `24` | 12 or 24 hour clock for the time. |
+| `hourFormat` | `12 \| 24 \| 'auto', unknown` | `24` | 12 or 24 hour clock for the time, or `auto` to follow the locale. |
 | `showSeconds` | `boolean` | `false` | Includes seconds in the time. |
 | `stepHour` | `number` | `1` | Hour step of the time spinner. |
 | `stepMinute` | `number` | `1` | Minute step of the time spinner. |
@@ -2949,12 +2963,16 @@ A calendar for picking a date or a date range, as an input with a popup or inlin
 | `amLabel` | `string` | `'AM'` | Text for AM. |
 | `pmLabel` | `string` | `'PM'` | Text for PM. |
 | `doneLabel` | `string` | `'Done'` | Text of the button that closes the popup when a time is shown. |
+| `valueType` | `'date' \| 'string'` | `'date'` | What the value is. `date` (default) writes `Date` objects. `string` writes local ISO text, like a native input: `yyyy-MM-dd`, with `showTime` `yyyy-MM-ddTHH:mm` (`:ss` with `showSeconds`), with `timeOnly` `HH:mm`. Strings are read as local time, never UTC. |
+| `emptyValue` | `''` | `''` | The value of "nothing chosen" with `valueType="string"`: `''` (default, like a native input) or `null`. Dates always use `null`. |
+| `defaultTime` | `'now' \| string` | `'now'` | With `showTime`, the time given to a day picked while there is no value yet: `now` (default, the current clock time), or a fixed `HH:mm` such as `00:00`. |
+| `typedOutOfRange` | `'revert' \| 'accept'` | `'revert'` | What typing a date past `min` or `max` does: `revert` (default) puts the previous text back; `accept` keeps it as the value, like a native input, so your form validator can flag it. Disabled days and weekdays always revert. |
 
 **Outputs**
 
 | Name | Payload | Description |
 | --- | --- | --- |
-| `(changed)` | `TngDateValue` | Emits the new date value when the user picks or clears a date. |
+| `(changed)` | `TngDatePickerValue` | Emits the new date value when the user picks or clears a date. |
 | `(opened)` | `void` | Emits when the calendar popup opens. |
 | `(closed)` | `void` | Emits when the calendar popup closes. |
 
@@ -8944,7 +8962,8 @@ A time of day: a typed field plus spinner columns for hours, minutes, optional s
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `valueType` | `TngTimeValueType` | `'date'` | What the model holds: a `Date` (only the time is used) or a 24 hour string `'HH:mm'` / `'HH:mm:ss'`. |
-| `hourFormat` | `12 \| 24, unknown` | `24` | 12 or 24 hour clock (display and spinner; a string value is always 24 hour). |
+| `hourFormat` | `12 \| 24 \| 'auto', unknown` | `24` | 12 or 24 hour clock, or `auto` to follow the locale (`locale`, else the app's locale). |
+| `locale` | `string` | `undefined` | Locale used by `hourFormat="auto"`. |
 | `showSeconds` | `boolean` | `false` | Includes seconds. |
 | `stepHour` | `number` | `1` | Hour step of the spinner buttons and arrow keys. |
 | `stepMinute` | `number` | `1` | Minute step of the spinner buttons and arrow keys. |
@@ -10409,6 +10428,11 @@ A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) o
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `number` | `0` | Current value; it is clamped to `min` and `max` for drawing. |
+| `ariaLabel` | `string` | `''` | Accessible name when it should differ from the visible `label`, for example "Storage". |
+| `valueText` | `string` | `''` | Spoken value when it should differ from the printed one, for example "73% used, 4.1 GB free". Empty builds it from value, unit and labels. |
+| `tone` | `TngGaugeTone` | `undefined` | Fill colour by name (thresholds, when given, win). |
+| `showValue` | `boolean` | `true` | Print the value and labels (default). Off draws only the dial or bar; name it with `ariaLabel`. |
+| `arc` | `270 \| 360, unknown` | `270` | Sweep of the `circle` dial: 270 (default, open at the bottom) or 360 (a full ring starting at the top). |
 | `min` | `number` | `0` | Value at the start of the scale. |
 | `max` | `number` | `100` | Value at the end of the scale. |
 | `type` | `TngGaugeType` | `'arc'` | Dial style: `arc` (semi-circle), `circle` (270 degrees) or `meter` (horizontal bar). |
@@ -14853,6 +14877,7 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 | --- | --- | --- | --- |
 | `categories` | `TngConsentCategory[]` | `TNG_DEFAULT_CONSENT_CATEGORIES` | Categories shown in the preferences dialog. Mark strictly necessary ones `required`. Defaults to necessary, preferences, analytics and marketing. |
 | `storageKey` | `string` | `'tng-consent'` | localStorage key the choice is saved under. |
+| `storage` | `TngConsentStorage` | `null` | Your own place to keep the choice (see {@link tngPlainConsentStorage}); replaces localStorage and the cookie. |
 | `cookieName` | `string` | `''` | Also write the choice to a cookie with this name (for servers that read it). Empty (default) writes none. |
 | `cookieDays` | `number` | `180` | Lifetime of the optional cookie in days. |
 | `version` | `string \| number` | `1` | Consent version; raising it discards an older saved choice and asks again. |

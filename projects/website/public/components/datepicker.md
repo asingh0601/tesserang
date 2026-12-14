@@ -109,8 +109,8 @@ A calendar for picking a date or a date range, as an input with a popup or inlin
 | --- | --- | --- | --- |
 | `selectionMode` | `TngDateSelectionMode` | `'single'` | What the user picks: single (default), multiple or range. |
 | `inline` | `boolean` | `false` | Show the calendar in the page instead of a popup. |
-| `min` | `Date` | `null` | Earliest selectable date. |
-| `max` | `Date` | `null` | Latest selectable date. |
+| `min` | `Date \| string` | `null` | Earliest selectable date. |
+| `max` | `Date \| string` | `null` | Latest selectable date. |
 | `disabledDates` | `Date[]` | `[]` | Specific dates that cannot be picked. |
 | `disabledDays` | `number[]` | `[]` | Weekdays that cannot be picked, 0 = Sunday. |
 | `weekStart` | `number` | `undefined` | First day of the week, 0 = Sunday. Defaults to the locale's. |
@@ -133,7 +133,7 @@ A calendar for picking a date or a date range, as an input with a popup or inlin
 | `toggleLabel` | `string` | `'Choose date'` | Accessible text of the button that opens the calendar. |
 | `showTime` | `boolean` | `false` | Adds spinner columns for a time of day under the calendar (single selection only). The value is a `Date` with that time. |
 | `timeOnly` | `boolean` | `false` | Shows only the time spinner, no calendar (single selection only). The value is a `Date`; its date part is kept or today's. |
-| `hourFormat` | `12 \| 24, unknown` | `24` | 12 or 24 hour clock for the time. |
+| `hourFormat` | `12 \| 24 \| 'auto', unknown` | `24` | 12 or 24 hour clock for the time, or `auto` to follow the locale. |
 | `showSeconds` | `boolean` | `false` | Includes seconds in the time. |
 | `stepHour` | `number` | `1` | Hour step of the time spinner. |
 | `stepMinute` | `number` | `1` | Minute step of the time spinner. |
@@ -146,12 +146,16 @@ A calendar for picking a date or a date range, as an input with a popup or inlin
 | `amLabel` | `string` | `'AM'` | Text for AM. |
 | `pmLabel` | `string` | `'PM'` | Text for PM. |
 | `doneLabel` | `string` | `'Done'` | Text of the button that closes the popup when a time is shown. |
+| `valueType` | `'date' \| 'string'` | `'date'` | What the value is. `date` (default) writes `Date` objects. `string` writes local ISO text, like a native input: `yyyy-MM-dd`, with `showTime` `yyyy-MM-ddTHH:mm` (`:ss` with `showSeconds`), with `timeOnly` `HH:mm`. Strings are read as local time, never UTC. |
+| `emptyValue` | `''` | `''` | The value of "nothing chosen" with `valueType="string"`: `''` (default, like a native input) or `null`. Dates always use `null`. |
+| `defaultTime` | `'now' \| string` | `'now'` | With `showTime`, the time given to a day picked while there is no value yet: `now` (default, the current clock time), or a fixed `HH:mm` such as `00:00`. |
+| `typedOutOfRange` | `'revert' \| 'accept'` | `'revert'` | What typing a date past `min` or `max` does: `revert` (default) puts the previous text back; `accept` keeps it as the value, like a native input, so your form validator can flag it. Disabled days and weekdays always revert. |
 
 **Outputs**
 
 | Name | Payload | Description |
 | --- | --- | --- |
-| `(changed)` | `TngDateValue` | Emits the new date value when the user picks or clears a date. |
+| `(changed)` | `TngDatePickerValue` | Emits the new date value when the user picks or clears a date. |
 | `(opened)` | `void` | Emits when the calendar popup opens. |
 | `(closed)` | `void` | Emits when the calendar popup closes. |
 

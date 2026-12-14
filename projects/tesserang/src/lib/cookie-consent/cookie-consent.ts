@@ -52,6 +52,58 @@ export interface TngConsentRecord {
 }
 
 /** Where the banner sits: a full-width bar, a card in the bottom-left corner or a card in the centre. */
+/**
+ * Where a choice is kept, when it must not be the library's own JSON record in localStorage. Pass it as `storage` of the banner.
+ * `read` returns the saved choice or null; it is checked against `version` as usual.
+ */
+export interface TngConsentStorage {
+  read(): TngConsentRecord | null;
+  write(record: TngConsentRecord): void;
+  clear(): void;
+}
+
+/**
+ * A storage that keeps one plain word in localStorage, for sites that read the choice themselves before Angular starts
+ * (for example `accepted` or `declined` from an inline script). Accepted turns every category on, declined turns every
+ * category except the required ones off; a mixed choice counts as accepted when any optional category is on.
+ */
+export function tngPlainConsentStorage(options: { key: string; accepted?: string; declined?: string; categories?: TngConsentCategory[]; version?: string | number }): TngConsentStorage {
+  const accepted = options.accepted ?? 'accepted';
+  const declined = options.declined ?? 'declined';
+  const cats = options.categories ?? TNG_DEFAULT_CONSENT_CATEGORIES;
+  const ls = (): Storage | null => {
+    try {
+      return typeof localStorage === 'undefined' ? null : localStorage;
+    } catch {
+      return null;
+    }
+  };
+  return {
+    read() {
+      const v = ls()?.getItem(options.key);
+      if (v !== accepted && v !== declined) return null;
+      const on = v === accepted;
+      return { categories: Object.fromEntries(cats.map((c) => [c.id, c.required ? true : on])), version: options.version ?? 1, date: '' };
+    },
+    write(rec) {
+      const optional = cats.filter((c) => !c.required);
+      const any = optional.some((c) => rec.categories[c.id]);
+      try {
+        ls()?.setItem(options.key, any || !optional.length ? accepted : declined);
+      } catch {
+        // storage blocked
+      }
+    },
+    clear() {
+      try {
+        ls()?.removeItem(options.key);
+      } catch {
+        // storage blocked
+      }
+    },
+  };
+}
+
 export type TngConsentPosition = 'bar' | 'card' | 'center';
 
 /** English defaults; pass `categories` to use your own. */
@@ -99,6 +151,7 @@ export class TngConsent {
   private key = 'tng-consent';
   private cookieName = '';
   private cookieDays = 180;
+  private adapter: TngConsentStorage | null = null;
 
   /** The saved choice, or null when the visitor has not chosen (or it was reset). */
   readonly record = signal<TngConsentRecord | null>(null);
@@ -124,7 +177,8 @@ export class TngConsent {
   }
 
   /** @internal Sets where the choice is stored; called by the banner component. */
-  configure(storageKey: string, cookieName: string, cookieDays: number): void {
+  configure(storageKey: string, cookieName: string, cookieDays: number, storage: TngConsentStorage | null = null): void {
+    this.adapter = storage;
     this.key = storageKey;
     this.cookieName = cookieName;
     this.cookieDays = cookieDays;
@@ -142,6 +196,7 @@ export class TngConsent {
   save(rec: TngConsentRecord): void {
     this.record.set(rec);
     if (!this.browser) return;
+    if (this.adapter) return this.adapter.write(rec);
     try {
       this.doc.defaultView?.localStorage.setItem(this.key, JSON.stringify(rec));
     } catch {
@@ -159,6 +214,7 @@ export class TngConsent {
 
   private read(): TngConsentRecord | null {
     if (!this.browser) return null;
+    if (this.adapter) return this.adapter.read();
     let raw: string | null = null;
     try {
       raw = this.doc.defaultView?.localStorage.getItem(this.key) ?? null;
@@ -187,6 +243,7 @@ export class TngConsent {
 
   private removeStored(): void {
     if (!this.browser) return;
+    if (this.adapter) return this.adapter.clear();
     try {
       this.doc.defaultView?.localStorage.removeItem(this.key);
     } catch {
@@ -301,6 +358,8 @@ export class TngCookieConsent {
   readonly categories = input<TngConsentCategory[]>(TNG_DEFAULT_CONSENT_CATEGORIES);
   /** localStorage key the choice is saved under. */
   readonly storageKey = input('tng-consent');
+  /** Your own place to keep the choice (see {@link tngPlainConsentStorage}); replaces localStorage and the cookie. */
+  readonly storage = input<TngConsentStorage | null>(null);
   /** Also write the choice to a cookie with this name (for servers that read it). Empty (default) writes none. */
   readonly cookieName = input('');
   /** Lifetime of the optional cookie in days. */
@@ -374,9 +433,10 @@ export class TngCookieConsent {
       const cookie = this.cookieName();
       const days = this.cookieDays();
       const version = this.version();
+      this.storage();
       if (!this.browser) return;
       untracked(() => {
-        this.svc.configure(key, cookie, days);
+        this.svc.configure(key, cookie, days, this.storage());
         const rec = this.svc.load(version);
         this.loaded = true;
         this.setOpen(!rec);

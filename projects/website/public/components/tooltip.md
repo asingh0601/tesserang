@@ -101,6 +101,15 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 | `dismissable` | `boolean` | `true` | Close when a press lands outside. Default true. |
 | `offset` | `number` | `8` | Gap between anchor and panel in px. |
 | `panelClass` | `string` | `''` | Extra classes on the overlay pane (`.tng-overlay-pane`, the element that holds the `.tng-popover` panel inside `document.body`). The classes of `<tng-popover class="x">` are copied to the same element, so write `.x .tng-popover` to style the panel. |
+| `menu` | `boolean` | `false` | A menu: the panel gets `role="menu"`, arrow keys, Home and End move between its items, and Tab closes it. |
+| `closeOnItemClick` | `boolean` | `false` | Close when an item inside is activated: a link, a button or an element with `role="menuitem"` (not `aria-haspopup`/`aria-expanded` controls). |
+| `autoFocus` | `boolean` | `true` | Move focus into the panel on open (default true). Turn off for a hover card or a panel opened from a field being typed in. |
+| `keepMounted` | `boolean` | `false` | Keep the content in the page (hidden) while the panel is closed, so crawlers and server-rendered HTML contain its links. It is moved into the floating panel on open and back on close. |
+| `closeOnScroll` | `boolean` | `false` | Close when the page or any ancestor of the anchor scrolls (not when the panel itself scrolls). |
+| `sheet` | `'never' \| 'phone'` | `'never'` | `phone` shows the panel as a bottom sheet across the full width below 640px. |
+| `group` | `string` |  | Only one popover with the same group name is open at a time. |
+| `openDelay` | `number` | `0` | Delay in ms before `hoverEnter()` opens. |
+| `closeDelay` | `number` | `150` | Delay in ms before `hoverLeave()` closes; moving onto the panel cancels it. |
 
 **Outputs**
 
@@ -117,6 +126,8 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 | `show` | `(target?: Event \| HTMLElement): void` |  |
 | `hide` | `(): void` |  |
 | `reposition` | `(): void` | Re-measures after the content changes size. |
+| `hoverEnter` | `(target?: Event \| HTMLElement): void` | Opens after `openDelay` (use from `mouseenter` or `focusin` of the anchor). Does not move focus unless `autoFocus` is on. |
+| `hoverLeave` | `(): void` | Closes after `closeDelay` (use from `mouseleave` or `focusout` of the anchor); the panel cancels it while the pointer is on it. |
 
 ## Accessibility and keyboard
 

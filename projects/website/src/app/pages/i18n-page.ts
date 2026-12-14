@@ -58,6 +58,7 @@ registerEn('i18n', en);
         <li [tHtml]="'i18n.adv.merge'"></li>
         <li [tHtml]="'i18n.adv.safe'"></li>
         <li [tHtml]="'i18n.adv.hooks'"></li>
+        <li [tHtml]="'i18n.adv.keys'"></li>
         <li [tHtml]="'i18n.adv.migrate'"></li>
       </ul>
     </web-demo>

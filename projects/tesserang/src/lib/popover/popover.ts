@@ -13,7 +13,7 @@ import {
   ViewEncapsulation,
   booleanAttribute,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { tngSyncHostClasses } from '../dialog/modal-utils';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 
@@ -38,12 +38,13 @@ export type TngPopoverPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './popover.scss',
+  imports: [NgTemplateOutlet],
   host: { class: 'tng-popover-host', '(document:keydown.escape)': 'onEscape()' },
   template: `
     <ng-template #tpl>
       <div
         class="tng-popover"
-        role="dialog"
+        [attr.role]="menu() ? 'menu' : 'dialog'"
         [attr.aria-label]="ariaLabel() || null"
         tabindex="-1"
         [style.width]="width() || null"
@@ -51,6 +52,9 @@ export type TngPopoverPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 
         <ng-content />
       </div>
     </ng-template>
+    @if (keepMounted() && !isOpen()) {
+      <div hidden class="tng-popover-mounted"><ng-container [ngTemplateOutlet]="tpl" /></div>
+    }
   `,
 })
 export class TngPopover implements OnDestroy {
@@ -74,6 +78,30 @@ export class TngPopover implements OnDestroy {
    * `<tng-popover class="x">` are copied to the same element, so write `.x .tng-popover` to style the panel.
    */
   readonly panelClass = input<string>('');
+  /** A menu: the panel gets `role="menu"`, arrow keys, Home and End move between its items, and Tab closes it. */
+  readonly menu = input(false, { transform: booleanAttribute });
+  /** Close when an item inside is activated: a link, a button or an element with `role="menuitem"` (not `aria-haspopup`/`aria-expanded` controls). */
+  readonly closeOnItemClick = input(false, { transform: booleanAttribute });
+  /** Move focus into the panel on open (default true). Turn off for a hover card or a panel opened from a field being typed in. */
+  readonly autoFocus = input(true, { transform: booleanAttribute });
+  /**
+   * Keep the content in the page (hidden) while the panel is closed, so crawlers and server-rendered HTML contain its links.
+   * It is moved into the floating panel on open and back on close.
+   */
+  readonly keepMounted = input(false, { transform: booleanAttribute });
+  /** Close when the page or any ancestor of the anchor scrolls (not when the panel itself scrolls). */
+  readonly closeOnScroll = input(false, { transform: booleanAttribute });
+  /** `phone` shows the panel as a bottom sheet across the full width below 640px. */
+  readonly sheet = input<'never' | 'phone'>('never');
+  /** Only one popover with the same group name is open at a time. */
+  readonly group = input<string>();
+  /** Delay in ms before `hoverEnter()` opens. */
+  readonly openDelay = input(0);
+  /** Delay in ms before `hoverLeave()` closes; moving onto the panel cancels it. */
+  readonly closeDelay = input(150);
+  private static readonly groups = new Map<string, Set<TngPopover>>();
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private abort: AbortController | null = null;
   private stopClassSync: (() => void) | null = null;
 
   /** Emits when the popover opens. */
@@ -102,6 +130,14 @@ export class TngPopover implements OnDestroy {
       if (el === this.target) return;
       this.hide();
     }
+    this.clearTimer();
+    const g = this.group();
+    if (g) {
+      let set = TngPopover.groups.get(g);
+      if (!set) TngPopover.groups.set(g, (set = new Set()));
+      for (const other of Array.from(set)) if (other !== this) other.hide();
+      set.add(this);
+    }
     this.target = el;
     this.opener = this.doc.activeElement as HTMLElement | null;
     this.panel = new TngOverlayPanel(this.vcr, () => this.target!, {
@@ -124,8 +160,21 @@ export class TngPopover implements OnDestroy {
       pane.id = this.id;
       this.stopClassSync = tngSyncHostClasses(this.host.nativeElement, pane);
       for (const c of this.panelClass().split(/\s+/).filter(Boolean)) pane.classList.add(c);
+      if (this.sheet() === 'phone') pane.classList.add('tng-overlay-pane--sheet');
+      this.abort = new AbortController();
+      const on = { signal: this.abort.signal };
+      pane.addEventListener('keydown', (e) => this.onPaneKey(e as KeyboardEvent, pane), on);
+      pane.addEventListener('click', (e) => this.onPaneClick(e), on);
+      pane.addEventListener('mouseenter', () => this.clearTimer(), on);
+      pane.addEventListener('mouseleave', () => this.hoverLeave(), on);
+      if (this.closeOnScroll()) {
+        this.doc.addEventListener('scroll', (e) => { if (!pane.contains(e.target as Node)) this.hide(); }, { capture: true, passive: true, signal: this.abort.signal });
+      }
       // Keyboard users start inside the panel so Tab reaches its content; Escape gives focus back.
-      if (this.opener && this.opener !== this.doc.body) pane.querySelector<HTMLElement>('.tng-popover')?.focus({ preventScroll: true });
+      if (this.autoFocus() && this.opener && this.opener !== this.doc.body) {
+        const box = pane.querySelector<HTMLElement>('.tng-popover');
+        (this.menu() ? this.items(pane)[0] ?? box : box)?.focus({ preventScroll: true });
+      }
     }
     this.shown.emit();
   }
@@ -141,9 +190,62 @@ export class TngPopover implements OnDestroy {
     this.panel?.position();
   }
 
+  /** Opens after `openDelay` (use from `mouseenter` or `focusin` of the anchor). Does not move focus unless `autoFocus` is on. */
+  hoverEnter(target?: Event | HTMLElement): void {
+    this.clearTimer();
+    const el = this.resolve(target);
+    if (this.isOpen() && (!el || el === this.target)) return;
+    const d = this.openDelay();
+    if (d <= 0) return this.show(target);
+    this.timer = setTimeout(() => ((this.timer = null), this.show(el ?? undefined)), d);
+  }
+
+  /** Closes after `closeDelay` (use from `mouseleave` or `focusout` of the anchor); the panel cancels it while the pointer is on it. */
+  hoverLeave(): void {
+    this.clearTimer();
+    if (!this.isOpen()) return;
+    this.timer = setTimeout(() => ((this.timer = null), this.hide()), this.closeDelay());
+  }
+
+  private clearTimer(): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  private items(pane: HTMLElement): HTMLElement[] {
+    return Array.from(pane.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], a[href], button')).filter(
+      (e) => !(e as HTMLButtonElement).disabled && e.getAttribute('aria-disabled') !== 'true' && e.getAttribute('tabindex') !== '-2',
+    );
+  }
+
+  private onPaneKey(e: KeyboardEvent, pane: HTMLElement): void {
+    if (!this.menu()) return;
+    if (e.key === 'Tab') return this.hide();
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+    if (!keys.includes(e.key)) return;
+    const items = this.items(pane);
+    if (!items.length) return;
+    e.preventDefault();
+    const i = items.indexOf(this.doc.activeElement as HTMLElement);
+    const n = items.length;
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : e.key === 'ArrowDown' ? (i + 1) % n : (i - 1 + n) % n;
+    items[next].focus();
+  }
+
+  private onPaneClick(e: Event): void {
+    if (!this.closeOnItemClick()) return;
+    const hit = (e.target as HTMLElement | null)?.closest<HTMLElement>('[role^="menuitem"], a[href], button');
+    if (hit && !hit.hasAttribute('aria-haspopup') && !hit.hasAttribute('aria-expanded') && !(hit as HTMLButtonElement).disabled) this.hide();
+  }
+
   private afterClose(): void {
     if (!this.isOpen()) return;
     this.isOpen.set(false);
+    this.abort?.abort();
+    this.abort = null;
+    this.clearTimer();
+    const g = this.group();
+    if (g) TngPopover.groups.get(g)?.delete(this);
     this.stopClassSync?.();
     this.stopClassSync = null;
     this.panel = null;
@@ -169,6 +271,10 @@ export class TngPopover implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.clearTimer();
+    this.abort?.abort();
+    const g = this.group();
+    if (g) TngPopover.groups.get(g)?.delete(this);
     this.stopClassSync?.();
     this.stopClassSync = null;
     this.panel?.close();

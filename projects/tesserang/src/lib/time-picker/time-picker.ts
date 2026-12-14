@@ -7,6 +7,7 @@ import {
   ElementRef,
   forwardRef,
   inject,
+  LOCALE_ID,
   Injector,
   input,
   numberAttribute,
@@ -37,7 +38,15 @@ import {
 /** The value of a time picker: a `Date` (only its time is used), a `'HH:mm'` / `'HH:mm:ss'` string, or null. */
 export type TngTimeValue = Date | string | null;
 
-const hourFormatAttr = (v: unknown): 12 | 24 => (+(v as number) === 12 ? 12 : 24);
+const hourFormatAttr = (v: unknown): 12 | 24 | 'auto' => (v === 'auto' ? 'auto' : +(v as number) === 12 ? 12 : 24);
+function localeHours(locale: string): 12 | 24 {
+  try {
+    return new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12 ? 12 : 24;
+  } catch {
+    return 24;
+  }
+}
+
 
 function limitSeconds(v: Date | string | null | undefined): number | null {
   if (v === null || v === undefined || v === '') return null;
@@ -126,7 +135,7 @@ function limitSeconds(v: Date | string | null | undefined): number | null {
         <tng-time-spinner
           [time]="spinnerTime()"
           (timeChange)="onSpin($event)"
-          [hourFormat]="hourFormat()"
+          [hourFormat]="hours()"
           [showSeconds]="showSeconds()"
           [stepHour]="stepHour()"
           [stepMinute]="stepMinute()"
@@ -168,7 +177,16 @@ export class TngTimePicker implements ControlValueAccessor, OnDestroy {
   /** What the model holds: a `Date` (only the time is used) or a 24 hour string `'HH:mm'` / `'HH:mm:ss'`. */
   readonly valueType = input<TngTimeValueType>('date');
   /** 12 or 24 hour clock (display and spinner; a string value is always 24 hour). */
-  readonly hourFormat = input<12 | 24, unknown>(24, { transform: hourFormatAttr });
+  /** 12 or 24 hour clock, or `auto` to follow the locale (`locale`, else the app's locale). */
+  readonly hourFormat = input<12 | 24 | 'auto', unknown>(24, { transform: hourFormatAttr });
+  /** Locale used by `hourFormat="auto"`. */
+  readonly locale = input<string | undefined>(undefined);
+  private readonly appLocale = inject(LOCALE_ID);
+  /** The clock actually shown. */
+  protected readonly hours = computed<12 | 24>(() => {
+    const h = this.hourFormat();
+    return h === 'auto' ? localeHours(this.locale() || this.appLocale) : h;
+  });
   /** Includes seconds. */
   readonly showSeconds = input(false, { transform: booleanAttribute });
   /** Hour step of the spinner buttons and arrow keys. */
@@ -266,7 +284,7 @@ export class TngTimePicker implements ControlValueAccessor, OnDestroy {
 
   protected readonly display = computed(() => {
     const p = this.parts();
-    return p ? tngFormatTime(p, this.hourFormat(), this.showSeconds(), this.tx().am, this.tx().pm) : '';
+    return p ? tngFormatTime(p, this.hours(), this.showSeconds(), this.tx().am, this.tx().pm) : '';
   });
 
   /** What the spinner shows: the value, or the earliest allowed time (or midnight) while there is none. */

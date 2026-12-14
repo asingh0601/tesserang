@@ -12271,7 +12271,7 @@
     },
     {
      "name": "configure",
-     "type": "(storageKey: string, cookieName: string, cookieDays: number): void",
+     "type": "(storageKey: string, cookieName: string, cookieDays: number, storage: TngConsentStorage | null = null): void",
      "description": "@internal Sets where the choice is stored; called by the banner component."
     },
     {
@@ -12631,6 +12631,13 @@
      "default": "'tng-consent'",
      "required": false,
      "description": "localStorage key the choice is saved under."
+    },
+    {
+     "name": "storage",
+     "type": "TngConsentStorage",
+     "default": "null",
+     "required": false,
+     "description": "Your own place to keep the choice (see {@link tngPlainConsentStorage}); replaces localStorage and the cookie."
     },
     {
      "name": "cookieName",
@@ -14728,14 +14735,14 @@
     },
     {
      "name": "min",
-     "type": "Date",
+     "type": "Date | string",
      "default": "null",
      "required": false,
      "description": "Earliest selectable date."
     },
     {
      "name": "max",
-     "type": "Date",
+     "type": "Date | string",
      "default": "null",
      "required": false,
      "description": "Latest selectable date."
@@ -14896,10 +14903,10 @@
     },
     {
      "name": "hourFormat",
-     "type": "12 | 24, unknown",
+     "type": "12 | 24 | 'auto', unknown",
      "default": "24",
      "required": false,
-     "description": "12 or 24 hour clock for the time."
+     "description": "12 or 24 hour clock for the time, or `auto` to follow the locale."
     },
     {
      "name": "showSeconds",
@@ -14984,13 +14991,41 @@
      "default": "'Done'",
      "required": false,
      "description": "Text of the button that closes the popup when a time is shown."
+    },
+    {
+     "name": "valueType",
+     "type": "'date' | 'string'",
+     "default": "'date'",
+     "required": false,
+     "description": "What the value is. `date` (default) writes `Date` objects. `string` writes local ISO text, like a native input: `yyyy-MM-dd`, with `showTime` `yyyy-MM-ddTHH:mm` (`:ss` with `showSeconds`), with `timeOnly` `HH:mm`. Strings are read as local time, never UTC."
+    },
+    {
+     "name": "emptyValue",
+     "type": "''",
+     "default": "''",
+     "required": false,
+     "description": "The value of \"nothing chosen\" with `valueType=\"string\"`: `''` (default, like a native input) or `null`. Dates always use `null`."
+    },
+    {
+     "name": "defaultTime",
+     "type": "'now' | string",
+     "default": "'now'",
+     "required": false,
+     "description": "With `showTime`, the time given to a day picked while there is no value yet: `now` (default, the current clock time), or a fixed `HH:mm` such as `00:00`."
+    },
+    {
+     "name": "typedOutOfRange",
+     "type": "'revert' | 'accept'",
+     "default": "'revert'",
+     "required": false,
+     "description": "What typing a date past `min` or `max` does: `revert` (default) puts the previous text back; `accept` keeps it as the value, like a native input, so your form validator can flag it. Disabled days and weekdays always revert."
     }
    ],
    "models": [],
    "outputs": [
     {
      "name": "changed",
-     "type": "TngDateValue",
+     "type": "TngDatePickerValue",
      "description": "Emits the new date value when the user picks or clears a date."
     },
     {
@@ -21113,6 +21148,41 @@
      "default": "0",
      "required": false,
      "description": "Current value; it is clamped to `min` and `max` for drawing."
+    },
+    {
+     "name": "ariaLabel",
+     "type": "string",
+     "default": "''",
+     "required": false,
+     "description": "Accessible name when it should differ from the visible `label`, for example \"Storage\"."
+    },
+    {
+     "name": "valueText",
+     "type": "string",
+     "default": "''",
+     "required": false,
+     "description": "Spoken value when it should differ from the printed one, for example \"73% used, 4.1 GB free\". Empty builds it from value, unit and labels."
+    },
+    {
+     "name": "tone",
+     "type": "TngGaugeTone",
+     "default": "undefined",
+     "required": false,
+     "description": "Fill colour by name (thresholds, when given, win)."
+    },
+    {
+     "name": "showValue",
+     "type": "boolean",
+     "default": "true",
+     "required": false,
+     "description": "Print the value and labels (default). Off draws only the dial or bar; name it with `ariaLabel`."
+    },
+    {
+     "name": "arc",
+     "type": "270 | 360, unknown",
+     "default": "270",
+     "required": false,
+     "description": "Sweep of the `circle` dial: 270 (default, open at the bottom) or 360 (a full ring starting at the top)."
     },
     {
      "name": "min",
@@ -34177,6 +34247,69 @@
      "default": "''",
      "required": false,
      "description": "Extra classes on the overlay pane (`.tng-overlay-pane`, the element that holds the `.tng-popover` panel inside `document.body`). The classes of `<tng-popover class=\"x\">` are copied to the same element, so write `.x .tng-popover` to style the panel."
+    },
+    {
+     "name": "menu",
+     "type": "boolean",
+     "default": "false",
+     "required": false,
+     "description": "A menu: the panel gets `role=\"menu\"`, arrow keys, Home and End move between its items, and Tab closes it."
+    },
+    {
+     "name": "closeOnItemClick",
+     "type": "boolean",
+     "default": "false",
+     "required": false,
+     "description": "Close when an item inside is activated: a link, a button or an element with `role=\"menuitem\"` (not `aria-haspopup`/`aria-expanded` controls)."
+    },
+    {
+     "name": "autoFocus",
+     "type": "boolean",
+     "default": "true",
+     "required": false,
+     "description": "Move focus into the panel on open (default true). Turn off for a hover card or a panel opened from a field being typed in."
+    },
+    {
+     "name": "keepMounted",
+     "type": "boolean",
+     "default": "false",
+     "required": false,
+     "description": "Keep the content in the page (hidden) while the panel is closed, so crawlers and server-rendered HTML contain its links. It is moved into the floating panel on open and back on close."
+    },
+    {
+     "name": "closeOnScroll",
+     "type": "boolean",
+     "default": "false",
+     "required": false,
+     "description": "Close when the page or any ancestor of the anchor scrolls (not when the panel itself scrolls)."
+    },
+    {
+     "name": "sheet",
+     "type": "'never' | 'phone'",
+     "default": "'never'",
+     "required": false,
+     "description": "`phone` shows the panel as a bottom sheet across the full width below 640px."
+    },
+    {
+     "name": "group",
+     "type": "string",
+     "default": "",
+     "required": false,
+     "description": "Only one popover with the same group name is open at a time."
+    },
+    {
+     "name": "openDelay",
+     "type": "number",
+     "default": "0",
+     "required": false,
+     "description": "Delay in ms before `hoverEnter()` opens."
+    },
+    {
+     "name": "closeDelay",
+     "type": "number",
+     "default": "150",
+     "required": false,
+     "description": "Delay in ms before `hoverLeave()` closes; moving onto the panel cancels it."
     }
    ],
    "models": [],
@@ -34213,6 +34346,16 @@
      "name": "reposition",
      "type": "(): void",
      "description": "Re-measures after the content changes size."
+    },
+    {
+     "name": "hoverEnter",
+     "type": "(target?: Event | HTMLElement): void",
+     "description": "Opens after `openDelay` (use from `mouseenter` or `focusin` of the anchor). Does not move focus unless `autoFocus` is on."
+    },
+    {
+     "name": "hoverLeave",
+     "type": "(): void",
+     "description": "Closes after `closeDelay` (use from `mouseleave` or `focusout` of the anchor); the panel cancels it while the pointer is on it."
     }
    ],
    "examples": [
@@ -39302,6 +39445,27 @@
      "default": "false",
      "required": false,
      "description": "Shows a button that clears the selection when true."
+    },
+    {
+     "name": "autocomplete",
+     "type": "string",
+     "default": "'off'",
+     "required": false,
+     "description": "The `autocomplete` attribute of the text field, for example `address-level1`. Only an `editable` select has a text field; a plain select is not an input, so the browser cannot fill it. Default `off`."
+    },
+    {
+     "name": "emptyValue",
+     "type": "unknown",
+     "default": "null",
+     "required": false,
+     "description": "What clearing writes to the form: `null` (default) or, for forms whose \"nothing chosen\" is empty text, `''`."
+    },
+    {
+     "name": "resetAfterSelect",
+     "type": "boolean",
+     "default": "false",
+     "required": false,
+     "description": "For a select used as an action (\"add item\"): the pick is announced and written, then the field shows nothing again."
     },
     {
      "name": "filter",
@@ -46091,10 +46255,17 @@
     },
     {
      "name": "hourFormat",
-     "type": "12 | 24, unknown",
+     "type": "12 | 24 | 'auto', unknown",
      "default": "24",
      "required": false,
-     "description": "12 or 24 hour clock (display and spinner; a string value is always 24 hour)."
+     "description": "12 or 24 hour clock, or `auto` to follow the locale (`locale`, else the app's locale)."
+    },
+    {
+     "name": "locale",
+     "type": "string",
+     "default": "undefined",
+     "required": false,
+     "description": "Locale used by `hourFormat=\"auto\"`."
     },
     {
      "name": "showSeconds",

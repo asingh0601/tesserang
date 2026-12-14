@@ -127,6 +127,7 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 | --- | --- | --- | --- |
 | `categories` | `TngConsentCategory[]` | `TNG_DEFAULT_CONSENT_CATEGORIES` | Categories shown in the preferences dialog. Mark strictly necessary ones `required`. Defaults to necessary, preferences, analytics and marketing. |
 | `storageKey` | `string` | `'tng-consent'` | localStorage key the choice is saved under. |
+| `storage` | `TngConsentStorage` | `null` | Your own place to keep the choice (see {@link tngPlainConsentStorage}); replaces localStorage and the cookie. |
 | `cookieName` | `string` | `''` | Also write the choice to a cookie with this name (for servers that read it). Empty (default) writes none. |
 | `cookieDays` | `number` | `180` | Lifetime of the optional cookie in days. |
 | `version` | `string \| number` | `1` | Consent version; raising it discards an older saved choice and asks again. |

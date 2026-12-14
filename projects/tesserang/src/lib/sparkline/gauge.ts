@@ -11,6 +11,18 @@ export interface TngGaugeThreshold {
 /** Dial styles: `arc` is a semi-circle, `circle` a 270 degree dial, `meter` a horizontal bar. */
 export type TngGaugeType = 'arc' | 'circle' | 'meter';
 
+/** Named colour of the fill, from the theme tokens. */
+export type TngGaugeTone = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+
+const TONE_COLOR: Record<TngGaugeTone, string> = {
+  primary: 'var(--tng-primary)',
+  success: 'var(--tng-success, #16a34a)',
+  warning: 'var(--tng-warning, #d97706)',
+  danger: 'var(--tng-danger, #dc2626)',
+  info: 'var(--tng-info, #0284c7)',
+  neutral: 'var(--tng-text-muted, #64748b)',
+};
+
 function defaultFormat(v: number): string {
   return String(Math.round(v * 10) / 10);
 }
@@ -40,7 +52,7 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
     '[class.tng-gauge--circle]': 'type() === "circle"',
     '[class.tng-gauge--meter]': 'type() === "meter"',
     '[class.tng-gauge--animated]': 'animated()',
-    '[attr.aria-label]': 'label() || "Gauge"',
+    '[attr.aria-label]': 'ariaLabel() || label() || "Gauge"',
     '[attr.aria-valuenow]': 'clamped()',
     '[attr.aria-valuemin]': 'min()',
     '[attr.aria-valuemax]': 'max()',
@@ -66,12 +78,14 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
       }
     </svg>
     <div class="tng-gauge__readout" [style.font-size.px]="size() * 0.2" aria-hidden="true">
-      @if (centerText()) {
+      @if (!showValue()) {
+        <!-- bare: no value text -->
+      } @else if (centerText()) {
         <span class="tng-gauge__value tng-gauge__value--text">{{ centerText() }}</span>
       } @else {
         <span class="tng-gauge__value">{{ format()(clamped()) }}@if (unit()) {<small class="tng-gauge__unit">{{ unit() }}</small>}</span>
       }
-      @if (label()) {
+      @if (label() && showValue()) {
         <span class="tng-gauge__label">{{ label() }}</span>
       }
       @if (subLabel()) {
@@ -83,6 +97,16 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
 export class TngGauge {
   /** Current value; it is clamped to `min` and `max` for drawing. */
   readonly value = input(0, { transform: numberAttribute });
+  /** Accessible name when it should differ from the visible `label`, for example "Storage". */
+  readonly ariaLabel = input('');
+  /** Spoken value when it should differ from the printed one, for example "73% used, 4.1 GB free". Empty builds it from value, unit and labels. */
+  readonly valueText = input('');
+  /** Fill colour by name (thresholds, when given, win). */
+  readonly tone = input<TngGaugeTone | undefined>(undefined);
+  /** Print the value and labels (default). Off draws only the dial or bar; name it with `ariaLabel`. */
+  readonly showValue = input(true, { transform: booleanAttribute });
+  /** Sweep of the `circle` dial: 270 (default, open at the bottom) or 360 (a full ring starting at the top). */
+  readonly arc = input<270 | 360, unknown>(270, { transform: (v: unknown): 270 | 360 => (+(v as number) === 360 ? 360 : 270) });
   /** Value at the start of the scale. */
   readonly min = input(0, { transform: numberAttribute });
   /** Value at the end of the scale. */
@@ -132,12 +156,12 @@ export class TngGauge {
 
   protected readonly color = computed(() => {
     const t = [...(this.thresholds() ?? [])].sort((a, b) => a.upTo - b.upTo);
-    if (!t.length) return null;
+    if (!t.length) return this.tone() ? TONE_COLOR[this.tone()!] : null;
     const v = this.clamped();
     return (t.find((b) => v <= b.upTo) ?? t[t.length - 1]).color;
   });
 
-  protected readonly text = computed(() => `${this.format()(this.clamped())}${this.unit() ? ' ' + this.unit() : ''}${this.label() ? ', ' + this.label() : ''}${this.subLabel() ? ', ' + this.subLabel() : ''}`);
+  protected readonly text = computed(() => this.valueText() || `${this.format()(this.clamped())}${this.unit() ? ' ' + this.unit() : ''}${this.label() ? ', ' + this.label() : ''}${this.subLabel() ? ', ' + this.subLabel() : ''}`);
 
   protected readonly geo = computed(() => {
     const S = Math.max(40, this.size());
@@ -164,12 +188,14 @@ export class TngGauge {
     const r = S / 2 - pad;
     const cx = S / 2;
     const cy = type === 'arc' ? r + pad : S / 2;
-    const a0 = type === 'arc' ? 180 : 135;
-    const sweep = type === 'arc' ? 180 : 270;
+    const full = type === 'circle' && this.arc() === 360;
+    const a0 = type === 'arc' ? 180 : full ? -90 : 135;
+    const sweep = type === 'arc' ? 180 : full ? 360 : 270;
     const pt = (rr: number, a: number): [number, number] => [r2(cx + rr * Math.cos(rad(a))), r2(cy + rr * Math.sin(rad(a)))];
     const [sx, sy] = pt(r, a0);
     const [ex, ey] = pt(r, a0 + sweep);
-    const path = `M${sx} ${sy}A${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${ex} ${ey}`;
+    const [mx, my] = pt(r, a0 + 180);
+    const path = full ? `M${sx} ${sy}A${r} ${r} 0 1 1 ${mx} ${my}A${r} ${r} 0 1 1 ${sx} ${sy}` : `M${sx} ${sy}A${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${ex} ${ey}`;
     if (this.showTicks()) {
       for (let i = 0; i < count; i++) {
         const a = a0 + (sweep * i) / (count - 1);

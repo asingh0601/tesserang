@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TngDateValue, TngDatepicker } from './datepicker';
+import { TngDatePickerValue, TngDatepicker } from './datepicker';
 
 // "Today" in every test: Monday 15 June 2026, 10:30 (only Date is faked, timers stay real).
 const NOW = new Date(2026, 5, 15, 10, 30, 0);
@@ -69,9 +69,9 @@ class Host {
   showClear = signal(true);
   pDisabled = signal(false);
   invalid = signal(false);
-  singleChanges: TngDateValue[] = [];
-  rangeChanges: TngDateValue[] = [];
-  popChanges: TngDateValue[] = [];
+  singleChanges: TngDatePickerValue[] = [];
+  rangeChanges: TngDatePickerValue[] = [];
+  popChanges: TngDatePickerValue[] = [];
   log: string[] = [];
 }
 

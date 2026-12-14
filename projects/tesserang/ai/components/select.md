@@ -153,6 +153,9 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | `group` | `boolean` | `false` | Options are groups: `{ label, items: [...] }`. |
 | `placeholder` | `string` |  | Text shown when nothing is selected. |
 | `showClear` | `boolean` | `false` | Shows a button that clears the selection when true. |
+| `autocomplete` | `string` | `'off'` | The `autocomplete` attribute of the text field, for example `address-level1`. Only an `editable` select has a text field; a plain select is not an input, so the browser cannot fill it. Default `off`. |
+| `emptyValue` | `unknown` | `null` | What clearing writes to the form: `null` (default) or, for forms whose "nothing chosen" is empty text, `''`. |
+| `resetAfterSelect` | `boolean` | `false` | For a select used as an action ("add item"): the pick is announced and written, then the field shows nothing again. |
 | `filter` | `boolean` | `false` | Shows a search box at the top of the list. |
 | `filterBy` | `string` |  | Comma separated fields to match the search text against; defaults to the label. |
 | `filterPlaceholder` | `string` | `'Search'` | Placeholder of the search box. |

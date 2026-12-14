@@ -288,3 +288,61 @@ describe('TngPopover', () => {
     });
   });
 });
+
+describe('TngPopover menu, hover, groups and scroll', () => {
+  @Component({
+    imports: [TngPopover],
+    template: `
+      <button id="a" (click)="p.toggle($event)">open</button>
+      <tng-popover #p menu closeOnItemClick keepMounted>
+        <button role="menuitem" id="i1">One</button>
+        <button role="menuitem" id="i2">Two</button>
+        <a href="/x" id="i3">Three</a>
+      </tng-popover>
+      <button id="b" (mouseenter)="h.hoverEnter($event)" (mouseleave)="h.hoverLeave()">hover</button>
+      <tng-popover #h [autoFocus]="false" [openDelay]="10" [closeDelay]="10" group="g">hover card</tng-popover>
+      <button id="c" (click)="o.toggle($event)">other</button>
+      <tng-popover #o group="g">other</tng-popover>
+    `,
+  })
+  class Host {}
+
+  it('keeps hidden content mounted while closed and uses role=menu with roving focus', async () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const root = f.nativeElement as HTMLElement;
+    expect(root.querySelector('.tng-popover-mounted #i1')).not.toBeNull();
+    (root.querySelector('#a') as HTMLElement).focus();
+    (root.querySelector('#a') as HTMLElement).click();
+    f.detectChanges();
+    const menu = document.querySelector('.tng-overlay-pane .tng-popover[role=menu]') as HTMLElement;
+    expect(menu).not.toBeNull();
+    expect(document.activeElement?.id).toBe('i1');
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement?.id).toBe('i2');
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    expect(document.activeElement?.id).toBe('i3');
+    (document.querySelector('.tng-overlay-pane #i2') as HTMLElement).click();
+    f.detectChanges();
+    expect(document.querySelector('.tng-overlay-pane .tng-popover')).toBeNull();
+    expect(root.querySelector('.tng-popover-mounted #i1')).not.toBeNull();
+    f.destroy();
+  });
+
+  it('hover opens after the delay without taking focus, and a group allows one open popover', async () => {
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    const root = f.nativeElement as HTMLElement;
+    const b = root.querySelector('#b') as HTMLElement;
+    b.focus();
+    b.dispatchEvent(new MouseEvent('mouseenter'));
+    await new Promise((r) => setTimeout(r, 30));
+    f.detectChanges();
+    expect(document.body.textContent).toContain('hover card');
+    expect(document.activeElement?.id).toBe('b');
+    (root.querySelector('#c') as HTMLElement).click();
+    f.detectChanges();
+    expect(document.body.textContent).not.toContain('hover card');
+    f.destroy();
+  });
+});

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { TngDateValue, TngDatepicker } from './datepicker';
+import { TngDatePickerValue, TngDatepicker } from './datepicker';
 import { TngControlSize } from '../input-text/input-text';
 
 @Component({
@@ -15,7 +15,7 @@ class Host {
   pattern = signal<string | null>('dd/mm/yy');
   size = signal<TngControlSize>(undefined);
   control = new FormControl<Date | null>(new Date(2026, 2, 5));
-  changes: TngDateValue[] = [];
+  changes: TngDatePickerValue[] = [];
 }
 
 describe('TngDatepicker dateFormat and size', () => {

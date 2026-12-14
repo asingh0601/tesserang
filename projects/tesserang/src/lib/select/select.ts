@@ -111,7 +111,7 @@ interface FlatItem {
         class="tng-select__label"
         role="combobox"
         aria-haspopup="listbox"
-        autocomplete="off"
+        [attr.autocomplete]="autocomplete()"
         [attr.id]="inputId() || null"
         [attr.aria-expanded]="open()"
         [attr.aria-controls]="open() ? listId : null"
@@ -269,6 +269,12 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   readonly placeholder = input<string | null | undefined>();
   /** Shows a button that clears the selection when true. */
   readonly showClear = input(false, { transform: booleanAttribute });
+  /** The `autocomplete` attribute of the text field, for example `address-level1`. Only an `editable` select has a text field; a plain select is not an input, so the browser cannot fill it. Default `off`. */
+  readonly autocomplete = input('off');
+  /** What clearing writes to the form: `null` (default) or, for forms whose "nothing chosen" is empty text, `''`. */
+  readonly emptyValue = input<unknown>(null);
+  /** For a select used as an action ("add item"): the pick is announced and written, then the field shows nothing again. */
+  readonly resetAfterSelect = input(false, { transform: booleanAttribute });
   /** Shows a search box at the top of the list. */
   readonly filter = input(false, { transform: booleanAttribute });
   /** Comma separated fields to match the search text against; defaults to the label. */
@@ -551,6 +557,11 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
       this.onModelChange(it.value);
       this.changed.emit({ originalEvent: e, value: it.value, option: it.option });
     }
+    if (this.resetAfterSelect()) {
+      this.pickedItem.set(null);
+      this.value.set(null);
+      this.onModelChange(this.emptyValue());
+    }
     this.hide(true);
   }
 
@@ -559,9 +570,9 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
     if (this.isDisabled()) return;
     this.value.set(null);
     this.typing.set(null);
-    this.onModelChange(null);
+    this.onModelChange(this.emptyValue());
     this.onModelTouched();
-    this.changed.emit({ originalEvent: e, value: null, option: null });
+    this.changed.emit({ originalEvent: e, value: this.emptyValue(), option: null });
     this.cleared.emit(e);
   }
 
@@ -573,7 +584,7 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
     this.focusedIdx.set(this.step(-1, 1));
     this.scrollTop.set(0);
     const match = this.all().find((i) => i.label.toLowerCase() === text.trim().toLowerCase());
-    const v = match ? match.value : text === '' ? null : text;
+    const v = match ? match.value : text === '' ? this.emptyValue() : text;
     if (match) this.pickedItem.set(match);
     this.value.set(v);
     this.onModelChange(v);

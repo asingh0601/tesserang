@@ -30,6 +30,8 @@ import { tngParseTime, tngTimeFromDate, TngTimeParts } from '../time-picker/time
 export type TngDateSelectionMode = 'single' | 'range';
 export type TngDateRange = [Date | null, Date | null];
 export type TngDateValue = Date | TngDateRange | null;
+/** What the picker writes and emits: dates, or (with `valueType="string"`) local ISO strings. */
+export type TngDatePickerValue = TngDateValue | string | readonly string[];
 type View = 'day' | 'month' | 'year';
 
 interface Cell {
@@ -49,7 +51,15 @@ interface Cell {
 /** A time at the end of typed text: `14:30`, `2:30 pm`, `9 pm`. The first group is the time, the match starts at its separator. */
 const TIME_TAIL = /(?:^|[\s,T])(\d{1,2}(?:[:.]\d{2}){1,2}\s*(?:[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?)\s*$/i;
 
-const hourFormatAttr = (v: unknown): 12 | 24 => (+(v as number) === 12 ? 12 : 24);
+const hourFormatAttr = (v: unknown): 12 | 24 | 'auto' => (v === 'auto' ? 'auto' : +(v as number) === 12 ? 12 : 24);
+function localeHours(locale: string): 12 | 24 {
+  try {
+    return new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12 ? 12 : 24;
+  } catch {
+    return 24;
+  }
+}
+
 const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const same = (a: Date | null, b: Date | null) => !!a && !!b && a.getTime() === b.getTime();
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -60,14 +70,32 @@ function addMonths(d: Date, n: number): Date {
   const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
   return new Date(t.getFullYear(), t.getMonth(), Math.min(d.getDate(), last));
 }
-function asDate(v: unknown): Date | null {
-  if (v instanceof Date) return isNaN(v.getTime()) ? null : day0(v);
-  if (typeof v === 'string' || typeof v === 'number') {
-    const d = new Date(v);
-    return isNaN(d.getTime()) ? null : day0(d);
+const ISO_LOCAL = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
+const TIME_ONLY = /^(\d{2}):(\d{2})(?::(\d{2}))?$/;
+
+/** Reads `yyyy-MM-dd`, `yyyy-MM-ddTHH:mm[:ss]` and `HH:mm[:ss]` as LOCAL time (`new Date('2026-05-01')` would be UTC and can shift the day). */
+function parseLocal(v: unknown): Date | null {
+  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  if (typeof v === 'number') return isNaN(new Date(v).getTime()) ? null : new Date(v);
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (!s) return null;
+  const a = ISO_LOCAL.exec(s);
+  if (a) return new Date(+a[1], +a[2] - 1, +a[3], +(a[4] ?? 0), +(a[5] ?? 0), +(a[6] ?? 0));
+  const b = TIME_ONLY.exec(s);
+  if (b) {
+    const t = new Date();
+    return new Date(t.getFullYear(), t.getMonth(), t.getDate(), +b[1], +b[2], +(b[3] ?? 0));
   }
-  return null;
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
 }
+
+function asDate(v: unknown): Date | null {
+  const d = parseLocal(v);
+  return d ? day0(d) : null;
+}
+
 
 type PatternPart = { lit: string } | { tok: string };
 
@@ -355,7 +383,7 @@ function parsePattern(pattern: string, text: string, locale: string): Date | nul
             <tng-time-spinner
               [time]="time()"
               (timeChange)="onTime($event)"
-              [hourFormat]="hourFormat()"
+              [hourFormat]="hours()"
               [showSeconds]="showSeconds()"
               [stepHour]="stepHour()"
               [stepMinute]="stepMinute()"
@@ -402,9 +430,9 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   /** Show the calendar in the page instead of a popup. */
   readonly inline = input(false, { transform: booleanAttribute });
   /** Earliest selectable date. */
-  readonly min = input<Date | null>(null);
+  readonly min = input<Date | string | null>(null);
   /** Latest selectable date. */
-  readonly max = input<Date | null>(null);
+  readonly max = input<Date | string | null>(null);
   /** Specific dates that cannot be picked. */
   readonly disabledDates = input<Date[]>([]);
   /** Weekdays that cannot be picked, 0 = Sunday. */
@@ -454,8 +482,12 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   readonly showTime = input(false, { transform: booleanAttribute });
   /** Shows only the time spinner, no calendar (single selection only). The value is a `Date`; its date part is kept or today's. */
   readonly timeOnly = input(false, { transform: booleanAttribute });
-  /** 12 or 24 hour clock for the time. */
-  readonly hourFormat = input<12 | 24, unknown>(24, { transform: hourFormatAttr });
+  /** 12 or 24 hour clock for the time, or `auto` to follow the locale. */
+  readonly hourFormat = input<12 | 24 | 'auto', unknown>(24, { transform: hourFormatAttr });
+  protected readonly hours = computed<12 | 24>(() => {
+    const h = this.hourFormat();
+    return h === 'auto' ? localeHours(this.loc()) : h;
+  });
   /** Includes seconds in the time. */
   readonly showSeconds = input(false, { transform: booleanAttribute });
   /** Hour step of the time spinner. */
@@ -482,7 +514,7 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   readonly doneLabel = input('Done');
 
   /** Emits the new date value when the user picks or clears a date. */
-  readonly changed = output<TngDateValue>();
+  readonly changed = output<TngDatePickerValue>();
   /** Emits when the calendar popup opens. */
   readonly opened = output<void>();
   /** Emits when the calendar popup closes. */
@@ -501,10 +533,31 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = () => this.disabled() || this.cvaDisabled();
 
-  private onChange: (v: TngDateValue) => void = () => {};
+  /**
+   * What the value is. `date` (default) writes `Date` objects. `string` writes local ISO text, like a native input:
+   * `yyyy-MM-dd`, with `showTime` `yyyy-MM-ddTHH:mm` (`:ss` with `showSeconds`), with `timeOnly` `HH:mm`.
+   * Strings are read as local time, never UTC.
+   */
+  readonly valueType = input<'date' | 'string'>('date');
+  /** The value of "nothing chosen" with `valueType="string"`: `''` (default, like a native input) or `null`. Dates always use `null`. */
+  readonly emptyValue = input<'' | null>('');
+  /**
+   * With `showTime`, the time given to a day picked while there is no value yet: `now` (default, the current clock time),
+   * or a fixed `HH:mm` such as `00:00`.
+   */
+  readonly defaultTime = input<'now' | string>('now');
+  /**
+   * What typing a date past `min` or `max` does: `revert` (default) puts the previous text back; `accept` keeps it as the value,
+   * like a native input, so your form validator can flag it. Disabled days and weekdays always revert.
+   */
+  readonly typedOutOfRange = input<'revert' | 'accept'>('revert');
+
+  private onChange: (v: TngDatePickerValue) => void = () => {};
   protected onTouched: () => void = () => {};
   private panel: TngOverlayPanel | null = null;
 
+  private readonly minDate = computed(() => asDate(this.min()));
+  private readonly maxDate = computed(() => asDate(this.max()));
   private readonly loc = computed(() => this.locale() || this.defaultLocale);
   private readonly today = day0(new Date());
 
@@ -517,10 +570,10 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   private readonly timeFormat = computed(
     () =>
       new Intl.DateTimeFormat(this.loc(), {
-        hour: this.hourFormat() === 12 ? 'numeric' : '2-digit',
+        hour: this.hours() === 12 ? 'numeric' : '2-digit',
         minute: '2-digit',
         second: this.showSeconds() ? '2-digit' : undefined,
-        hourCycle: this.hourFormat() === 12 ? 'h12' : 'h23',
+        hourCycle: this.hours() === 12 ? 'h12' : 'h23',
       }),
   );
 
@@ -615,8 +668,8 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     return Array.from({ length: 12 }, (_, index) => {
       const first = new Date(y, index, 1);
       const last = new Date(y, index + 1, 0);
-      const mn = this.min();
-      const mx = this.max();
+      const mn = this.minDate();
+      const mx = this.maxDate();
       return {
         index,
         label: f.format(first),
@@ -631,8 +684,8 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
 
   protected readonly years = computed(() => {
     const sel = this.single() ?? this.range()[0];
-    const mn = this.min();
-    const mx = this.max();
+    const mn = this.minDate();
+    const mx = this.maxDate();
     return Array.from({ length: 12 }, (_, i) => {
       const year = this.decadeStart() + i;
       return {
@@ -649,8 +702,8 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   }
 
   private isDateDisabled(d: Date): boolean {
-    const mn = this.min();
-    const mx = this.max();
+    const mn = this.minDate();
+    const mx = this.maxDate();
     if (mn && d < day0(mn)) return true;
     if (mx && d > day0(mx)) return true;
     if (this.disabledDays().includes(d.getDay())) return true;
@@ -666,14 +719,14 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     } else {
       this.single.set(asDate(v));
       this.range.set([null, null]);
-      const raw = v instanceof Date ? v : typeof v === 'string' || typeof v === 'number' ? new Date(v) : null;
+      const raw = parseLocal(v);
       const t = raw ? tngTimeFromDate(raw) : null;
       if (t) this.time.set(t);
     }
     const shown = this.single() ?? this.range()[0];
     if (shown) this.goTo(shown);
   }
-  registerOnChange(fn: (v: TngDateValue) => void): void {
+  registerOnChange(fn: (v: TngDatePickerValue) => void): void {
     this.onChange = fn;
   }
   registerOnTouched(fn: () => void): void {
@@ -686,8 +739,24 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   private commit(): void {
     const s = this.single();
     const v: TngDateValue = this.selectionMode() === 'range' ? this.range() : s && this.timeOn() ? this.withTime(s) : s;
-    this.onChange(v);
-    this.changed.emit(v);
+    const out = this.out(v);
+    this.onChange(out);
+    this.changed.emit(out);
+  }
+
+  /** The value as the consumer sees it: the dates as they are, or local ISO strings. */
+  private out(v: TngDateValue): TngDatePickerValue {
+    if (this.valueType() !== 'string') return v;
+    if (Array.isArray(v)) return (v as readonly (Date | null)[]).map((d) => (d ? this.iso(d, false) : this.emptyValue() ?? '')) as string[];
+    if (!v) return this.emptyValue();
+    return this.iso(v as Date, this.timeOn());
+  }
+
+  private iso(d: Date, withTime: boolean): string {
+    const date = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const time = `${pad2(d.getHours())}:${pad2(d.getMinutes())}${this.showSeconds() ? ':' + pad2(d.getSeconds()) : ''}`;
+    if (this.timeOnlyOn()) return time;
+    return withTime ? `${date}T${time}` : date;
   }
 
   private goTo(d: Date): void {
@@ -752,6 +821,11 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     this.focusDay.set(d);
     if (c.outside) this.viewMonth.set(new Date(d.getFullYear(), d.getMonth(), 1));
     if (this.selectionMode() === 'single') {
+      const dt = this.defaultTime();
+      if (this.timeOn() && !this.single() && dt !== 'now') {
+        const tp = tngParseTime(dt);
+        if (tp) this.time.set(tp);
+      }
       this.single.set(d);
       this.commit();
       // with a time the popup stays open so the time can be set; Done, Escape or an outside press closes it
@@ -779,8 +853,9 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   clear(): void {
     this.single.set(null);
     this.range.set([null, null]);
-    this.onChange(null);
-    this.changed.emit(null);
+    const empty = this.valueType() === 'string' ? this.emptyValue() : null;
+    this.onChange(empty);
+    this.changed.emit(empty);
     this.close(true);
   }
 
@@ -840,7 +915,8 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     } else {
       parsed = this.parse(input.value);
     }
-    if (parsed === undefined || (parsed && !this.timeOnlyOn() && this.isDateDisabled(parsed))) {
+    const rangeOnly = !!parsed && this.typedOutOfRange() === 'accept' && !this.disabledDays().includes(parsed.getDay()) && !this.disabledDates().some((x) => same(day0(x), parsed as Date));
+    if (parsed === undefined || (parsed && !this.timeOnlyOn() && !rangeOnly && this.isDateDisabled(parsed))) {
       input.value = this.display();
       return;
     }
@@ -890,17 +966,21 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
       e.preventDefault();
       this.open();
     } else if (e.key === 'Escape' && this.isOpen()) {
+      e.stopPropagation();
       this.close(false);
     }
   }
 
   protected onPanelKey(e: KeyboardEvent): void {
+    // Enter and Space pick a day or press a button here: they must not reach a search-on-Enter handler around the field
+    if ((e.key === 'Enter' || e.key === ' ') && !this.inline()) e.stopPropagation();
     if (e.key === 'Escape' && !this.inline()) {
       e.preventDefault();
       e.stopPropagation();
       this.close(true);
     } else if (e.key === 'Enter' && !this.inline() && (e.target as HTMLElement).hasAttribute('data-tng-spin')) {
       e.preventDefault();
+      e.stopPropagation();
       this.close(true);
     } else if (e.key === 'Tab' && !this.inline()) {
       if (!this.timeOn()) {

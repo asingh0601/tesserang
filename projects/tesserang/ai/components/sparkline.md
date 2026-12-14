@@ -266,6 +266,11 @@ A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) o
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `number` | `0` | Current value; it is clamped to `min` and `max` for drawing. |
+| `ariaLabel` | `string` | `''` | Accessible name when it should differ from the visible `label`, for example "Storage". |
+| `valueText` | `string` | `''` | Spoken value when it should differ from the printed one, for example "73% used, 4.1 GB free". Empty builds it from value, unit and labels. |
+| `tone` | `TngGaugeTone` | `undefined` | Fill colour by name (thresholds, when given, win). |
+| `showValue` | `boolean` | `true` | Print the value and labels (default). Off draws only the dial or bar; name it with `ariaLabel`. |
+| `arc` | `270 \| 360, unknown` | `270` | Sweep of the `circle` dial: 270 (default, open at the bottom) or 360 (a full ring starting at the top). |
 | `min` | `number` | `0` | Value at the start of the scale. |
 | `max` | `number` | `100` | Value at the end of the scale. |
 | `type` | `TngGaugeType` | `'arc'` | Dial style: `arc` (semi-circle), `circle` (270 degrees) or `meter` (horizontal bar). |
