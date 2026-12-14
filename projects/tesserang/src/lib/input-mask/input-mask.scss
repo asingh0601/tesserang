@@ -1,4 +1,5 @@
 .tng-input-mask {
+  position: relative;
   display: inline-flex;
   min-width: 0;
   max-width: 100%;
@@ -18,5 +19,46 @@
 
   &.tng-disabled {
     opacity: 0.55;
+  }
+
+  &--secret &__input {
+    padding-right: 2.5rem;
+  }
+
+  &__toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    cursor: pointer;
+
+    svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    &:hover:not(:disabled) {
+      color: var(--tng-text);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
   }
 }

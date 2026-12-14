@@ -14,10 +14,15 @@ export interface TngGridColumn<T = any> {
   header: string;
   /** CSS width such as `8rem` or `20%`. */
   width?: string;
-  type?: 'text' | 'number' | 'date' | 'boolean';
+  /** `actions` is a column of buttons or a menu (draw it with a `tngCell` template): it is right aligned, never sortable and not exported. */
+  type?: 'text' | 'number' | 'date' | 'boolean' | 'actions';
   align?: 'start' | 'center' | 'end';
   /** Default true. */
   sortable?: boolean;
+  /** Keeps the column at the left (`start`, use it on the first column) or right (`end`) edge while the grid scrolls sideways. Ignored in the stacked card layout. */
+  sticky?: 'start' | 'end';
+  /** Hides the column while the grid is narrower than this many pixels (the column chooser still lists it). */
+  hideBelow?: number;
   /** Adds a filter control under the header. */
   filter?: TngGridFilterType;
   /** Fixed choices for a `select` filter; otherwise they are taken from the data. */
@@ -95,6 +100,15 @@ export interface TngGridLazyEvent {
   search: string;
 }
 
+/** What `selectAllRequested` carries: the whole set the user asked to select, described by the same state `lazyLoad` gets, so the server can resolve it. */
+export interface TngGridSelectAllEvent {
+  /** Number of rows in the whole set (`totalRecords` in lazy mode). */
+  total: number;
+  sort: TngGridSort[];
+  filters: TngGridFilters;
+  search: string;
+}
+
 export interface TngGridLabels {
   search: string;
   empty: string;
@@ -135,6 +149,14 @@ export interface TngGridLabels {
   cancelled: string;
   invalidNumber: string;
   invalidDate: string;
+  /** {n} is replaced by the number of rows on the page. */
+  pageSelected: string;
+  /** {total} is replaced by the size of the whole set. */
+  selectAllOffer: string;
+  /** {total} is replaced by the size of the whole set. */
+  allRowsSelected: string;
+  clearSelection: string;
+  rowMenuLabel: string;
 }
 
 export const TNG_GRID_LABELS: TngGridLabels = {
@@ -172,6 +194,11 @@ export const TNG_GRID_LABELS: TngGridLabels = {
   cancelled: 'Edit cancelled.',
   invalidNumber: 'Enter a valid number',
   invalidDate: 'Enter a valid date',
+  pageSelected: 'All {n} rows on this page are selected.',
+  selectAllOffer: 'Select all {total} rows',
+  allRowsSelected: 'All {total} rows are selected.',
+  clearSelection: 'Clear selection',
+  rowMenuLabel: 'Row menu',
 };
 
 /**

@@ -136,21 +136,7 @@ const SWATCHES = [
       </div>
     </section>
 
-    <!-- Clients: a slow moving strip of the products that run on TesseraNG (paused on hover or focus, still when the visitor prefers less motion) -->
-    <section class="wrap block clients" [attr.aria-label]="'home.clients.heading' | t">
-      <p class="eyebrow">{{ 'home.clients.eyebrow' | t }}</p>
-      <h2 class="block__title">{{ 'home.clients.heading' | t }}</h2>
-      <div class="marquee">
-        <ul class="marquee__track">
-          @for (c of marqueeItems; track $index) {
-            <li class="client" [attr.aria-hidden]="c.hidden ? 'true' : null">
-              <img class="client__logo" [src]="c.logo" alt="" width="40" height="38" loading="lazy" decoding="async" />
-              <span class="client__text"><strong>{{ c.name }}</strong><small>{{ c.what | t }}</small></span>
-            </li>
-          }
-        </ul>
-      </div>
-    </section>
+    <!-- Clients strip removed for now (marqueeItems, CLIENTS, the .clients styles and home.clients.* texts are kept to bring it back) -->
 
     <!-- Component gallery: plain images (light and dark), no live components, loaded only when scrolled to -->
     <section class="wrap block gallery">

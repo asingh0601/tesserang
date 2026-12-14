@@ -147,7 +147,16 @@ A card form control: number (grouped by scheme, scheme badge, Luhn check), expir
 | `expiryLabel` | `string` | `'Expiry'` | Label of the expiry field. |
 | `cvcLabel` | `string` | `'CVC'` | Label of the security code field. |
 | `numberPlaceholder` | `string` | `'1234 1234 1234 1234'` | Placeholder of the card number field. |
-| `expiryPlaceholder` | `string` | `'MM/YY'` | Placeholder of the expiry field. |
+| `expiryPlaceholder` | `string` | `'MM/YY'` | Placeholder of the expiry field. Left at its default it follows `expiryFormat` (`MM/YY` or `MM/YYYY`). |
+| `expiryFormat` | `TngExpiryFormat` | `'MM/YY'` | How the expiry is written and stored: `MM/YY` (default) or `MM/YYYY`, for gateways that want the four digit year. With `MM/YYYY` the date is only complete with four year digits, and a stored `MM/YY` value is widened to `20YY` when written to the control. |
+| `showHolder` | `boolean` | `false` | Adds a cardholder name field after the card number (value `holder`, browser hint `cc-name`). It must be filled for the control to be valid. |
+| `holderLabel` | `string` | `'Name on card'` | Label of the cardholder name field. |
+| `holderPlaceholder` | `string` | `''` | Placeholder of the cardholder name field. |
+| `showBillingZip` | `boolean` | `false` | Adds a billing postal code field after the security code (value `zip`, browser hint `billing postal-code`). It must be filled and well formed for the control to be valid. |
+| `zipLabel` | `string` | `'Billing postal code'` | Label of the billing postal code field. |
+| `zipPlaceholder` | `string` | `''` | Placeholder of the billing postal code field. |
+| `zipFormat` | `TngPostalFormat` | `'any'` | How the billing postal code is cleaned and checked: `any` (default, loose) or `us` (five digits or ZIP+4). |
+| `autoAdvance` | `boolean` | `true` | Moves focus to the next field when the current one is complete while typing: card number (a valid number of its usual length) to the holder or expiry, expiry to the security code, security code to the postal code. Off with `[autoAdvance]="false"`. |
 | `cvcPlaceholder` | `string` | `''` | Placeholder of the security code field. |
 | `name` | `string` |  | Prefix of the name attributes of the three inputs. Leave empty for the standard autofill names. |
 | `readonly` | `boolean` | `false` | Shows the values without letting the user change them. |
@@ -157,12 +166,39 @@ A card form control: number (grouped by scheme, scheme badge, Luhn check), expir
 | `acceptedBrands` | `readonly TngCardBrand[]` | `null` | Restricts the accepted card brands. Shows a row of the accepted marks under the number, dims the others, and flags a detected brand that is not listed. |
 | `acceptedLabel` | `string` | `'Accepted cards'` | Label of the accepted brands row (screen readers). |
 | `now` | `Date` | `null` | Reference date for the expiry check; defaults to today. Useful for tests. |
+| `label` | `string` | `''` | Visible label above the field; leave empty for none and set `ariaLabel`. |
+| `ariaLabel` | `string` | `'IBAN'` | Accessible name used when there is no visible label. |
+| `inputId` | `string` |  | The id of the inner input, so an external label can point at it. |
+| `countries` | `readonly string[]` | `null` | Limits the accepted countries to this list of codes (for example the SEPA countries); other countries are rejected. |
+| `required` | `boolean` | `false` | Treats an empty field as an error (validation) and sets `aria-required`. |
+| `messages` | `Partial<TngPaymentMessages>` | `{}` | Replaces some of the texts (partial object). |
+| `placeholder` | `string` | `'DE89 3704 0044 0532 0130 00'` | Hint text shown while the field is empty. |
+| `name` | `string` |  | The name attribute of the input. |
+| `readonly` | `boolean` | `false` | Shows the IBAN without letting the user change it. |
+| `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
+| `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
+| `country` | `string` |  | Fixes the country: `DE` (or `GR` for Greece) lets users type the number without the prefix; needed for India and Australia, which have none. |
+| `label` | `string` | `''` | Visible label above the field; leave empty for none and set `ariaLabel`. |
+| `ariaLabel` | `string` | `'VAT id'` | Accessible name used when there is no visible label. |
+| `inputId` | `string` |  | The id of the inner input, so an external label can point at it. |
+| `hint` | `string` | `'Format check only; it does not confirm the number is registered.'` | A note under the field; the default reminds users that the check covers the format only. Empty text hides it. |
+| `required` | `boolean` | `false` | Treats an empty field as an error (validation) and sets `aria-required`. |
+| `messages` | `Partial<TngPaymentMessages>` | `{}` | Replaces some of the texts (partial object). |
+| `placeholder` | `string` |  | Hint text shown while the field is empty; defaults to an example of the chosen country. |
+| `name` | `string` |  | The name attribute of the input. |
+| `readonly` | `boolean` | `false` | Shows the id without letting the user change it. |
+| `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
+| `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(value)]` | `TngCardValue` | `{ ...EMPTY_CARD }` | The card details (two-way): `{ number, expiry, cvc }`. Held in memory only. |
+| `[(value)]` | `string` | `''` | The IBAN without spaces, upper case (two-way). |
+| `[(value)]` | `string` | `''` | The id without spaces, upper case, with its country prefix (two-way). |
 
 **Outputs**
 
@@ -177,6 +213,12 @@ A card form control: number (grouped by scheme, scheme badge, Luhn check), expir
 | `registerOnValidatorChange` | `(fn: () => void): void` |  |
 | `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports `card` errors per field: `{ card: { number?, expiry?, cvc? } }` with the reason codes. An untouched empty control is valid unless `required`. |
 | `focusNumber` | `(): void` | Moves focus to the card number. |
+| `registerOnValidatorChange` | `(fn: () => void): void` |  |
+| `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports an `iban` error with the reason (`country`, `length`, `chars` or `checksum`); an empty value is valid unless `required`. |
+| `focus` | `(): void` | Moves focus to the input. |
+| `registerOnValidatorChange` | `(fn: () => void): void` |  |
+| `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports a `vat` error with the reason (`country`, `format` or `checksum`); an empty value is valid unless `required`. |
+| `focus` | `(): void` | Moves focus to the input. |
 
 ### TngIbanInput (`tng-iban-input`)
 
@@ -200,12 +242,26 @@ An IBAN field. Typing or pasting (with or without spaces, in any case) shows the
 | `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
 | `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
+| `country` | `string` |  | Fixes the country: `DE` (or `GR` for Greece) lets users type the number without the prefix; needed for India and Australia, which have none. |
+| `label` | `string` | `''` | Visible label above the field; leave empty for none and set `ariaLabel`. |
+| `ariaLabel` | `string` | `'VAT id'` | Accessible name used when there is no visible label. |
+| `inputId` | `string` |  | The id of the inner input, so an external label can point at it. |
+| `hint` | `string` | `'Format check only; it does not confirm the number is registered.'` | A note under the field; the default reminds users that the check covers the format only. Empty text hides it. |
+| `required` | `boolean` | `false` | Treats an empty field as an error (validation) and sets `aria-required`. |
+| `messages` | `Partial<TngPaymentMessages>` | `{}` | Replaces some of the texts (partial object). |
+| `placeholder` | `string` |  | Hint text shown while the field is empty; defaults to an example of the chosen country. |
+| `name` | `string` |  | The name attribute of the input. |
+| `readonly` | `boolean` | `false` | Shows the id without letting the user change it. |
+| `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
+| `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(value)]` | `string` | `''` | The IBAN without spaces, upper case (two-way). |
+| `[(value)]` | `string` | `''` | The id without spaces, upper case, with its country prefix (two-way). |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -213,6 +269,9 @@ An IBAN field. Typing or pasting (with or without spaces, in any case) shows the
 | --- | --- | --- |
 | `registerOnValidatorChange` | `(fn: () => void): void` |  |
 | `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports an `iban` error with the reason (`country`, `length`, `chars` or `checksum`); an empty value is valid unless `required`. |
+| `focus` | `(): void` | Moves focus to the input. |
+| `registerOnValidatorChange` | `(fn: () => void): void` |  |
+| `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports a `vat` error with the reason (`country`, `format` or `checksum`); an empty value is valid unless `required`. |
 | `focus` | `(): void` | Moves focus to the input. |
 
 ### TngVatInput (`tng-vat-input`)

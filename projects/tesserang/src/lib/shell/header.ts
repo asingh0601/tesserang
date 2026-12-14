@@ -32,7 +32,7 @@ import { TngTextPipe } from '../i18n/i18n';
     .tng-header {
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: var(--tng-z-header, 40);
       display: flex;
       align-items: center;
       gap: 0.75rem;
@@ -62,10 +62,8 @@ import { TngTextPipe } from '../i18n/i18n';
     .tng-header__burger {
       display: none;
     }
-    @media (max-width: 900px) {
-      .tng-header__burger {
-        display: inline-flex;
-      }
+    .tng-shell--compact .tng-header__burger {
+      display: inline-flex;
     }
   `,
 })

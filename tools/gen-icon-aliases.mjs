@@ -1,73 +1,87 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-const plus = Object.keys(JSON.parse(readFileSync('projects/website/public/icons/tng-plus.json', 'utf8')).icons);
-const core = [...readFileSync('projects/tesserang-icons/src/tessera-icons.ts', 'utf8').matchAll(/^\s*'?([a-z0-9][a-z0-9-]*)'?\s*:\s*['"`]/gm)].map((m) => m[1]);
-const bi = {
-  'trash3': 'trash', 'trash2': 'trash', 'x-lg': 'x', 'arrow-repeat': 'refresh', 'arrow-clockwise': 'refresh', 'arrow-counterclockwise': 'undo', 'geo-alt': 'map-pin', 'geo': 'map-pin',
-  'phone': 'smartphone', 'telephone': 'phone', 'house-door': 'home', 'house': 'home', 'person': 'user', 'people': 'users', 'person-plus': 'user-plus', 'gear': 'settings', 'pencil': 'edit', 'pencil-square': 'edit',
-  'box-arrow-right': 'log-out', 'box-arrow-in-right': 'log-in', 'exclamation-triangle': 'alert-triangle', 'exclamation-circle': 'alert-circle', 'question-circle': 'help', 'info-circle': 'info',
-  'check-lg': 'check', 'plus-lg': 'plus', 'dash': 'minus', 'dash-lg': 'minus', 'three-dots': 'more-horizontal', 'three-dots-vertical': 'more-vertical', 'funnel': 'filter', 'chat': 'message',
-  'chat-dots': 'message', 'chat-left-text': 'message', 'eye-slash': 'eye-off', 'bell-slash': 'bell-off', 'clock-history': 'history', 'cart': 'shopping-cart', 'cart3': 'shopping-cart',
-  'file-earmark': 'file', 'envelope': 'mail', 'cloud-arrow-up': 'upload', 'cloud-arrow-down': 'download', 'box-arrow-up-right': 'external-link', 'link-45deg': 'link', 'x-circle': 'x-circle', 'check-circle': 'check-circle',
-  'plus-circle': 'plus-circle', 'bar-chart': 'chart', 'graph-up': 'trending-up', 'graph-down': 'trending-down', 'journal': 'book', 'book-half': 'book', 'save2': 'save', 'floppy': 'save', 'printer': 'print',
-  'share-fill': 'share', 'chevron-double-left': 'chevrons-left', 'chevron-double-right': 'chevrons-right', 'arrow-up-right': 'arrow-up-right', 'wallet2': 'wallet', 'cash': 'dollar', 'currency-dollar': 'dollar',
-  'sun': 'sun', 'moon': 'moon', 'camera': 'camera', 'camera-video': 'video', 'mic': 'mic', 'volume-up': 'volume', 'display': 'monitor', 'search': 'search', 'hash': 'hash', 'lightning': 'zap', 'lightning-charge': 'zap',
-  'bookmark-star': 'bookmark', 'box-seam': 'package', 'archive': 'archive', 'inbox': 'inbox', 'tools': 'tool', 'wrench': 'tool', 'scissors': 'scissors', 'palette2': 'palette', 'type-bold': 'bold', 'type-italic': 'italic', 'type-underline': 'underline',
-  'text-left': 'align-left', 'text-center': 'align-center', 'text-right': 'align-right', 'quote': 'quote', 'code-slash': 'code', 'braces': 'code', 'bug': 'bug', 'diagram-2': 'git-branch', 'hdd-network': 'server',
-  'compass': 'compass', 'ban': 'ban', 'slash-circle': 'ban', 'arrows-fullscreen': 'maximize', 'fullscreen-exit': 'minimize', 'arrows-move': 'move', 'power': 'power', 'cursor': 'mouse-pointer', 'sort-down': 'sort',
-};
-const fa = {
-  'magnifying-glass': 'search', 'xmark': 'x', 'circle-info': 'info', 'circle-exclamation': 'alert-circle', 'triangle-exclamation': 'alert-triangle', 'circle-check': 'check-circle', 'circle-xmark': 'x-circle',
-  'house': 'home', 'gear': 'settings', 'pen': 'edit', 'pen-to-square': 'edit', 'arrow-right-from-bracket': 'log-out', 'arrow-right-to-bracket': 'log-in', 'ellipsis': 'more-horizontal',
-  'ellipsis-vertical': 'more-vertical', 'bars': 'menu', 'floppy-disk': 'save', 'eye-slash': 'eye-off', 'cart-shopping': 'shopping-cart', 'share-nodes': 'share', 'rotate': 'refresh',
-  'rotate-right': 'refresh', 'arrows-rotate': 'refresh', 'envelope': 'mail', 'trash-can': 'trash', 'user-group': 'users', 'user-plus': 'user-plus', 'sliders': 'sliders', 'location-dot': 'map-pin',
-  'phone': 'phone', 'mobile-screen': 'smartphone', 'bell-slash': 'bell-off', 'comment': 'message', 'comments': 'message', 'paper-plane': 'send', 'plus': 'plus', 'minus': 'minus', 'check': 'check',
-  'chart-line': 'trending-up', 'chart-pie': 'pie-chart', 'chart-simple': 'chart', 'clock-rotate-left': 'history', 'folder-open': 'folder', 'file-lines': 'file', 'file': 'file', 'download': 'download', 'upload': 'upload',
-  'right-from-bracket': 'log-out', 'right-to-bracket': 'log-in', 'up-right-from-square': 'external-link', 'wand-magic-sparkles': 'sparkles', 'palette': 'palette', 'language': 'globe',
-};
-const clean = (m) => Object.fromEntries(Object.entries(m).filter(([k, v]) => k !== v && !plus.includes(k) && core.includes(v)).sort(([a], [b]) => (a < b ? -1 : 1)));
+// Writes projects/tesserang-icons/src/icon-aliases.ts from tools/icon-aliases.json (the input: Bootstrap Icons, Font Awesome and Font Awesome brand
+// names, each mapped to the TesseraNG name that draws the same thing). The names are only names: no artwork of those sets is used.
+// Every target must exist in the core pack (tessera-icons.ts) or the extra set (tessera-extra-icons.ts); the script fails otherwise.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { transform } from 'sucrase';
+
+async function load(file) {
+  const js = transform(readFileSync(file, 'utf8'), { transforms: ['typescript'] }).code;
+  const tmp = join('out-tsc', `${file.split('/').pop()}.tmp.mjs`);
+  mkdirSync(dirname(tmp), { recursive: true });
+  writeFileSync(tmp, js);
+  return import(pathToFileURL(join(process.cwd(), tmp)).href);
+}
+const core = await load('projects/tesserang-icons/src/tessera-icons.ts');
+const extra = await load('projects/tesserang-icons/src/tessera-extra-icons.ts');
+const known = new Set([
+  ...Object.keys(core.TESSERA_ICON_PATHS),
+  ...Object.keys(extra.TESSERA_EXTRA_LINE_PATHS),
+  ...Object.keys(extra.TESSERA_SOLID_PATHS),
+  ...Object.keys(extra.TESSERA_BRAND_PATHS),
+]);
+const plan = JSON.parse(readFileSync('tools/icon-aliases.json', 'utf8'));
+const sorted = (m) => Object.fromEntries(Object.entries(m).filter(([k, v]) => k !== v).sort(([a], [b]) => (a < b ? -1 : 1)));
+const bi = sorted(plan.bi);
+const fa = sorted(plan.fa);
+const brands = sorted(plan.brands);
+const bad = [...Object.entries(bi), ...Object.entries(fa), ...Object.entries(brands)].filter(([, v]) => !known.has(v));
+if (bad.length) {
+  console.error('gen-icon-aliases: targets that no TesseraNG icon has:', bad.map(([k, v]) => `${k} -> ${v}`).join(', '));
+  process.exit(1);
+}
+const json = (m) => JSON.stringify(m, null, 2).replace(/\n/g, '\n  ');
 const out = `/**
- * Maps the names of Bootstrap Icons (\`bi\`) and Font Awesome 6 (\`fa6-solid\`) to the TesseraNG name that draws the same thing, for the names where the
- * TesseraNG name differs. Every other Bootstrap or Font Awesome name that the extra set (\`tng-plus\`) has is used as it is, so it is not listed.
- * Generated by tools/gen-icon-aliases.mjs; add your own pairs with \`tngIconAlias(name, { extra })\`.
+ * Maps the names of Bootstrap Icons (\`bi\`), Font Awesome 6 (\`fa6-solid\`) and Font Awesome brands (\`fa6-brands\`) to the TesseraNG name that draws the same
+ * thing, for the names where the TesseraNG name differs. The pairs are names only; every icon they point at is original TesseraNG artwork.
+ * A name that is not listed is the same name in TesseraNG (\`bell-fill\`, \`gem\`, \`kanban\`, ...). Generated by tools/gen-icon-aliases.mjs from
+ * tools/icon-aliases.json; add your own pairs with \`tngIconAlias(name, { extra })\`.
  */
-export const TESSERA_ICON_ALIASES: Readonly<{ bi: Readonly<Record<string, string>>; fa: Readonly<Record<string, string>> }> = {
-  bi: ${JSON.stringify(clean(bi), null, 2).replace(/\n/g, '\n  ')},
-  fa: ${JSON.stringify(clean(fa), null, 2).replace(/\n/g, '\n  ')},
+export const TESSERA_ICON_ALIASES: Readonly<{
+  bi: Readonly<Record<string, string>>;
+  fa: Readonly<Record<string, string>>;
+  brands: Readonly<Record<string, string>>;
+}> = {
+  bi: ${json(bi)},
+  fa: ${json(fa)},
+  brands: ${json(brands)},
 };
 
 /**
  * The TesseraNG icon name for a Bootstrap Icons or Font Awesome name, so an app can move over by script and keep its old names working.
- * It accepts \`trash3\`, \`bi:trash3\`, \`bi bi-trash3\`, \`fa-solid fa-gavel\`, \`fas fa-gavel\` and \`fa6-solid:gavel\`; a name with no listed pair is returned bare, because
- * the extra set \`tng-plus\` uses the same names as Bootstrap Icons and Font Awesome for the glyphs it copied.
+ * It accepts \`trash3\`, \`bi:trash3\`, \`bi bi-trash3\`, \`fa-solid fa-gavel\`, \`fas fa-gavel\`, \`fa6-solid:gavel\` and the brand forms \`fa6-brands:cc-visa\`,
+ * \`fa-brands fa-x-twitter\`; a name with no listed pair is returned bare, because the TesseraNG pack uses the same name for many glyphs.
  *
  * @example
  * \`\`\`ts
  * tngIconAlias('bi bi-trash3'); // 'trash'
  * tngIconAlias('fa-solid fa-gavel'); // 'gavel'
+ * tngIconAlias('fa6-brands:cc-visa'); // 'brand-visa'
  * \`\`\`
  */
 export function tngIconAlias(name: string, options: { extra?: Readonly<Record<string, string>> } = {}): string {
   const raw = String(name ?? '').trim();
-  let family: 'bi' | 'fa' | null = null;
+  let family: 'bi' | 'fa' | 'brands' | null = null;
   let bare = raw;
   const colon = raw.indexOf(':');
   if (colon > 0) {
     const prefix = raw.slice(0, colon);
-    family = prefix === 'bi' ? 'bi' : prefix.startsWith('fa') ? 'fa' : null;
+    family = prefix === 'bi' ? 'bi' : /brands$/.test(prefix) ? 'brands' : prefix.startsWith('fa') ? 'fa' : null;
     bare = raw.slice(colon + 1);
   } else {
     const parts = raw.split(/\\s+/);
     const bi = parts.find((p) => p.startsWith('bi-'));
     const fa = parts.find((p) => p.startsWith('fa-') && !['fa-solid', 'fa-regular', 'fa-brands', 'fa-fw'].includes(p));
+    const brand = parts.includes('fa-brands') || parts.includes('fab');
     if (bi) [family, bare] = ['bi', bi.slice(3)];
-    else if (fa) [family, bare] = ['fa', fa.slice(3)];
+    else if (fa) [family, bare] = [brand ? 'brands' : 'fa', fa.slice(3)];
   }
   const own = options.extra && Object.prototype.hasOwnProperty.call(options.extra, bare) ? options.extra[bare] : undefined;
   if (own) return own;
-  const table = family === 'fa' ? TESSERA_ICON_ALIASES.fa : TESSERA_ICON_ALIASES.bi;
+  const table = family === 'brands' ? TESSERA_ICON_ALIASES.brands : family === 'fa' ? TESSERA_ICON_ALIASES.fa : TESSERA_ICON_ALIASES.bi;
   return Object.prototype.hasOwnProperty.call(table, bare) ? table[bare] : bare;
 }
 `;
 writeFileSync('projects/tesserang-icons/src/icon-aliases.ts', out);
-const b = clean(bi), f = clean(fa);
-console.log(Object.keys(b).length, 'bi pairs,', Object.keys(f).length, 'fa pairs');
+console.log(`gen-icon-aliases: ${Object.keys(bi).length} bi, ${Object.keys(fa).length} fa, ${Object.keys(brands).length} brand pairs`);

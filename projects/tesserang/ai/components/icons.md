@@ -104,6 +104,7 @@ An icon drawn as SVG in the current text colour. `name` is an icon of the built-
 | `size` | `string \| number` |  | Width and height: a CSS length (`1.5rem`) or a number of pixels. Default is 1.15rem. |
 | `block` | `boolean` | `false` | Shows the icon as a block centred in its container (large state icons); it stays inline by default. |
 | `filled` | `boolean` | `false` | Draws the solid (filled) style of the icon: `<tng-icon name="lock" filled />` shows `lock-fill` when the set has it and the normal icon when it does not. You can also write the name yourself (`lock-fill`, or `tng-plus:lock-fill`). The solid icons are in the `tng-plus` set of `tesserang-icons`. |
+| `spin` | `boolean` | `false` | Turns the icon round and round, for a busy state (use it with a `loader`/`refresh` style icon). Slower under reduced motion. |
 | `label` | `string` |  | Accessible name. Without it the icon is decorative and hidden from screen readers; with it the icon is an image with this name. |
 
 ---

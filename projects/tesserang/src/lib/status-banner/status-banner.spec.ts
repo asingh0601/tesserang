@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TngStatusBanner, TngStatusSeverity } from './status-banner';
 
@@ -116,5 +116,58 @@ describe('TngStatusBanner', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('TngStatusBanner options', () => {
+  beforeEach(() => localStorage.clear());
+  @Component({
+    imports: [TngStatusBanner],
+    template: `<tng-status-banner [severity]="severity()" [icon]="icon()" [dismissible]="true" [remember]="remember()" [snoozeDays]="days()" id="o" storageKey="spec-opt" (dismissed)="n = n + 1"
+      >Test environment</tng-status-banner
+    >`,
+  })
+  class H2 {
+    severity = signal<TngStatusSeverity>('neutral');
+    icon = signal('');
+    remember = signal(true);
+    days = signal(0);
+    n = 0;
+  }
+  async function r2(setup?: (h: H2) => void) {
+    TestBed.configureTestingModule({ imports: [H2] });
+    const f = TestBed.createComponent(H2);
+    setup?.(f.componentInstance);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    return f;
+  }
+
+  it('has a neutral tone and a custom icon', async () => {
+    const f = await r2((h) => h.icon.set('search'));
+    expect(q(f, '.tng-status')!.classList.contains('tng-status--neutral')).toBe(true);
+    expect(q(f, 'tng-icon.tng-status__icon')).not.toBeNull();
+    expect(q(f, 'svg.tng-status__icon')).toBeNull();
+  });
+
+  it('dismisses without storage when remember is off', async () => {
+    const f = await r2((h) => h.remember.set(false));
+    q(f, '.tng-status__close')!.click();
+    f.detectChanges();
+    expect(q(f, '.tng-status')).toBeNull();
+    expect(f.componentInstance.n).toBe(1);
+    expect(localStorage.getItem('spec-opt')).toBeNull();
+  });
+
+  it('snoozes for the given days and shows again once they have passed', async () => {
+    const f = await r2((h) => h.days.set(14));
+    q(f, '.tng-status__close')!.click();
+    expect(JSON.parse(localStorage.getItem('spec-opt')!).o).toMatch(/^1\|\d+$/);
+    TestBed.resetTestingModule();
+    expect(q(await r2(), '.tng-status')).toBeNull();
+    TestBed.resetTestingModule();
+    localStorage.setItem('spec-opt', JSON.stringify({ o: `1|${Date.now() - 1000}` }));
+    expect(q(await r2(), '.tng-status')).not.toBeNull();
   });
 });

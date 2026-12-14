@@ -43,3 +43,37 @@ describe('provideTesserang', () => {
     expect(TestBed.inject(TngTheme).exportTokens('css')).toContain('--tng-brand-600: #7c3aed;');
   });
 });
+
+describe('palette overrides', () => {
+  const css = () =>
+    document.adoptedStyleSheets
+      .map((s) => Array.from(s.cssRules).map((r) => r.cssText).join(' '))
+      .join(' ');
+  beforeEach(() => {
+    localStorage.clear();
+    document.adoptedStyleSheets = [];
+    document.documentElement.removeAttribute('style');
+  });
+
+  it('writes light and dark tokens into a stylesheet that follows the mode', () => {
+    TestBed.configureTestingModule({ providers: [provideTesserang({ palette: { light: { bg: '#fafafa' }, dark: { bg: '#0e1415', surface: '#151d1f' } } })] });
+    TestBed.inject(TngTheme);
+    const text = css();
+    expect(text).toContain('--tng-bg: #fafafa');
+    expect(text).toContain("data-tng-mode=\"dark\"");
+    expect(text).toContain('--tng-surface: #151d1f');
+    expect(text).toContain("data-tng-mode=\"system\"");
+    expect(document.documentElement.style.getPropertyValue('--tng-bg')).toBe(''); // no inline style
+  });
+
+  it('tokens(overrides, mode) adds to the palette, ignores unsafe values and resetTokens clears it', () => {
+    TestBed.configureTestingModule({ providers: [provideTesserang()] });
+    const theme = TestBed.inject(TngTheme);
+    theme.tokens({ text: '#e3e9ea' }, 'dark');
+    theme.tokens({ muted: 'red; } body { x: y' }, 'dark');
+    expect(css()).toContain('--tng-text: #e3e9ea');
+    expect(css()).not.toContain('body');
+    theme.resetTokens();
+    expect(css()).not.toContain('--tng-text');
+  });
+});

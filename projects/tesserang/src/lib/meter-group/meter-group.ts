@@ -33,7 +33,7 @@ const PALETTE = [
   imports: [TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'tng-meter', '[class.tng-meter--vertical]': 'orientation() === "vertical"', '[class.tng-meter--legend-start]': 'legendPosition() === "start"' },
+  host: { class: 'tng-meter', '[class.tng-meter--xs]': 'size() === "xs"', '[class.tng-meter--sm]': 'size() === "sm"', '[class.tng-meter--vertical]': 'orientation() === "vertical"', '[class.tng-meter--legend-start]': 'legendPosition() === "start"' },
   template: `
     <div
       class="tng-meter__bar"
@@ -75,6 +75,11 @@ const PALETTE = [
     .tng-meter__swatch { width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: none; }
     .tng-meter__icon { width: 1rem; height: 1rem; }
     .tng-meter__value { color: var(--tng-text-muted); font-variant-numeric: tabular-nums; }
+    .tng-meter--xs .tng-meter__bar { height: 0.25rem; border-width: 0; }
+    .tng-meter--sm .tng-meter__bar { height: 0.45rem; }
+    .tng-meter--xs.tng-meter--vertical .tng-meter__bar, .tng-meter--sm.tng-meter--vertical .tng-meter__bar { height: auto; }
+    .tng-meter--xs.tng-meter--vertical .tng-meter__bar { width: 0.25rem; }
+    .tng-meter--sm.tng-meter--vertical .tng-meter__bar { width: 0.45rem; }
     .tng-meter--vertical { flex-direction: row; align-items: stretch; min-height: 12rem; }
     .tng-meter--vertical.tng-meter--legend-start { flex-direction: row-reverse; }
     .tng-meter--vertical .tng-meter__bar { flex-direction: column-reverse; width: 0.7rem; height: auto; }
@@ -98,6 +103,8 @@ export class TngMeterGroup {
   readonly showPercent = input(false);
   /** Accessible name of the meter group. */
   readonly ariaLabel = input('Meter');
+  /** Thickness of the bar: `md` (default), `sm` or `xs` for a thin hairline bar (combine with `[showLegend]="false"` for a bare share strip). */
+  readonly size = input<'xs' | 'sm' | 'md'>('md');
 
   protected readonly total = computed(() => this.value().reduce((a, i) => a + Math.max(0, i.value), 0));
   protected readonly segments = computed(() => {

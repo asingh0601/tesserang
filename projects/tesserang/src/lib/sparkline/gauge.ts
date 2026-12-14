@@ -1,4 +1,5 @@
-import { afterNextRender, booleanAttribute, ChangeDetectionStrategy, Component, computed, input, numberAttribute, signal, ViewEncapsulation } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { afterNextRender, booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, input, numberAttribute, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
 
 /** A colour band of {@link TngGauge}: the colour applies while the value is at or below `upTo`. */
 export interface TngGaugeThreshold {
@@ -6,6 +7,20 @@ export interface TngGaugeThreshold {
   upTo: number;
   /** Any CSS colour, for example `var(--tng-success)` or `#d97706`. */
   color: string;
+}
+
+/** What the `#center` template of {@link TngGauge} receives. */
+export interface TngGaugeCenterContext {
+  /** The value, clamped to the scale (also the default `let-` variable). */
+  $implicit: number;
+  /** The value, clamped to the scale. */
+  value: number;
+  /** Position of the value on the scale, 0 to 1. */
+  fraction: number;
+  /** The value formatted with the `format` input. */
+  text: string;
+  /** The colour of the fill now (threshold, tone or null for the theme colour). */
+  color: string | null;
 }
 
 /** Dial styles: `arc` is a semi-circle, `circle` a 270 degree dial, `meter` a horizontal bar. */
@@ -35,13 +50,18 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
  * It exposes `role="meter"` with the current, minimum and maximum values and a text alternative, and the value is
  * always printed, so colour is never the only signal. The fill animates unless reduced motion is requested.
  *
+ * Put an `<ng-template #center let-value let-text="text">` inside it to draw your own content in the middle (an icon, two lines, a status word);
+ * it replaces the printed value, `centerText` and the unit, while `label` and `subLabel` still print under it.
+ *
  * @example
  * ```html
  * <tng-gauge [value]="load()" label="CPU load" unit="%" [thresholds]="bands" />
+ * <tng-gauge [value]="72" type="circle"><ng-template #center let-text="text"><b>{{ text }}</b> GB</ng-template></tng-gauge>
  * ```
  */
 @Component({
   selector: 'tng-gauge',
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './gauge.scss',
@@ -57,7 +77,7 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
     '[attr.aria-valuemin]': 'min()',
     '[attr.aria-valuemax]': 'max()',
     '[attr.aria-valuetext]': 'text()',
-    '[style.width.px]': 'size()',
+    '[style.width]': 'width() || "var(--tng-gauge-size, " + size() + "px)"',
     '[style.--tng-gauge-color]': 'color()',
   },
   template: `
@@ -77,15 +97,17 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
         <text class="tng-gauge__tick-label" [attr.x]="t.x" [attr.y]="t.y" [attr.text-anchor]="t.anchor">{{ t.text }}</text>
       }
     </svg>
-    <div class="tng-gauge__readout" [style.font-size.px]="size() * 0.2" aria-hidden="true">
-      @if (!showValue()) {
+    <div class="tng-gauge__readout" style="font-size:20cqw" aria-hidden="true">
+      @if (centerTpl(); as tpl) {
+        <span class="tng-gauge__value tng-gauge__value--custom"><ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="centerContext()" /></span>
+      } @else if (!showValue()) {
         <!-- bare: no value text -->
       } @else if (centerText()) {
         <span class="tng-gauge__value tng-gauge__value--text">{{ centerText() }}</span>
       } @else {
         <span class="tng-gauge__value">{{ format()(clamped()) }}@if (unit()) {<small class="tng-gauge__unit">{{ unit() }}</small>}</span>
       }
-      @if (label() && showValue()) {
+      @if (label() && (showValue() || centerTpl())) {
         <span class="tng-gauge__label">{{ label() }}</span>
       }
       @if (subLabel()) {
@@ -127,6 +149,11 @@ export class TngGauge {
   readonly format = input<(value: number) => string>(defaultFormat);
   /** Width of the gauge in pixels. */
   readonly size = input(160, { transform: numberAttribute });
+  /**
+   * Width as any CSS length (`96px`, `6rem`, `100%`); the dial scales with it, so a media query can resize it. Without it the width is `--tng-gauge-size`
+   * when that variable is set (for example `.gauge { --tng-gauge-size: 72px }` on a phone), else `size` pixels. `size` still sets the drawing's proportions.
+   */
+  readonly width = input<string>('');
   /** Stroke width of the dial in pixels. */
   readonly thickness = input(12, { transform: numberAttribute });
   /** Animate the fill when it appears and when the value changes (skipped for reduced motion). */
@@ -135,6 +162,9 @@ export class TngGauge {
   readonly showTicks = input(false, { transform: booleanAttribute });
   /** Number of tick marks along the scale, ends included. */
   readonly tickCount = input(5, { transform: numberAttribute });
+
+  /** Content drawn in the middle of the dial, in place of the printed value; context: `$implicit`/`value`, `fraction`, `text`, `color`. */
+  readonly centerTpl = contentChild<TemplateRef<TngGaugeCenterContext>>('center');
 
   private readonly ready = signal(false);
 
@@ -160,6 +190,8 @@ export class TngGauge {
     const v = this.clamped();
     return (t.find((b) => v <= b.upTo) ?? t[t.length - 1]).color;
   });
+
+  protected readonly centerContext = computed<TngGaugeCenterContext>(() => ({ $implicit: this.clamped(), value: this.clamped(), fraction: this.fraction(), text: this.format()(this.clamped()), color: this.color() }));
 
   protected readonly text = computed(() => this.valueText() || `${this.format()(this.clamped())}${this.unit() ? ' ' + this.unit() : ''}${this.label() ? ', ' + this.label() : ''}${this.subLabel() ? ', ' + this.subLabel() : ''}`);
 

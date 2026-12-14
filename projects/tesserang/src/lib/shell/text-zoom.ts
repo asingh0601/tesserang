@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, ViewEncapsulation } from '@angular/core';
 import { TngI18n, tngText } from '../i18n/i18n';
 
-const STORAGE_KEY = 'tng-zoom';
+const DEFAULT_KEY = 'tng-zoom';
 
 /**
  * Smaller, reset, larger: scales the whole page by changing the root font size.
@@ -67,6 +67,8 @@ export class TngTextZoom {
   readonly max = input(130);
   /** Percentage points added or removed by each button press (default 5). */
   readonly step = input(5);
+  /** localStorage key of the saved size (default `tng-zoom`). `null` turns remembering off. */
+  readonly storageKey = input<string | null>(DEFAULT_KEY);
   /** Accessible name of the control. */
   readonly label = input('Text size');
   /** Accessible label of the smaller text button. */
@@ -88,7 +90,7 @@ export class TngTextZoom {
 
   constructor() {
     try {
-      const stored = Number(this.doc.defaultView?.localStorage.getItem(STORAGE_KEY));
+      const stored = Number(this.doc.defaultView?.localStorage.getItem(this.storageKey() ?? ''));
       if (Number.isFinite(stored) && stored > 0) this.set(stored);
     } catch {
       // storage can be blocked
@@ -101,7 +103,7 @@ export class TngTextZoom {
     this.changed.emit(next);
     this.doc.documentElement.style.fontSize = next === 100 ? '' : `${next}%`;
     try {
-      this.doc.defaultView?.localStorage.setItem(STORAGE_KEY, String(next));
+      this.storageKey() && this.doc.defaultView?.localStorage.setItem(this.storageKey()!, String(next));
     } catch {
       // ignore
     }

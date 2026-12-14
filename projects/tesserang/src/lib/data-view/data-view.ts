@@ -1,12 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, contentChild, input, model, numberAttribute, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, input, model, numberAttribute, output, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { TngTextPipe } from '../i18n/i18n';
-import { TngPaginator } from '../paginator/paginator';
+import { TngPageEvent, TngPaginator } from '../paginator/paginator';
 
 /**
  * Shows a collection as a list or as a grid of cards, with a layout toggle, sorting by a field and a
  * paginator. Draw the items with `<ng-template #listItem let-item>` and `<ng-template #gridItem let-item>`
  * (a missing one falls back to the other). Project `[header]` and `[footer]` content if needed.
+ * For server paging set `lazy`, `totalRecords` and `loading` and react to `(pageChange)`; give an empty state with `<ng-template #empty>`.
  *
  * @example
  * ```html
@@ -38,20 +39,34 @@ import { TngPaginator } from '../paginator/paginator';
       }
     </div>
 
-    <div class="tng-dataview__body" [class.is-grid]="layout() === 'grid'" [style.--tng-dv-min]="gridMinWidth()" [attr.role]="'list'" [attr.aria-label]="ariaLabel() || null">
-      @for (it of page(); track trackBy() ? it[trackBy()] : $index; let i = $index) {
-        <div class="tng-dataview__item" role="listitem">
-          @if (layout() === 'grid' ? (gridTpl() ?? listTpl()) : (listTpl() ?? gridTpl()); as t) {
-            <ng-container *ngTemplateOutlet="t; context: { $implicit: it, index: pageStart() + i }" />
+    <div class="tng-dataview__body" [class.is-grid]="layout() === 'grid'" [class.is-loading]="loading()" [style.--tng-dv-min]="gridMinWidth()" [attr.role]="'list'" [attr.aria-label]="ariaLabel() || null" [attr.aria-busy]="loading() ? 'true' : null">
+      @if (loading() && !page().length) {
+        @for (n of skeletonItems(); track n) {
+          <div class="tng-dataview__item tng-dataview__item--skeleton" aria-hidden="true">
+            <span class="tng-dataview__skel tng-dataview__skel--lg"></span>
+            <span class="tng-dataview__skel"></span>
+            <span class="tng-dataview__skel tng-dataview__skel--sm"></span>
+          </div>
+        }
+      } @else {
+        @for (it of page(); track trackBy() ? it[trackBy()] : $index; let i = $index) {
+          <div class="tng-dataview__item" role="listitem" [class]="itemClasses(it, pageStart() + i)">
+            @if (layout() === 'grid' ? (gridTpl() ?? listTpl()) : (listTpl() ?? gridTpl()); as t) {
+              <ng-container *ngTemplateOutlet="t; context: { $implicit: it, index: pageStart() + i }" />
+            }
+          </div>
+        } @empty {
+          @if (emptyTpl(); as et) {
+            <div class="tng-dataview__empty"><ng-container *ngTemplateOutlet="et" /></div>
+          } @else {
+            <div class="tng-dataview__empty">{{ emptyMessage() | tngText: 'tng.dataView.emptyMessage' : 'No items to show' }}</div>
           }
-        </div>
-      } @empty {
-        <div class="tng-dataview__empty">{{ emptyMessage() | tngText: 'tng.dataView.emptyMessage' : 'No items to show' }}</div>
+        }
       }
     </div>
 
     @if (paginator() && rows() > 0) {
-      <tng-paginator class="tng-dataview__pager" [totalRecords]="sorted().length" [(rows)]="rows" [(first)]="first" [rowsPerPageOptions]="rowsPerPageOptions()" [alwaysShow]="false" />
+      <tng-paginator class="tng-dataview__pager" [totalRecords]="totalCount()" [(rows)]="rows" [(first)]="first" [rowsPerPageOptions]="rowsPerPageOptions()" [alwaysShow]="false" (pageChange)="pageChange.emit($event)" />
     }
     <div class="tng-dataview__footer"><ng-content select="[footer]" /></div>
   `,
@@ -69,6 +84,13 @@ import { TngPaginator } from '../paginator/paginator';
     .tng-dataview__body:not(.is-grid) > .tng-dataview__item:last-child { border-bottom: 0; }
     .tng-dataview__body.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tng-dv-min, 14rem)), 1fr)); gap: 1rem; padding: 1rem; }
     .tng-dataview__body.is-grid > .tng-dataview__item { min-width: 0; }
+    .tng-dataview__body.is-loading { opacity: 0.6; transition: opacity var(--tng-transition, 0.15s ease); }
+    .tng-dataview__item--skeleton { display: flex; flex-direction: column; gap: 0.5rem; }
+    .tng-dataview__skel { display: block; height: 0.8rem; width: 70%; border-radius: 999px; background: linear-gradient(90deg, var(--tng-surface-raised) 25%, color-mix(in srgb, var(--tng-text) 9%, var(--tng-surface-raised)) 50%, var(--tng-surface-raised) 75%); background-size: 200% 100%; animation: tng-dv-shimmer 1.3s linear infinite; }
+    .tng-dataview__skel--lg { height: 1.1rem; width: 45%; }
+    .tng-dataview__skel--sm { width: 30%; }
+    @keyframes tng-dv-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .tng-dataview__skel { animation: none; } .tng-dataview__body.is-loading { transition: none; } }
     .tng-dataview__empty { padding: 2rem 1rem; text-align: center; color: var(--tng-text-muted); grid-column: 1 / -1; }
     .tng-dataview__pager { border-top: 1px solid var(--tng-border); }
     .tng-dataview__footer:empty { display: none; }
@@ -101,6 +123,18 @@ export class TngDataView {
   readonly gridMinWidth = input('14rem');
   /** Text shown when there is nothing to list. */
   readonly emptyMessage = input('No items to show');
+  /** The server decides the page: the view shows `value` as it is (no client sorting or slicing) and pages by `totalRecords`; react to `pageChange`. Defaults to `false`. */
+  readonly lazy = input(false, { transform: booleanAttribute });
+  /** Total number of items on the server, for the paginator in `lazy` mode. */
+  readonly totalRecords = input(0, { transform: numberAttribute });
+  /** Shows skeleton items (and dims the current items) while a page loads, and sets `aria-busy`. Defaults to `false`. */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** Number of skeleton items to draw while loading an empty view; 0 (default) uses `rows`. */
+  readonly skeletonRows = input(0, { transform: numberAttribute });
+  /** Extra classes for each item's wrapper, for state or a stripe: a string, or a function `(item, index) => string | string[] | Record<string, boolean>`. */
+  readonly itemClass = input<string | ((item: any, index: number) => string | string[] | Record<string, boolean> | null | undefined) | null | undefined>();
+  /** Emits the page (`first`, `rows`, `page`, `pageNumber`) when the user changes page or page size; load the data in `lazy` mode. */
+  readonly pageChange = output<TngPageEvent>();
   /** Accessible name of the view. */
   readonly ariaLabel = input('');
   /** Accessible name of the layout toggle group. */
@@ -112,13 +146,27 @@ export class TngDataView {
 
   /** Template for each item in list layout. Context: `$implicit` is the item, `index` its position overall. */
   readonly listTpl = contentChild<TemplateRef<unknown>>('listItem');
+  /** Content shown when there is nothing to list, instead of `emptyMessage`: `<ng-template #empty>`. */
+  readonly emptyTpl = contentChild<TemplateRef<unknown>>('empty');
   /** Template for each item in grid layout. Context: `$implicit` is the item, `index` its position overall. */
   readonly gridTpl = contentChild<TemplateRef<unknown>>('gridItem');
+
+  protected readonly totalCount = computed(() => (this.lazy() ? this.totalRecords() : this.sorted().length));
+
+  protected readonly skeletonItems = computed(() => Array.from({ length: Math.min(12, Math.max(1, this.skeletonRows() || this.rows())) }, (_, i) => i));
+
+  protected itemClasses(item: unknown, index: number): string {
+    const c = this.itemClass();
+    const v = typeof c === 'function' ? c(item, index) : c;
+    if (!v) return 'tng-dataview__item';
+    const extra = typeof v === 'string' ? v : Array.isArray(v) ? v.filter(Boolean).join(' ') : Object.keys(v).filter((k) => v[k]).join(' ');
+    return `tng-dataview__item ${extra}`.trim();
+  }
 
   protected readonly sorted = computed(() => {
     const field = this.sortField();
     const list = this.value();
-    if (!field) return list;
+    if (!field || this.lazy()) return list;
     const dir = this.sortOrder() < 0 ? -1 : 1;
     const get = (o: unknown) => field.split('.').reduce<any>((v, k) => (v == null ? v : v[k]), o);
     return [...list].sort((a, b) => {
@@ -135,13 +183,14 @@ export class TngDataView {
   protected readonly pageStart = computed(() => {
     const rows = this.rows();
     if (!(this.paginator() && rows > 0)) return 0;
+    if (this.lazy()) return Math.max(0, this.first());
     const len = this.sorted().length;
     return Math.max(0, Math.min(this.first(), Math.max(0, Math.floor((len - 1) / rows) * rows)));
   });
 
   protected readonly page = computed(() => {
     const list = this.sorted();
-    if (!(this.paginator() && this.rows() > 0)) return list;
+    if (this.lazy() || !(this.paginator() && this.rows() > 0)) return list;
     const start = this.pageStart();
     return list.slice(start, start + this.rows());
   });

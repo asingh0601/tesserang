@@ -146,6 +146,9 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | --- | --- | --- | --- |
 | `options` | `readonly unknown[]` |  | List of options to choose from. |
 | `optionLabel` | `string` |  | Property of an option object used as its label; plain values are shown as they are. |
+| `optionLabelFn` | `TngOptionLabelFn` |  | Function that returns the label of an option (list, search and selected value), for labels that are built from several fields. Wins over `optionLabel` and `optionLabelPrefix`. |
+| `optionLabelPrefix` | `string` |  | Translation prefix: the label of an option is looked up as `<prefix><label>` in `TngI18n` (the plain label when no text exists), so a list of codes shows translated names. |
+| `selectedLabelFn` | `TngOptionLabelFn` |  | Function that returns the text shown in the closed field for the selected option, when it should differ from the list label (for example `+1` for `+1 (United States)`). Ignored when a `#selectedItem` template is given. |
 | `optionValue` | `string` |  | Property of an option object used as its value; the whole option is used when unset. |
 | `optionDisabled` | `string` |  | Property of an option object that marks it as disabled. |
 | `optionGroupLabel` | `string` | `'label'` | Property of a group that holds its label (default label). |
@@ -163,6 +166,7 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | `emptyFilterMessage` | `string` | `'No results found'` | Text shown when the search matches no option. |
 | `disabled` | `boolean` | `false` | Disables the control when true. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid when true. |
+| `valid` | `boolean` | `false` | Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. |
 | `fluid` | `boolean` | `false` | Stretches the control to the full width of its container when true. |
 | `dataKey` | `string` |  | Property that uniquely identifies an option object, used to compare values. |
 | `inputId` | `string` |  | Id for the focusable element, so an external label can point to it. |
@@ -219,6 +223,8 @@ A dropdown that picks several values; the model is an array. Selected values sho
 | --- | --- | --- | --- |
 | `options` | `readonly unknown[]` |  | List of options to choose from. |
 | `optionLabel` | `string` |  | Property of an option object used as its label; plain values are shown as they are. |
+| `optionLabelFn` | `TngOptionLabelFn` |  | Function that returns the label of an option (list, search and chips). Wins over `optionLabel` and `optionLabelPrefix`. |
+| `optionLabelPrefix` | `string` |  | Translation prefix: the label of an option is looked up as `<prefix><label>` in `TngI18n` (the plain label when no text exists). |
 | `optionValue` | `string` |  | Property of an option object used as its value; the whole option is used when unset. |
 | `optionDisabled` | `string` |  | Property of an option object that marks it as disabled. |
 | `placeholder` | `string` |  | Text shown when nothing is selected. |
@@ -233,6 +239,7 @@ A dropdown that picks several values; the model is an array. Selected values sho
 | `emptyFilterMessage` | `string` | `'No results found'` | Text shown when the search matches no option. |
 | `disabled` | `boolean` | `false` | Disables the control when true. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid when true. |
+| `valid` | `boolean` | `false` | Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. |
 | `fluid` | `boolean` | `false` | Stretches the control to the full width of its container when true. |
 | `dataKey` | `string` |  | Property that uniquely identifies an option object, used to compare values. |
 | `inputId` | `string` |  | Id for the focusable element, so an external label can point to it. |

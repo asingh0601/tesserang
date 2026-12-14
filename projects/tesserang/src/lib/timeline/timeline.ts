@@ -9,6 +9,11 @@ export interface TngTimelineEvent {
   dateTime?: string | Date;
   /** Marks the event as the current one (highlighted marker, `aria-current="step"`). */
   current?: boolean;
+  /**
+   * Progress state for a tracker: `done` (filled marker, coloured connector), `current` (same as `current: true`) or `upcoming` (hollow, muted).
+   * Without it the event keeps the default look.
+   */
+  state?: 'done' | 'current' | 'upcoming';
   description?: string;
   /** Marker colour, any CSS colour. */
   color?: string;
@@ -39,7 +44,7 @@ export interface TngTimelineEvent {
   template: `
     <ol class="tng-timeline__list" [attr.aria-label]="ariaLabel() || null">
       @for (e of events(); track $index; let i = $index; let odd = $odd) {
-        <li class="tng-timeline__event" [class.tng-timeline__event--flip]="align() === 'alternate' && odd" [class.tng-timeline__event--current]="!!e.current" [attr.aria-current]="e.current ? 'step' : null">
+        <li class="tng-timeline__event" [class.tng-timeline__event--flip]="align() === 'alternate' && odd" [class.tng-timeline__event--current]="isCurrent(e)" [class.tng-timeline__event--done]="e.state === 'done'" [class.tng-timeline__event--upcoming]="e.state === 'upcoming'" [attr.aria-current]="isCurrent(e) ? 'step' : null">
           <div class="tng-timeline__opposite" [class.tng-timeline__opposite--none]="!oppositeTpl() && !e.date">
             @if (oppositeTpl(); as t) {
               <ng-container *ngTemplateOutlet="t; context: { $implicit: e, index: i }" />
@@ -55,7 +60,7 @@ export interface TngTimelineEvent {
             @if (markerTpl(); as t) {
               <ng-container *ngTemplateOutlet="t; context: { $implicit: e, index: i }" />
             } @else {
-              <span class="tng-timeline__marker" [class.tng-timeline__marker--current]="!!e.current" [style.background-color]="e.color || null" [style.border-color]="e.color || null">{{ e.marker }}</span>
+              <span class="tng-timeline__marker" [class.tng-timeline__marker--current]="isCurrent(e)" [class.tng-timeline__marker--upcoming]="e.state === 'upcoming'" [style.background-color]="e.color || null" [style.border-color]="e.color || null">{{ e.marker }}</span>
             }
             @if (!$last) {
               <span class="tng-timeline__connector"></span>
@@ -91,6 +96,9 @@ export interface TngTimelineEvent {
     }
     .tng-timeline__marker--current { box-shadow: 0 0 0 4px var(--tng-focus-ring); }
     .tng-timeline__event--current .tng-timeline__title { color: var(--tng-primary); }
+    .tng-timeline__marker--upcoming { background: var(--tng-surface); border-color: var(--tng-border-strong); color: var(--tng-text-muted); }
+    .tng-timeline__event--upcoming .tng-timeline__title, .tng-timeline__event--upcoming .tng-timeline__opposite { color: var(--tng-text-muted); }
+    .tng-timeline__event--done .tng-timeline__connector { background: var(--tng-primary); }
     .tng-timeline__connector { flex: 1; width: 2px; min-height: 1.5rem; background: var(--tng-border-strong); }
     .tng-timeline__title { display: block; font-weight: 700; }
     .tng-timeline__text { margin: 0.25rem 0 0; color: var(--tng-text-muted); }
@@ -136,6 +144,9 @@ export class TngTimeline {
   readonly layout = input<'vertical' | 'horizontal'>('vertical');
   /** Which side the content sits on. `left`/`top` and `right`/`bottom` are interchangeable per layout. */
   readonly align = input<'left' | 'right' | 'top' | 'bottom' | 'alternate'>('right');
+  protected isCurrent(e: TngTimelineEvent): boolean {
+    return !!e.current || e.state === 'current';
+  }
   /** The `datetime` value of an event's date: `dateTime`, else `date` when it is a parsable date, else nothing. */
   protected iso(e: TngTimelineEvent): string | null {
     const raw = e.dateTime ?? e.date;

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, numberAttribute, output, signal, untracked, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, numberAttribute, output, signal, untracked, ViewEncapsulation } from '@angular/core';
 import { TngI18n, tngText } from 'tesserang';
 import { TngSaveStatus, tngWizardFormatTime } from './form-wizard-logic';
 
@@ -37,7 +37,11 @@ import { TngSaveStatus, tngWizardFormatTime } from './form-wizard-logic';
           }
         }
         @default {
-          {{ idleLabel() }}
+          @if (keepSaved() && time()) {
+            <svg class="tng-autosave__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ savedLabel() }} <time>{{ time() }}</time>
+          } @else {
+            {{ idleLabel() }}
+          }
         }
       }
     </span>
@@ -57,6 +61,8 @@ export class TngAutosaveIndicator {
   readonly locale = input<string | undefined>();
   /** Text shown while idle (empty by default). */
   readonly idleText = input('');
+  /** While idle, keeps showing "Saved at {time}" once `savedAt` is set, instead of the idle text. Default false (idle shows only `idleText`). */
+  readonly keepSaved = input(false, { transform: booleanAttribute });
   /** Text shown while saving. */
   readonly savingText = input('Saving…');
   /** Text shown before the time once saved. */
@@ -65,9 +71,9 @@ export class TngAutosaveIndicator {
   readonly errorText = input('Could not save');
   /** Label of the retry button. */
   readonly retryText = input('Retry');
-  /** Milliseconds a save must last before "Saving..." appears; faster saves skip it. */
+  /** Milliseconds a save must last before "Saving..." appears; faster saves skip it. `0` shows it at once. */
   readonly showAfter = input(300, { transform: numberAttribute });
-  /** Milliseconds "Saving..." stays visible once it has appeared. */
+  /** Milliseconds "Saving..." stays visible once it has appeared. `0` lets it go as soon as the save ends. */
   readonly minVisible = input(600, { transform: numberAttribute });
 
   /** Emits when the user presses Retry after a failed save. */
@@ -109,6 +115,11 @@ export class TngAutosaveIndicator {
         this.hideTimer = null;
       }
       if (this.shown() === 'saving' || this.showTimer) return;
+      if (this.showAfter() <= 0) {
+        this.since = Date.now();
+        this.shown.set('saving');
+        return;
+      }
       this.showTimer = setTimeout(() => {
         this.showTimer = null;
         this.since = Date.now();

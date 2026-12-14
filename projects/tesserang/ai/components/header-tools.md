@@ -133,6 +133,8 @@ Picks a language. With `provideTngI18n()` it needs no inputs: it lists the confi
 | --- | --- | --- | --- |
 | `languages` | `TngLanguage[]` |  | Languages the user can choose from. Optional when `provideTngI18n()` is used. |
 | `label` | `string` | `'Language'` | Accessible name of the switcher. |
+| `storageKey` | `string` | `DEFAULT_KEY` | localStorage key of the saved choice (default `tng-language`). `null` turns remembering off. |
+| `hrefFor` | `((key: string) => string)` | `null` | Makes each language an ordinary link, for sites whose languages live at their own address (`/es/...`): return the address for a language key. The click still switches the language without a reload when JavaScript runs; search engines and middle-click get the real link. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -200,6 +202,7 @@ Smaller, reset, larger: scales the whole page by changing the root font size.
 | `min` | `number` | `90` | Smallest text size in percent (default 90). |
 | `max` | `number` | `130` | Largest text size in percent (default 130). |
 | `step` | `number` | `5` | Percentage points added or removed by each button press (default 5). |
+| `storageKey` | `string` | `DEFAULT_KEY` | localStorage key of the saved size (default `tng-zoom`). `null` turns remembering off. |
 | `label` | `string` | `'Text size'` | Accessible name of the control. |
 | `smallerLabel` | `string` | `'Smaller text'` | Accessible label of the smaller text button. |
 | `largerLabel` | `string` | `'Larger text'` | Accessible label of the larger text button. |

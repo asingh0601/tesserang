@@ -34,6 +34,9 @@
   &.tng-invalid {
     border-color: var(--tng-danger);
   }
+  &.tng-valid {
+    border-color: var(--tng-success);
+  }
   &.tng-disabled {
     opacity: 0.55;
     cursor: not-allowed;

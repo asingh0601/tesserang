@@ -1,0 +1,127 @@
+.tng-desc {
+  display: block;
+  min-width: 0;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+  --tng-desc-pad-y: 0.6rem;
+  --tng-desc-pad-x: 0.9rem;
+}
+
+.tng-desc--sm {
+  --tng-desc-pad-y: 0.35rem;
+  --tng-desc-pad-x: 0.65rem;
+  font-size: 0.875rem;
+}
+
+.tng-desc__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.tng-desc__list {
+  display: grid;
+  grid-template-columns: repeat(var(--tng-desc-cols, 2), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+
+.tng-desc__row {
+  display: flex;
+  min-width: 0;
+  padding: var(--tng-desc-pad-y) var(--tng-desc-pad-x) var(--tng-desc-pad-y) 0;
+}
+
+.tng-desc__label {
+  margin: 0;
+  color: var(--tng-text-muted);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tng-desc__value {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tng-desc__value--empty {
+  color: var(--tng-text-muted);
+}
+
+.tng-desc__copy {
+  flex: none;
+}
+
+/* Horizontal: label column beside the value */
+.tng-desc--horizontal .tng-desc__row {
+  gap: 0.75rem;
+}
+.tng-desc--horizontal .tng-desc__label {
+  flex: 0 0 var(--tng-desc-label-width, 10rem);
+  max-width: 45%;
+}
+.tng-desc--horizontal .tng-desc__value {
+  flex: 1 1 auto;
+}
+
+/* Vertical and stacked: label above the value */
+.tng-desc--vertical .tng-desc__row,
+.tng-desc--stacked .tng-desc__row {
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.tng-desc--vertical .tng-desc__label,
+.tng-desc--stacked .tng-desc__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.tng-desc--stacked .tng-desc__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tng-desc--stacked .tng-desc__row {
+  border-bottom: 1px solid var(--tng-border);
+}
+.tng-desc--stacked .tng-desc__row:last-child {
+  border-bottom: 0;
+}
+
+/* Bordered: a frame and cell borders */
+.tng-desc--bordered .tng-desc__list {
+  gap: 1px;
+  border: 1px solid var(--tng-border);
+  border-radius: var(--tng-radius);
+  background: var(--tng-border);
+  overflow: hidden;
+}
+.tng-desc--bordered .tng-desc__row {
+  padding: var(--tng-desc-pad-y) var(--tng-desc-pad-x);
+  border: 0;
+  background: var(--tng-surface);
+}
+.tng-desc--bordered.tng-desc--horizontal .tng-desc__label {
+  padding: var(--tng-desc-pad-y) var(--tng-desc-pad-x);
+  margin: calc(var(--tng-desc-pad-y) * -1) 0 calc(var(--tng-desc-pad-y) * -1) calc(var(--tng-desc-pad-x) * -1);
+  background: var(--tng-surface-raised);
+}
+
+/* One column on phones */
+@media (max-width: 560px) {
+  .tng-desc__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tng-desc__row {
+    grid-column: auto !important;
+  }
+  .tng-desc--horizontal .tng-desc__label {
+    flex-basis: 8rem;
+    max-width: 40%;
+  }
+}

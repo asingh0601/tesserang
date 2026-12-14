@@ -17,6 +17,28 @@ export function optionLabelOf(o: unknown, optionLabel: string | null | undefined
   return v === null || v === undefined ? '' : String(v);
 }
 
+/** A function that turns an option into the text shown for it. */
+export type TngOptionLabelFn = (option: unknown) => string;
+
+/**
+ * Label of an option with the `optionLabelFn` / `optionLabelPrefix` rules of the select family: a function wins; otherwise the
+ * label read through `optionLabel` is looked up as `<prefix><label>` through `translate` (falling back to the plain label).
+ */
+export function optionLabelWith(
+  o: unknown,
+  optionLabel: string | null | undefined,
+  fn: TngOptionLabelFn | null | undefined,
+  prefix: string | null | undefined,
+  translate?: (key: string, fallback: string) => string,
+): string {
+  if (fn) {
+    const r = fn(o);
+    return r === null || r === undefined ? '' : String(r);
+  }
+  const base = optionLabelOf(o, optionLabel);
+  return prefix && translate && base ? translate(prefix + base, base) : base;
+}
+
 export function optionValueOf(o: unknown, optionValue: string | null | undefined): unknown {
   if (optionValue) return resolveField(o, optionValue);
   if (o !== null && typeof o === 'object' && (o as Record<string, unknown>)['value'] !== undefined) return (o as Record<string, unknown>)['value'];

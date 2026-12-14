@@ -108,8 +108,10 @@ A numeric text box with locale aware formatting (`Intl.NumberFormat`), min / max
 | `minFractionDigits` | `number, unknown` | `undefined` | Smallest number of fraction digits shown. |
 | `maxFractionDigits` | `number, unknown` | `undefined` | Largest number of fraction digits kept. |
 | `useGrouping` | `boolean` | `true` | Shows thousands separators. |
-| `min` | `number, unknown` | `undefined` | Smallest allowed value; the input is clamped to it. |
-| `max` | `number, unknown` | `undefined` | Largest allowed value; the input is clamped to it. |
+| `outOfRange` | `'clamp' \| 'invalid'` | `'clamp'` | What happens to a typed value outside `min` and `max`. `clamp` (default) replaces it with the nearest limit. `invalid` keeps what was typed, sets the `min` or `max` validator error on the form control and marks the field `aria-invalid`, so the form can say why. The step buttons stay inside the limits either way. |
+| `keepDecimals` | `boolean` | `false` | Keeps every typed decimal: with no `maxFractionDigits` the locale default (3 digits, 2 for currency) no longer rounds. |
+| `min` | `number, unknown` | `undefined` | Smallest allowed value; the input is clamped to it (see `outOfRange`). |
+| `max` | `number, unknown` | `undefined` | Largest allowed value; the input is clamped to it (see `outOfRange`). |
 | `step` | `number` | `1` | Amount added or removed per step. |
 | `showButtons` | `boolean` | `false` | Shows the increment and decrement buttons. |
 | `buttonLayout` | `TngInputNumberButtonLayout` | `'stacked'` | Placement of the buttons: stacked (default), horizontal or vertical. |
@@ -142,6 +144,8 @@ A numeric text box with locale aware formatting (`Intl.NumberFormat`), min / max
 
 | Method | Signature | Description |
 | --- | --- | --- |
+| `validate` | `(_control: AbstractControl): ValidationErrors \| null` |  |
+| `registerOnValidatorChange` | `(fn: () => void): void` |  |
 | `focus` | `(): void` |  |
 
 ### TngInputMask (`tng-input-mask`)
@@ -158,6 +162,9 @@ A mask is a string of slots (`9` digit, `a` letter, `*` letter or digit) and lit
 | `slotChar` | `string` | `'_'` | Character shown in place of an unfilled mask slot. |
 | `autoClear` | `boolean` | `true` | Clears a partly typed value on blur. |
 | `unmask` | `boolean` | `false` | Model holds only the typed characters, without the mask literals. |
+| `secret` | `boolean` | `false` | Shows the typed characters as dots (a password field) with a show / hide button, for values such as a social security number. The mask format is kept while revealed. Style hook: `tng-input-mask--secret`. |
+| `showLabel` | `string` | `'Show value'` | Accessible name of the reveal button while the value is hidden. |
+| `hideLabel` | `string` | `'Hide value'` | Accessible name of the reveal button while the value is shown. |
 | `placeholder` | `string` |  | Placeholder text shown while the control is empty. |
 | `inputId` | `string` |  | Id set on the inner input element, so an external label can point to it. |
 | `name` | `string` |  | Name set on the inner input element. |
@@ -167,6 +174,12 @@ A mask is a string of slots (`9` digit, `a` letter, `*` letter or digit) and lit
 | `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
 | `readonly` | `boolean` | `false` | Makes the control read-only: the value shows but cannot be changed. |
 | `disabled` | `boolean` | `false` | Disables the control so it cannot be focused or changed. |
+
+**Two-way models** (bind with `[(name)]="signalOrProperty"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `[(revealed)]` | `boolean` | `false` | Two-way: true while a secret field is showing its characters. Set it to reveal or hide the value from code. |
 
 **Outputs**
 

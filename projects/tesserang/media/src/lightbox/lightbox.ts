@@ -27,7 +27,9 @@ import {
   tngLightboxClamp,
   tngLightboxClampScale,
   tngLightboxClampView,
+  tngLightboxDefaultEmbedHosts,
   tngLightboxDefaultLabels,
+  tngLightboxEmbedUrl,
   tngLightboxDistance,
   tngLightboxFormat,
   tngLightboxKind,
@@ -140,8 +142,25 @@ function unlockScroll(doc: Document): void {
           (wheel)="onWheel($event)"
         >
           @for (c of shown(); track c.i) {
-            <div class="tng-lightbox__media" [class.tng-lightbox__media--video]="c.video">
-              @if (c.video) {
+            <div class="tng-lightbox__media" [class.tng-lightbox__media--video]="c.video || c.embed">
+              @if (c.embed) {
+                @if (embedSrc()) {
+                  <iframe
+                    #embedFrame
+                    class="tng-lightbox__embed"
+                    [title]="c.item.caption || c.item.alt || text().embedTitle"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+                    allowfullscreen
+                    loading="lazy"
+                  ></iframe>
+                } @else {
+                  <div class="tng-lightbox__error" role="alert">
+                    <span>{{ text().embedBlocked }}</span>
+                  </div>
+                }
+              } @else if (c.video) {
                 <tng-media-player class="tng-lightbox__player" type="video" [src]="c.item.src" [poster]="c.item.poster || ''" [title]="c.item.caption || ''" />
               } @else if (status() === 'error') {
                 <div class="tng-lightbox__error" role="alert">
@@ -197,7 +216,7 @@ function unlockScroll(doc: Document): void {
                 } @else {
                   <span class="tng-lightbox__thumb-blank" aria-hidden="true"></span>
                 }
-                @if (kindOf(it) === 'video') {
+                @if (kindOf(it) !== 'image') {
                   <svg class="tng-lightbox__thumb-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
                 }
               </button>
@@ -238,6 +257,10 @@ export class TngLightbox {
   readonly showDownload = input(false, { transform: booleanAttribute });
   /** Show an "open original in a new tab" button for the shown item. */
   readonly showOpenOriginal = input(false, { transform: booleanAttribute });
+  /** Hosts an `embed` item may be loaded from (an entry also allows its sub-domains). Default: YouTube and Vimeo. Your Content-Security-Policy `frame-src` must allow the host that is loaded. */
+  readonly allowedEmbedHosts = input<readonly string[]>(tngLightboxDefaultEmbedHosts);
+  /** Privacy mode for embeds (default on): YouTube loads from `youtube-nocookie.com` and Vimeo gets `dnt=1`, so no tracking cookies are set until the viewer plays the video. */
+  readonly embedPrivacy = input(true, { transform: booleanAttribute });
   /** Replaces some or all of the English texts, for translation. */
   readonly labels = input<Partial<TngLightboxLabels>>({});
 
@@ -259,6 +282,19 @@ export class TngLightbox {
     }
     return out as unknown as TngLightboxLabels;
   });
+  /** The checked iframe address of the shown item when it is an allowed https embed; null otherwise. */
+  protected readonly embedSrc = computed<string | null>(() => {
+    const item = this.item();
+    if (!item || tngLightboxKind(item) !== 'embed') return null;
+    return tngLightboxEmbedUrl(item.embedUrl || item.src, this.allowedEmbedHosts(), this.embedPrivacy());
+  });
+  private readonly embedFrame = viewChild<ElementRef<HTMLIFrameElement>>('embedFrame');
+  // The address passed the https and allowed-host check, so it is set straight on the frame (a template binding to an iframe src is blocked by Angular).
+  private readonly embedWire = effect(() => {
+    const f = this.embedFrame()?.nativeElement;
+    const url = this.embedSrc();
+    if (f && url && f.getAttribute('src') !== url) f.setAttribute('src', url);
+  });
   protected readonly count = computed(() => this.items().length);
   /** Whether the viewer is on screen: open and with something to show. */
   protected readonly visible = computed(() => this.open() && this.count() > 0);
@@ -266,7 +302,7 @@ export class TngLightbox {
   protected readonly item = computed<TngLightboxItem | null>(() => this.items()[this.current()] ?? null);
   protected readonly shown = computed(() => {
     const item = this.item();
-    return item ? [{ i: this.current(), item, video: tngLightboxKind(item) === 'video' }] : [];
+    return item ? [{ i: this.current(), item, video: tngLightboxKind(item) === 'video', embed: tngLightboxKind(item) === 'embed' }] : [];
   });
   protected readonly maxScale = computed(() => Math.max(1, this.maxZoom() || 1));
   private readonly statuses = signal<ReadonlyMap<string, Status>>(new Map());
@@ -375,12 +411,12 @@ export class TngLightbox {
     this.view.set({ scale: 1, x: 0, y: 0 });
   }
 
-  protected kindOf(item: TngLightboxItem): 'image' | 'video' {
+  protected kindOf(item: TngLightboxItem): 'image' | 'video' | 'embed' {
     return tngLightboxKind(item);
   }
 
   protected thumbSrc(item: TngLightboxItem): string {
-    return item.thumb || (tngLightboxKind(item) === 'video' ? item.poster || '' : item.src);
+    return item.thumb || (tngLightboxKind(item) !== 'image' ? item.poster || '' : item.src);
   }
 
   protected thumbLabel(i: number, item: TngLightboxItem): string {

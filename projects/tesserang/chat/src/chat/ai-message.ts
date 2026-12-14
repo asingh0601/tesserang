@@ -24,7 +24,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { TngI18n, tngText } from 'tesserang';
-import { tngParseMarkdown, tngRenderMarkdown } from 'tesserang/editors';
+import { tngParseMarkdown, tngRenderMarkdown, tngSanitizeHtml } from 'tesserang/editors';
 import { TngCitation, tngChatCitationNumber, tngChatIsAsyncIterable, TNG_CHAT_MARKER } from './chat-logic';
 import { TngCitations } from './citations';
 
@@ -149,6 +149,17 @@ export class TngAiMessage {
   readonly streaming = input(false, { transform: booleanAttribute });
   /** Renders the text as Markdown; turn off to show it as plain text. */
   readonly markdown = input(true, { transform: booleanAttribute });
+  /**
+   * Pre-processing hook: a function applied to the text before it is parsed (strip machine blocks, close an open code fence while
+   * streaming). It also runs on every streamed update, so keep it fast. The result is still rendered as safe Markdown.
+   */
+  readonly transform = input<((text: string) => string) | null>(null);
+  /**
+   * Markdown render hook: a function that turns the text into HTML with your own Markdown engine (tables, footnotes, ...). The HTML is
+   * always passed through the allow-list sanitiser `tngSanitizeHtml` and rebuilt as DOM nodes, never assigned to `innerHTML`
+   * unsanitised. When it throws or is not set the built-in renderer is used.
+   */
+  readonly htmlRenderer = input<((text: string) => string) | null>(null);
   /** Reasoning text for the collapsible section; leave empty to hide the section. */
   readonly thinking = input('');
   /** Whether the thinking section is open. */
@@ -236,6 +247,8 @@ export class TngAiMessage {
       this.text();
       this.streamingNow();
       this.markdown();
+      this.transform();
+      this.htmlRenderer();
       this.citations();
       this.copyCodeText();
       this.sourceText();
@@ -296,17 +309,40 @@ export class TngAiMessage {
   private renderNow(): void {
     const body = this.body()?.nativeElement;
     if (!body || this.destroyed) return;
-    const text = this.text();
+    let text = this.text();
+    const pre = this.transform();
+    if (pre) {
+      try {
+        text = String(pre(text) ?? '');
+      } catch {
+        /* a failing hook shows the original text */
+      }
+    }
     if (!this.markdown()) {
       body.textContent = text;
       body.classList.add('tng-ai__body--plain');
     } else {
       body.classList.remove('tng-ai__body--plain');
-      tngRenderMarkdown(this.doc, tngParseMarkdown(text), body);
+      if (!this.renderCustom(text, body)) tngRenderMarkdown(this.doc, tngParseMarkdown(text), body);
       this.decorateCode(body);
       this.markCitations(body);
     }
     if (this.streamingNow()) this.placeCursor(body);
+  }
+
+  /** Runs the `htmlRenderer` hook; its HTML is sanitised and copied node by node. Returns false when the built-in renderer should run. */
+  private renderCustom(text: string, body: HTMLElement): boolean {
+    const hook = this.htmlRenderer();
+    if (!hook || typeof DOMParser === 'undefined') return false;
+    let html: string;
+    try {
+      html = tngSanitizeHtml(String(hook(text) ?? ''));
+    } catch {
+      return false;
+    }
+    const parsed = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>${html}</body></html>`, 'text/html');
+    body.replaceChildren(...Array.from(parsed.body.childNodes).map((n) => this.doc.importNode(n, true)));
+    return true;
   }
 
   private decorateCode(body: HTMLElement): void {

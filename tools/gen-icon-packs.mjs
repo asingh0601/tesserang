@@ -4,6 +4,8 @@
 // run `npm run gen` (or `node tools/gen-icon-packs.mjs`) before building the site.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { transform } from 'sucrase';
 
 const OUT = process.argv[2] ?? 'projects/website/public/icons';
 // Order is the order of the picker on the icons page.
@@ -15,54 +17,31 @@ const PACKS = [
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
-// ---- the TesseraNG extra set (prefix tng-plus): glyphs adapted from Bootstrap Icons (MIT) and Font Awesome Free 6 (icons CC BY 4.0), listed in
-// tools/own-icons.json, in one lazy set that wins bare names before the third-party sets. The built-in pack's own names are skipped.
-function ownNames() {
-  const names = new Set();
-  for (const f of ['projects/tesserang-icons/src/tessera-icons.ts', 'projects/tesserang/src/lib/icons/core-icons.ts']) {
-    for (const m of readFileSync(f, 'utf8').matchAll(/^\s*'?([a-z0-9][a-z0-9-]*)'?\s*:\s*['"`]/gm)) names.add(m[1]);
-  }
-  return names;
-}
-function buildOwnSet() {
-  const plan = JSON.parse(readFileSync('tools/own-icons.json', 'utf8'));
-  const core = ownNames();
-  const load = (p) => JSON.parse(readFileSync(join('node_modules', '@iconify-json', p, 'icons.json'), 'utf8'));
+// ---- the TesseraNG extra set (prefix tng-plus): original line glyphs, the solid style (`name-fill`) and simple brand marks, all drawn for this library
+// (projects/tesserang-icons/src/tessera-extra-icons.ts). One lazy set that wins bare names before the third-party sets.
+async function buildOwnSet() {
+  const file = 'projects/tesserang-icons/src/tessera-extra-icons.ts';
+  const js = transform(readFileSync(file, 'utf8'), { transforms: ['typescript'] }).code;
+  const tmp = join('out-tsc', 'tessera-extra-icons.tmp.mjs');
+  mkdirSync('out-tsc', { recursive: true });
+  writeFileSync(tmp, js);
+  const { TESSERA_EXTRA_LINE_PATHS, TESSERA_SOLID_PATHS, TESSERA_BRAND_PATHS } = await import(pathToFileURL(join(process.cwd(), tmp)).href);
+  const line = (d) => ({ body: `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></g>` });
+  const solid = (d) => ({ body: `<path fill="currentColor" fill-rule="evenodd" d="${d}"/>` });
   const icons = {};
-  const missing = [];
-  const take = (src, from, to) => {
-    if (core.has(to) || icons[to]) return;
-    let d = src.icons[from];
-    if (!d && src.aliases?.[from]) {
-      const al = src.aliases[from];
-      d = { ...src.icons[al.parent], ...al };
-      delete d.parent;
-    }
-    if (!d) return missing.push(from);
-    icons[to] = { body: d.body, width: d.width ?? src.width ?? 16, height: d.height ?? src.height ?? 16 };
-  };
-  const bi = load('bi');
-  for (const n of plan.bi) {
-    take(bi, n, n);
-    if (!n.endsWith('-fill')) {
-      if (bi.icons[`${n}-fill`] || bi.aliases?.[`${n}-fill`]) take(bi, `${n}-fill`, `${n}-fill`);
-    }
-  }
-  const fa = load('fa6-solid');
-  for (const n of plan['fa6-solid']) take(fa, n, n);
-  const brands = load('fa6-brands');
-  for (const [to, from] of Object.entries(plan.brands)) take(brands, from, to);
+  for (const [n, d] of Object.entries(TESSERA_EXTRA_LINE_PATHS)) icons[n] = line(d);
+  for (const [n, d] of Object.entries(TESSERA_SOLID_PATHS)) icons[n] = solid(d);
+  for (const [n, d] of Object.entries(TESSERA_BRAND_PATHS)) icons[n] = line(d);
   const sorted = Object.fromEntries(Object.entries(icons).sort(([x], [y]) => (x < y ? -1 : 1)));
-  if (missing.length) console.warn(`tng-plus: not found in the source sets: ${[...new Set(missing)].join(', ')}`);
   return {
     prefix: 'tng-plus',
-    width: 16,
-    height: 16,
+    width: 24,
+    height: 24,
     icons: sorted,
     info: {
       name: 'TesseraNG extra',
-      license: { title: 'MIT and CC BY 4.0', spdx: 'MIT AND CC-BY-4.0', url: 'https://tesserang.dev/icons#licences' },
-      author: { name: 'Bootstrap Icons, Font Awesome Free and the TesseraNG authors', url: 'https://tesserang.dev/icons' },
+      license: { title: 'MIT', spdx: 'MIT', url: 'https://github.com/asingh0601/tesserang/blob/main/LICENSE' },
+      author: { name: 'Abhishek Singh', url: 'https://tesserang.dev/icons' },
     },
   };
 }
@@ -75,7 +54,7 @@ for (const p of ['tng-plus', ...PACKS]) {
   let set;
   let info;
   if (p === 'tng-plus') {
-    set = buildOwnSet();
+    set = await buildOwnSet();
     info = set.info;
   } else {
     const dir = join('node_modules', '@iconify-json', p);
@@ -124,16 +103,13 @@ writeFileSync(
 
 ## TesseraNG pack (prefix \`tng\`)
 
-160 line icons drawn for this library. MIT.
+Line icons drawn for this library. MIT.
 
 ## TesseraNG extra set (prefix \`tng-plus\`)
 
-The solid style (\`name-fill\`), brand marks and more glyphs, collected in one set so an app can use only TesseraNG's own names. The drawings are adapted from:
+More line icons, the solid style (\`name-fill\`) and simple brand marks (\`brand-*\`), also drawn for this library. MIT. All TesseraNG artwork is original; none of it is traced or copied from another icon set. Names that match Bootstrap Icons or Font Awesome (see \`tngIconAlias()\`) are names only.
 
-- Bootstrap Icons, MIT, Copyright (c) 2019-2024 The Bootstrap Authors (https://github.com/twbs/icons/blob/main/LICENSE)
-- Font Awesome Free 6, the icons under CC BY 4.0, Copyright Fonticons, Inc. (https://fontawesome.com/license/free). Attribution required: keep this credit where you show these icons.
-
-Brand marks (names starting with \`brand-\`) show the logos of their owners only to identify the service; the trademarks stay with their owners.
+The brand marks are simple letter and shape marks that stand for a service (a card network or a messenger), not copies of the logos; the trademarks stay with their owners.
 
 ## Country flags (\`flags/<code>.svg\`)
 

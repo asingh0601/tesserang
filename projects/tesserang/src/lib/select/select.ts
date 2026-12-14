@@ -21,12 +21,13 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TngTextPipe } from '../i18n/i18n';
+import { TngI18n, TngTextPipe } from '../i18n/i18n';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 import {
   optionDisabledOf,
-  optionLabelOf,
+  optionLabelWith,
   optionValueOf,
+  TngOptionLabelFn,
   resolveField,
   scrollIntoContainer,
   valuesEqual,
@@ -96,6 +97,7 @@ interface FlatItem {
     '[class.tng-select--open]': 'open()',
     '[class.tng-disabled]': 'isDisabled()',
     '[class.tng-invalid]': 'invalid()',
+    '[class.tng-valid]': 'valid() && !invalid()',
     '[class.tng-filled]': 'hasValue()',
     '[class.tng-select--loading]': 'loading()',
     '[class.tng-fluid]': 'fluid()',
@@ -152,7 +154,7 @@ interface FlatItem {
         @if (selectedTpl(); as t) {
           <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: s.option }" />
         } @else {
-          {{ s.label }}
+          {{ selectedText() }}
         }
       } @else {
         {{ placeholder() || ' ' }}
@@ -255,6 +257,12 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   readonly options = input<readonly unknown[] | null | undefined>();
   /** Property of an option object used as its label; plain values are shown as they are. */
   readonly optionLabel = input<string | null | undefined>();
+  /** Function that returns the label of an option (list, search and selected value), for labels that are built from several fields. Wins over `optionLabel` and `optionLabelPrefix`. */
+  readonly optionLabelFn = input<TngOptionLabelFn | null | undefined>();
+  /** Translation prefix: the label of an option is looked up as `<prefix><label>` in `TngI18n` (the plain label when no text exists), so a list of codes shows translated names. */
+  readonly optionLabelPrefix = input<string | null | undefined>();
+  /** Function that returns the text shown in the closed field for the selected option, when it should differ from the list label (for example `+1` for `+1 (United States)`). Ignored when a `#selectedItem` template is given. */
+  readonly selectedLabelFn = input<TngOptionLabelFn | null | undefined>();
   /** Property of an option object used as its value; the whole option is used when unset. */
   readonly optionValue = input<string | null | undefined>();
   /** Property of an option object that marks it as disabled. */
@@ -289,6 +297,8 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Marks the control as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. */
+  readonly valid = input(false, { transform: booleanAttribute });
   /** Stretches the control to the full width of its container when true. */
   readonly fluid = input(false, { transform: booleanAttribute });
   /** Property that uniquely identifies an option object, used to compare values. */
@@ -352,6 +362,7 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   private readonly panelTpl = viewChild<TemplateRef<unknown>>('panelTpl');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
   private readonly injector = inject(Injector);
   protected readonly listId = tngUid('tng-select-list');
   private readonly uid = tngUid('tng-select-opt');
@@ -383,10 +394,14 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
     const out: FlatItem[] = [];
     const opts = this.options() ?? [];
     const label = this.optionLabel();
+    const fn = this.optionLabelFn();
+    const prefix = this.optionLabelPrefix();
+    const tr = (k: string, f: string) => this.i18n.tr(k, f);
+    const labelOf = (o: unknown) => optionLabelWith(o, label, fn, prefix, tr);
     const fields = (this.filterBy() ?? '').split(',').map((f) => f.trim()).filter(Boolean);
     const matches = (o: unknown): boolean => {
       if (!q || !this.filterLocal()) return true;
-      const targets = fields.length ? fields.map((f) => String(resolveField(o, f) ?? '')) : [optionLabelOf(o, label)];
+      const targets = fields.length ? fields.map((f) => String(resolveField(o, f) ?? '')) : [labelOf(o)];
       return targets.some((t) => t.toLowerCase().includes(q));
     };
     let pos = 0;
@@ -396,7 +411,7 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
         id: `${this.uid}-${out.length}`,
         type: 'option',
         option: o,
-        label: optionLabelOf(o, label),
+        label: labelOf(o),
         value: optionValueOf(o, this.optionValue()),
         disabled: optionDisabledOf(o, this.optionDisabled()),
       });
@@ -443,6 +458,15 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
       if (p && valuesEqual(p.value, v, this.dataKey())) return p;
     }
     return found;
+  });
+  /** Text of the selected option in the closed field: `selectedLabelFn` when set, else the list label. */
+  protected readonly selectedText = computed(() => {
+    const s = this.selected();
+    if (!s) return '';
+    const fn = this.selectedLabelFn();
+    if (!fn) return s.label;
+    const r = fn(s.option);
+    return r === null || r === undefined ? '' : String(r);
   });
   protected readonly hasValue = computed(() => {
     const v = this.value();

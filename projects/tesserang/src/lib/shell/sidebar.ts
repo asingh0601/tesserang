@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, contentChild, effect, ElementRef, Injector, input, model, output, PLATFORM_ID, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, effect, ElementRef, Injector, input, model, output, PLATFORM_ID, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TngTextPipe } from '../i18n/i18n';
 import { TngIcon } from './icon';
+import { TngAppShell } from './app-shell';
 
 export interface TngNavItem {
   label: string;
@@ -34,6 +35,14 @@ export interface TngNavItem {
   disabled?: boolean;
   /** Tooltip. In the collapsed icon rail the label is the tooltip when this is not set. */
   title?: string;
+  /** Colour of the badge: `danger` (default), `primary`, `info`, `success`, `warning` or `neutral`. */
+  badgeTone?: 'danger' | 'primary' | 'info' | 'success' | 'warning' | 'neutral';
+  /** Spoken name of the badge, for example "3 unread". */
+  badgeLabel?: string;
+  /** Draws a small arrow-up-right mark after the label. Default: on for `href` entries that open in a new tab (`target="_blank"`). */
+  external?: boolean;
+  /** Stable hook rendered as `data-nav-id` on the link, for tours and tests. */
+  id?: string;
 }
 
 /** Context of the `#item` template of `tng-sidebar`. */
@@ -67,8 +76,19 @@ interface Entry {
   imports: [RouterLink, TngIcon, NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'tng-sidebar', '[class.tng-sidebar--rail]': "variant() === 'rail'", '[class.tng-sidebar--collapsed]': 'collapsed()' },
+  host: {
+    class: 'tng-sidebar',
+    '[class.tng-sidebar--rail]': "variant() === 'rail'",
+    '[class.tng-sidebar--collapsed]': 'collapsed() && !peek()',
+    '[class.tng-sidebar--peek]': 'peek()',
+    '[class.tng-sidebar--drawer]': 'shell?.compact()',
+    '(mouseenter)': 'hover(true)',
+    '(mouseleave)': 'hover(false)',
+    '(focusin)': 'hover(true)',
+    '(focusout)': 'onFocusOut($event)',
+  },
   template: `
+    <div class="tng-sidebar__brand"><ng-content select="[brand]" /></div>
     @if (filterable()) {
       <label class="tng-nav__filter">
         <tng-icon name="search" />
@@ -96,8 +116,11 @@ interface Entry {
           <tng-icon [name]="ic" />
         }
         <span class="tng-nav__label">{{ item.label }}</span>
+        @if (item.external ?? (!!item.href && item.target === '_blank')) {
+          <svg class="tng-nav__ext" viewBox="0 0 16 16" aria-hidden="true" width="10" height="10"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        }
         @if (item.badge !== undefined && item.badge !== '') {
-          <span class="tng-nav__badge">{{ item.badge }}</span>
+          <span class="tng-nav__badge" [class]="'tng-nav__badge tng-nav__badge--' + (item.badgeTone ?? 'danger')" [attr.aria-label]="item.badgeLabel ?? null">{{ item.badge }}</span>
         }
       }
     </ng-template>
@@ -106,14 +129,14 @@ interface Entry {
       @if (item.children?.length) {
         <div class="tng-nav__row">
           @if (item.link && !item.expandOnly) {
-            <a class="tng-nav__link" [class.is-active]="active(item.link, item.exact)" [routerLink]="item.link" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="itemClicked.emit(item)">
+            <a class="tng-nav__link" [attr.data-nav-id]="item.id ?? null" [class.is-active]="active(item.link, item.exact)" [routerLink]="item.link" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="itemClicked.emit(item)">
               <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
             </a>
             <button type="button" class="tng-nav__toggle" [attr.aria-expanded]="isOpen(item)" [attr.aria-label]="item.label" (click)="toggle(item)">
               <tng-icon [name]="isOpen(item) ? 'chevron-down' : 'chevron-right'" />
             </button>
           } @else {
-            <button type="button" class="tng-nav__link tng-nav__group" [class.is-active]="groupActive(item)" [attr.aria-expanded]="isOpen(item)" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="toggle(item)">
+            <button type="button" class="tng-nav__link tng-nav__group" [attr.data-nav-id]="item.id ?? null" [class.is-active]="groupActive(item)" [attr.aria-expanded]="isOpen(item)" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="toggle(item)">
               <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
               <tng-icon class="tng-nav__chev" [name]="isOpen(item) ? 'chevron-down' : 'chevron-right'" />
             </button>
@@ -127,7 +150,7 @@ interface Entry {
           </ul>
         }
       } @else if (item.href && !item.disabled) {
-        <a class="tng-nav__link" [href]="item.href" [attr.target]="item.target ?? null" [attr.rel]="item.target === '_blank' ? 'noopener noreferrer' : null" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="itemClicked.emit(item)">
+        <a class="tng-nav__link" [attr.data-nav-id]="item.id ?? null" [href]="item.href" [attr.target]="item.target ?? null" [attr.rel]="item.target === '_blank' ? 'noopener noreferrer' : null" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" (click)="itemClicked.emit(item)">
           <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
         </a>
       } @else if (item.disabled) {
@@ -135,12 +158,13 @@ interface Entry {
           <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
         </span>
       } @else {
-        <a class="tng-nav__link" [class.is-active]="active(item.link, item.exact)" [routerLink]="item.link" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" [attr.aria-current]="active(item.link, item.exact) ? 'page' : null" (click)="itemClicked.emit(item)">
+        <a class="tng-nav__link" [attr.data-nav-id]="item.id ?? null" [class.is-active]="active(item.link, item.exact)" [routerLink]="item.link" [style.padding-left.rem]="pad(depth)" [attr.title]="tip(item)" [attr.aria-label]="collapsed() ? item.label : null" [attr.aria-current]="active(item.link, item.exact) ? 'page' : null" (click)="itemClicked.emit(item)">
           <ng-container *ngTemplateOutlet="content; context: { $implicit: item, depth: depth }" />
         </a>
       }
     </ng-template>
 
+    <div class="tng-sidebar__footer"><ng-content select="[footer]" /></div>
     @if (collapsible()) {
       <button type="button" class="tng-nav__collapse" [attr.aria-pressed]="collapsed()" [attr.aria-label]="(collapsed() ? 'Expand sidebar' : 'Collapse sidebar') | tngText: (collapsed() ? 'tng.sidebar.expand' : 'tng.sidebar.collapse') : (collapsed() ? 'Expand sidebar' : 'Collapse sidebar')" (click)="toggleCollapsed()">
         <tng-icon [name]="collapsed() ? 'chevrons-right' : 'chevrons-left'" />
@@ -156,6 +180,7 @@ interface Entry {
       flex: none;
       width: var(--tng-sidebar-width);
       height: calc(100vh - var(--tng-header-height));
+      height: calc(100dvh - var(--tng-header-height));
       overflow-y: auto;
       padding: 0.75rem;
       border-right: 1px solid var(--tng-border);
@@ -262,34 +287,44 @@ interface Entry {
     .tng-nav__collapse:hover { background: var(--tng-surface-raised); color: var(--tng-text); }
     .tng-nav__collapse:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tng-focus-ring); }
     .tng-sidebar { transition: width var(--tng-transition); }
-    @media (min-width: 901px) {
-      .tng-sidebar--collapsed { width: var(--tng-sidebar-collapsed-width, 4rem); padding-inline: 0.5rem; overflow-x: hidden; }
-      .tng-sidebar--collapsed .tng-nav__label,
-      .tng-sidebar--collapsed .tng-nav__badge,
-      .tng-sidebar--collapsed .tng-nav__chev,
-      .tng-sidebar--collapsed .tng-nav__toggle,
-      .tng-sidebar--collapsed .tng-nav__filter,
-      .tng-sidebar--collapsed .tng-nav__list--sub,
-      .tng-sidebar--collapsed .tng-nav__empty { display: none; }
-      .tng-sidebar--collapsed .tng-nav__link { justify-content: center; padding-inline: 0 !important; }
-      .tng-sidebar--collapsed .tng-nav__heading { height: 1px; margin: 0.75rem 0.5rem; padding: 0; overflow: hidden; background: var(--tng-border); font-size: 0; opacity: 1; }
+    .tng-nav__badge--primary { background: var(--tng-primary); color: var(--tng-on-primary); }
+    .tng-nav__badge--success { background: var(--tng-success); }
+    .tng-nav__badge--warning { background: var(--tng-warning); }
+    .tng-nav__badge--info { background: var(--tng-info); }
+    .tng-nav__badge--neutral { background: var(--tng-text-subtle); }
+    .tng-nav__ext { flex: none; margin-left: -0.15rem; opacity: 0.7; }
+    .tng-sidebar__brand { position: sticky; top: -0.75rem; z-index: 2; display: flex; align-items: center; box-sizing: border-box; height: var(--tng-header-height); margin: -0.75rem -0.75rem 0.5rem; padding: 0 0.75rem; border-bottom: 1px solid var(--tng-border); background: var(--tng-bg); }
+    .tng-sidebar__brand:empty { display: none; }
+    .tng-sidebar__footer { position: sticky; bottom: -0.75rem; z-index: 2; margin: 0.75rem -0.75rem -0.75rem; padding: 0.75rem; border-top: 1px solid var(--tng-border); background: var(--tng-bg); }
+    .tng-sidebar__footer:empty { display: none; }
+    .tng-shell--sidebar-first .tng-sidebar { top: 0; height: 100vh; height: 100dvh; }
+    .tng-shell--sidebar-first .tng-sidebar--drawer { top: 0; }
+    .tng-sidebar--peek { position: sticky; z-index: calc(var(--tng-z-drawer, 30) + 1); width: var(--tng-sidebar-width); margin-right: calc(var(--tng-sidebar-collapsed-width, 4rem) - var(--tng-sidebar-width)); box-shadow: var(--tng-shadow-lg); }
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) { width: var(--tng-sidebar-collapsed-width, 4rem); padding-inline: 0.5rem; overflow-x: hidden; }
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__label,
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__badge,
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__ext,
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__chev,
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__toggle,
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__filter,
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__list--sub,
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__empty { display: none; }
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__link { justify-content: center; padding-inline: 0 !important; }
+    .tng-sidebar--collapsed:not(.tng-sidebar--drawer) .tng-nav__heading { height: 1px; margin: 0.75rem 0.5rem; padding: 0; overflow: hidden; background: var(--tng-border); font-size: 0; opacity: 1; }
+    .tng-sidebar--drawer .tng-nav__collapse { display: none; }
+    .tng-sidebar--drawer {
+      position: fixed;
+      top: var(--tng-header-height);
+      bottom: 0;
+      left: 0;
+      z-index: var(--tng-z-drawer, 30);
+      width: min(18rem, 84vw);
+      height: auto;
+      transform: translateX(-100%);
+      transition: transform var(--tng-transition);
     }
-    @media (max-width: 900px) {
-      .tng-nav__collapse { display: none; }
-      .tng-sidebar {
-        position: fixed;
-        top: var(--tng-header-height);
-        bottom: 0;
-        left: 0;
-        z-index: 30;
-        width: min(18rem, 84vw);
-        height: auto;
-        transform: translateX(-100%);
-        transition: transform var(--tng-transition);
-      }
-      .tng-shell--menu-open .tng-sidebar {
-        transform: none;
-      }
+    .tng-shell--menu-open .tng-sidebar--drawer {
+      transform: none;
     }
   `,
 })
@@ -326,6 +361,18 @@ export class TngSidebar {
   /** `#item` template that draws the inside of every entry (icon, label, badge): context `$implicit`/`item`, `depth`, `active`, `collapsed`. The link, its active style and the groups stay. */
   protected readonly itemTpl = contentChild<TemplateRef<TngSidebarItemContext>>('item');
   protected readonly query = signal('');
+
+  protected readonly shell = inject(TngAppShell, { optional: true });
+  /** With `collapsed`: the rail opens over the content while the pointer or keyboard focus is on it, and closes again after (nothing is pushed aside). */
+  readonly expandOnHover = input(false, { transform: booleanAttribute });
+  /** True while the collapsed rail is temporarily open because of `expandOnHover`. */
+  protected readonly peek = signal(false);
+  protected hover(on: boolean): void {
+    this.peek.set(on && this.expandOnHover() && this.collapsed() && !this.shell?.compact());
+  }
+  protected onFocusOut(e: FocusEvent): void {
+    if (!(e.relatedTarget instanceof Node) || !(e.currentTarget as HTMLElement).contains(e.relatedTarget)) this.peek.set(false);
+  }
 
   private readonly url = signal(this.router.url);
   private readonly openGroups = signal<Record<string, boolean>>({});

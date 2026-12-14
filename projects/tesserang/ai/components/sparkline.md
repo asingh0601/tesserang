@@ -259,7 +259,7 @@ A tiny trend chart drawn as SVG: line, area, bar or win/loss. It is fluid by def
 
 Import: `import { TngGauge } from 'tesserang';`
 
-A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) or a horizontal `meter`. It exposes `role="meter"` with the current, minimum and maximum values and a text alternative, and the value is always printed, so colour is never the only signal. The fill animates unless reduced motion is requested.
+A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) or a horizontal `meter`. It exposes `role="meter"` with the current, minimum and maximum values and a text alternative, and the value is always printed, so colour is never the only signal. The fill animates unless reduced motion is requested. Put an `<ng-template #center let-value let-text="text">` inside it to draw your own content in the middle (an icon, two lines, a status word); it replaces the printed value, `centerText` and the unit, while `label` and `subLabel` still print under it.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -281,10 +281,17 @@ A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) o
 | `subLabel` | `string` | `''` | A second, smaller line under the caption, for example "of 4 GB"; empty (default) shows none. |
 | `format` | `(value: number) => string` | `defaultFormat` | Formats the printed value. |
 | `size` | `number` | `160` | Width of the gauge in pixels. |
+| `width` | `string` | `''` | Width as any CSS length (`96px`, `6rem`, `100%`); the dial scales with it, so a media query can resize it. Without it the width is `--tng-gauge-size` when that variable is set (for example `.gauge { --tng-gauge-size: 72px }` on a phone), else `size` pixels. `size` still sets the drawing's proportions. |
 | `thickness` | `number` | `12` | Stroke width of the dial in pixels. |
 | `animated` | `boolean` | `true` | Animate the fill when it appears and when the value changes (skipped for reduced motion). |
 | `showTicks` | `boolean` | `false` | Draw tick marks with the scale ends labelled. |
 | `tickCount` | `number` | `5` | Number of tick marks along the scale, ends included. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#center` | `ng-template` | Content drawn in the middle of the dial, in place of the printed value; context: `$implicit`/`value`, `fraction`, `text`, `color`. |
 
 ## Accessibility and keyboard
 

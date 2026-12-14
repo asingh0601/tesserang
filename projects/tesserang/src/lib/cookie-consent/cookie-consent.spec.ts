@@ -177,3 +177,63 @@ describe('tngPlainConsentStorage', () => {
     localStorage.removeItem('plain-consent');
   });
 });
+
+@Component({
+  imports: [TngCookieConsent],
+  template: `<tng-cookie-consent
+    inline
+    storageKey="spec-consent2"
+    [showDeclinedNotice]="notice"
+    [renderOnServer]="ssr"
+    (accepted)="events.push('accepted')"
+    (declined)="events.push('declined')"
+  />`,
+})
+class Host2 {
+  notice = true;
+  ssr = false;
+  events: string[] = [];
+}
+
+describe('TngCookieConsent declined notice and outputs', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-tng-consent-answered');
+    TestBed.resetTestingModule();
+  });
+  async function r2(setup?: (h: Host2) => void) {
+    TestBed.configureTestingModule({ imports: [Host2] });
+    const f = TestBed.createComponent(Host2);
+    setup?.(f.componentInstance);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    return f;
+  }
+
+  it('emits declined, keeps a notice with an Accept button, and accepted then removes it', async () => {
+    const f = await r2();
+    await click(f, btn(f, 'Reject non-essential'));
+    expect(f.componentInstance.events).toEqual(['declined']);
+    expect(q(f, '.tng-consent--declined')).not.toBeNull();
+    expect(document.documentElement.hasAttribute('data-tng-consent-answered')).toBe(true);
+    await click(f, q(f, '.tng-consent--declined button'));
+    expect(f.componentInstance.events).toEqual(['declined', 'accepted']);
+    expect(q(f, '.tng-consent--declined')).toBeNull();
+  });
+
+  it('shows no notice when the option is off', async () => {
+    const f = await r2((h) => (h.notice = false));
+    await click(f, btn(f, 'Reject non-essential'));
+    expect(q(f, '.tng-consent--declined')).toBeNull();
+  });
+
+  it('draws the bar with the server marker when renderOnServer is on and closes it when a choice is stored', async () => {
+    const f = await r2((h) => (h.ssr = true));
+    expect(q(f, '.tng-consent--ssr')).not.toBeNull();
+    TestBed.resetTestingModule();
+    localStorage.setItem('spec-consent2', JSON.stringify({ categories: { necessary: true }, version: 1, date: '' }));
+    const g = await r2((h) => (h.ssr = true));
+    expect(q(g, '.tng-consent--ssr')).toBeNull();
+  });
+});

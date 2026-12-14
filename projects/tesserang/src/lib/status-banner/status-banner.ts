@@ -1,5 +1,6 @@
 import {
   booleanAttribute,
+  numberAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -16,9 +17,10 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
+import { TngIcon } from '../shell/icon';
 
 /** How serious the message is; it sets the colour, the icon and the ARIA role. */
-export type TngStatusSeverity = 'info' | 'success' | 'warning' | 'danger' | 'maintenance';
+export type TngStatusSeverity = 'info' | 'success' | 'warning' | 'danger' | 'maintenance' | 'neutral';
 
 const ICONS: Record<TngStatusSeverity, string> = {
   info: 'M3 12a9 9 0 1018 0 9 9 0 10-18 0M12 11v5M12 8h.01',
@@ -26,6 +28,7 @@ const ICONS: Record<TngStatusSeverity, string> = {
   warning: 'M12 3l10 18H2zM12 10v5M12 18h.01',
   danger: 'M3 12a9 9 0 1018 0 9 9 0 10-18 0M12 7.5v5.5M12 16.5h.01',
   maintenance: 'M3 12a9 9 0 1018 0 9 9 0 10-18 0M12 7v5l3 2',
+  neutral: 'M3 12a9 9 0 1018 0 9 9 0 10-18 0M12 11v5M12 8h.01',
 };
 
 /**
@@ -43,7 +46,7 @@ const ICONS: Record<TngStatusSeverity, string> = {
  */
 @Component({
   selector: 'tng-status-banner',
-  imports: [TngTextPipe],
+  imports: [TngTextPipe, TngIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './status-banner.scss',
@@ -57,9 +60,13 @@ const ICONS: Record<TngStatusSeverity, string> = {
         [class.tng-status--inline]="inline()"
         [attr.role]="role()"
       >
-        <svg class="tng-status__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path [attr.d]="icon()" />
-        </svg>
+        @if (icon()) {
+          <tng-icon class="tng-status__icon tng-status__icon--custom" [name]="icon()" />
+        } @else {
+          <svg class="tng-status__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path [attr.d]="iconPath()" />
+          </svg>
+        }
         <div class="tng-status__body">
           @if (title()) {
             <strong class="tng-status__title">{{ title() }}</strong>
@@ -87,10 +94,16 @@ export class TngStatusBanner {
 
   /** Colour, icon and role: info, success, warning, danger or maintenance. */
   readonly severity = input<TngStatusSeverity>('info');
+  /** Name of a `tng-icon` to show instead of the built-in icon of the severity (for example `lucide:flask-conical`). */
+  readonly icon = input('');
   /** Bold lead-in text before the message. */
   readonly title = input('');
-  /** Shows a close button and remembers the dismissal. */
+  /** Shows a close button. The dismissal is remembered in localStorage unless `remember` is false. */
   readonly dismissible = input(false, { transform: booleanAttribute });
+  /** Whether a dismissal is stored. False hides the banner for this visit only and writes nothing to storage. */
+  readonly remember = input(true, { transform: booleanAttribute });
+  /** Days a dismissal lasts; the banner comes back afterwards. 0 (default) means until `version` changes. */
+  readonly snoozeDays = input(0, { transform: numberAttribute });
   /** localStorage key that holds the dismissed banners. */
   readonly storageKey = input('tng-status-banner');
   /** Identifies this banner in storage; use a different id for each announcement. */
@@ -114,13 +127,16 @@ export class TngStatusBanner {
 
   /** Emits when the visitor dismisses the banner. */
   readonly dismissed = output<void>();
+  /** Emits once when the countdown given by `until` reaches zero. */
+  readonly countdownEnded = output<void>();
 
   private readonly hidden = signal(false);
   private readonly now = signal<number | null>(null);
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private ended = false;
 
   protected readonly role = computed(() => (this.severity() === 'danger' || this.severity() === 'warning' ? 'alert' : 'status'));
-  protected readonly icon = computed(() => ICONS[this.severity()] ?? ICONS.info);
+  protected readonly iconPath = computed(() => ICONS[this.severity()] ?? ICONS.info);
   protected readonly shown = computed(() => !this.hidden());
   protected readonly countdown = computed(() => {
     const target = this.target();
@@ -145,7 +161,7 @@ export class TngStatusBanner {
       const id = this.id();
       const version = this.version();
       if (!this.browser) return;
-      untracked(() => this.hidden.set(this.dismissible() && this.readDismissed(key)[id] === String(version)));
+      untracked(() => this.hidden.set(this.dismissible() && this.isStored(this.readDismissed(key)[id], String(version))));
     });
     effect(() => {
       const target = this.target();
@@ -162,7 +178,11 @@ export class TngStatusBanner {
   dismiss(): void {
     const el = this.host.nativeElement;
     const hadFocus = el.contains(this.doc.activeElement);
-    if (this.dismissible()) this.writeDismissed(this.storageKey(), this.id(), String(this.version()));
+    if (this.dismissible() && this.remember()) {
+      const days = this.snoozeDays();
+      const version = String(this.version());
+      this.writeDismissed(this.storageKey(), this.id(), days > 0 ? `${version}|${Date.now() + days * 86_400_000}` : version);
+    }
     this.hidden.set(true);
     this.dismissed.emit();
     if (hadFocus) {
@@ -181,11 +201,27 @@ export class TngStatusBanner {
     }
   }
 
+  /** A stored value is the version, or `version|expiry` for a snoozed dismissal that is still running. */
+  private isStored(stored: string | undefined, version: string): boolean {
+    if (stored === undefined) return false;
+    if (stored === version) return true;
+    const cut = stored.lastIndexOf('|');
+    if (cut < 0 || stored.slice(0, cut) !== version) return false;
+    return Number(stored.slice(cut + 1)) > Date.now();
+  }
+
   private tick(target: number): void {
     const now = Date.now();
     this.now.set(now);
     const left = target - now;
-    if (left <= 0) return;
+    if (left <= 0) {
+      if (!this.ended) {
+        this.ended = true;
+        this.countdownEnded.emit();
+      }
+      return;
+    }
+    this.ended = false;
     // Seconds are shown below one hour, so tick every second then; otherwise a slower tick is enough.
     const step = left < 3_600_000 ? 1000 : 15_000;
     this.timer = setTimeout(() => this.tick(target), Math.min(step, left));

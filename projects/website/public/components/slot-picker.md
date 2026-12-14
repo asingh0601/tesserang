@@ -187,6 +187,11 @@ A booking time picker: choose a day (week strip or month calendar), then a free 
 | `spotsText` | `(places: number) => string` | `DEFAULT_SPOTS` | Describes a slot's remaining places, for example "3 left". |
 | `unavailableText` | `string` | `'unavailable'` | Words added to a slot's accessible name when it cannot be chosen. |
 | `dayAnnounce` | `(date: string, count: number) => string` | `DEFAULT_DAY_ANNOUNCE` | Spoken and used as a day button's name when it has slots; receives the date text and the number of times. |
+| `loading` | `boolean` | `false` | Shows a loading message instead of the times of the chosen day and marks the picker busy; set it while you fetch slots. |
+| `loadingText` | `string` | `'Loading times...'` | Text shown while `loading` is set. |
+| `error` | `string \| boolean` | `false` | A failure to load slots: `true` or a message. Shows the message with a Retry button instead of the times; falsy hides it. |
+| `errorText` | `string` | `'Could not load times.'` | Text of the default error message when `error` is `true`. |
+| `retryLabel` | `string` | `'Try again'` | Label of the Retry button. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -201,6 +206,14 @@ A booking time picker: choose a day (week strip or month calendar), then a free 
 | --- | --- | --- |
 | `(slotSelect)` | `TngSlotSelection` | Emits the chosen slot (start, end, capacity, time zone) when the user picks one. |
 | `(daySelect)` | `string` | Emits the day (`yyyy-mm-dd` in the displayed zone) when the user picks one. |
+| `(visibleRangeChange)` | `TngSlotVisibleRange` | Emits the first and last visible day when the picker first renders and whenever the visible week or month changes (arrows, keyboard, a picked day in another month, a time zone change). Load the slots of that range in the handler and set `loading` meanwhile. |
+| `(retry)` | `void` | Emits when the Retry button of the default error display is pressed (or `retry()` of the `#error` template is called). |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#error` | `ng-template` | Template (`#error`) that replaces the default error display. Context: `$implicit` is the `error` value, `retry()` emits `retry`. |
 
 **Methods** (call through a template reference or `viewChild`)
 

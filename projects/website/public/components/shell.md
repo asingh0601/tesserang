@@ -106,6 +106,10 @@ The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `layout` | `'header-first' \| 'sidebar-first'` | `'header-first'` | `header-first` (default): the header runs across the top and the sidebar sits under it. `sidebar-first`: the sidebar runs the full window height from the top edge, with a `[brand]` row as tall as the header, and the header sits beside it over the content only. |
+| `drawerBreakpoint` | `number` | `900` | Window width in px below which the sidebar is an off-canvas drawer (default 900). |
+| `fullHeight` | `boolean` | `false` | Pins the shell to the window height with no footer or back-to-top button, so the routed page scrolls itself (chat, map, editor pages). Use `tng-body bare` inside. |
+| `printChrome` | `boolean` | `false` | Keeps the header, sidebar and footer when printing. By default printing shows only the page. |
 | `scrollTop` | `boolean` | `false` | Shows a back-to-top button on every page of the shell, after the page has been scrolled past `scrollTopThreshold`. |
 | `scrollTopThreshold` | `number` | `400` | Pixels scrolled before the back-to-top button appears. |
 | `scrollTopLabel` | `string` | `'Back to top'` | Accessible name of the back-to-top button. |
@@ -118,6 +122,12 @@ The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(menuOpen)]` | `boolean` | `false` |  |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(compactChange)` | `boolean` | Emits when `compact` changes. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -155,6 +165,7 @@ Data driven navigation. Hide what a person may not open with `visible`; category
 | `variant` | `'default' \| 'rail'` | `'default'` | `rail` draws a guide line beside text-only entries, as documentation sites do. |
 | `collapsible` | `boolean` | `false` | Shows a button at the bottom that collapses and expands the sidebar. |
 | `persistKey` | `string` | `null` | Remembers the collapsed state in this browser under `tng-sidebar:<key>`. Leave empty to not remember it. |
+| `expandOnHover` | `boolean` | `false` | With `collapsed`: the rail opens over the content while the pointer or keyboard focus is on it, and closes again after (nothing is pushed aside). |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -195,6 +206,7 @@ The page content area: padded, and capped to a readable width unless `fluid`.
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `bare` | `boolean` | `false` | No padding and no maximum width, and it fills the height of a `fullHeight` shell. |
 | `fluid` | `boolean` | `false` | Removes the maximum content width so the body fills the page when true. |
 
 ### TngFooter (`tng-footer`)
@@ -224,6 +236,9 @@ Search box with a result list. Give it `items` and it filters them itself; for s
 | `maxResults` | `number` | `8` | Maximum number of results shown (default 8). |
 | `minChars` | `number` | `1` | Minimum number of characters before results appear (default 1). |
 | `navigate` | `boolean` | `true` | Open `link` with the router when a result is chosen. |
+| `expandable` | `boolean` | `false` | Rests as a search icon and opens to the full box when focused (or while it holds text). |
+| `loading` | `boolean` | `false` | Shows "Searching..." instead of "No results" while server side results are on their way. |
+| `loadingLabel` | `string` | `'Searching...'` | Label shown while `loading`. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -235,6 +250,8 @@ Search box with a result list. Give it `items` and it filters them itself; for s
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(opened)` | `void` | Emits when the box gets focus. |
+| `(closed)` | `void` | Emits when the box loses focus and its list closes. |
 | `(selected)` | `TngSearchItem` | Emits the item when the user picks a result. |
 
 ## Accessibility and keyboard

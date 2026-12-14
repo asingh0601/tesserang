@@ -20,6 +20,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngI18n, tngText } from '../i18n/i18n';
 
+/** Look of `tng-file-upload`: the dashed drop `zone`, a single `button` (no zone, no list), or an `inline` button with the file list under it. */
+export type TngFileUploadVariant = 'zone' | 'button' | 'inline';
+
 export type TngFileRejectReason = 'type' | 'size' | 'count';
 
 export interface TngFileRejection {
@@ -66,7 +69,7 @@ export interface TngFileEntry {
 export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown>) => void | Promise<unknown>;
 
 /**
- * A drag and drop zone with a file picker. It only collects files (the model is a `File[]`); nothing is sent
+ * A drag and drop zone with a file picker (or, with `variant="button"`, only a button). It only collects files (the model is a `File[]`); nothing is sent
  * unless you pass an `uploadHandler`, which gets the pending files when the Upload button is pressed.
  *
  * @example
@@ -87,10 +90,40 @@ export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown
     '[class.tng-invalid]': 'invalid()',
     '[class.tng-fluid]': 'fluid()',
     '[class.tng-busy]': 'busy()',
+    '[class.tng-file-upload--button]': 'variant() === \'button\'',
+    '[class.tng-file-upload--inline]': 'variant() === \'inline\'',
     '[attr.aria-busy]': 'busy() || null',
     '(paste)': 'onPaste($event)',
   },
   template: `
+    @if (variant() !== 'zone') {
+      <button
+        type="button"
+        class="tng-file-upload__trigger"
+        [class.tng-file-upload__trigger--busy]="busy() || loading()"
+        [disabled]="isDisabled()"
+        [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-busy]="busy() || loading() || null"
+        (click)="openPicker($event)"
+        (blur)="onTouched()"
+      >
+        <ng-content>{{ tx().chooseLabel }}</ng-content>
+      </button>
+      <input
+        #picker
+        type="file"
+        class="tng-file-upload__native"
+        tabindex="-1"
+        aria-hidden="true"
+        [multiple]="multiple()"
+        [attr.accept]="accept() || null"
+        [attr.capture]="captureAttr()"
+        [attr.name]="name() || null"
+        [disabled]="isDisabled()"
+        (click)="$event.stopPropagation()"
+        (change)="onPicked($event)"
+      />
+    } @else {
     <div
       class="tng-file-upload__zone"
       [class.tng-file-upload__zone--over]="over()"
@@ -127,6 +160,7 @@ export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown
         (change)="onPicked($event)"
       />
     </div>
+    }
 
     @if (errors().length) {
       <ul class="tng-file-upload__errors" role="alert">
@@ -140,7 +174,7 @@ export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown
       <div class="tng-file-upload__progress" role="progressbar" [attr.aria-label]="tx().status.uploading"><span class="tng-file-upload__progress-bar"></span></div>
     }
 
-    @if (entries().length) {
+    @if (entries().length && variant() !== 'button') {
       <ul class="tng-file-upload__list">
         @for (en of entries(); track en.file; let i = $index) {
           <li class="tng-file-upload__item" [class]="'tng-file-upload__item--' + en.status">
@@ -182,6 +216,14 @@ export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown
 export class TngFileUpload implements ControlValueAccessor, OnDestroy {
   private readonly picker = viewChild.required<ElementRef<HTMLInputElement>>('picker');
 
+  /**
+   * Look of the control. `zone` (default) is the dashed drop zone with the prompt, hint and file list; `button` is
+   * only a button (the projected content is its label, no list, no zone); `inline` is the same button with the file
+   * list under it. Use the `tngFileDrop` directive on any element to add dropping to the button variants.
+   */
+  readonly variant = input<TngFileUploadVariant>('zone');
+  /** Shows the button of the `button` and `inline` variants as busy while your own code works on the files (the built-in upload handler sets it by itself). */
+  readonly loading = input(false, { transform: booleanAttribute });
   /** Allows choosing more than one file. */
   readonly multiple = input(false, { transform: booleanAttribute });
   /** Same syntax as the HTML attribute: `.pdf,image/*`. */

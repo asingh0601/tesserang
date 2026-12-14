@@ -395,3 +395,23 @@ describe('TngTooltip', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+describe('TngTooltip multiline and class', () => {
+  it('adds the multiline modifier and the extra class to the bubble', async () => {
+    @Component({
+      imports: [TngTooltip],
+      template: `<button id="mt" tngTooltip="line one&#10;line two" tooltipMultiline tooltipClass="loc-tip" [tooltipShowDelay]="0">x</button>`,
+    })
+    class H {}
+    TestBed.configureTestingModule({ imports: [H] });
+    const f = TestBed.createComponent(H);
+    f.detectChanges();
+    (f.nativeElement.querySelector('#mt') as HTMLElement).dispatchEvent(new Event('mouseenter'));
+    await new Promise((r) => setTimeout(r, 20));
+    const tip = document.querySelector('.tng-tooltip') as HTMLElement;
+    expect(tip).not.toBeNull();
+    expect(tip.classList.contains('tng-tooltip--multiline')).toBe(true);
+    expect(tip.classList.contains('loc-tip')).toBe(true);
+    f.destroy();
+  });
+});

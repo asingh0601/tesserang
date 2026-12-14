@@ -11,7 +11,9 @@ import {
   numberAttribute,
   output,
   computed,
+  contentChild,
   signal,
+  TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -45,6 +47,10 @@ export interface TngComment {
   replies?: TngComment[];
   /** A short tag shown next to the author, for example `Internal`; plain text. */
   badge?: string;
+  /** Marks the comment (for example an internal note): it gets a tinted background and the `is-flagged` class. */
+  flagged?: boolean;
+  /** Anything your app needs to keep with the comment; filled from `draftData` when the thread creates it. Never rendered. */
+  data?: unknown;
 }
 
 /** What the `submitHandler` receives. */
@@ -55,6 +61,8 @@ export interface TngCommentDraft {
   parentId: string | number | null;
   /** The comment the thread would add; return it (or one with the server's id) to use it. */
   comment: TngComment;
+  /** The value of `draftData` at the time of sending (set by a `#composerExtras` control); undefined when unused. */
+  data?: unknown;
 }
 
 /** Payload of the `replied` output. */
@@ -107,6 +115,9 @@ let nextCommentId = 0;
             (keydown.control.enter)="postTop()"
             (keydown.meta.enter)="postTop()"
           ></textarea>
+          @if (extrasTpl(); as ex) {
+            <div class="tng-comments__extras"><ng-container [ngTemplateOutlet]="ex" [ngTemplateOutletContext]="{ $implicit: draftData(), set: setDraftData, parentId: null }" /></div>
+          }
           <div class="tng-comments__row">
             <button type="button" class="tng-comments__btn" [disabled]="!topDraft().trim() || busy()" (click)="topDraft.set('')">{{ tx().cancelLabel }}</button>
             <button type="submit" class="tng-comments__btn is-primary" [disabled]="!topDraft().trim() || busy()" [attr.aria-busy]="busy() ? true : null">{{ busy() ? tx().sendingLabel : tx().postLabel }}</button>
@@ -127,15 +138,19 @@ let nextCommentId = 0;
         <ul class="tng-comments__list" [class.is-nested]="depth > 0">
           @for (c of visible(items, key); track c.id) {
             <li class="tng-comments__item">
-              <article class="tng-comments__comment" [attr.data-comment]="c.id">
+              <article class="tng-comments__comment" [class.is-flagged]="c.flagged" [attr.data-comment]="c.id">
                 <span class="tng-comments__avatar" aria-hidden="true"><tng-avatar size="sm" [label]="c.author.name" [image]="c.author.avatar ?? null" /></span>
                 <div class="tng-comments__main">
                   <header class="tng-comments__head">
-                    <strong class="tng-comments__name">{{ c.author.name }}</strong>
+                    @if (authorTpl(); as at) {
+                      <ng-container [ngTemplateOutlet]="at" [ngTemplateOutletContext]="{ $implicit: c, author: c.author }" />
+                    } @else {
+                      <strong class="tng-comments__name">{{ c.author.name }}</strong>
+                    }
                     @if (c.badge) {
                       <span class="tng-comments__badge">{{ c.badge }}</span>
                     }
-                    <time class="tng-comments__time" [attr.datetime]="iso(c.createdAt)" [attr.title]="full(c.createdAt)">{{ rel(c.createdAt) }}</time>
+                    <time class="tng-comments__time" [attr.datetime]="iso(c.createdAt)" [attr.title]="fullTime(c.createdAt)">{{ rel(c.createdAt) }}</time>
                     @if (c.edited) {
                       <span class="tng-comments__edited">({{ tx().editedLabel }})</span>
                     }
@@ -170,7 +185,7 @@ let nextCommentId = 0;
                       </div>
                     } @else {
                       <div class="tng-comments__actions">
-                        @if (depth + 1 < maxDepth()) {
+                        @if (!flat() && depth + 1 < maxDepth()) {
                           <button type="button" class="tng-comments__link" [attr.data-focus]="'reply-' + c.id" [attr.aria-label]="tx().replyLabel + ': ' + c.author.name" [attr.aria-expanded]="active()?.mode === 'reply' && active()?.id === c.id" (click)="openReply(c)">{{ tx().replyLabel }}</button>
                         }
                         @if (isOwn(c)) {
@@ -195,6 +210,9 @@ let nextCommentId = 0;
                         (keydown.meta.enter)="sendReply(c)"
                         (keydown.escape)="closeActive('reply-' + c.id)"
                       ></textarea>
+                      @if (extrasTpl(); as ex) {
+                        <div class="tng-comments__extras"><ng-container [ngTemplateOutlet]="ex" [ngTemplateOutletContext]="{ $implicit: draftData(), set: setDraftData, parentId: c.id }" /></div>
+                      }
                       <div class="tng-comments__row">
                         <button type="button" class="tng-comments__btn" (click)="closeActive('reply-' + c.id)">{{ tx().cancelLabel }}</button>
                         <button type="submit" class="tng-comments__btn is-primary" [disabled]="!draft().trim() || busy()" [attr.aria-busy]="busy() ? true : null">{{ busy() ? tx().sendingLabel : tx().postLabel }}</button>
@@ -253,6 +271,20 @@ export class TngCommentThread {
   readonly sendingLabel = input('Sending...');
   /** Error shown when `submitHandler` rejects. */
   readonly errorLabel = input('Could not send. Your comment was kept.');
+  /** Flat list: replies stored in the data are shown in one list in order, and no Reply button is offered. */
+  readonly flat = input(false);
+  /** Value that a `#composerExtras` control (a checkbox such as "internal note") collects; sent as `draft.data` and stored on the new comment's `data`, then cleared. Two-way bindable. */
+  readonly draftData = model<unknown>(undefined);
+  /** Builds the tooltip of a comment's time (for example in the signed-in user's time zone). Default: the locale's full date. */
+  readonly timeFormatter = input<((value: TngTimeValue) => string) | null>(null);
+  /** Template (`#composerExtras`) for controls in the composer, for example a checkbox. Context: `$implicit` is the current `draftData`, `set(value)` changes it, `parentId` is the id of the comment being answered (null for the top composer). */
+  private readonly extrasRef = contentChild('composerExtras', { read: TemplateRef });
+  /** Template (`#author`) that replaces the author name in a comment's header, for example with a hover card. Context: `$implicit` is the comment, `author` its author. */
+  private readonly authorRef = contentChild('author', { read: TemplateRef });
+  protected readonly extrasTpl = computed(() => this.extrasRef() ?? null);
+  protected readonly authorTpl = computed(() => this.authorRef() ?? null);
+  protected readonly setDraftData = (v: unknown): void => this.draftData.set(v);
+
   /** Label of the Reply button. */
   readonly replyLabel = input('Reply');
   /** Label of the Edit button. */
@@ -287,7 +319,22 @@ export class TngCommentThread {
   readonly submitFailed = output<unknown>();
 
   /** The comments as an array: null or undefined (data not loaded yet) counts as empty. */
-  protected readonly rootList = computed<TngComment[]>(() => (Array.isArray(this.comments()) ? this.comments().filter((c) => !!c) : []));
+  private readonly tree = computed<TngComment[]>(() => (Array.isArray(this.comments()) ? this.comments().filter((c) => !!c) : []));
+  /** What is shown at the top level: the tree, or with `flat` every comment and reply in one list. */
+  protected readonly rootList = computed<TngComment[]>(() => {
+    const t = this.tree();
+    if (!this.flat()) return t;
+    const out: TngComment[] = [];
+    const walk = (list: TngComment[]): void => {
+      for (const c of list) {
+        if (!c) continue;
+        out.push(c.replies?.length ? { ...c, replies: undefined } : c);
+        if (c.replies?.length) walk(c.replies);
+      }
+    };
+    walk(t);
+    return out;
+  });
   protected readonly topDraft = signal('');
   protected readonly draft = signal('');
   protected readonly busy = signal(false);
@@ -345,8 +392,9 @@ export class TngCommentThread {
   protected rel(v: TngTimeValue): string {
     return tngRelativeTime(v, this.now(), this.locale());
   }
-  protected full(v: TngTimeValue): string {
-    return tngFullDate(v, this.locale());
+  protected fullTime(v: TngTimeValue): string {
+    const f = this.timeFormatter();
+    return f ? f(v) : tngFullDate(v, this.locale());
   }
   protected iso(v: TngTimeValue): string | null {
     const t = tngTimeMs(v);
@@ -431,18 +479,20 @@ export class TngCommentThread {
   }
 
   private addTop(comment: TngComment): void {
-    this.comments.set([...this.rootList(), comment]);
+    this.comments.set([...this.tree(), comment]);
     this.topDraft.set('');
+    this.draftData.set(undefined);
     this.commentAdded.emit(comment);
   }
 
   /** Runs `submitHandler`: resolves to the comment to add, or null when it was cancelled or failed. */
   private async submit(text: string, parentId: string | number | null): Promise<TngComment | null> {
+    const data = this.draftData();
     let comment = this.create(text);
     this.busy.set(true);
     this.error.set('');
     try {
-      const r = await this.submitHandler()!({ text, parentId, comment });
+      const r = await this.submitHandler()!({ text, parentId, comment, data });
       if (r === false) return null;
       if (r && typeof r === 'object' && 'id' in r && 'author' in r) comment = r as TngComment;
       return comment;
@@ -463,10 +513,11 @@ export class TngCommentThread {
   }
 
   private addReply(parent: TngComment, comment: TngComment): void {
-    this.comments.set(this.mapTree(this.rootList(), (c) => (c.id === parent.id ? { ...c, replies: [...(c.replies ?? []), comment] } : c)));
+    this.comments.set(this.mapTree(this.tree(), (c) => (c.id === parent.id ? { ...c, replies: [...(c.replies ?? []), comment] } : c)));
     this.open.update((s) => new Set(s).add(parent.id));
     this.active.set(null);
     this.draft.set('');
+    this.draftData.set(undefined);
     this.replied.emit({ parentId: parent.id, comment });
     this.focus('reply-' + parent.id);
   }
@@ -476,7 +527,7 @@ export class TngCommentThread {
     if (!text) return;
     if (text === c.text) return this.closeActive('edit-' + c.id);
     const updated: TngComment = { ...c, text, edited: true };
-    this.comments.set(this.mapTree(this.rootList(), (x) => (x.id === c.id ? updated : x)));
+    this.comments.set(this.mapTree(this.tree(), (x) => (x.id === c.id ? updated : x)));
     this.active.set(null);
     this.draft.set('');
     this.commentEdited.emit(updated);
@@ -484,7 +535,7 @@ export class TngCommentThread {
   }
 
   protected remove(c: TngComment): void {
-    this.comments.set(this.mapTree(this.rootList(), (x) => (x.id === c.id ? null : x)));
+    this.comments.set(this.mapTree(this.tree(), (x) => (x.id === c.id ? null : x)));
     this.active.set(null);
     this.commentDeleted.emit(c);
     this.focus('thread');
@@ -496,6 +547,7 @@ export class TngCommentThread {
       author: { id: this.currentUserId() ?? undefined, name: tngText(this.i18n, 'tng.commentThread.currentUserName', this.currentUserName(), 'You'), avatar: this.currentUserAvatar() },
       text,
       createdAt: new Date().toISOString(),
+      ...(this.draftData() !== undefined ? { data: this.draftData() } : {}),
     };
   }
 

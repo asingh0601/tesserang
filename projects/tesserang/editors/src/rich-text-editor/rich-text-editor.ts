@@ -73,7 +73,31 @@ import {
   TngSelectionSnapshot,
 } from './rte-dom';
 
+import {
+  TngRteImageAlign,
+  tngImageAlign,
+  tngImageWidth,
+  tngMoveImage,
+  tngRangeImage,
+  tngRemoveImage,
+  tngSetImageAlign,
+  tngSetImageAlt,
+  tngSetImageWidth,
+  TNG_RTE_IMAGE_MIN_WIDTH,
+} from './rte-image';
+
 export * from './rte-sanitize';
+export * from './rte-image';
+
+/** Position of the image selection frame inside the editor body, in px. */
+interface ImageFrame {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  /** Top of the tools bar: below the picture, or above it when there is no room underneath. */
+  barTop: number;
+}
 
 /** A toolbar entry: a command id, or `'|'` for a divider between groups. */
 export type TngRteItem =
@@ -194,6 +218,18 @@ export interface TngRteLabels {
   imageFailed: string;
   imageNotConfigured: string;
   imageTooLarge: string;
+  imageTools: string;
+  imageResize: string;
+  imageWidth: string;
+  imageAlign: string;
+  imageAlignLeft: string;
+  imageAlignCenter: string;
+  imageAlignRight: string;
+  imageMoveUp: string;
+  imageMoveDown: string;
+  imageRemove: string;
+  imageSelected: string;
+  imageRemoved: string;
   insert: string;
   apply: string;
   cancel: string;
@@ -273,6 +309,18 @@ export const TNG_RTE_DEFAULT_LABELS: TngRteLabels = {
   imageFailed: 'The image could not be added',
   imageNotConfigured: 'Image upload is not set up for this editor',
   imageTooLarge: 'The image is too large',
+  imageTools: 'Image tools',
+  imageResize: 'Image width in pixels',
+  imageWidth: 'Width (px)',
+  imageAlign: 'Image alignment',
+  imageAlignLeft: 'Align left',
+  imageAlignCenter: 'Align centre',
+  imageAlignRight: 'Align right',
+  imageMoveUp: 'Move picture above the paragraph',
+  imageMoveDown: 'Move picture below the paragraph',
+  imageRemove: 'Remove picture',
+  imageSelected: 'Image selected',
+  imageRemoved: 'Image removed',
   insert: 'Insert',
   apply: 'Apply',
   cancel: 'Cancel',
@@ -314,8 +362,18 @@ export const TNG_RTE_HIGHLIGHTS: readonly TngRteColor[] = [
   { label: 'Gray', value: '#e5e7eb' },
 ];
 
-/** A function that stores an image file and returns its URL (or a promise of it). */
-export type TngRteImageHandler = (file: File) => string | Promise<string>;
+/** What an image handler may return instead of a bare URL: the URL plus a width and alternative text to insert with. */
+export interface TngRteImageResult {
+  /** Address of the stored image. */
+  url: string;
+  /** Width in px to insert the image with (the height follows the ratio). */
+  width?: number;
+  /** Alternative text; defaults to the file name. */
+  alt?: string;
+}
+
+/** A function that stores an image file and returns its URL, or `{ url, width?, alt? }` (or a promise of either). */
+export type TngRteImageHandler = (file: File) => string | TngRteImageResult | Promise<string | TngRteImageResult>;
 
 interface ItemDef {
   kind: 'button' | 'menu';
@@ -651,11 +709,74 @@ const NO_STATE: Active = {
         (keydown)="onKeydown($event)"
         (keyup)="refreshState()"
         (mouseup)="refreshState()"
+        (scroll)="positionFrame()"
         (click)="onSurfaceClick($event)"
         (paste)="onPaste($event)"
         (dragover)="onDragOver($event)"
         (drop)="onDrop($event)"
       ></div>
+      @if (frame(); as fr) {
+        <div class="tng-rte__imgframe" aria-hidden="true" [style.top.px]="fr.top" [style.left.px]="fr.left" [style.width.px]="fr.width" [style.height.px]="fr.height"></div>
+        @if (!locked()) {
+          <div
+            class="tng-rte__imghandle"
+            role="slider"
+            tabindex="0"
+            [attr.aria-label]="label('imageResize')"
+            [attr.aria-valuemin]="imageMin"
+            [attr.aria-valuemax]="imageMaxNow()"
+            [attr.aria-valuenow]="imgWidth()"
+            [style.top.px]="fr.top + fr.height - 8"
+            [style.left.px]="fr.left + fr.width - 8"
+            (pointerdown)="handleDown($event)"
+            (pointermove)="handleMove($event)"
+            (pointerup)="handleUp($event)"
+            (pointercancel)="handleUp($event)"
+            (keydown)="handleKey($event)"
+          ></div>
+          <div
+            class="tng-rte__imgbar"
+            role="toolbar"
+            aria-orientation="horizontal"
+            [attr.aria-label]="label('imageTools')"
+            [style.top.px]="fr.barTop"
+            [style.left.px]="fr.left < 0 ? 0 : fr.left"
+            (keydown)="imgBarKey($event)"
+          >
+            <label class="tng-rte__imgfield">
+              <span>{{ label('imageWidth') }}</span>
+              <input class="tng-rte__input tng-rte__imgnum" type="number" inputmode="numeric" [min]="imageMin" [max]="imageMaxNow()" [value]="imgWidth()" (change)="setWidthFrom($any($event.target).value)" (keydown.enter)="setWidthFrom($any($event.target).value)" />
+            </label>
+            <span class="tng-rte__imggroup" role="group" aria-label="%">
+              @for (p of imagePresets; track p) {
+                <button type="button" class="tng-rte__imgbtn" (click)="setWidthPercent(p)">{{ p }}%</button>
+              }
+            </span>
+            <span class="tng-rte__imggroup" role="group" [attr.aria-label]="label('imageAlign')">
+              @for (a of imageAligns; track a.key) {
+                <button type="button" class="tng-rte__imgbtn tng-rte__imgbtn--icon" [class.is-on]="imgAlign() === a.key" [attr.aria-pressed]="imgAlign() === a.key" [attr.aria-label]="label(a.label)" [attr.title]="label(a.label)" (click)="setAlign(a.key)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="a.icon" /></svg>
+                </button>
+              }
+            </span>
+            <label class="tng-rte__imgfield tng-rte__imgfield--alt">
+              <span>{{ label('imageAlt') }}</span>
+              <input class="tng-rte__input" type="text" autocomplete="off" [value]="imgAlt()" (change)="setAlt($any($event.target).value)" (keydown.enter)="setAlt($any($event.target).value)" />
+            </label>
+            <span class="tng-rte__imggroup">
+              <button type="button" class="tng-rte__imgbtn tng-rte__imgbtn--icon" [attr.aria-label]="label('imageMoveUp')" [attr.title]="label('imageMoveUp')" (click)="moveImage(-1)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+              </button>
+              <button type="button" class="tng-rte__imgbtn tng-rte__imgbtn--icon" [attr.aria-label]="label('imageMoveDown')" [attr.title]="label('imageMoveDown')" (click)="moveImage(1)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+              </button>
+              <button type="button" class="tng-rte__imgbtn tng-rte__imgbtn--icon tng-rte__imgbtn--danger" [attr.aria-label]="label('imageRemove')" [attr.title]="label('imageRemove')" (click)="removeImage()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" /></svg>
+              </button>
+            </span>
+          </div>
+        }
+      }
       @if (view() === 'source') {
         <textarea
           class="tng-rte__source"
@@ -727,6 +848,16 @@ export class TngRichTextEditor implements ControlValueAccessor {
   readonly maxImageBytes = input(2 * 1024 * 1024, { transform: numberAttribute });
   /** Stores an image file and returns its URL; used for picked, pasted and dropped images. */
   readonly imageHandler = input<TngRteImageHandler | null>(null);
+  /**
+   * Shows the image selection frame when a picture is clicked (or selected with Shift+Arrow): a corner handle to resize it (drag, or
+   * arrow keys), and a bar with width in px, 25/50/75/100 % presets, left/centre/right alignment, alternative text, move above or below
+   * the paragraph, and remove. Turn off to keep pictures as plain content.
+   */
+  readonly imageTools = input(true, { transform: booleanAttribute });
+  /** Widest an image may be made, in px, by the handle, the width box and the presets (0 means the width of the editing area only). */
+  readonly maxImageWidth = input(0, { transform: numberAttribute });
+  /** Fires with the selected `<img>` element, or null when the selection is cleared, for apps that draw their own image bar. */
+  readonly imageSelect = output<HTMLImageElement | null>();
   /** Turns on Markdown-style shortcuts while typing: `# `, `- `, `1. `, `[] `, `> `, three backticks then Enter, and `code` between backticks. */
   readonly markdownShortcuts = input(false, { transform: booleanAttribute });
   /** Always pastes as plain text (Ctrl+Shift+V does it for one paste). */
@@ -770,6 +901,19 @@ export class TngRichTextEditor implements ControlValueAccessor {
   protected readonly imageUrl = signal('');
   protected readonly imageAlt = signal('');
   protected readonly status = signal('');
+  protected readonly frame = signal<ImageFrame | null>(null);
+  protected readonly imgWidth = signal(0);
+  protected readonly imgAlt = signal('');
+  protected readonly imgAlign = signal<TngRteImageAlign>('left');
+  protected readonly imageMin = TNG_RTE_IMAGE_MIN_WIDTH;
+  protected readonly imagePresets = [25, 50, 75, 100] as const;
+  protected readonly imageAligns: readonly { key: TngRteImageAlign; label: 'imageAlignLeft' | 'imageAlignCenter' | 'imageAlignRight'; icon: string }[] = [
+    { key: 'left', label: 'imageAlignLeft', icon: 'M4 6h16M4 10h10M4 14h16M4 18h10' },
+    { key: 'center', label: 'imageAlignCenter', icon: 'M4 6h16M7 10h10M4 14h16M7 18h10' },
+    { key: 'right', label: 'imageAlignRight', icon: 'M4 6h16M10 10h10M4 14h16M10 18h10' },
+  ];
+  private selectedImg: HTMLImageElement | null = null;
+  private drag: { x: number; width: number; id: number } | null = null;
   protected readonly charCount = signal(0);
   protected readonly wordCount = signal(0);
   protected readonly empty = signal(true);
@@ -871,6 +1015,8 @@ export class TngRichTextEditor implements ControlValueAccessor {
         if (r) {
           this.lastRange = r.cloneRange();
           this.refreshState();
+          const im = tngRangeImage(r, root);
+          if (im) this.selectImage(im);
         }
       };
       const onDown = (e: Event): void => {
@@ -880,13 +1026,20 @@ export class TngRichTextEditor implements ControlValueAccessor {
       d.addEventListener('selectionchange', onSel);
       d.addEventListener('pointerdown', onDown, true);
       let ro: ResizeObserver | null = null;
+      let ro2: ResizeObserver | null = null;
       const tb = this.toolbarEl()?.nativeElement;
       if (tb && typeof ResizeObserver !== 'undefined') {
         ro = new ResizeObserver(() => this.toolbarWidth.set(tb.clientWidth));
         ro.observe(tb);
         this.toolbarWidth.set(tb.clientWidth);
       }
+      const surf = this.root();
+      if (surf && typeof ResizeObserver !== 'undefined') {
+        ro2 = new ResizeObserver(() => this.positionFrame());
+        ro2.observe(surf);
+      }
       this.destroyRef.onDestroy(() => {
+        ro2?.disconnect();
         d.removeEventListener('selectionchange', onSel);
         d.removeEventListener('pointerdown', onDown, true);
         ro?.disconnect();
@@ -917,6 +1070,7 @@ export class TngRichTextEditor implements ControlValueAccessor {
     const clean = tngSanitizeHtml(html, this.sanitizeOptions());
     if (!emit && this.lastValue !== null && clean === this.lastValue) return;
     if (!emit) this.lastValue = clean;
+    if (this.selectedImg) this.selectImage(null);
     const noDom = typeof DOMParser === 'undefined';
     // Without a DOM the sanitiser returns escaped text; show it as paragraphs of text rather than as escaped markup.
     const shown = noDom ? tngTextToHtml(tngHtmlToText(html)) : clean;
@@ -1138,6 +1292,7 @@ export class TngRichTextEditor implements ControlValueAccessor {
     const r = tngSelectionRange(root);
     if (r) this.lastRange = r.cloneRange();
     this.refreshState();
+    this.positionFrame();
     this.cdr.markForCheck();
   }
 
@@ -1361,6 +1516,7 @@ export class TngRichTextEditor implements ControlValueAccessor {
   protected onFocusOut(e: FocusEvent): void {
     const to = e.relatedTarget as Node | null;
     if (to && this.host.nativeElement.contains(to)) return;
+    if (to && this.selectedImg) this.selectImage(null);
     if (this.openMenu() !== null || this.moreOpen()) this.closePopups();
     if (to) this.onTouched();
     else if (this.doc.hasFocus()) this.onTouched();
@@ -1498,6 +1654,7 @@ export class TngRichTextEditor implements ControlValueAccessor {
     this.sync();
     this.snapshot(true);
     this.refreshState();
+    this.positionFrame();
   }
 
   private announce(text: string): void {
@@ -1619,7 +1776,197 @@ export class TngRichTextEditor implements ControlValueAccessor {
     fn();
   }
 
+  // ---- image selection frame ------------------------------------------------------------------------------------------------------
+
+  /** Selects an image (or clears the selection with null) and shows its frame and tools. */
+  protected selectImage(img: HTMLImageElement | null): void {
+    if (img && (!this.imageTools() || this.locked() || this.view() === 'source')) img = null;
+    if (img === this.selectedImg) {
+      this.positionFrame();
+      return;
+    }
+    this.selectedImg = img;
+    this.drag = null;
+    this.syncImageState();
+    this.positionFrame();
+    this.imageSelect.emit(img);
+    if (img) this.announce(this.label('imageSelected'));
+  }
+
+  private syncImageState(): void {
+    const img = this.selectedImg;
+    const root = this.root();
+    if (!img || !root) return;
+    this.imgWidth.set(tngImageWidth(img));
+    this.imgAlt.set(img.getAttribute('alt') ?? '');
+    this.imgAlign.set(tngImageAlign(img, root));
+  }
+
+  /** Content width of the editing area in px. */
+  private contentWidth(): number {
+    const root = this.root();
+    if (!root) return 0;
+    const cs = this.browser ? getComputedStyle(root) : null;
+    const pad = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
+    return Math.max(0, root.clientWidth - pad);
+  }
+
+  protected imageMaxNow(): number {
+    const cap = this.maxImageWidth();
+    const area = this.contentWidth();
+    return Math.max(TNG_RTE_IMAGE_MIN_WIDTH, cap > 0 ? (area > 0 ? Math.min(cap, Math.max(area, TNG_RTE_IMAGE_MIN_WIDTH)) : cap) : area || 4000);
+  }
+
+  /** Places the frame, handle and tools bar over the selected image; hides them when the image is gone or scrolled out of view. */
+  protected positionFrame(): void {
+    const img = this.selectedImg;
+    const root = this.root();
+    const body = root?.parentElement ?? null;
+    if (!img || !root || !body || !this.browser) {
+      if (this.frame() !== null) this.frame.set(null);
+      return;
+    }
+    if (!img.isConnected || !root.contains(img)) {
+      this.selectedImg = null;
+      this.frame.set(null);
+      this.imageSelect.emit(null);
+      return;
+    }
+    const ir = img.getBoundingClientRect();
+    const br = body.getBoundingClientRect();
+    const sr = root.getBoundingClientRect();
+    if (ir.bottom <= sr.top || ir.top >= sr.bottom || sr.width === 0) {
+      if (this.frame() !== null) this.frame.set(null);
+      return;
+    }
+    const top = ir.top - br.top;
+    const left = ir.left - br.left;
+    const bar = this.host.nativeElement.querySelector<HTMLElement>('.tng-rte__imgbar');
+    const barH = bar?.offsetHeight || 48;
+    const barW = bar?.offsetWidth || 0;
+    let barTop = top + ir.height + 6;
+    if (barTop + barH > br.height) barTop = top - barH - 6 >= 0 ? top - barH - 6 : Math.max(0, br.height - barH);
+    const next: ImageFrame = {
+      top: Math.round(top * 10) / 10,
+      left: Math.round(left * 10) / 10,
+      width: Math.round(ir.width * 10) / 10,
+      height: Math.round(ir.height * 10) / 10,
+      barTop: Math.round(barTop),
+    };
+    if (barW && next.left + barW > br.width) next.left = Math.max(0, br.width - barW);
+    const cur = this.frame();
+    if (!cur || cur.top !== next.top || cur.left !== next.left || cur.width !== next.width || cur.height !== next.height || cur.barTop !== next.barTop) this.frame.set(next);
+  }
+
+  private imageOp(fn: (img: HTMLImageElement, root: HTMLElement) => boolean): void {
+    const img = this.selectedImg;
+    const root = this.root();
+    if (!img || !root || this.locked() || !img.isConnected) return;
+    if (fn(img, root) === false) return;
+    this.afterChange(false);
+    this.syncImageState();
+    this.positionFrame();
+  }
+
+  /** Sets the width of the selected image in px (clamped to the allowed range). */
+  protected setWidthFrom(raw: string | number): void {
+    const w = Number(raw);
+    if (!Number.isFinite(w) || w <= 0) {
+      this.syncImageState();
+      return;
+    }
+    this.imageOp((img) => tngSetImageWidth(img, w, this.imageMaxNow()));
+  }
+
+  /** Sets the width of the selected image to a percentage of the editing area. */
+  protected setWidthPercent(p: number): void {
+    const area = this.contentWidth() || this.imageMaxNow();
+    this.imageOp((img) => tngSetImageWidth(img, (area * p) / 100, this.imageMaxNow()));
+  }
+
+  protected setAlign(a: TngRteImageAlign): void {
+    this.imageOp((img, root) => tngSetImageAlign(img, root, a));
+  }
+
+  protected setAlt(v: string): void {
+    this.imageOp((img) => tngSetImageAlt(img, v));
+  }
+
+  protected moveImage(dir: -1 | 1): void {
+    this.imageOp((img, root) => tngMoveImage(img, root, dir));
+  }
+
+  protected removeImage(): void {
+    this.imageOp((img, root) => tngRemoveImage(img, root));
+    this.selectImage(null);
+    this.announce(this.label('imageRemoved'));
+    this.focus();
+  }
+
+  protected handleDown(e: PointerEvent): void {
+    const img = this.selectedImg;
+    if (!img || this.locked() || e.button > 0) return;
+    e.preventDefault();
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    } catch {
+      /* no pointer capture: the drag still follows moves over the handle */
+    }
+    this.drag = { x: e.clientX, width: tngImageWidth(img), id: e.pointerId };
+  }
+
+  protected handleMove(e: PointerEvent): void {
+    const img = this.selectedImg;
+    if (!this.drag || !img || e.pointerId !== this.drag.id) return;
+    tngSetImageWidth(img, this.drag.width + (e.clientX - this.drag.x), this.imageMaxNow());
+    this.syncImageState();
+    this.positionFrame();
+  }
+
+  protected handleUp(e: PointerEvent): void {
+    if (!this.drag || e.pointerId !== this.drag.id) return;
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+    } catch {
+      /* already released */
+    }
+    this.drag = null;
+    this.afterChange(false);
+    this.syncImageState();
+  }
+
+  protected handleKey(e: KeyboardEvent): void {
+    const img = this.selectedImg;
+    if (!img) return;
+    const step = e.shiftKey ? 1 : 10;
+    const cur = tngImageWidth(img);
+    let w = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') w = cur + step;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') w = cur - step;
+    else if (e.key === 'Home') w = TNG_RTE_IMAGE_MIN_WIDTH;
+    else if (e.key === 'End') w = this.imageMaxNow();
+    else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      this.removeImage();
+      return;
+    }
+    if (w < 0) return;
+    e.preventDefault();
+    this.setWidthFrom(w);
+  }
+
+  protected imgBarKey(e: KeyboardEvent): void {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.selectImage(null);
+    this.focus();
+  }
+
   protected onSurfaceClick(e: MouseEvent): void {
+    const target = e.target as HTMLElement;
+    if (target.tagName === 'IMG') this.selectImage(target as HTMLImageElement);
+    else if (this.selectedImg) this.selectImage(null);
     if (this.locked()) return;
     const li = (e.target as HTMLElement).closest('li');
     if (li && li.parentElement?.hasAttribute('data-task') && e.clientX - li.getBoundingClientRect().left < 28) {
@@ -1822,7 +2169,7 @@ export class TngRichTextEditor implements ControlValueAccessor {
     input.value = '';
   }
 
-  private insertImageUrl(src: string, alt: string): void {
+  private insertImageUrl(src: string, alt: string, width?: number): void {
     const root = this.root();
     if (!root) return;
     const ok = /^data:/i.test(src) ? this.allowDataImages() : !!tngSafeHtmlUrl(src, ['http', 'https']);
@@ -1831,7 +2178,11 @@ export class TngRichTextEditor implements ControlValueAccessor {
       this.announce(this.label('imageFailed'));
       return;
     }
-    this.run(() => !!tngInsertImage(root, src, alt));
+    this.run(() => {
+      const img = tngInsertImage(root, src, alt);
+      if (img && width && width > 0) tngSetImageWidth(img, width, this.maxImageWidth());
+      return !!img;
+    });
   }
 
   /** Emits `imageUpload`, then stores the file through `imageHandler` (or, if allowed, embeds it as a data URL) and inserts the image. */
@@ -1848,10 +2199,11 @@ export class TngRichTextEditor implements ControlValueAccessor {
     if (handler) {
       this.announce(this.label('uploading'));
       try {
-        const url = await handler(file);
+        const res = await handler(file);
         this.status.set('');
         restore();
-        this.insertImageUrl(String(url ?? ''), alt);
+        if (res && typeof res === 'object') this.insertImageUrl(String(res.url ?? ''), res.alt ?? alt, res.width);
+        else this.insertImageUrl(String(res ?? ''), alt);
       } catch {
         this.imageError.emit(this.label('imageFailed'));
         this.announce(this.label('imageFailed'));
@@ -1894,6 +2246,7 @@ export class TngRichTextEditor implements ControlValueAccessor {
     if (this.view() === v) return;
     this.closePopups();
     this.closeDialog(false);
+    this.selectImage(null);
     if (v === 'source') {
       this.sourceText.set(this.pretty(this.cleanHtml()));
       this.view.set('source');

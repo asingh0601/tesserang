@@ -21,11 +21,15 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { TngI18n, tngText } from '../i18n/i18n';
+import { TngIcon } from '../shell/icon';
 import { tngEscapeClaimed, tngUid } from '../overlay/overlay';
 import { tngReducedMotion, tngTrapTab } from '../dialog/modal-utils';
 
 /** Where the card sits relative to its target; `auto` picks the side with room. */
 export type TngTourPlacement = 'top' | 'bottom' | 'left' | 'right' | 'auto';
+
+/** What the card shows as progress: the step dots, the `Step n of m` text, both or nothing. */
+export type TngTourProgress = 'both' | 'dots' | 'text' | 'none';
 
 /** What to do with a step whose target element is not on the page. */
 export type TngTourMissingTarget = 'center' | 'skip';
@@ -44,6 +48,10 @@ export interface TngTourStep {
   disableInteraction?: boolean;
   /** Text of the forward button on this step, replacing the default Next or Done. */
   nextLabel?: string;
+  /** Name of a `tng-icon` drawn in a badge above the title, mostly for welcome and closing cards without a target (for example `lucide:party-popper`). */
+  icon?: string;
+  /** Decides when the tour is opened whether the step is part of it (for example a role check). A step that returns false is left out, and the progress counts only the steps that remain. */
+  when?: () => boolean;
 }
 
 /** A rectangle in viewport pixels. */
@@ -156,6 +164,7 @@ export function tngTourCutoutPath(width: number, height: number, hole: TngTourRe
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './tour.scss',
+  imports: [TngIcon],
   host: { class: 'tng-tour-host', '(document:keydown)': 'onDocKey($event)' },
   template: `
     @if (open() && current(); as s) {
@@ -181,24 +190,31 @@ export function tngTourCutoutPath(width: number, height: number, hole: TngTourRe
           tabindex="-1"
           [attr.aria-labelledby]="titleId"
           [attr.aria-describedby]="bodyId"
-          [attr.data-placement]="pos()?.placement ?? 'center'"
-          [style.left.px]="pos()?.left"
-          [style.top.px]="pos()?.top"
+          [attr.data-placement]="sheet() ? 'sheet-' + sheet() : (pos()?.placement ?? 'center')"
+          [style.left.px]="sheet() ? null : pos()?.left"
+          [style.top.px]="sheet() ? null : pos()?.top"
           [style.--tng-tour-arrow]="(pos()?.arrow ?? 0) + 'px'"
           (keydown)="onCardKey($event)"
         >
-          @if (pos() && pos()!.placement !== 'center') {
+          @if (!sheet() && pos() && pos()!.placement !== 'center') {
             <span class="tng-tour__arrow" aria-hidden="true"></span>
           }
-          <div class="tng-tour__progress">{{ stepText() }}</div>
+          @if (s.icon) {
+            <span class="tng-tour__icon" aria-hidden="true"><tng-icon [name]="s.icon" size="1.4rem" /></span>
+          }
+          @if (progress() === 'both' || progress() === 'text') {
+            <div class="tng-tour__progress">{{ stepText() }}</div>
+          }
           <div class="tng-tour__title" [id]="titleId">{{ s.title }}</div>
           <div class="tng-tour__content" [id]="bodyId">{{ s.content }}</div>
           <div class="tng-tour__foot">
-            <ol class="tng-tour__dots" aria-hidden="true">
-              @for (d of dots(); track d) {
-                <li [class.tng-tour__dot--on]="d === idx()"></li>
-              }
-            </ol>
+            @if (progress() === 'both' || progress() === 'dots') {
+              <ol class="tng-tour__dots" aria-hidden="true">
+                @for (d of dots(); track d) {
+                  <li [class.tng-tour__dot--on]="d === idx()"></li>
+                }
+              </ol>
+            }
             <div class="tng-tour__actions">
               @if (!isLast()) {
                 <button type="button" class="tng-tour__btn tng-tour__btn--text" (click)="skip()">{{ skipText() }}</button>
@@ -224,8 +240,11 @@ export class TngTour implements OnDestroy {
 
   /** The steps of the tour, in order. */
   readonly steps = input<TngTourStep[]>([]);
-  /** The steps as an array: null or undefined and empty entries are skipped. */
-  private readonly list = computed<TngTourStep[]>(() => (Array.isArray(this.steps()) ? this.steps().filter((s) => !!s) : []));
+  /** The steps as an array: null or undefined entries and steps whose `when` returns false are left out. */
+  private readonly base = computed<TngTourStep[]>(() => (Array.isArray(this.steps()) ? this.steps().filter((s) => !!s && (!s.when || s.when())) : []));
+  /** The steps that really run: with `missingTarget="skip"` the ones whose target is not visible when the tour opens are dropped, so progress counts only shown steps. */
+  private readonly available = signal<TngTourStep[] | null>(null);
+  private readonly list = computed<TngTourStep[]>(() => this.available() ?? this.base());
   /** Whether the tour is showing. Two-way bindable. */
   readonly open = model(false);
   /** Index of the current step, starting at 0 and reset to 0 when the tour closes. Two-way bindable; `(stepChange)` emits the new index whenever it moves. */
@@ -248,6 +267,47 @@ export class TngTour implements OnDestroy {
   readonly scrollIntoView = input(true, { transform: booleanAttribute });
   /** What to do when a step's target is not found: show the card in the centre or go on to the next step. */
   readonly missingTarget = input<TngTourMissingTarget>('center');
+  /**
+   * Milliseconds to wait for targets that are not on the page yet when the tour opens (a menu still rendering, a route that just loaded). The tour checks every
+   * 100 ms and starts as soon as every target is visible, or when the time is up, and then applies `missingTarget` to what is still missing. 0 (default) does not wait.
+   */
+  readonly waitForTarget = input(0, { transform: numberAttribute });
+  /** Emits the steps whose target was missing when the tour started (after any `waitForTarget`), so the app can log or explain them. */
+  readonly targetsMissing = output<TngTourStep[]>();
+
+  /** Which progress indicators the card shows: `both` (default), `dots`, `text` or `none`. */
+  readonly progress = input<TngTourProgress>('both');
+  /** Viewport width in pixels below which the card becomes a sheet pinned to the top or bottom edge (the side away from the target). 0 turns it off. */
+  readonly sheetBelow = input(640, { transform: numberAttribute });
+  /** localStorage key to remember that the tour was finished or skipped. Read it with `TngTour.hasSeen(key)` to decide whether to start the tour automatically; `TngTour.reset(key)` forgets it. */
+  readonly storageKey = input('');
+
+  /** Whether the tour stored under `key` was finished or skipped on this device. */
+  static hasSeen(key: string): boolean {
+    try {
+      return !!key && typeof localStorage !== 'undefined' && localStorage.getItem(key) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  /** Remembers the tour stored under `key` as seen. */
+  static markSeen(key: string): void {
+    try {
+      if (key && typeof localStorage !== 'undefined') localStorage.setItem(key, '1');
+    } catch {
+      // storage blocked
+    }
+  }
+
+  /** Forgets that the tour under `key` was seen, so `hasSeen` is false again. */
+  static reset(key: string): void {
+    try {
+      if (key && typeof localStorage !== 'undefined') localStorage.removeItem(key);
+    } catch {
+      // storage blocked
+    }
+  }
 
   /** Emits when the last step's forward button is pressed. */
   readonly finished = output<void>();
@@ -259,6 +319,8 @@ export class TngTour implements OnDestroy {
   protected readonly pos = signal<TngTourPlacementResult | null>(null);
   protected readonly spot = signal<TngTourRect | null>(null);
   protected readonly vp = signal({ width: 0, height: 0 });
+  /** `top` or `bottom` while the card is drawn as a phone sheet, otherwise null. */
+  protected readonly sheet = signal<'top' | 'bottom' | null>(null);
 
   private readonly root = viewChild<ElementRef<HTMLElement>>('root');
   private readonly card = viewChild<ElementRef<HTMLElement>>('card');
@@ -305,6 +367,7 @@ export class TngTour implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopWaiting();
     this.detach();
     this.root()?.nativeElement.remove();
   }
@@ -324,6 +387,7 @@ export class TngTour implements OnDestroy {
   skip(): void {
     if (!this.open()) return;
     this.skipped.emit(this.idx());
+    this.remember();
     this.open.set(false);
   }
 
@@ -331,7 +395,13 @@ export class TngTour implements OnDestroy {
   finish(): void {
     if (!this.open()) return;
     this.finished.emit();
+    this.remember();
     this.open.set(false);
+  }
+
+  private remember(): void {
+    const key = this.storageKey();
+    if (key) TngTour.markSeen(key);
   }
 
   protected onMask(): void {
@@ -357,23 +427,65 @@ export class TngTour implements OnDestroy {
 
   private resolve(s: TngTourStep | null): HTMLElement | null {
     if (!s?.target || !this.browser) return null;
-    let el: Element | null = null;
-    if (typeof s.target === 'string') {
-      try {
-        el = this.doc.querySelector(s.target);
-      } catch {
-        el = null;
-      }
-    } else el = s.target;
-    return el instanceof HTMLElement && el.isConnected && el.getClientRects().length > 0 ? el : null;
+    const shown = (e: Element | null): e is HTMLElement => e instanceof HTMLElement && e.isConnected && e.getClientRects().length > 0 && this.visible(e);
+    if (typeof s.target !== 'string') return shown(s.target) ? s.target : null;
+    try {
+      // The first match that is really visible: a selector may also match a hidden copy (an off-canvas menu, a desktop-only item).
+      for (const el of Array.from(this.doc.querySelectorAll(s.target))) if (shown(el)) return el;
+    } catch {
+      // invalid selector
+    }
+    return null;
+  }
+
+  private visible(el: HTMLElement): boolean {
+    const win = this.doc.defaultView;
+    if (!win) return true;
+    return win.getComputedStyle(el).visibility !== 'hidden';
+  }
+
+  private waited = false;
+  private waitTimer: ReturnType<typeof setInterval> | null = null;
+
+  private stopWaiting(): void {
+    if (this.waitTimer !== null) clearInterval(this.waitTimer);
+    this.waitTimer = null;
   }
 
   private onShow(): void {
     if (!this.browser || !this.current()) return;
+    const limit = this.waitForTarget();
+    if (!this.shown && !this.waited && limit > 0) {
+      const pending = () => this.base().filter((st) => !!st.target && !this.resolve(st));
+      if (pending().length) {
+        // Wait for late targets; the overlay is not drawn yet, so nothing flickers.
+        this.waited = true;
+        const until = Date.now() + limit;
+        this.stopWaiting();
+        this.waitTimer = setInterval(() => {
+          if (!this.open()) return this.stopWaiting();
+          if (!pending().length || Date.now() >= until) {
+            this.stopWaiting();
+            this.onShow();
+          }
+        }, 100);
+        return;
+      }
+    }
     if (!this.shown) {
       this.shown = true;
       const a = this.doc.activeElement;
       this.opener = a instanceof HTMLElement && a !== this.doc.body ? a : null;
+      const gone = this.base().filter((st) => !!st.target && !this.resolve(st));
+      if (gone.length) this.targetsMissing.emit(gone);
+      if (this.missingTarget() === 'skip') {
+        const kept = this.base().filter((st) => !st.target || !!this.resolve(st));
+        this.available.set(kept);
+        if (!kept.length) {
+          queueMicrotask(() => this.finish());
+          return;
+        }
+      }
     }
     // A step whose target is missing is skipped before anything is drawn.
     const i = this.idx();
@@ -391,11 +503,15 @@ export class TngTour implements OnDestroy {
   }
 
   private onHide(): void {
+    this.stopWaiting();
+    this.waited = false;
     if (!this.shown) return;
     this.shown = false;
     this.detach();
     this.pos.set(null);
     this.spot.set(null);
+    this.sheet.set(null);
+    this.available.set(null);
     this.target = null;
     // The next time the tour opens it starts from the beginning.
     if (this.step() !== 0) this.step.set(0);
@@ -436,6 +552,14 @@ export class TngTour implements OnDestroy {
       spot = { left: r.left - p, top: r.top - p, width: r.width + 2 * p, height: r.height + 2 * p };
     }
     this.spot.set(spot);
+    const below = this.sheetBelow();
+    if (below > 0 && width < below) {
+      // Phone: a sheet on the edge away from the target, so the spotlight stays visible.
+      this.sheet.set(spot && spot.top + spot.height / 2 > height / 2 ? 'top' : 'bottom');
+      this.pos.set({ placement: 'center', left: 0, top: 0, arrow: 0 });
+      return;
+    }
+    this.sheet.set(null);
     this.pos.set(
       tngTourPlace(spot, { width: card.offsetWidth, height: card.offsetHeight }, { width, height }, this.current()?.placement ?? 'auto'),
     );

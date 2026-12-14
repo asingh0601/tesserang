@@ -84,6 +84,8 @@ Import: `import { TngTooltip } from 'tesserang';`
 | `tooltipShowDelay` | `number` | `250` | Milliseconds before showing. Default 250. |
 | `tooltipHideDelay` | `number` | `0` | Milliseconds to wait before hiding. Default 0. |
 | `tooltipDisabled` | `boolean` | `false` | Disables the tooltip so it never shows. |
+| `tooltipMultiline` | `boolean` | `false` | Keeps the line breaks (`\n`) of the text and aligns the text to the start, for a short list of facts. |
+| `tooltipClass` | `string` | `''` | Extra CSS class(es) added to the bubble (it lives under the page body, so style it with a global rule such as `.my-tip.tng-tooltip`). |
 
 ### TngPopover (`tng-popover`)
 
@@ -102,11 +104,15 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 | `offset` | `number` | `8` | Gap between anchor and panel in px. |
 | `panelClass` | `string` | `''` | Extra classes on the overlay pane (`.tng-overlay-pane`, the element that holds the `.tng-popover` panel inside `document.body`). The classes of `<tng-popover class="x">` are copied to the same element, so write `.x .tng-popover` to style the panel. |
 | `menu` | `boolean` | `false` | A menu: the panel gets `role="menu"`, arrow keys, Home and End move between its items, and Tab closes it. |
+| `tabWalk` | `boolean` | `false` | With `menu`: Tab and Shift+Tab move through the panel's items one by one instead of closing it (a panel with several links, such as an account card). Tab past the last item closes it. |
 | `closeOnItemClick` | `boolean` | `false` | Close when an item inside is activated: a link, a button or an element with `role="menuitem"` (not `aria-haspopup`/`aria-expanded` controls). |
 | `autoFocus` | `boolean` | `true` | Move focus into the panel on open (default true). Turn off for a hover card or a panel opened from a field being typed in. |
 | `keepMounted` | `boolean` | `false` | Keep the content in the page (hidden) while the panel is closed, so crawlers and server-rendered HTML contain its links. It is moved into the floating panel on open and back on close. |
 | `closeOnScroll` | `boolean` | `false` | Close when the page or any ancestor of the anchor scrolls (not when the panel itself scrolls). |
-| `sheet` | `'never' \| 'phone'` | `'never'` | `phone` shows the panel as a bottom sheet across the full width below 640px. |
+| `sheet` | `'never' \| 'phone' \| 'inset'` | `'never'` | Below 640px: `phone` shows the panel as a bottom sheet across the full width; `inset` shows it as a full-width card with 10px side margins under its anchor (an account menu under a header bar); `never` keeps the floating panel. |
+| `appearance` | `'framed' \| 'bare'` | `'framed'` | `bare` removes the frame (padding, border, background, shadow, clipping, max height) so the content draws its own card. |
+| `trigger` | `'click' \| 'hover' \| 'focus' \| 'tap' \| 'manual'` | `'manual'` | Opens the popover without wiring events by hand. `click` toggles on a click of the anchor, `hover` opens on pointer enter (after `openDelay`) and closes on leave (after `closeDelay`), `focus` opens on focus and closes on blur, `tap` opens on hover with a mouse and on a tap/click on touch screens, `manual` (default) leaves it to `toggle()`/`show()`. |
+| `triggerElement` | `HTMLElement \| string` |  | The element `trigger` listens on: an element or a CSS selector. Defaults to the element just before the popover in the template. |
 | `group` | `string` |  | Only one popover with the same group name is open at a time. |
 | `openDelay` | `number` | `0` | Delay in ms before `hoverEnter()` opens. |
 | `closeDelay` | `number` | `150` | Delay in ms before `hoverLeave()` closes; moving onto the panel cancels it. |
@@ -122,6 +128,7 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 
 | Method | Signature | Description |
 | --- | --- | --- |
+| `wireTrigger` | `(): void` | Attaches the `trigger` listeners; call again after changing `trigger` or `triggerElement` at run time. |
 | `toggle` | `(target?: Event \| HTMLElement): void` | Opens the panel at the anchor, or closes it when it is open for the same anchor. |
 | `show` | `(target?: Event \| HTMLElement): void` |  |
 | `hide` | `(): void` |  |

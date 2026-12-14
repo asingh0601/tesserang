@@ -36,5 +36,15 @@
     "before": "The",
     "link": "theme designer",
     "after": "exports the tokens as W3C Design Tokens JSON, Tokens Studio / Figma Variables JSON, CSS custom properties, SCSS variables or a Tailwind theme extension, for light and dark mode, with a copy and a download button. The same exporter is available in code and from the command line:"
+  },
+  "dark": {
+    "heading": "Dark mode in your own styles",
+    "text": "Write the dark design once and it follows the Appearance switch. <code>@include tng.dark</code> emits a rule for a forced dark mode and a rule for <code>system</code> when the operating system prefers dark, so it works in global sheets and in component styles. Inside <code>:host</code> use <code>tng.dark-host</code>. In code, read <code>TngTheme.resolved()</code> (<code>'light'</code> or <code>'dark'</code>) for colours a stylesheet cannot reach, such as chart options."
+  },
+  "base": {
+    "heading": "Base layer and utilities",
+    "text": "<code>styles/tesserang-base.css</code> is an opt-in reboot in a <code>tng-base</code> cascade layer: body colours, headings, links, tables, code and form fonts from the tokens. Add it before <code>tesserang.css</code> if you do not use another reset. <code>tesserang-layout.css</code> carries the utility classes (<code>tng-w-50</code>, <code>tng-fs-3</code>, <code>tng-text-subtle</code>, <code>tng-position-fixed</code> and more).",
+    "tokens": "New tokens: <code>--tng-text-subtle</code>, <code>--tng-border-subtle</code>, the rgb triplets (<code>--tng-primary-rgb</code>, <code>-danger-</code>, <code>-success-</code>, <code>-warning-</code>, <code>-info-</code>), the z-index scale (<code>--tng-z-header</code>, <code>-drawer</code>, <code>-scrim</code>, <code>-sticky</code>, <code>-overlay</code>, <code>-dialog</code>, <code>-toast</code>), <code>--tng-sidebar-collapsed-width</code> and <code>--tng-sticky-offset</code>.",
+    "keys": "To keep what visitors already saved, set the storage keys: <code>provideTesserang({ storageKeys: { mode: 'color_mode', brand: 'brand' } })</code>; the text size and language switchers take a <code>storageKey</code> input."
   }
 }

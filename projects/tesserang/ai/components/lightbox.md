@@ -169,7 +169,11 @@ A full-screen viewer for a list of pictures (and optionally videos): open it at 
 | `closeOnBackdrop` | `boolean` | `true` | Close when the empty area around the picture is clicked or tapped. |
 | `showDownload` | `boolean` | `false` | Show a download button for the shown item. |
 | `showOpenOriginal` | `boolean` | `false` | Show an "open original in a new tab" button for the shown item. |
+| `allowedEmbedHosts` | `readonly string[]` | `tngLightboxDefaultEmbedHosts` | Hosts an `embed` item may be loaded from (an entry also allows its sub-domains). Default: YouTube and Vimeo. Your Content-Security-Policy `frame-src` must allow the host that is loaded. |
+| `embedPrivacy` | `boolean` | `true` | Privacy mode for embeds (default on): YouTube loads from `youtube-nocookie.com` and Vimeo gets `dnt=1`, so no tracking cookies are set until the viewer plays the video. |
 | `labels` | `Partial<TngLightboxLabels>` | `{}` | Replaces some or all of the English texts, for translation. |
+| `tngLightboxTrigger` (required) | `TngLightbox` |  | The lightbox to open (a template reference such as `#lb`). |
+| `tngLightboxIndex` | `number` | `0` | The index to open it at. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -200,6 +204,10 @@ A full-screen viewer for a list of pictures (and optionally videos): open it at 
 ## Accessibility and keyboard
 
 - TngLightbox: It locks page scroll, traps focus, returns focus to the trigger on close and announces "Image 2 of 8" to screen readers.
+
+## Gotchas
+
+- `TngLightbox` has required inputs: `tngLightboxTrigger`.
 
 ## Related
 

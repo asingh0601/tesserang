@@ -1,0 +1,103 @@
+.tng-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--tng-text);
+  font-family: var(--tng-font);
+  font-size: var(--tng-font-size);
+
+  &__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tng-text-muted);
+    transition: color var(--tng-transition);
+  }
+
+  &__req {
+    margin-inline-start: 0.2rem;
+    color: var(--tng-danger);
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  &__body {
+    min-width: 0;
+  }
+  > .tng-input-group.tng-form-field__body {
+    display: flex;
+  }
+
+  &__msg {
+    min-height: 0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  &__msg:empty {
+    display: none;
+  }
+
+  &__hint {
+    color: var(--tng-text-muted);
+  }
+  &__error {
+    color: var(--tng-danger);
+  }
+  &__ok {
+    color: var(--tng-success);
+  }
+
+  // the field looks failed: red border, label and text. Controls draw their borders with --tng-border-strong, so one token covers them all.
+  &--invalid &__body {
+    --tng-border-strong: var(--tng-danger);
+  }
+  &--invalid &__label,
+  &--invalid .tng-float-label > label {
+    color: var(--tng-danger);
+  }
+  &--valid &__body {
+    --tng-border-strong: var(--tng-success);
+  }
+  &--valid &__label,
+  &--valid .tng-float-label > label {
+    color: var(--tng-success);
+  }
+  &--invalid &__body :is(.tng-inputtext, input, textarea):focus,
+  &--valid &__body :is(.tng-inputtext, input, textarea):focus {
+    border-color: var(--tng-primary);
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-form-field {
+  &--invalid .tng-form-field__error,
+  &--invalid .tng-form-field__req,
+  &--invalid .tng-form-field__label,
+  &--invalid .tng-float-label > label {
+    color: color-mix(in srgb, var(--tng-danger) 70%, white);
+  }
+  &--valid .tng-form-field__ok,
+  &--valid .tng-form-field__label,
+  &--valid .tng-float-label > label {
+    color: color-mix(in srgb, var(--tng-success) 70%, white);
+  }
+  .tng-form-field__req {
+    color: color-mix(in srgb, var(--tng-danger) 70%, white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-form-field__label {
+    transition: none;
+  }
+}

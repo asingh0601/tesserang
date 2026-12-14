@@ -146,6 +146,11 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 | `requiredLabel` | `string` | `'Always active'` | Text beside the switch of a required category. |
 | `closeLabel` | `string` | `'Close'` | Accessible label of the dialog close button. |
 | `savedMessage` | `unknown` | `DEFAULT_SAVED_MESSAGE` | Screen reader message announced after a choice is saved. |
+| `renderOnServer` | `boolean` | `false` | Draws the bar on the server (and in the first browser render, so hydration matches) before the visitor's choice is known, so a bar that is part of the first paint does not shift the layout later. The browser then closes it when a valid choice exists. Hide it before first paint with an inline script that sets the attribute named by `answeredAttribute` on `<html>` when the choice is already stored. |
+| `answeredAttribute` | `string` | `'data-tng-consent-answered'` | Name of the attribute on `<html>` that hides a server-drawn bar while it is present (default `data-tng-consent-answered`). The component sets it once a choice exists and removes it on reset. For another name add `:root[name] .tng-consent--ssr { display: none }` to your styles. |
+| `showDeclinedNotice` | `boolean` | `false` | After a refusal, keeps a small notice with an Accept button on screen (so the visitor can change their mind in one click). |
+| `declinedText` | `unknown` | `DEFAULT_DECLINED` | Text of the notice shown after a refusal. |
+| `declinedActionLabel` | `string` | `'Accept'` | Label of the button in the notice shown after a refusal. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -158,6 +163,8 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(consentChange)` | `TngConsentRecord` | Emits the saved choice after the visitor accepts, rejects or saves. |
+| `(accepted)` | `TngConsentRecord` | Emits the saved choice when the visitor allows at least one optional category (accept all, or saved switches). |
+| `(declined)` | `TngConsentRecord` | Emits the saved choice when the visitor allows no optional category (reject, or all switches off). Use it to clear storage you own. |
 
 **Methods** (call through a template reference or `viewChild`)
 

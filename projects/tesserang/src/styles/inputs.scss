@@ -39,6 +39,10 @@
     border-color: var(--tng-danger);
   }
 
+  &.tng-valid {
+    border-color: var(--tng-success);
+  }
+
   &--sm {
     height: 2rem;
     padding: 0 0.6rem;

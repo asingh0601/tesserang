@@ -67,11 +67,156 @@
     }
   }
 
+  a.tng-tabs__tab {
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  &__icon {
+    width: 1.05em;
+    height: 1.05em;
+    margin-inline-end: 0.35rem;
+    vertical-align: -0.15em;
+  }
+
+  &__badge {
+    display: inline-block;
+    min-width: 1.25rem;
+    margin-inline-start: 0.4rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-text-muted) 18%, transparent);
+    color: var(--tng-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.35rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__tab--active &__badge {
+    background: color-mix(in srgb, var(--tng-tabs-active, var(--tng-primary)) 16%, transparent);
+    color: var(--tng-tabs-active, var(--tng-primary));
+  }
+
+  // pill look: no rule under the strip, the active tab is a filled rounded chip
+  &--pill &__strip {
+    border-bottom: 0;
+    gap: var(--tng-tabs-gap, 0.35rem);
+  }
+
+  &--pill &__tab {
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+
+    &:hover:not(:disabled):not(.tng-tabs__tab--active) {
+      background: color-mix(in srgb, var(--tng-text) 6%, transparent);
+    }
+
+    &--active {
+      background: color-mix(in srgb, var(--tng-tabs-active, var(--tng-primary)) 14%, transparent);
+    }
+
+    &:focus-visible {
+      border-radius: 999px;
+    }
+  }
+
+  // vertical: the strip is a column at the start, the panel sits beside it
+  &--vertical {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  &--vertical &__strip {
+    flex: none;
+    flex-direction: column;
+    overflow-x: visible;
+    overflow-y: auto;
+    max-width: 14rem;
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--tng-border);
+  }
+
+  &--vertical &__tab {
+    margin: 0 -1px 0 0;
+    border-bottom: 0;
+    border-inline-end: var(--tng-tabs-line, 2px) solid transparent;
+    text-align: start;
+
+    &:hover:not(:disabled):not(.tng-tabs__tab--active) {
+      border-bottom-color: transparent;
+      border-inline-end-color: var(--tng-border-strong, var(--tng-border));
+    }
+
+    &--active {
+      border-bottom-color: transparent;
+      border-inline-end-color: var(--tng-tabs-active, var(--tng-primary));
+    }
+
+    &:focus-visible {
+      border-radius: var(--tng-radius-sm);
+    }
+  }
+
+  &--vertical.tng-tabs--pill &__strip {
+    border-inline-end: 0;
+  }
+
+  &--vertical.tng-tabs--pill &__tab {
+    margin: 0;
+    border-inline-end: 0;
+  }
+
+  &--vertical &__panel {
+    flex: 1;
+    min-width: 0;
+    padding-top: 0.25rem;
+  }
+
+  @media (max-width: 640px) {
+    // a side strip would squeeze the panel on a phone: it becomes a scrolling row
+    &--vertical {
+      display: block;
+    }
+
+    &--vertical &__strip {
+      flex-direction: row;
+      max-width: 100%;
+      overflow-x: auto;
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--tng-border);
+    }
+
+    &--vertical &__tab {
+      margin: 0 0 -1px;
+      border-inline-end: 0;
+      border-bottom: var(--tng-tabs-line, 2px) solid transparent;
+
+      &--active {
+        border-bottom-color: var(--tng-tabs-active, var(--tng-primary));
+      }
+    }
+  }
+
   &__panel {
     padding: var(--tng-tabs-panel-padding, 1rem 0.25rem);
 
     &[hidden] {
       display: none;
     }
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-tabs__tab--active .tng-tabs__badge {
+  color: color-mix(in srgb, var(--tng-tabs-active, var(--tng-primary)) 62%, white);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-tabs__tab--active .tng-tabs__badge {
+    color: color-mix(in srgb, var(--tng-tabs-active, var(--tng-primary)) 62%, white);
   }
 }

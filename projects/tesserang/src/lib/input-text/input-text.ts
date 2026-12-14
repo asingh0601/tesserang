@@ -22,6 +22,7 @@ export type TngControlSize = 'small' | 'large' | null | undefined;
     '[class.tng-inputtext--lg]': 'tngSize() === "large"',
     '[class.tng-fluid]': 'fluid()',
     '[class.tng-invalid]': 'invalid()',
+    '[class.tng-valid]': 'valid() && !invalid()',
     '(input)': 'refresh()',
     '(change)': 'refresh()',
   },
@@ -37,6 +38,8 @@ export class TngInputText {
   readonly fluid = input(false, { transform: booleanAttribute });
   /** Marks the control as invalid and shows the error styling. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. */
+  readonly valid = input(false, { transform: booleanAttribute });
 
   private filled = false;
 

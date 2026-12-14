@@ -260,12 +260,13 @@ Shows whether a draft is saved: nothing while idle, "Saving..." while a save run
 | `detail` | `string` |  | A short reason shown after the error text, for example the message of the exception. |
 | `locale` | `string` |  | Locale used to format the time, for example `en-GB`. Defaults to the browser's. |
 | `idleText` | `string` | `''` | Text shown while idle (empty by default). |
+| `keepSaved` | `boolean` | `false` | While idle, keeps showing "Saved at {time}" once `savedAt` is set, instead of the idle text. Default false (idle shows only `idleText`). |
 | `savingText` | `string` | `'Saving…'` | Text shown while saving. |
 | `savedText` | `string` | `'Saved at'` | Text shown before the time once saved. |
 | `errorText` | `string` | `'Could not save'` | Text shown when saving failed. |
 | `retryText` | `string` | `'Retry'` | Label of the retry button. |
-| `showAfter` | `number` | `300` | Milliseconds a save must last before "Saving..." appears; faster saves skip it. |
-| `minVisible` | `number` | `600` | Milliseconds "Saving..." stays visible once it has appeared. |
+| `showAfter` | `number` | `300` | Milliseconds a save must last before "Saving..." appears; faster saves skip it. `0` shows it at once. |
+| `minVisible` | `number` | `600` | Milliseconds "Saving..." stays visible once it has appeared. `0` lets it go as soon as the save ends. |
 
 **Outputs**
 

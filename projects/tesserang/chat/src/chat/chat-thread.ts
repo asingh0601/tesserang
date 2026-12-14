@@ -116,6 +116,8 @@ export interface TngChatMessageContext {
                       [streaming]="m.status === 'streaming'"
                       [thinking]="m.thinking ?? ''"
                       [citations]="m.citations ?? []"
+                      [transform]="transform()"
+                      [htmlRenderer]="htmlRenderer()"
                       [showActions]="assistantActions() && m.status !== 'error' && m.status !== 'sending'"
                       (regenerate)="regenerate.emit(m)"
                     />
@@ -123,6 +125,11 @@ export interface TngChatMessageContext {
                     <div class="tng-thread__text">{{ m.content }}</div>
                   }
                 </div>
+                @if (afterTpl(); as tpl) {
+                  <div class="tng-thread__after">
+                    <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: m, first: !!row.first, last: !!row.last, index: row.index ?? 0 }" />
+                  </div>
+                }
                 @if (m.status === 'error') {
                   <div class="tng-thread__error">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.4v.1" /></svg>
@@ -150,7 +157,16 @@ export interface TngChatMessageContext {
                 </span>
               </div>
             }
-            <div class="tng-thread__main"><div class="tng-thread__bubble tng-thread__bubble--typing"><tng-typing-indicator [label]="tx().typingLabel" /></div></div>
+            <div class="tng-thread__main">
+              <div class="tng-thread__bubble tng-thread__bubble--typing">
+                @if (busyTpl(); as tpl) {
+                  <tng-typing-indicator [label]="tx().typingLabel" />
+                  <ng-container [ngTemplateOutlet]="tpl" />
+                } @else {
+                  <tng-typing-indicator [label]="busyText() || tx().typingLabel" [showLabel]="!!busyText()" />
+                }
+              </div>
+            </div>
           </div>
         }
         @if (footerTpl(); as tpl) {
@@ -223,6 +239,19 @@ export class TngChatThread {
   readonly messageTpl = contentChild<TemplateRef<TngChatMessageContext>>('message');
   /** Content of the per-message actions slot (shown on hover, on focus and always on touch screens); same context as `message`. */
   readonly actionsTpl = contentChild<TemplateRef<TngChatMessageContext>>('actions');
+  /**
+   * Content under the text of every message, always visible (attachment names, generated-file cards, warnings); same context as `message`.
+   * Unlike `message` it keeps the default text or Markdown body.
+   */
+  readonly afterTpl = contentChild<TemplateRef<TngChatMessageContext>>('after');
+  /** Content shown next to the typing dots while `busy` (a status line such as "Searching sources"); replaces `busyText`. */
+  readonly busyTpl = contentChild<TemplateRef<void>>('busy');
+  /** Status text shown next to the typing dots while `busy` ("Searching sources", "Still working, 12 s"); empty keeps it screen-reader only. */
+  readonly busyText = input('');
+  /** Pre-processing hook applied to the text of assistant messages before it is parsed as Markdown (strip machine blocks, close an open fence). */
+  readonly transform = input<((text: string) => string) | null>(null);
+  /** Markdown render hook for assistant messages: returns HTML for a text; it is always sanitised and never assigned to `innerHTML` raw. */
+  readonly htmlRenderer = input<((text: string) => string) | null>(null);
   /** Content shown when there are no messages. */
   readonly emptyTpl = contentChild<TemplateRef<void>>('empty');
   /** Content at the top of the scrolling area, above the first message (an intake card, a notice); it scrolls with the messages. */

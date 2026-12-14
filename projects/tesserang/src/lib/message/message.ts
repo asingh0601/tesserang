@@ -44,16 +44,16 @@ const ICONS: Record<TngMessageSeverity, string> = {
   imports: [TngTextPipe, TngIcon],
   styleUrl: './message.scss',
   host: {
-    '[class]': '"tng-message tng-message--" + severity()',
-    '[attr.role]': 'role()',
+    '[class]': '"tng-message tng-message--" + severity() + (layout() === "strip" ? " tng-message--strip" : "")',
+    '[attr.role]': 'roleAttr()',
     '[hidden]': '!visible()',
   },
   template: `
     @if (showIcon()) {
       @if (icon(); as ic) {
-        <tng-icon class="tng-message__icon tng-message__icon--custom" [name]="ic" />
+        <tng-icon class="tng-message__icon tng-message__icon--custom" [name]="ic" [spin]="iconSpin()" />
       } @else {
-        <svg class="tng-message__icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="path()" /></svg>
+        <svg class="tng-message__icon" [class.tng-message__icon--spin]="iconSpin()" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="path()" /></svg>
       }
     }
     <div class="tng-message__text">
@@ -74,12 +74,24 @@ export class TngMessage {
 
   /** Tone of the message: info (default), success, warn or error. */
   readonly severity = input<TngMessageSeverity>('info');
+  /**
+   * Shape of the message: `card` (default) is a bordered box with a coloured left edge; `strip` is a full-width, one-line banner for the top of a
+   * page or card (no side borders or radius, the text on one line with an ellipsis, the `actions` on the same line, the close button at the end).
+   */
+  readonly layout = input<'card' | 'strip'>('card');
   /** Plain text; content can be projected instead or as well. */
   readonly text = input('');
   /** A bold line above the text. */
   readonly title = input('');
   /** A `tng-icon` name instead of the severity icon. Hide the icon with `[showIcon]="false"`. */
   readonly icon = input<string | null | undefined>();
+  /** Spins the icon, for a busy notice ("Saving..."). Pair it with a `loader` style icon. */
+  readonly iconSpin = input(false, { transform: booleanAttribute });
+  /**
+   * The ARIA role: `auto` (default) announces warnings and errors as `alert` and the rest as `status`; `alert` and `status` force one; `none` sets no role,
+   * for a static note that is already on the page and should not be read out when it loads.
+   */
+  readonly role = input<'auto' | 'alert' | 'status' | 'none'>('auto');
   /** Shows a close button when true. */
   readonly closable = input(false, { transform: booleanAttribute });
   /** Shows the severity icon when true (default). */
@@ -94,7 +106,11 @@ export class TngMessage {
   readonly closed = output<void>();
 
   protected readonly path = computed(() => ICONS[this.severity()]);
-  protected readonly role = computed(() => (this.severity() === 'error' || this.severity() === 'warn' ? 'alert' : 'status'));
+  protected readonly roleAttr = computed(() => {
+    const r = this.role();
+    if (r === 'none') return null;
+    return r === 'auto' ? (this.severity() === 'error' || this.severity() === 'warn' ? 'alert' : 'status') : r;
+  });
 
   constructor() {
     effect((onCleanup) => {

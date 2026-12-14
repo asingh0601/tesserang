@@ -95,7 +95,7 @@ A grey placeholder block that pulses while content loads.
 
 Import: `import { TngProgressBar } from 'tesserang';`
 
-A horizontal progress bar, determinate (0 to max) or indeterminate.
+A horizontal progress bar, determinate (0 to max) or indeterminate. `thresholds` colour the fill by how full it is, `size="xs"` makes a hairline meter, and a `#label` template (or the `valueText` input) replaces the percentage printed inside the fill.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -106,8 +106,17 @@ A horizontal progress bar, determinate (0 to max) or indeterminate.
 | `indeterminate` | `boolean` | `false` | Shows an animated bar without a known value when true. |
 | `showValue` | `boolean` | `false` | Print the percentage inside the bar. |
 | `severity` | `'primary' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | Color tone of the bar: primary (default), success, warning or danger. |
-| `height` | `string` | `'0.75rem'` | Any CSS length. |
+| `height` | `string` | `'0.75rem'` | Any CSS length. A `size` of `xs` or `sm` sets a thinner default. |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | Thickness preset: `md` (default), `sm` (0.5rem) or `xs` (0.25rem, a hairline meter without inner label). An explicit `height` wins. |
+| `thresholds` | `readonly TngProgressThreshold[]` | `[]` | Colour bands by percentage: the first band whose `upTo` is at or above the percentage colours the fill (wins over `severity`). Empty uses `severity`. |
+| `valueText` | `string` | `''` | Text printed inside the fill and read as the value by screen readers, for example `4.1 of 10 GB`; empty prints the percentage when `showValue` is on. |
 | `ariaLabel` | `string` |  | Accessible name of the progress bar. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#label` | `ng-template` | Template printed inside the fill instead of the percentage; context: `$implicit`/`value`, `max`, `percent`. |
 
 ## Related
 

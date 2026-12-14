@@ -17,3 +17,7 @@ export * from './calendar-heatmap/calendar-heatmap-logic';
 export * from './kpi-grid/kpi-grid';
 export * from './donut-chart/donut-chart';
 export * from './progress-rings/progress-rings';
+export * from './cartesian-chart/cartesian-chart';
+export * from './cartesian-chart/cartesian-logic';
+export * from './rank-bars/rank-bars';
+export * from './rank-bars/rank-bars-logic';

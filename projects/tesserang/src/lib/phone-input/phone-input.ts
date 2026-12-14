@@ -8,6 +8,7 @@ import {
   computed,
   contentChild,
   Directive,
+  effect,
   ElementRef,
   forwardRef,
   inject,
@@ -17,6 +18,7 @@ import {
   OnDestroy,
   signal,
   TemplateRef,
+  untracked,
   viewChild,
   ViewContainerRef,
   ViewEncapsulation,
@@ -35,7 +37,9 @@ import {
   tngFlagEmoji,
   tngFormatNational,
   tngParsePhone,
+  TngParsedPhone,
   tngPlausible,
+  tngStrictCheck,
   tngRegionOfLocale,
 } from './phone-data';
 
@@ -275,11 +279,23 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
   /** Text shown when no country matches the search. */
   readonly emptyMessage = input('No countries found');
   /** Text announced when the number is too short, too long or has no country. */
-  readonly messages = input<{ tooShort: string; tooLong: string; noCountry: string }>({
+  readonly messages = input<{ tooShort: string; tooLong: string; noCountry: string; invalid?: string }>({
     tooShort: 'Phone number is too short',
     tooLong: 'Phone number is too long',
     noCountry: 'Choose a country',
+    invalid: 'Enter a valid phone number',
   });
+  /**
+   * Strict validity on top of the length check: North American numbers must follow the NANP (area code and exchange
+   * start with 2-9 and are not N11), and countries with a known leading-digit rule (for example the United Kingdom
+   * has no numbers starting with 4 or 6) are held to it. Reports reason `invalid`. Still not a check that the number is assigned.
+   */
+  readonly strict = input(false, { transform: booleanAttribute });
+  /**
+   * Your own rule, run after the built-in checks passed, with the parsed number. Return `true` (or nothing) when the
+   * number is fine, `false` to mark it invalid with the default message, or a text to mark it invalid with that message.
+   */
+  readonly validator = input<((value: TngPhoneValue) => boolean | string | null | undefined) | null | undefined>();
   /** The name attribute of the number input. */
   readonly name = input<string | null | undefined>();
   /** Shows the number without letting the user change it. */
@@ -320,28 +336,38 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
   protected readonly current = computed(() => tngFindCountry(this.country(), this.list()));
   protected readonly text = computed(() => tngFormatNational(this.digits(), this.current()?.pattern ?? ''));
 
-  /** The number as parsed from the current digits and country. */
+  /** The number as parsed from the current digits and country (including the `strict` and `validator` checks). */
   readonly parsed = computed(() => {
     const c = this.current();
     const d = this.digits();
-    if (!d) return { country: c?.iso2 ?? null, callingCode: c?.dial ?? null, nationalNumber: '', e164: null as string | null, formatted: '', valid: false, reason: 'empty' as 'empty' | 'noCountry' | 'tooShort' | 'tooLong' | null };
-    if (!c) return { country: null, callingCode: null, nationalNumber: d, e164: null as string | null, formatted: tngFormatNational(d, ''), valid: false, reason: 'noCountry' as 'empty' | 'noCountry' | 'tooShort' | 'tooLong' | null };
-    const reason = tngPlausible(d, c) ?? (c.dial.length + d.length > 15 ? ('tooLong' as const) : null);
-    return { country: c.iso2, callingCode: c.dial, nationalNumber: d, e164: `+${c.dial}${d}` as string | null, formatted: this.text(), valid: reason === null, reason: reason as 'empty' | 'noCountry' | 'tooShort' | 'tooLong' | null };
+    if (!d) return { country: c?.iso2 ?? null, callingCode: c?.dial ?? null, nationalNumber: '', e164: null as string | null, formatted: '', valid: false, reason: 'empty' as TngParsedPhone['reason'] };
+    if (!c) return { country: null, callingCode: null, nationalNumber: d, e164: null as string | null, formatted: tngFormatNational(d, ''), valid: false, reason: 'noCountry' as TngParsedPhone['reason'] };
+    let reason: TngParsedPhone['reason'] = tngPlausible(d, c) ?? (c.dial.length + d.length > 15 ? ('tooLong' as const) : null);
+    if (reason === null && this.strict()) reason = tngStrictCheck(d, c);
+    return { country: c.iso2, callingCode: c.dial, nationalNumber: d, e164: `+${c.dial}${d}` as string | null, formatted: this.text(), valid: reason === null, reason };
   });
-  /** True while the field is empty or the number is plausible for its country (a length check, not carrier verification). */
-  readonly valid = computed(() => !this.digits() || this.parsed().valid);
+  /** What the custom `validator` said about the current number: null when fine, otherwise the message to show. */
+  private readonly customError = computed<string | null>(() => {
+    const p = this.parsed();
+    return p.reason === null ? this.runValidator(p) : null;
+  });
+  /** True while the field is empty or the number passes the length check, the `strict` rules and the `validator` (never a carrier verification). */
+  readonly valid = computed(() => !this.digits() || (this.parsed().valid && this.customError() === null));
   protected readonly showInvalid = computed(() => this.touched() && !this.valid());
   protected readonly reasonText = computed(() => {
     const r = this.parsed().reason;
     const m = this.messages();
+    const custom = this.customError();
+    if (custom !== null) return custom;
     return r === 'tooShort'
       ? tngText(this.i18n, 'tng.phoneInput.messages.tooShort', m.tooShort, 'Phone number is too short')
       : r === 'tooLong'
         ? tngText(this.i18n, 'tng.phoneInput.messages.tooLong', m.tooLong, 'Phone number is too long')
         : r === 'noCountry'
           ? tngText(this.i18n, 'tng.phoneInput.messages.noCountry', m.noCountry, 'Choose a country')
-          : '';
+          : r === 'invalid'
+            ? tngText(this.i18n, 'tng.phoneInput.messages.invalid', m.invalid, 'Enter a valid phone number')
+            : '';
   });
   protected readonly countryText = computed(() => tngText(this.i18n, 'tng.phoneInput.countryLabel', this.countryLabel(), 'Country'));
   protected readonly searchText = computed(() => tngText(this.i18n, 'tng.phoneInput.searchLabel', this.searchLabel(), 'Search countries'));
@@ -396,6 +422,12 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
   private onValidatorChange: () => void = () => undefined;
 
   constructor() {
+    // strict and validator change what validate() answers: tell the form
+    effect(() => {
+      this.strict();
+      this.validator();
+      untracked(() => this.onValidatorChange());
+    });
     afterNextRender(() => {
       this.emojiOk.set(tngFlagEmojiSupported(this.doc));
       if (this.autoDetect() && !this.country()) {
@@ -451,11 +483,21 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
     const v = control.value;
     const s = typeof v === 'string' ? v : v && typeof v === 'object' ? ((v as Partial<TngPhoneValue>).e164 ?? '') : '';
     if (!s) return null;
-    const p = tngParsePhone(s, this.country(), this.list());
-    return p.valid ? null : { tngPhone: { reason: p.reason } };
+    const p = tngParsePhone(s, this.country(), this.list(), { strict: this.strict() });
+    if (!p.valid) return { tngPhone: { reason: p.reason } };
+    const custom = this.runValidator(p);
+    return custom === null ? null : { tngPhone: { reason: 'invalid', message: custom } };
   }
   ngOnDestroy(): void {
     this.panel.close();
+  }
+
+  private runValidator(p: { e164: string | null; country: string | null; callingCode: string | null; nationalNumber: string; valid: boolean }): string | null {
+    const fn = this.validator();
+    if (!fn || !p.e164 || !p.country || !p.callingCode) return null;
+    const out = fn({ e164: p.e164, country: p.country, callingCode: p.callingCode, nationalNumber: p.nationalNumber, valid: p.valid });
+    if (out === true || out === null || out === undefined || out === '') return null;
+    return typeof out === 'string' ? out : tngText(this.i18n, 'tng.phoneInput.messages.invalid', this.messages().invalid, 'Enter a valid phone number');
   }
 
   /** Moves focus to the number box. */

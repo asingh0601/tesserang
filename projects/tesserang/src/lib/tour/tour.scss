@@ -96,6 +96,32 @@
     border-left: 0;
   }
 
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin-bottom: 0.6rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tng-primary) 14%, var(--tng-surface));
+    color: var(--tng-primary);
+  }
+  // Phone sheet: the card spans the width and sits on the top or bottom edge, away from the highlighted element.
+  &__card[data-placement^='sheet'] {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 60dvh;
+    overflow: auto;
+  }
+  &__card[data-placement='sheet-top'] {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+  &__card[data-placement='sheet-bottom'] {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
   &__progress {
     margin-bottom: 0.25rem;
     font-size: 0.78rem;
@@ -209,12 +235,20 @@
 :root[data-tng-mode='dark'] .tng-tour__dim {
   fill: rgba(0, 0, 0, 0.72);
 }
+:root[data-tng-mode='dark'] .tng-tour__icon {
+  background: color-mix(in srgb, var(--tng-brand-300) 18%, var(--tng-surface));
+  color: var(--tng-brand-300);
+}
 :root[data-tng-mode='dark'] .tng-tour__ring {
   box-shadow: 0 0 0 2px var(--tng-brand-300);
 }
 @media (prefers-color-scheme: dark) {
   :root[data-tng-mode='system'] .tng-tour__dim {
     fill: rgba(0, 0, 0, 0.72);
+  }
+  :root[data-tng-mode='system'] .tng-tour__icon {
+    background: color-mix(in srgb, var(--tng-brand-300) 18%, var(--tng-surface));
+    color: var(--tng-brand-300);
   }
   :root[data-tng-mode='system'] .tng-tour__ring {
     box-shadow: 0 0 0 2px var(--tng-brand-300);

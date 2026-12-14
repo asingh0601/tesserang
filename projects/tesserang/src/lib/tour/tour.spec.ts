@@ -147,7 +147,8 @@ describe('TngTour', () => {
     click('Next');
     f.detectChanges();
     expect(title()).toBe('Third');
-    expect(f.componentInstance.step()).toBe(2);
+    // the unavailable step is dropped when the tour opens, so the index counts only the shown steps
+    expect(f.componentInstance.step()).toBe(1);
     click('Back');
     f.detectChanges();
     expect(title()).toBe('First');
@@ -198,5 +199,112 @@ describe('TngTour', () => {
     (document.querySelector('.tng-tour__dim') as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     f.detectChanges();
     expect(f.componentInstance.open()).toBe(true);
+  });
+});
+
+@Component({
+  imports: [TngTour],
+  template: `
+    <div class="twin" id="hidden-twin" style="display: none">hidden</div>
+    <div class="twin" id="shown-twin" style="width: 100px; height: 30px">shown</div>
+    <tng-tour [steps]="steps()" [(open)]="open" [progress]="progress()" [sheetBelow]="sheetBelow()" [storageKey]="key()" [missingTarget]="'skip'" (finished)="done = done + 1" />
+  `,
+})
+class Host2 {
+  open = signal(false);
+  progress = signal<'both' | 'dots' | 'text' | 'none'>('both');
+  sheetBelow = signal(640);
+  key = signal('');
+  done = 0;
+  allowed = true;
+  steps = signal<TngTourStep[]>([
+    { title: 'Welcome', content: 'Hi', icon: 'search' },
+    { target: '.twin', title: 'Twin', content: 'First visible match' },
+    { target: '#absent', title: 'Absent', content: 'Not on the page' },
+    { title: 'Admin', content: 'Role only', when: () => this.allowed },
+    { title: 'Bye', content: 'Done' },
+  ]);
+}
+
+describe('TngTour options', () => {
+  async function render2(setup?: (h: Host2) => void) {
+    TestBed.configureTestingModule({ imports: [Host2] });
+    const f = TestBed.createComponent(Host2);
+    setup?.(f.componentInstance);
+    f.detectChanges();
+    await f.whenStable();
+    f.componentInstance.open.set(true);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
+    return f;
+  }
+  const q = (s: string) => document.querySelector(s) as HTMLElement | null;
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function (this: Element) {
+      return (this.id === 'hidden-twin' ? [] : [{}]) as unknown as DOMRectList;
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.querySelectorAll('.tng-tour').forEach((e) => e.remove());
+  });
+
+  it('draws the step icon and counts only the steps that remain after the availability filter', async () => {
+    const f = await render2((h) => (h.allowed = false));
+    expect(q('.tng-tour__icon')).not.toBeNull();
+    // Absent target skipped, role-only step left out: Welcome, Twin, Bye
+    expect(q('.tng-tour__progress')?.textContent).toContain('Step 1 of 3');
+    expect(document.querySelectorAll('.tng-tour__dots li').length).toBe(3);
+    f.componentInstance.open.set(false);
+  });
+
+  it('highlights the first visible match of a selector', async () => {
+    const f = await render2();
+    TestBed.inject(ApplicationRef).tick();
+    (document.querySelectorAll('.tng-tour__btn--primary')[0] as HTMLElement).click();
+    f.detectChanges();
+    expect(q('.tng-tour__title')?.textContent).toBe('Twin');
+    expect(q('.tng-tour__ring')).not.toBeNull();
+  });
+
+  it('shows only the chosen progress indicators', async () => {
+    const f = await render2((h) => h.progress.set('dots'));
+    expect(q('.tng-tour__progress')).toBeNull();
+    expect(q('.tng-tour__dots')).not.toBeNull();
+    f.componentInstance.progress.set('text');
+    f.detectChanges();
+    expect(q('.tng-tour__progress')).not.toBeNull();
+    expect(q('.tng-tour__dots')).toBeNull();
+  });
+
+  it('becomes a sheet below the breakpoint and a placed card otherwise', async () => {
+    const wide = await render2((h) => h.sheetBelow.set(1)); // the window is never narrower than 1px
+    expect(q('.tng-tour__card')?.getAttribute('data-placement')).toBe('center');
+    wide.componentInstance.open.set(false);
+    wide.detectChanges();
+    TestBed.resetTestingModule();
+    document.querySelectorAll('.tng-tour').forEach((e) => e.remove());
+    await render2((h) => h.sheetBelow.set(100000));
+    expect(q('.tng-tour__card')?.getAttribute('data-placement')).toBe('sheet-bottom');
+    expect(q('.tng-tour__card')?.style.left).toBe('');
+  });
+
+  it('remembers a finished tour under storageKey and hasSeen / reset read and clear it', async () => {
+    const f = await render2((h) => h.key.set('tour_seen_1'));
+    expect(TngTour.hasSeen('tour_seen_1')).toBe(false);
+    for (let i = 0; i < 4; i++) {
+      (q('.tng-tour__btn--primary') as HTMLElement).click();
+      f.detectChanges();
+    }
+    (q('.tng-tour__btn--primary') as HTMLElement)?.click();
+    f.detectChanges();
+    expect(f.componentInstance.done).toBe(1);
+    expect(TngTour.hasSeen('tour_seen_1')).toBe(true);
+    TngTour.reset('tour_seen_1');
+    expect(TngTour.hasSeen('tour_seen_1')).toBe(false);
   });
 });

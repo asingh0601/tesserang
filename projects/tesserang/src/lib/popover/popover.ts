@@ -12,6 +12,8 @@ import {
   ViewContainerRef,
   ViewEncapsulation,
   booleanAttribute,
+  afterNextRender,
+  DestroyRef,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { tngSyncHostClasses } from '../dialog/modal-utils';
@@ -80,6 +82,8 @@ export class TngPopover implements OnDestroy {
   readonly panelClass = input<string>('');
   /** A menu: the panel gets `role="menu"`, arrow keys, Home and End move between its items, and Tab closes it. */
   readonly menu = input(false, { transform: booleanAttribute });
+  /** With `menu`: Tab and Shift+Tab move through the panel's items one by one instead of closing it (a panel with several links, such as an account card). Tab past the last item closes it. */
+  readonly tabWalk = input(false, { transform: booleanAttribute });
   /** Close when an item inside is activated: a link, a button or an element with `role="menuitem"` (not `aria-haspopup`/`aria-expanded` controls). */
   readonly closeOnItemClick = input(false, { transform: booleanAttribute });
   /** Move focus into the panel on open (default true). Turn off for a hover card or a panel opened from a field being typed in. */
@@ -91,8 +95,20 @@ export class TngPopover implements OnDestroy {
   readonly keepMounted = input(false, { transform: booleanAttribute });
   /** Close when the page or any ancestor of the anchor scrolls (not when the panel itself scrolls). */
   readonly closeOnScroll = input(false, { transform: booleanAttribute });
-  /** `phone` shows the panel as a bottom sheet across the full width below 640px. */
-  readonly sheet = input<'never' | 'phone'>('never');
+  /**
+   * Below 640px: `phone` shows the panel as a bottom sheet across the full width; `inset` shows it as a full-width card with 10px side margins
+   * under its anchor (an account menu under a header bar); `never` keeps the floating panel.
+   */
+  readonly sheet = input<'never' | 'phone' | 'inset'>('never');
+  /** `bare` removes the frame (padding, border, background, shadow, clipping, max height) so the content draws its own card. */
+  readonly appearance = input<'framed' | 'bare'>('framed');
+  /**
+   * Opens the popover without wiring events by hand. `click` toggles on a click of the anchor, `hover` opens on pointer enter (after `openDelay`) and closes on leave
+   * (after `closeDelay`), `focus` opens on focus and closes on blur, `tap` opens on hover with a mouse and on a tap/click on touch screens, `manual` (default) leaves it to `toggle()`/`show()`.
+   */
+  readonly trigger = input<'click' | 'hover' | 'focus' | 'tap' | 'manual'>('manual');
+  /** The element `trigger` listens on: an element or a CSS selector. Defaults to the element just before the popover in the template. */
+  readonly triggerElement = input<HTMLElement | string>();
   /** Only one popover with the same group name is open at a time. */
   readonly group = input<string>();
   /** Delay in ms before `hoverEnter()` opens. */
@@ -103,6 +119,38 @@ export class TngPopover implements OnDestroy {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private abort: AbortController | null = null;
   private stopClassSync: (() => void) | null = null;
+  private stopTrigger: (() => void) | null = null;
+
+  constructor() {
+    afterNextRender(() => this.wireTrigger());
+    inject(DestroyRef).onDestroy(() => this.stopTrigger?.());
+  }
+
+  /** Attaches the `trigger` listeners; call again after changing `trigger` or `triggerElement` at run time. */
+  wireTrigger(): void {
+    this.stopTrigger?.();
+    this.stopTrigger = null;
+    const mode = this.trigger();
+    if (mode === 'manual') return;
+    const t = this.triggerElement();
+    const el = typeof t === 'string' ? this.doc.querySelector<HTMLElement>(t) : (t ?? (this.host.nativeElement.previousElementSibling as HTMLElement | null));
+    if (!el) return;
+    const ac = new AbortController();
+    const on = { signal: ac.signal };
+    if (mode === 'click') el.addEventListener('click', (e) => this.toggle(e), on);
+    if (mode === 'hover' || mode === 'tap') {
+      el.addEventListener('pointerenter', (e) => { if (mode === 'hover' || (e as PointerEvent).pointerType === 'mouse') this.hoverEnter(el); }, on);
+      el.addEventListener('pointerleave', (e) => { if (mode === 'hover' || (e as PointerEvent).pointerType === 'mouse') this.hoverLeave(); }, on);
+      el.addEventListener('focusin', () => this.hoverEnter(el), on);
+      el.addEventListener('focusout', () => this.hoverLeave(), on);
+    }
+    if (mode === 'tap') el.addEventListener('click', (e) => { if (!this.isOpen() || (e as PointerEvent).pointerType !== 'mouse') this.toggle(el); }, on);
+    if (mode === 'focus') {
+      el.addEventListener('focusin', () => this.show(el), on);
+      el.addEventListener('focusout', () => this.hide(), on);
+    }
+    this.stopTrigger = () => ac.abort();
+  }
 
   /** Emits when the popover opens. */
   readonly shown = output<void>();
@@ -161,6 +209,8 @@ export class TngPopover implements OnDestroy {
       this.stopClassSync = tngSyncHostClasses(this.host.nativeElement, pane);
       for (const c of this.panelClass().split(/\s+/).filter(Boolean)) pane.classList.add(c);
       if (this.sheet() === 'phone') pane.classList.add('tng-overlay-pane--sheet');
+      if (this.sheet() === 'inset') pane.classList.add('tng-overlay-pane--inset');
+      if (this.appearance() === 'bare') pane.classList.add('tng-overlay-pane--bare');
       this.abort = new AbortController();
       const on = { signal: this.abort.signal };
       pane.addEventListener('keydown', (e) => this.onPaneKey(e as KeyboardEvent, pane), on);
@@ -220,7 +270,19 @@ export class TngPopover implements OnDestroy {
 
   private onPaneKey(e: KeyboardEvent, pane: HTMLElement): void {
     if (!this.menu()) return;
-    if (e.key === 'Tab') return this.hide();
+    if (e.key === 'Tab') {
+      if (!this.tabWalk()) return this.hide();
+      // Tab walks the items of the panel; leaving it past the last (or before the first) closes it
+      const list = this.items(pane);
+      const at = list.indexOf(this.doc.activeElement as HTMLElement);
+      const to = at + (e.shiftKey ? -1 : 1);
+      if (at >= 0 && to >= 0 && to < list.length) {
+        e.preventDefault();
+        list[to].focus();
+        return;
+      }
+      return this.hide();
+    }
     const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
     if (!keys.includes(e.key)) return;
     const items = this.items(pane);

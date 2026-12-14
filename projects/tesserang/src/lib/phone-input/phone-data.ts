@@ -336,7 +336,7 @@ export interface TngParsedPhone {
   /** True when the length is plausible for the country. This is not carrier verification. */
   valid: boolean;
   /** Why it is not plausible; null when it is (or when empty). */
-  reason: 'empty' | 'noCountry' | 'tooShort' | 'tooLong' | null;
+  reason: 'empty' | 'noCountry' | 'tooShort' | 'tooLong' | 'invalid' | null;
 }
 
 const BY_ISO = new WeakMap<readonly TngCountry[], Map<string, TngCountry>>();
@@ -362,12 +362,49 @@ export function tngPlausible(digits: string, c: TngCountry): 'tooShort' | 'tooLo
 }
 
 /**
+ * Leading-digit rules per country for the strict check: a regular expression on the national significant digits
+ * (trunk prefix removed). Only rules that are certain are listed; a country without an entry is checked by length
+ * only. Hand-written from public numbering plans (no third-party metadata).
+ */
+export const TNG_PHONE_LEADING_RULES: Readonly<Record<string, RegExp>> = {
+  GB: /^[1235789]/, // no national numbers start with 4 or 6
+  AU: /^[1-578]/,
+  IN: /^[1-9]/,
+  DE: /^[1-9]/,
+  FR: /^[1-9]/,
+  MX: /^[1-9]/,
+  BR: /^[1-9]/,
+};
+
+/**
+ * Strict check of national digits for a country, on top of the length range. North American numbers (calling code 1)
+ * follow the NANP: the area code and the exchange start with 2-9 and neither is of the form N11 (211 to 911, service
+ * codes). Other countries use `TNG_PHONE_LEADING_RULES` when they have an entry. Returns `invalid` or null; call it
+ * after `tngPlausible` passed. Never a verification that the number is assigned.
+ */
+export function tngStrictCheck(digits: string, c: TngCountry): 'invalid' | null {
+  if (c.dial === '1') {
+    // area code + exchange + line (10 digits)
+    return /^[2-9](?!11)\d{2}[2-9](?!11)\d{6}$/.test(digits) ? null : 'invalid';
+  }
+  if (/^1\d{3}$/.test(c.dial)) {
+    // territory with its own area code: exchange + line (7 digits)
+    return /^[2-9](?!11)\d{6}$/.test(digits) ? null : 'invalid';
+  }
+  const rule = TNG_PHONE_LEADING_RULES[c.iso2];
+  return rule && !rule.test(digits) ? 'invalid' : null;
+}
+
+/**
  * Parses a phone number typed by a person. Text that starts with `+` or `00` is international and decides the
  * country from its calling code (the `defaultCountry` wins when it shares that code, so +1 stays Canada for a
  * Canadian form); anything else is a national number of `defaultCountry`, with its trunk prefix removed.
+ * A saved number that carries the calling code but no plus sign (`15551234567` for a US form) is recognised too: when
+ * the digits are too long for the country and the part after its calling code has a plausible length, the calling code
+ * is removed. With `options.strict` the number must also pass `tngStrictCheck` (reason `invalid`).
  * The result is a plausibility check on digit counts, not a verification that the number exists.
  */
-export function tngParsePhone(text: string, defaultCountry?: string | null, countries: readonly TngCountry[] = TNG_COUNTRIES): TngParsedPhone {
+export function tngParsePhone(text: string, defaultCountry?: string | null, countries: readonly TngCountry[] = TNG_COUNTRIES, options?: { strict?: boolean }): TngParsedPhone {
   const raw = (text ?? '').trim();
   const empty: TngParsedPhone = { country: null, callingCode: null, nationalNumber: '', e164: null, formatted: '', valid: false, reason: 'empty' };
   if (!/\d/.test(raw)) return empty;
@@ -391,8 +428,14 @@ export function tngParsePhone(text: string, defaultCountry?: string | null, coun
     country = def;
     if (!country) return { ...empty, nationalNumber: digits, reason: 'noCountry' };
     if (country.trunk && digits.startsWith(country.trunk) && digits.length > country.trunk.length) digits = digits.slice(country.trunk.length);
+    else if (digits.length > country.max && digits.startsWith(country.dial)) {
+      // saved with its calling code but without the plus sign
+      const rest = digits.slice(country.dial.length);
+      if (rest.length >= country.min && rest.length <= country.max) digits = rest;
+    }
   }
-  const reason = tngPlausible(digits, country) ?? (country.dial.length + digits.length > 15 ? 'tooLong' : null);
+  let reason: TngParsedPhone['reason'] = tngPlausible(digits, country) ?? (country.dial.length + digits.length > 15 ? 'tooLong' : null);
+  if (reason === null && options?.strict) reason = tngStrictCheck(digits, country);
   return {
     country: country.iso2,
     callingCode: country.dial,

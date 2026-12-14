@@ -63,6 +63,50 @@
     overflow-wrap: anywhere;
     text-align: center;
   }
+  &--button,
+  &--inline {
+    display: inline-block;
+    max-width: 100%;
+  }
+  &--inline.tng-fluid {
+    display: block;
+  }
+  &__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--tng-radius);
+    background: var(--tng-primary);
+    color: var(--tng-on-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      filter var(--tng-transition),
+      box-shadow var(--tng-transition);
+
+    &:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    &--busy {
+      opacity: 0.7;
+      cursor: progress;
+    }
+  }
+  &--inline &__list {
+    margin-top: 0.5rem;
+  }
   &__native {
     position: absolute;
     width: 1px;

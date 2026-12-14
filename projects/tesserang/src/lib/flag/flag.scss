@@ -1,0 +1,41 @@
+.tng-flag {
+  --tng-flag-h: 1em;
+  display: inline-block;
+  box-sizing: border-box;
+  height: var(--tng-flag-h);
+  width: calc(var(--tng-flag-h) * 4 / 3);
+  overflow: hidden;
+  vertical-align: -0.15em;
+  line-height: 0;
+  border-radius: min(2px, calc(var(--tng-flag-h) / 8));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tng-text) 16%, transparent);
+  background: var(--tng-surface-raised);
+
+  &--square {
+    width: var(--tng-flag-h);
+  }
+  &--round {
+    border-radius: 50%;
+  }
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  &--unknown {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tng-text-muted);
+    font-size: calc(var(--tng-flag-h) * 0.5);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-flag {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tng-text) 28%, transparent);
+}

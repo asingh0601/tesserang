@@ -19,6 +19,9 @@
   --tng-border-strong: rgba(15, 23, 42, 0.32);
   --tng-text: #0f172a;
   --tng-text-muted: #435167;
+  // quieter than muted: captions, placeholders, disabled text; and a hairline lighter than --tng-border
+  --tng-text-subtle: #64748b;
+  --tng-border-subtle: rgba(15, 23, 42, 0.08);
   --tng-primary: var(--tng-brand-600);
   --tng-primary-hover: var(--tng-brand-700);
   --tng-on-primary: #ffffff;
@@ -42,6 +45,22 @@
   --tng-info-subtle: color-mix(in srgb, var(--tng-info) 12%, var(--tng-surface));
   --tng-info-border: color-mix(in srgb, var(--tng-info) 32%, var(--tng-surface));
   --tng-info-emphasis: color-mix(in srgb, var(--tng-info) 70%, black);
+
+  // Channel triplets for rgba(var(--tng-danger-rgb), .15). They follow the default colours; TngTheme.setBrand updates --tng-primary-rgb.
+  --tng-primary-rgb: 3, 105, 161;
+  --tng-danger-rgb: 220, 38, 38;
+  --tng-success-rgb: 22, 163, 74;
+  --tng-warning-rgb: 217, 119, 6;
+  --tng-info-rgb: 2, 132, 199;
+
+  // Stacking order, lowest to highest. Components use these, so an app can slot its own layers between them.
+  --tng-z-header: 40;
+  --tng-z-drawer: 30;
+  --tng-z-scrim: 25;
+  --tng-z-sticky: 1100;
+  --tng-z-overlay: 1200;
+  --tng-z-dialog: 1300;
+  --tng-z-toast: 1400;
 
   // Elevation: one shadow colour (darker in dark mode), three sizes
   --tng-shadow-color: rgba(15, 23, 42, 0.14);
@@ -68,6 +87,14 @@
   // App shell
   --tng-header-height: 3.5rem;
   --tng-sidebar-width: 16rem;
+  --tng-sidebar-collapsed-width: 4rem;
+  // Offset of sticky banners below a sticky header (the shell sets it on the content column)
+  --tng-sticky-offset: 0px;
+
+  // Base layer sizes (used by tesserang-base.css)
+  --tng-heading-weight: 600;
+  --tng-heading-line-height: 1.25;
+  --tng-line-height: 1.5;
 }
 
 @mixin tng-dark-tokens {
@@ -78,6 +105,8 @@
   --tng-border-strong: rgba(255, 255, 255, 0.3);
   --tng-text: #e6edf6;
   --tng-text-muted: #b3c1d3;
+  --tng-text-subtle: #8b9bb0;
+  --tng-border-subtle: rgba(255, 255, 255, 0.06);
   --tng-primary: var(--tng-brand-500);
   --tng-primary-hover: var(--tng-brand-300);
   --tng-on-primary: #031a2b;

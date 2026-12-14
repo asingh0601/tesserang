@@ -126,6 +126,12 @@ A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngH
 | `resizable` | `boolean` | `false` | Adds a drag handle in the bottom-right corner (also operable with the arrow keys) to resize the dialog. |
 | `resizeLabel` | `string` | `'Resize dialog'` | Accessible label of the resize handle. |
 | `breakpoints` | `Record<string, string>` | `null` | Width changes below a viewport width, for example `{ '960px': '75vw', '640px': '100vw' }`. The smallest key that is at least the viewport width wins; `100vw` (or `100%`) turns the dialog full-screen. |
+| `density` | `'comfortable' \| 'compact' \| 'flush'` | `'comfortable'` | Spacing: `comfortable` (default), `compact` (tighter header, body and footer) or `flush` (no body padding and an edge-to-edge footer, for content that draws its own layout). |
+| `radius` | `'md' \| 'lg' \| 'xl'` | `'md'` | Corner radius of the panel: `md` (default), `lg` or `xl`. |
+| `headerIcon` | `string` | `''` | Icon name (see `tng-icon`) drawn in a tinted rounded badge before the title. |
+| `headerTone` | `'primary' \| 'danger' \| 'warning' \| 'success' \| 'info' \| 'neutral'` | `'primary'` | Colour of the header icon badge. |
+| `maxHeight` | `string` | `''` | Largest CSS height of the panel, for example `min(88vh, 900px)`; the body scrolls. Unset keeps the default `100dvh - 2rem`. |
+| `footerStack` | `'never' \| 'phone'` | `'never'` | `phone` stacks the footer buttons full width below 480px with the last (primary) button on top. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -151,6 +157,15 @@ A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngH
 Import: `import { TngConfirm } from 'tesserang';`
 
 Opens confirmation dialogs. Place one `<tng-confirm-dialog />` in the app, then call `confirm()`.
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultHeader` | `string` | `'Confirm'` | Default texts, override for other languages. |
+| `acceptLabel` | `string` | `'Yes'` | Text of the accept button. |
+| `rejectLabel` | `string` | `'No'` | Text of the reject button. |
+| `closeLabel` | `string` | `'Close'` | Accessible text of the close button. |
 
 **Methods** (call through a template reference or `viewChild`)
 

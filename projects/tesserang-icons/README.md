@@ -2,7 +2,7 @@
 
 Icons for the [`tesserang`](https://www.npmjs.com/package/tesserang) Angular UI library (260+ components, docs at https://tesserang.dev, landing page https://tesserang.com), used one way:
 
-- the **TesseraNG pack**: about 160 original line icons (24 grid, 2 px round strokes, current text colour);
+- the **TesseraNG pack**: about 160 original line icons (24 grid, 2 px round strokes, current text colour) in your bundle, plus an extra set loaded on first use with about 190 more line icons, about 75 solid icons (`name-fill`, used by `<tng-icon filled>`) and simple payment-card and messenger marks (`brand-*`). All drawn for this library; `tngIconAlias()` maps Bootstrap Icons and Font Awesome names to them (names only);
 - **the major open-source sets** (Lucide, Tabler, Heroicons, Bootstrap Icons, Material Design Icons and Symbols, Phosphor, Remix,
   Ionicons, Font Awesome, Feather, Carbon, Simple Icons), found by their plain names, as if they were TesseraNG's own.
 

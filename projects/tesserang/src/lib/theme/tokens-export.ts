@@ -50,6 +50,8 @@ export const TNG_TOKENS: readonly TngTokenDef[] = [
   { name: 'border-strong', path: 'color.border-strong', type: 'color', light: 'rgba(15, 23, 42, 0.32)', dark: 'rgba(255, 255, 255, 0.3)' },
   { name: 'text', path: 'color.text', type: 'color', light: '#0f172a', dark: '#e6edf6' },
   { name: 'text-muted', path: 'color.text-muted', type: 'color', light: '#435167', dark: '#b3c1d3' },
+  { name: 'text-subtle', path: 'color.text-subtle', type: 'color', light: '#64748b', dark: '#8b9bb0' },
+  { name: 'border-subtle', path: 'color.border-subtle', type: 'color', light: 'rgba(15, 23, 42, 0.08)', dark: 'rgba(255, 255, 255, 0.06)' },
   { name: 'primary', path: 'color.primary', type: 'color', light: 'var(--tng-brand-600)', dark: 'var(--tng-brand-500)' },
   { name: 'primary-hover', path: 'color.primary-hover', type: 'color', light: 'var(--tng-brand-700)', dark: 'var(--tng-brand-300)' },
   { name: 'on-primary', path: 'color.on-primary', type: 'color', light: '#ffffff', dark: '#031a2b' },
@@ -94,6 +96,7 @@ export const TNG_TOKENS: readonly TngTokenDef[] = [
   { name: 'transition', path: 'motion.transition', type: 'duration', light: '140ms ease' },
   { name: 'header-height', path: 'size.header-height', type: 'dimension', light: '3.5rem' },
   { name: 'sidebar-width', path: 'size.sidebar-width', type: 'dimension', light: '16rem' },
+  { name: 'sidebar-collapsed-width', path: 'size.sidebar-collapsed-width', type: 'dimension', light: '4rem' },
 ];
 
 /** The brand scale tokens for one brand colour (shared by `TngTheme.setBrand` and the exporters). */

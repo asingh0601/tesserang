@@ -138,7 +138,9 @@ A phone number field with a searchable country picker and a national number box 
 | `countryLabel` | `string` | `'Country'` | Accessible name of the country button (the current country is appended) and of the country list. |
 | `searchLabel` | `string` | `'Search countries'` | Placeholder and accessible name of the search box in the country list. |
 | `emptyMessage` | `string` | `'No countries found'` | Text shown when no country matches the search. |
-| `messages` | `{ tooShort: string; tooLong: string; noCountry: string }` | `{ tooShort: 'Phone number is too short', tooLong: 'Phone number is too long', noCountry: 'Choose a country', }` | Text announced when the number is too short, too long or has no country. |
+| `messages` | `{ tooShort: string; tooLong: string; noCountry: string; invalid?: string }` | `{ tooShort: 'Phone number is too short', tooLong: 'Phone number is too long', noCountry: 'Choose a country', invalid: 'Enter a valid phone number', }` | Text announced when the number is too short, too long or has no country. |
+| `strict` | `boolean` | `false` | Strict validity on top of the length check: North American numbers must follow the NANP (area code and exchange start with 2-9 and are not N11), and countries with a known leading-digit rule (for example the United Kingdom has no numbers starting with 4 or 6) are held to it. Reports reason `invalid`. Still not a check that the number is assigned. |
+| `validator` | `((value: TngPhoneValue) => boolean \| string)` |  | Your own rule, run after the built-in checks passed, with the parsed number. Return `true` (or nothing) when the number is fine, `false` to mark it invalid with the default message, or a text to mark it invalid with that message. |
 | `name` | `string` |  | The name attribute of the number input. |
 | `readonly` | `boolean` | `false` | Shows the number without letting the user change it. |
 | `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |

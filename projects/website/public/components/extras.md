@@ -214,13 +214,15 @@ Material-style click ripple. Add it to a button or any block element; the colour
 
 Import: `import { TngKeyFilter } from 'tesserang';`
 
-Blocks characters that do not match a pattern, both when typing and when pasting or dropping text (pasted text keeps only its allowed characters). The pattern is tested per character. This is a typing aid, not validation: keep a validator on the form control. <input tngInputText tngKeyFilter="int" /> <input tngInputText [tngKeyFilter]="/[a-z]/" />
+Blocks characters that do not match a pattern, both when typing and when pasting or dropping text (pasted text keeps only its allowed characters). The pattern is tested per character. This is a typing aid, not validation: keep a validator on the form control. <input tngInputText tngKeyFilter="int" /> <input tngInputText [tngKeyFilter]="/[a-z]/" /> <input tngInputText tngKeyFilter="digits" [tngKeyFilterMax]="9" tngKeyFilterSanitize /> `digits` allows 0-9 only (`int` also allows a minus sign). `tngKeyFilterMax` caps the length, also for paste and drop. `tngKeyFilterSanitize` cleans the value on every `input` event too, so autofill, voice input and scripts that write dashes or spaces into the field are reduced to the allowed characters.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `tngKeyFilter` (required) | `TngKeyFilterPreset \| RegExp \| ''` |  | Preset name or regular expression of the characters allowed in the field. |
+| `tngKeyFilterMax` | `number, unknown` | `null` | Longest value the field may hold, counted in characters. Applies to typing, paste, drop and sanitising. Empty or 0 means no cap. |
+| `tngKeyFilterSanitize` | `boolean` | `false` | Also cleans the value on every `input` event (autofill, IME, programmatic writes that fire `input`), not only on typing, paste and drop. |
 
 ## Forms integration
 

@@ -1,5 +1,6 @@
 import {
   ApplicationRef,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   ComponentRef,
@@ -36,7 +37,7 @@ export type TngTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
     class: 'tng-tooltip',
     role: 'tooltip',
     '[id]': 'panelId()',
-    '[class]': '"tng-tooltip tng-tooltip--" + placement()',
+    '[class]': '"tng-tooltip tng-tooltip--" + placement() + (multiline() ? " tng-tooltip--multiline" : "") + (extraClass() ? " " + extraClass() : "")',
   },
   template: `{{ text() }}`,
 })
@@ -47,6 +48,10 @@ export class TngTooltipPanel {
   readonly panelId = input('');
   /** Side of the trigger the tooltip is placed on. */
   readonly placement = input<TngTooltipPosition>('top');
+  /** Keeps line breaks of the text and aligns it to the start. */
+  readonly multiline = input(false);
+  /** Extra CSS class(es) on the bubble, for app specific looks. */
+  readonly extraClass = input('');
 }
 
 /**
@@ -87,6 +92,11 @@ export class TngTooltip implements OnDestroy {
   /** Disables the tooltip so it never shows. */
   readonly disabled = input(false, { alias: 'tooltipDisabled' });
 
+  /** Keeps the line breaks (`\n`) of the text and aligns the text to the start, for a short list of facts. */
+  readonly multiline = input(false, { alias: 'tooltipMultiline', transform: booleanAttribute });
+  /** Extra CSS class(es) added to the bubble (it lives under the page body, so style it with a global rule such as `.my-tip.tng-tooltip`). */
+  readonly tooltipClass = input('');
+
   private ref: ComponentRef<TngTooltipPanel> | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly id = tngUid('tng-tooltip');
@@ -98,6 +108,8 @@ export class TngTooltip implements OnDestroy {
       const text = this.text();
       if (this.disabled() || !text) this.hide();
       else this.ref?.setInput('text', text);
+      this.ref?.setInput('multiline', this.multiline());
+      this.ref?.setInput('extraClass', this.tooltipClass());
     });
   }
 
@@ -124,6 +136,8 @@ export class TngTooltip implements OnDestroy {
     ref.setInput('text', this.text());
     ref.setInput('panelId', this.id);
     ref.setInput('placement', this.position());
+    ref.setInput('multiline', this.multiline());
+    ref.setInput('extraClass', this.tooltipClass());
     this.appRef.attachView(ref.hostView);
     const panel = ref.location.nativeElement as HTMLElement;
     panel.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;';

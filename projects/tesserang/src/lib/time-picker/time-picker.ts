@@ -176,6 +176,8 @@ export class TngTimePicker implements ControlValueAccessor, OnDestroy {
 
   /** What the model holds: a `Date` (only the time is used) or a 24 hour string `'HH:mm'` / `'HH:mm:ss'`. */
   readonly valueType = input<TngTimeValueType>('date');
+  /** With `valueType="string"`, what clearing the picker emits: `''` (like a native time input) or `null` (default). Dates always use `null`. */
+  readonly emptyValue = input<'' | null>(null);
   /** 12 or 24 hour clock (display and spinner; a string value is always 24 hour). */
   /** 12 or 24 hour clock, or `auto` to follow the locale (`locale`, else the app's locale). */
   readonly hourFormat = input<12 | 24 | 'auto', unknown>(24, { transform: hourFormatAttr });
@@ -313,7 +315,7 @@ export class TngTimePicker implements ControlValueAccessor, OnDestroy {
   }
 
   private toValue(p: TngTimeParts | null): TngTimeValue {
-    if (!p) return null;
+    if (!p) return this.valueType() === 'string' ? this.emptyValue() : null;
     if (this.valueType() === 'string') return tngFormatTime24(p, this.showSeconds());
     const b = this.baseDate ?? new Date();
     return new Date(b.getFullYear(), b.getMonth(), b.getDate(), p.h, p.m, this.showSeconds() ? p.s : 0);

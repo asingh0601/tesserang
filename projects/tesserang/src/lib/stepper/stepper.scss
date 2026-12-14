@@ -123,6 +123,60 @@
     color: var(--tng-danger);
   }
 
+  &__item--warning &__marker {
+    border-color: var(--tng-warning);
+    background: var(--tng-surface);
+    color: var(--tng-warning);
+  }
+
+  &__progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.9rem;
+  }
+  &__progress-text {
+    color: var(--tng-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  &__progress-track {
+    display: block;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--tng-border);
+    overflow: hidden;
+  }
+  &__progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tng-primary);
+    transition: width var(--tng-transition);
+  }
+
+  // compact: dots for the steps, the active one in full
+  &--compact &__item:not(.tng-stepper__item--active) &__marker {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-width: 2px;
+    font-size: 0;
+    svg {
+      display: none;
+    }
+  }
+  &--compact &__item:not(.tng-stepper__item--active) &__text {
+    display: none;
+  }
+  &--compact &__item:not(.tng-stepper__item--active) &__head {
+    padding: 0.5rem 0.15rem;
+  }
+  &--compact &__line {
+    flex-basis: 0.4rem;
+    min-width: 0.4rem;
+    margin: 0 0.15rem;
+  }
+
   &__panel {
     box-sizing: border-box;
     padding: 1rem 0.25rem 0;
@@ -185,4 +239,20 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+:root[data-tng-mode='dark'] .tng-stepper__item--warning .tng-stepper__marker {
+  color: color-mix(in srgb, var(--tng-warning) 70%, white);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tng-mode='system'] .tng-stepper__item--warning .tng-stepper__marker {
+    color: color-mix(in srgb, var(--tng-warning) 70%, white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-stepper__progress-fill {
+    transition: none;
+  }
 }

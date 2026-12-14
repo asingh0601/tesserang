@@ -721,3 +721,87 @@ describe('chat round two: slots, index, icon avatar and composer uploads', () =>
     expect(f.componentInstance.removed).toEqual([file]);
   });
 });
+
+describe('chat round three: render hooks, after, busy and leading slots', () => {
+  @Component({
+    imports: [TngChatThread, TngChatComposer],
+    template: `
+      <tng-chat-thread [messages]="list" [busy]="busy()" [busyText]="status()" [transform]="tf()" [htmlRenderer]="hr()">
+        <ng-template #after let-m><span class="aft">{{ m.id }}</span></ng-template>
+      </tng-chat-thread>
+      <tng-chat-composer>
+        <ng-template #leading><button type="button" id="packet">Packet</button></ng-template>
+      </tng-chat-composer>
+    `,
+  })
+  class H {
+    list: TngChatMessage[] = [
+      { id: 1, role: 'user', content: 'hello' },
+      { id: 2, role: 'assistant', content: 'hello **ask-block** world' },
+    ];
+    busy = signal(false);
+    status = signal('');
+    tf = signal<((t: string) => string) | null>(null);
+    hr = signal<((t: string) => string) | null>(null);
+  }
+
+  async function make() {
+    TestBed.configureTestingModule({ imports: [H] });
+    const f = TestBed.createComponent(H);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    return f;
+  }
+
+  it('renders the after slot under every message and the leading slot in the composer', async () => {
+    const f = await make();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.tng-thread__after .aft').length).toBe(2);
+    expect(el.querySelector('.tng-composer__leading #packet')).not.toBeNull();
+  });
+
+  it('shows busyText beside the dots', async () => {
+    const f = await make();
+    f.componentInstance.busy.set(true);
+    f.componentInstance.status.set('Searching sources');
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.tng-typing--label')?.textContent).toContain('Searching sources');
+  });
+
+  it('transform pre-processes the text before Markdown', async () => {
+    const f = await make();
+    f.componentInstance.tf.set((t) => t.replace('**ask-block** ', ''));
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const body = (f.nativeElement as HTMLElement).querySelector('.tng-ai__body') as HTMLElement;
+    expect(body.textContent).toBe('hello world');
+    expect(body.querySelector('strong')).toBeNull();
+  });
+
+  it('htmlRenderer output is sanitised: scripts and handlers never reach the DOM', async () => {
+    const f = await make();
+    f.componentInstance.hr.set(() => '<p>ok <b>bold</b><img src="x" onerror="alert(1)"><script>alert(1)</script><a href="javascript:alert(1)">bad</a></p>');
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const body = (f.nativeElement as HTMLElement).querySelector('.tng-ai__body') as HTMLElement;
+    expect(body.querySelector('strong')?.textContent).toBe('bold');
+    expect(body.querySelector('script')).toBeNull();
+    expect(body.innerHTML).not.toContain('onerror');
+    expect(body.innerHTML).not.toContain('javascript:');
+  });
+
+  it('a throwing htmlRenderer falls back to the built-in renderer', async () => {
+    const f = await make();
+    f.componentInstance.hr.set(() => {
+      throw new Error('boom');
+    });
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    expect(((f.nativeElement as HTMLElement).querySelector('.tng-ai__body strong') as HTMLElement).textContent).toBe('ask-block');
+  });
+});

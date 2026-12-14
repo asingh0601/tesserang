@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TngBlockUi } from './block-ui';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -126,5 +127,95 @@ describe('TngBlockUi', () => {
     const fx = await render();
     await update(fx, (h) => h.blocked.set(true));
     expect(() => fx.destroy()).not.toThrow();
+  });
+});
+
+import { TngBusy, TngBusyHost } from './block-ui';
+
+describe('TngBlockUi delay and TngBusy', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  @Component({
+    changeDetection: ChangeDetectionStrategy.Default,
+    imports: [TngBlockUi],
+    template: `<tng-block-ui [blocked]="blocked()" [delay]="delay()" [minDuration]="min()">x</tng-block-ui>`,
+  })
+  class H3 {
+    blocked = signal(false);
+    delay = signal(100);
+    min = signal(200);
+  }
+
+  it('holds the cover back for the delay and keeps it for the minimum duration', async () => {
+    TestBed.configureTestingModule({ imports: [H3] });
+    const fx = TestBed.createComponent(H3);
+    const cov = () => fx.nativeElement.querySelector('.tng-block-ui__cover');
+    fx.detectChanges();
+    fx.componentInstance.blocked.set(true);
+    fx.detectChanges();
+    expect(cov()).toBeNull();
+    vi.advanceTimersByTime(100);
+    fx.detectChanges();
+    expect(cov()).not.toBeNull();
+    fx.componentInstance.blocked.set(false);
+    fx.detectChanges();
+    expect(cov()).not.toBeNull(); // still inside the minimum duration
+    vi.advanceTimersByTime(200);
+    fx.detectChanges();
+    expect(cov()).toBeNull();
+  });
+
+  it('does not flash for a request that ends within the delay', () => {
+    TestBed.configureTestingModule({ imports: [H3] });
+    const fx = TestBed.createComponent(H3);
+    fx.detectChanges();
+    fx.componentInstance.blocked.set(true);
+    fx.detectChanges();
+    vi.advanceTimersByTime(50);
+    fx.componentInstance.blocked.set(false);
+    fx.detectChanges();
+    vi.advanceTimersByTime(500);
+    fx.detectChanges();
+    expect(fx.nativeElement.querySelector('.tng-block-ui__cover')).toBeNull();
+  });
+
+  it('TngBusy counts overlapping requests and applies delay and minimum time', () => {
+    TestBed.configureTestingModule({});
+    const busy = TestBed.inject(TngBusy);
+    busy.show();
+    busy.show();
+    expect(busy.busy()).toBe(true);
+    expect(busy.visible()).toBe(false);
+    vi.advanceTimersByTime(150);
+    expect(busy.visible()).toBe(true);
+    busy.hide();
+    expect(busy.busy()).toBe(true);
+    busy.hide();
+    expect(busy.busy()).toBe(false);
+    expect(busy.visible()).toBe(true); // minimum visible time
+    vi.advanceTimersByTime(300);
+    expect(busy.visible()).toBe(false);
+  });
+
+  it('TngBusy.run wraps a promise and tng-busy-host draws the overlay', async () => {
+    @Component({ imports: [TngBusyHost], changeDetection: ChangeDetectionStrategy.Default, template: `<tng-busy-host [showDelay]="0" [minVisible]="0" />` })
+    class H4 {}
+    TestBed.configureTestingModule({ imports: [H4] });
+    const fx = TestBed.createComponent(H4);
+    fx.detectChanges();
+    const busy = TestBed.inject(TngBusy);
+    let release!: (v: number) => void;
+    const p = busy.run(new Promise<number>((r) => (release = r)));
+    fx.detectChanges();
+    TestBed.tick();
+    fx.detectChanges();
+    expect(fx.nativeElement.querySelector('.tng-block-ui__cover--full')).not.toBeNull();
+    release(7);
+    expect(await p).toBe(7);
+    fx.detectChanges();
+    TestBed.tick();
+    fx.detectChanges();
+    expect(fx.nativeElement.querySelector('.tng-block-ui__cover')).toBeNull();
   });
 });

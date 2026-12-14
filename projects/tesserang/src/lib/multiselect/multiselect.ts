@@ -23,7 +23,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
-import { optionDisabledOf, optionLabelOf, optionValueOf, resolveField, scrollIntoContainer, valuesEqual } from '../common/list-utils';
+import { optionDisabledOf, optionLabelWith, optionValueOf, TngOptionLabelFn, resolveField, scrollIntoContainer, valuesEqual } from '../common/list-utils';
 import { cssLengthToPx, virtualRange, virtualScrollTarget } from '../common/virtual-list';
 
 export interface TngMultiSelectChange {
@@ -61,6 +61,7 @@ interface Item {
     '[class.tng-select--open]': 'open()',
     '[class.tng-disabled]': 'isDisabled()',
     '[class.tng-invalid]': 'invalid()',
+    '[class.tng-valid]': 'valid() && !invalid()',
     '[class.tng-fluid]': 'fluid()',
     '(click)': 'onHostClick($event)',
   },
@@ -213,6 +214,10 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   readonly options = input<readonly unknown[] | null | undefined>();
   /** Property of an option object used as its label; plain values are shown as they are. */
   readonly optionLabel = input<string | null | undefined>();
+  /** Function that returns the label of an option (list, search and chips). Wins over `optionLabel` and `optionLabelPrefix`. */
+  readonly optionLabelFn = input<TngOptionLabelFn | null | undefined>();
+  /** Translation prefix: the label of an option is looked up as `<prefix><label>` in `TngI18n` (the plain label when no text exists). */
+  readonly optionLabelPrefix = input<string | null | undefined>();
   /** Property of an option object used as its value; the whole option is used when unset. */
   readonly optionValue = input<string | null | undefined>();
   /** Property of an option object that marks it as disabled. */
@@ -241,6 +246,8 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Marks the control as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. */
+  readonly valid = input(false, { transform: booleanAttribute });
   /** Stretches the control to the full width of its container when true. */
   readonly fluid = input(false, { transform: booleanAttribute });
   /** Property that uniquely identifies an option object, used to compare values. */
@@ -305,11 +312,15 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
     onAutoClose: () => this.afterHide(false),
   });
 
+  private labelOf(o: unknown): string {
+    return optionLabelWith(o, this.optionLabel(), this.optionLabelFn(), this.optionLabelPrefix(), (k, f) => this.i18n.tr(k, f));
+  }
+
   private readonly items = computed<Item[]>(() => {
     const out = (this.options() ?? []).map((o, i) => ({
       id: `${this.uid}-${i}`,
       option: o,
-      label: optionLabelOf(o, this.optionLabel()),
+      label: this.labelOf(o),
       value: optionValueOf(o, this.optionValue()),
       disabled: optionDisabledOf(o, this.optionDisabled()),
       pos: i + 1,
@@ -349,7 +360,7 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
     this.value().forEach((v, i) => {
       if (have.has(v) || found.some((it) => valuesEqual(it.value, v, this.dataKey()))) return;
       const known = v !== null && typeof v === 'object' ? undefined : this.seen.get(v);
-      extra.push(known ?? { id: `${this.uid}-x${i}`, option: v, label: optionLabelOf(v, this.optionLabel()), value: v, disabled: false, pos: 0 });
+      extra.push(known ?? { id: `${this.uid}-x${i}`, option: v, label: this.labelOf(v), value: v, disabled: false, pos: 0 });
     });
     return [...found, ...extra];
   });

@@ -1,6 +1,7 @@
 .tng-gauge {
   --tng-gauge-color: var(--tng-primary);
   position: relative;
+  container-type: inline-size;
   display: inline-block;
   max-width: 100%;
   font-family: var(--tng-font);

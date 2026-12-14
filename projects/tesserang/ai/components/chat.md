@@ -224,6 +224,9 @@ A scrolling list of chat messages with user, assistant and system roles, avatars
 | `locale` | `string` |  | Locale of dates and times; defaults to the browser's. |
 | `announce` | `boolean` | `true` | Reads out a short announcement when a reply is complete. |
 | `announceDelay` | `number` | `1200` | Milliseconds a reply must stay unchanged before it is announced. |
+| `busyText` | `string` | `''` | Status text shown next to the typing dots while `busy` ("Searching sources", "Still working, 12 s"); empty keeps it screen-reader only. |
+| `transform` | `((text: string) => string)` | `null` | Pre-processing hook applied to the text of assistant messages before it is parsed as Markdown (strip machine blocks, close an open fence). |
+| `htmlRenderer` | `((text: string) => string)` | `null` | Markdown render hook for assistant messages: returns HTML for a text; it is always sanitised and never assigned to `innerHTML` raw. |
 | `stickThreshold` | `number` | `48` | Distance in px from the bottom within which the thread keeps following new messages. Default 48. |
 | `ariaLabel` | `string` | `'Conversation'` | Accessible name of the message list. |
 | `jumpLabel` | `string` | `'Jump to latest'` | Text of the jump to latest button. |
@@ -253,6 +256,8 @@ A scrolling list of chat messages with user, assistant and system roles, avatars
 | --- | --- | --- |
 | `#message` | `ng-template` | Custom body of a message (replaces the default text or Markdown); the context has `$implicit` (message), `first` and `last`. |
 | `#actions` | `ng-template` | Content of the per-message actions slot (shown on hover, on focus and always on touch screens); same context as `message`. |
+| `#after` | `ng-template` | Content under the text of every message, always visible (attachment names, generated-file cards, warnings); same context as `message`. Unlike `message` it keeps the default text or Markdown body. |
+| `#busy` | `ng-template` | Content shown next to the typing dots while `busy` (a status line such as "Searching sources"); replaces `busyText`. |
 | `#empty` | `ng-template` | Content shown when there are no messages. |
 | `#header` | `ng-template` | Content at the top of the scrolling area, above the first message (an intake card, a notice); it scrolls with the messages. |
 | `#footer` | `ng-template` | Content at the end of the scrolling area, below the last message and the typing indicator (a processing status, a consent block). |
@@ -319,6 +324,12 @@ The prompt box of a chat: an auto-growing textarea, attachments (button, drag an
 | `(filesAdded)` | `File[]` | Emits the files that were accepted when they are added (button, drop or paste): start uploading them here. |
 | `(fileRemoved)` | `File` | Emits a file the user removed from the list: cancel its upload here. |
 
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#leading` | `ng-template` | Extra controls placed in the button bar after the attach button (for example a "packet" button). |
+
 **Methods** (call through a template reference or `viewChild`)
 
 | Method | Signature | Description |
@@ -341,6 +352,8 @@ An assistant answer. The text is Markdown, built into DOM nodes from a parsed tr
 | `content` | `string \| AsyncIterable<string> \| Signal<string>` | `''` | The answer: a string, a `Signal<string>` that grows, or an `AsyncIterable<string>` of chunks. |
 | `streaming` | `boolean` | `false` | Marks the text as still being written (cursor, no actions). It is also on automatically while an async iterable runs. |
 | `markdown` | `boolean` | `true` | Renders the text as Markdown; turn off to show it as plain text. |
+| `transform` | `((text: string) => string)` | `null` | Pre-processing hook: a function applied to the text before it is parsed (strip machine blocks, close an open code fence while streaming). It also runs on every streamed update, so keep it fast. The result is still rendered as safe Markdown. |
+| `htmlRenderer` | `((text: string) => string)` | `null` | Markdown render hook: a function that turns the text into HTML with your own Markdown engine (tables, footnotes, ...). The HTML is always passed through the allow-list sanitiser `tngSanitizeHtml` and rebuilt as DOM nodes, never assigned to `innerHTML` unsanitised. When it throws or is not set the built-in renderer is used. |
 | `thinking` | `string` | `''` | Reasoning text for the collapsible section; leave empty to hide the section. |
 | `citations` | `readonly TngCitation[]` | `[]` | Sources; `[n]` markers in the text link to the item with that number. |
 | `showActions` | `boolean` | `true` | Shows the actions row when the message is complete. |

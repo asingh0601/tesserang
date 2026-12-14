@@ -106,6 +106,8 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 | `submitHandler` | `((draft: TngCommentDraft) => Promise<unknown> \| unknown)` | `null` | Saves a new comment or reply on your server. The comment is added only after the promise resolves (a `false` result cancels it, a comment object replaces it); a rejection keeps the text and shows `errorLabel`. Without it comments are added at once. |
 | `sendingLabel` | `string` | `'Sending...'` | Label of the Post button while `submitHandler` runs. |
 | `errorLabel` | `string` | `'Could not send. Your comment was kept.'` | Error shown when `submitHandler` rejects. |
+| `flat` | `boolean` | `false` | Flat list: replies stored in the data are shown in one list in order, and no Reply button is offered. |
+| `timeFormatter` | `((value: TngTimeValue) => string)` | `null` | Builds the tooltip of a comment's time (for example in the signed-in user's time zone). Default: the locale's full date. |
 | `replyLabel` | `string` | `'Reply'` | Label of the Reply button. |
 | `editLabel` | `string` | `'Edit'` | Label of the Edit button. |
 | `deleteLabel` | `string` | `'Delete'` | Label of the Delete button. |
@@ -122,6 +124,7 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(comments)]` | `TngComment[]` | `[]` | Two-way list of top-level comments. The component writes a new array instead of changing the one you pass. |
+| `[(draftData)]` | `unknown` | `undefined` | Value that a `#composerExtras` control (a checkbox such as "internal note") collects; sent as `draft.data` and stored on the new comment's `data`, then cleared. Two-way bindable. |
 
 **Outputs**
 
@@ -132,6 +135,13 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 | `(commentDeleted)` | `TngComment` | Emits the removed comment (with its replies) after a delete was confirmed. |
 | `(replied)` | `TngCommentReply` | Emits the parent id and the new reply after a reply was added. |
 | `(submitFailed)` | `unknown` | Emits when `submitHandler` rejected; the text is kept. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#composerExtras` | `ng-template` | Template (`#composerExtras`) for controls in the composer, for example a checkbox. Context: `$implicit` is the current `draftData`, `set(value)` changes it, `parentId` is the id of the comment being answered (null for the top composer). |
+| `#author` | `ng-template` | Template (`#author`) that replaces the author name in a comment's header, for example with a hover card. Context: `$implicit` is the comment, `author` its author. |
 
 ## Related
 

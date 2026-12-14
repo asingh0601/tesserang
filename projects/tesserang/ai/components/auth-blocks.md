@@ -281,6 +281,7 @@ An avatar button that opens an account menu: the person's name and e-mail, your 
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(openChange)` | `boolean` | Emits true when the menu opens and false when it closes. |
 | `(itemSelected)` | `TngProfileMenuItem` | Emits the chosen item. The menu closes and focus returns to the avatar button. |
 | `(signOut)` | `void` | Emits when the user chooses sign out. The app ends the session. |
 
@@ -289,6 +290,7 @@ An avatar button that opens an account menu: the person's name and e-mail, your 
 | Slot | Type | Description |
 | --- | --- | --- |
 | `#header` | `ng-template` | `#header` template replaces the default name and e-mail block (context `$implicit`/`user`: the person). To keep that block and add to it, project content with the attribute `tngProfileCard` (shown under it, for a role, plan or balance) and `tngProfileFooter` (shown above sign out). |
+| `#trigger` | `ng-template` | `#trigger` template replaces the avatar inside the button (context `$implicit`/`user`, `open`). The button, its menu role and keyboard handling stay. |
 
 **Methods** (call through a template reference or `viewChild`)
 

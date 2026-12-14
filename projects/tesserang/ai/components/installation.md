@@ -63,6 +63,19 @@ const css = inject(TngTheme).exportTokens('css');
 node tools/export-tokens.mjs --brand "#7c3aed" --radius 12
 ```
 
+```scss
+@use 'tesserang/styles/dark' as tng;
+
+.card {
+  background: #fff;
+  @include tng.dark { background: #151d1f; }
+}
+```
+
+```json
+"styles": ["node_modules/tesserang/styles/tesserang-base.css", "node_modules/tesserang/styles/tesserang.css", "src/styles.css"]
+```
+
 ```bash
 ng generate tesserang:from-primeng --path src
 ng generate tesserang:from-ngx-translate --path src

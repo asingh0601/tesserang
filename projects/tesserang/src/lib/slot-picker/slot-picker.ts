@@ -3,6 +3,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
+  effect,
   ElementRef,
   forwardRef,
   inject,
@@ -12,8 +14,10 @@ import {
   numberAttribute,
   output,
   signal,
+  TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngI18n, tngText } from '../i18n/i18n';
 import {
@@ -70,6 +74,18 @@ export interface TngSlotSelection {
   timeZone: string;
 }
 
+/** What `visibleRangeChange` emits: the first and last day on screen. */
+export interface TngSlotVisibleRange {
+  /** First visible day as `yyyy-mm-dd` (in a month view this can be a day of the previous month). */
+  start: string;
+  /** Last visible day as `yyyy-mm-dd`. */
+  end: string;
+  /** The month (`yyyy-mm`) or week the picker is showing: `yyyy-mm` for the month view, the first day for the week view. */
+  anchor: string;
+  /** The current view. */
+  view: 'week' | 'month';
+}
+
 /** @internal */
 export interface TngSlotDayCell {
   key: string;
@@ -116,11 +132,14 @@ const DEFAULT_DAY_ANNOUNCE = (d: string, n: number): string => `${d}: ${n} ${n =
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './slot-picker.scss',
+  imports: [NgTemplateOutlet],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngSlotPicker), multi: true }],
   host: {
     class: 'tng-slots',
     '[class.tng-slots--disabled]': 'isDisabled()',
     '[class.tng-slots--month]': 'view() === "month"',
+    '[class.tng-slots--loading]': 'loading()',
+    '[attr.aria-busy]': 'loading() ? "true" : null',
   },
   template: `
     @if (showTimeZone() && !naive()) {
@@ -192,7 +211,18 @@ const DEFAULT_DAY_ANNOUNCE = (d: string, n: number): string => `${d}: ${n} ${n =
 
       <section class="tng-slots__times" [attr.aria-labelledby]="id + '-day'">
         <h4 class="tng-slots__daytitle" [id]="id + '-day'">{{ dayTitle() }}</h4>
-        @if (dayInfo()?.disabled) {
+        @if (loading()) {
+          <p class="tng-slots__empty tng-slots__loading" role="status">{{ txt().loadingText }}</p>
+        } @else if (hasError()) {
+          <div class="tng-slots__error" role="alert">
+            @if (errorTpl(); as et) {
+              <ng-container [ngTemplateOutlet]="et" [ngTemplateOutletContext]="{ $implicit: error(), retry: retryFn }" />
+            } @else {
+              <p class="tng-slots__empty">{{ errorMessage() }}</p>
+              <button type="button" class="tng-slots__retry" (click)="retry.emit()">{{ txt().retryLabel }}</button>
+            }
+          </div>
+        } @else if (dayInfo()?.disabled) {
           <p class="tng-slots__empty" role="status">{{ dayInfo()!.reason || txt().dayDisabledText }}</p>
         } @else if (slotCells().length === 0) {
           <p class="tng-slots__empty" role="status">{{ txt().emptyText }}</p>
@@ -315,6 +345,33 @@ export class TngSlotPicker implements ControlValueAccessor {
   readonly slotSelect = output<TngSlotSelection>();
   /** Emits the day (`yyyy-mm-dd` in the displayed zone) when the user picks one. */
   readonly daySelect = output<string>();
+  /**
+   * Emits the first and last visible day when the picker first renders and whenever the visible week or month changes (arrows, keyboard, a picked day in another month,
+   * a time zone change). Load the slots of that range in the handler and set `loading` meanwhile.
+   */
+  readonly visibleRangeChange = output<TngSlotVisibleRange>();
+  /** Emits when the Retry button of the default error display is pressed (or `retry()` of the `#error` template is called). */
+  readonly retry = output<void>();
+  /** Shows a loading message instead of the times of the chosen day and marks the picker busy; set it while you fetch slots. */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** Text shown while `loading` is set. */
+  readonly loadingText = input('Loading times...');
+  /** A failure to load slots: `true` or a message. Shows the message with a Retry button instead of the times; falsy hides it. */
+  readonly error = input<string | boolean | null>(false);
+  /** Text of the default error message when `error` is `true`. */
+  readonly errorText = input('Could not load times.');
+  /** Label of the Retry button. */
+  readonly retryLabel = input('Try again');
+  /** Template (`#error`) that replaces the default error display. Context: `$implicit` is the `error` value, `retry()` emits `retry`. */
+  private readonly errorRef = contentChild('error', { read: TemplateRef });
+  protected readonly errorTpl = computed(() => this.errorRef() ?? null);
+  protected readonly retryFn = (): void => this.retry.emit();
+  protected readonly hasError = computed(() => !!this.error());
+  protected readonly errorMessage = computed(() => {
+    const e = this.error();
+    return typeof e === 'string' && e ? e : this.txt().errorText;
+  });
+  private lastRange = '';
 
   private readonly i18n = inject(TngI18n);
 
@@ -334,6 +391,9 @@ export class TngSlotPicker implements ControlValueAccessor {
       pmLabel: tngText(i, 'tng.slotPicker.pmLabel', this.pmLabel(), 'Afternoon'),
       fullText: tngText(i, 'tng.slotPicker.fullText', this.fullText(), 'Full'),
       unavailableText: tngText(i, 'tng.slotPicker.unavailableText', this.unavailableText(), 'unavailable'),
+      loadingText: tngText(i, 'tng.slotPicker.loadingText', this.loadingText(), 'Loading times...'),
+      errorText: tngText(i, 'tng.slotPicker.errorText', this.errorText(), 'Could not load times.'),
+      retryLabel: tngText(i, 'tng.slotPicker.retryLabel', this.retryLabel(), 'Try again'),
     };
   });
 
@@ -497,6 +557,18 @@ export class TngSlotPicker implements ControlValueAccessor {
     const f = this.focusDay();
     const days = this.days();
     return f && days.some((d) => d.key === f) ? f : (days.find((d) => d.selected) ?? days.find((d) => !d.disabled) ?? days[0]).key;
+  });
+
+  private readonly rangeEffect = effect(() => {
+    const d = this.days();
+    if (!d.length) return;
+    const start = d[0].key;
+    const end = d[d.length - 1].key;
+    const view = this.view();
+    const key = `${view}|${start}|${end}`;
+    if (key === this.lastRange) return;
+    this.lastRange = key;
+    this.visibleRangeChange.emit({ start, end, view, anchor: view === 'month' ? this.shown().slice(0, 7) : start });
   });
 
   protected readonly weekdayNames = computed(() => tngSlotWeekDays(this.shown(), this.weekStart()).map((k) => this.fmtKey(k, { weekday: 'short' })));

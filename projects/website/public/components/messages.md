@@ -104,13 +104,18 @@ An inline notice in a severity colour. Close it with the button, or let `life` (
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `severity` | `TngMessageSeverity` | `'info'` | Tone of the message: info (default), success, warn or error. |
+| `layout` | `'card' \| 'strip'` | `'card'` | Shape of the message: `card` (default) is a bordered box with a coloured left edge; `strip` is a full-width, one-line banner for the top of a page or card (no side borders or radius, the text on one line with an ellipsis, the `actions` on the same line, the close button at the end). |
 | `text` | `string` | `''` | Plain text; content can be projected instead or as well. |
 | `title` | `string` | `''` | A bold line above the text. |
 | `icon` | `string` |  | A `tng-icon` name instead of the severity icon. Hide the icon with `[showIcon]="false"`. |
+| `iconSpin` | `boolean` | `false` | Spins the icon, for a busy notice ("Saving..."). Pair it with a `loader` style icon. |
+| `role` | `'auto' \| 'alert' \| 'status' \| 'none'` | `'auto'` | The ARIA role: `auto` (default) announces warnings and errors as `alert` and the rest as `status`; `alert` and `status` force one; `none` sets no role, for a static note that is already on the page and should not be read out when it loads. |
 | `closable` | `boolean` | `false` | Shows a close button when true. |
 | `showIcon` | `boolean` | `true` | Shows the severity icon when true (default). |
 | `life` | `number` | `0` | Milliseconds until it dismisses itself; 0 keeps it. |
 | `closeLabel` | `string` | `'Close'` | Accessible label of the close button. |
+| `severity` | `TngMessageSeverity` | `'error'` | Tone of the inline message: error (default), info, success or warn. |
+| `text` | `string` | `''` | Text of the inline message. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -154,7 +159,7 @@ A small confirmation anchored to the button that asked, instead of a modal dialo
 
 Import: `import { TngBlockUi } from 'tesserang';`
 
-Blocks a region while something loads: the content becomes inert (no pointer, no keyboard, hidden from assistive tech) under a translucent cover with a spinner and an optional message. With `fullScreen` the cover is fixed over the whole viewport instead (the page itself is not made inert). <tng-block-ui [blocked]="loading" message="Saving..."> ...form... </tng-block-ui>
+Blocks a region while something loads: the content becomes inert (no pointer, no keyboard, hidden from assistive tech) under a translucent cover with a spinner and an optional message. With `fullScreen` the cover is fixed over the whole viewport instead (the page itself is not made inert). `delay` holds the cover back so a fast load never flashes it, and `minDuration` keeps it up long enough to be seen once shown. <tng-block-ui [blocked]="loading" message="Saving..."> ...form... </tng-block-ui>
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -165,6 +170,21 @@ Blocks a region while something loads: the content becomes inert (no pointer, no
 | `label` | `string` | `'Loading'` | Announced to screen readers when there is no visible message. |
 | `spinner` | `boolean` | `true` | Shows a spinner on the overlay. |
 | `fullScreen` | `boolean` | `false` | Blocks the whole page instead of the host element. |
+| `delay` | `number` | `0` | Milliseconds `blocked` must stay true before the cover appears, so quick loads do not flash it. Default 0 (immediately). |
+| `minDuration` | `number` | `0` | Milliseconds the cover stays once it has appeared, even if `blocked` turns false sooner. Default 0. |
+| `label` | `string` | `'Loading'` | Announced to screen readers while the overlay shows and no message is set. |
+| `spinner` | `boolean` | `true` | Shows a spinner on the overlay. |
+| `showDelay` | `number` | `null` | Overrides `TngBusy.showDelay` (milliseconds) when set. |
+| `minVisible` | `number` | `null` | Overrides `TngBusy.minVisible` (milliseconds) when set. |
+
+**Methods** (call through a template reference or `viewChild`)
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `show` | `(): void` | Starts a busy period. Every `show()` needs one `hide()`. |
+| `hide` | `(): void` | Ends one busy period. The overlay goes when the last one ends (after `minVisible` if it was already showing). |
+| `reset` | `(): void` | Ends every busy period at once and hides the overlay (for example after a navigation). |
+| `run` | `(work: Promise<T> \| (() => Promise<T>)): Promise<T>` | Runs a promise inside a busy period and returns its result. |
 
 ## Accessibility and keyboard
 

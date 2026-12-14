@@ -138,6 +138,10 @@ A product tour. Bind `[(open)]` and optionally `[(step)]`; pass `steps`. The pag
 | `closeOnMaskClick` | `boolean` | `false` | Closes the tour when the dimmed page is clicked. |
 | `scrollIntoView` | `boolean` | `true` | Scrolls the target into view when a step is shown. |
 | `missingTarget` | `TngTourMissingTarget` | `'center'` | What to do when a step's target is not found: show the card in the centre or go on to the next step. |
+| `waitForTarget` | `number` | `0` | Milliseconds to wait for targets that are not on the page yet when the tour opens (a menu still rendering, a route that just loaded). The tour checks every 100 ms and starts as soon as every target is visible, or when the time is up, and then applies `missingTarget` to what is still missing. 0 (default) does not wait. |
+| `progress` | `TngTourProgress` | `'both'` | Which progress indicators the card shows: `both` (default), `dots`, `text` or `none`. |
+| `sheetBelow` | `number` | `640` | Viewport width in pixels below which the card becomes a sheet pinned to the top or bottom edge (the side away from the target). 0 turns it off. |
+| `storageKey` | `string` | `''` | localStorage key to remember that the tour was finished or skipped. Read it with `TngTour.hasSeen(key)` to decide whether to start the tour automatically; `TngTour.reset(key)` forgets it. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -150,6 +154,7 @@ A product tour. Bind `[(open)]` and optionally `[(step)]`; pass `steps`. The pag
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(targetsMissing)` | `TngTourStep[]` | Emits the steps whose target was missing when the tour started (after any `waitForTarget`), so the app can log or explain them. |
 | `(finished)` | `void` | Emits when the last step's forward button is pressed. |
 | `(skipped)` | `number` | Emits the index of the step that was showing when the tour was skipped, closed with Escape or by a mask click. |
 

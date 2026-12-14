@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
   DestroyRef,
   effect,
   ElementRef,
@@ -14,10 +15,11 @@ import {
   numberAttribute,
   output,
   signal,
+  TemplateRef,
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   addDays,
   dayAt,
@@ -31,13 +33,14 @@ import {
   startOfWeek,
   TngSchedulerEvent,
   TngSchedulerEventChange,
+  TngSchedulerEventPick,
   TngSchedulerSlot,
   TngSchedulerView,
   viewRange,
 } from './scheduler-utils';
-import { TngI18n, tngText } from 'tesserang';
+import { TngI18n, TngIcon, tngText } from 'tesserang';
 
-export type { TngSchedulerEvent, TngSchedulerEventChange, TngSchedulerSlot, TngSchedulerView } from './scheduler-utils';
+export type { TngSchedulerEvent, TngSchedulerEventChange, TngSchedulerEventPick, TngSchedulerSlot, TngSchedulerView } from './scheduler-utils';
 
 import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek, NEv, Popover, SlotRow, TgDay, makeFmt } from './scheduler-internal';
 
@@ -58,6 +61,7 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './scheduler.scss',
+  imports: [NgTemplateOutlet, TngIcon],
   host: {
     class: 'tng-scheduler tng-sch',
     '[class.tng-sch--dragging]': 'dragging()',
@@ -116,18 +120,27 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                     class="tng-sch__ev tng-sch__ev--bar"
                     [class.is-before]="s.before"
                     [class.is-after]="s.after"
-                    [class.is-edit]="editable()"
+                    [class.is-edit]="canEdit(s.n)"
                     [class.is-drag]="preview()?.key === s.n.key"
+                    [class.is-muted]="s.n.ev.muted"
+                    [class]="s.n.ev.className || ''"
                     [attr.data-id]="s.n.key"
                     [attr.aria-label]="s.n.label"
                     [style.grid-column]="s.gc"
                     [style.grid-row]="s.gr"
                     [style.--ev]="s.n.color"
                   >
-                    @if (s.showTime) {
-                      <span class="tng-sch__evt">{{ s.n.startText }}</span>
+                    @if (eventTpl(); as et) {
+                      <ng-container [ngTemplateOutlet]="et" [ngTemplateOutletContext]="{ $implicit: s.n.ev, view: view(), compact: true }" />
+                    } @else {
+                      @if (s.showTime) {
+                        <span class="tng-sch__evt">{{ s.n.startText }}</span>
+                      }
+                      @if (s.n.ev.icon) {
+                        <tng-icon class="tng-sch__evi" [name]="s.n.ev.icon" />
+                      }
+                      <span class="tng-sch__evn">{{ s.n.ev.title }}</span>
                     }
-                    <span class="tng-sch__evn">{{ s.n.ev.title }}</span>
                   </button>
                 }
                 @for (m of w.mores; track m.t) {
@@ -156,12 +169,21 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                       <button
                         type="button"
                         class="tng-sch__ev tng-sch__ev--row"
+                        [class.is-muted]="n.ev.muted"
+                        [class]="n.ev.className || ''"
                         [attr.data-id]="n.key"
                         [attr.aria-label]="n.label"
                         [style.--ev]="n.color"
                       >
-                        <span class="tng-sch__evt">{{ n.timeText }}</span>
-                        <span class="tng-sch__evn">{{ n.ev.title }}</span>
+                        @if (eventTpl(); as et) {
+                          <ng-container [ngTemplateOutlet]="et" [ngTemplateOutletContext]="{ $implicit: n.ev, view: view(), compact: false }" />
+                        } @else {
+                          <span class="tng-sch__evt">{{ n.timeText }}</span>
+                          @if (n.ev.icon) {
+                            <tng-icon class="tng-sch__evi" [name]="n.ev.icon" />
+                          }
+                          <span class="tng-sch__evn">{{ n.ev.title }}</span>
+                        }
                       </button>
                     </li>
                   }
@@ -209,15 +231,24 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                     class="tng-sch__ev tng-sch__ev--bar"
                     [class.is-before]="s.before"
                     [class.is-after]="s.after"
-                    [class.is-edit]="editable()"
+                    [class.is-edit]="canEdit(s.n)"
                     [class.is-drag]="preview()?.key === s.n.key"
+                    [class.is-muted]="s.n.ev.muted"
+                    [class]="s.n.ev.className || ''"
                     [attr.data-id]="s.n.key"
                     [attr.aria-label]="s.n.label"
                     [style.grid-column]="s.gc"
                     [style.grid-row]="s.gr"
                     [style.--ev]="s.n.color"
                   >
-                    <span class="tng-sch__evn">{{ s.n.ev.title }}</span>
+                    @if (eventTpl(); as et) {
+                      <ng-container [ngTemplateOutlet]="et" [ngTemplateOutletContext]="{ $implicit: s.n.ev, view: view(), compact: true }" />
+                    } @else {
+                      @if (s.n.ev.icon) {
+                        <tng-icon class="tng-sch__evi" [name]="s.n.ev.icon" />
+                      }
+                      <span class="tng-sch__evn">{{ s.n.ev.title }}</span>
+                    }
                   </button>
                 }
               </div>
@@ -246,8 +277,10 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                           type="button"
                           class="tng-sch__ev tng-sch__ev--blk"
                           [class.is-short]="s.short"
-                          [class.is-edit]="editable()"
+                          [class.is-edit]="canEdit(s.n)"
                           [class.is-drag]="preview()?.key === s.n.key"
+                          [class.is-muted]="s.n.ev.muted"
+                          [class]="s.n.ev.className || ''"
                           [attr.data-id]="s.n.key"
                           [attr.aria-label]="s.n.label"
                           [style.top.%]="s.top"
@@ -256,9 +289,18 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                           [style.width]="s.width"
                           [style.--ev]="s.n.color"
                         >
-                          <span class="tng-sch__evn">{{ s.n.ev.title }}</span>
-                          <span class="tng-sch__evt">{{ s.n.timeText }}</span>
-                          @if (editable() && s.endsHere) {
+                          @if (eventTpl(); as et) {
+                            <ng-container [ngTemplateOutlet]="et" [ngTemplateOutletContext]="{ $implicit: s.n.ev, view: view(), compact: s.short }" />
+                          } @else {
+                            <span class="tng-sch__evn">
+                              @if (s.n.ev.icon) {
+                                <tng-icon class="tng-sch__evi" [name]="s.n.ev.icon" />
+                              }
+                              {{ s.n.ev.title }}
+                            </span>
+                            <span class="tng-sch__evt">{{ s.n.timeText }}</span>
+                          }
+                          @if (canEdit(s.n) && s.endsHere) {
                             <span class="tng-sch__grip" data-resize aria-hidden="true"></span>
                           }
                         </button>
@@ -294,9 +336,16 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
         <ul class="tng-sch__pop-list">
           @for (n of p.items; track n.key) {
             <li>
-              <button type="button" class="tng-sch__ev tng-sch__ev--row" [attr.aria-label]="n.label" [style.--ev]="n.color" (click)="popPick(n)">
-                <span class="tng-sch__evt">{{ n.timeText }}</span>
-                <span class="tng-sch__evn">{{ n.ev.title }}</span>
+              <button type="button" class="tng-sch__ev tng-sch__ev--row" [class.is-muted]="n.ev.muted" [class]="n.ev.className || ''" [attr.data-id]="n.key" [attr.aria-label]="n.label" [style.--ev]="n.color" (click)="popPick(n, $event)">
+                @if (eventTpl(); as et) {
+                  <ng-container [ngTemplateOutlet]="et" [ngTemplateOutletContext]="{ $implicit: n.ev, view: view(), compact: false }" />
+                } @else {
+                  <span class="tng-sch__evt">{{ n.timeText }}</span>
+                  @if (n.ev.icon) {
+                    <tng-icon class="tng-sch__evi" [name]="n.ev.icon" />
+                  }
+                  <span class="tng-sch__evn">{{ n.ev.title }}</span>
+                }
               </button>
             </li>
           }
@@ -368,8 +417,36 @@ export class TngScheduler {
   /** Accessible name of the button that closes the "more" popover. */
   readonly closeLabel = input('Close');
 
+  /** Only events with one of these `resource` keys are shown; null (default) shows all. An event without a resource is hidden when this list is set. */
+  readonly resources = input<readonly string[] | null>(null);
+  /** Hour (0 to 24, fractions allowed) the week and day views scroll to when they open or the view changes, while the rest of the day stays reachable by scrolling. Unset scrolls to 8:00. */
+  readonly scrollToHour = input<number | null>(null, { transform: (v: unknown) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v)) });
+  /** Which pointers may drag or resize events: `any` (default; touch needs a long press) or `mouse` (touch and pen never start a drag, so the page can offer its own "Move to..." action). */
+  readonly dragPointer = input<'mouse' | 'any'>('any');
+  /**
+   * Template (`#event`) that replaces the content of every event chip. Context: `$implicit` is the event, `view` the current view, `compact` true where space is tight (month bars, short blocks).
+   * The chip itself (colour, position, `className`, `muted`, click, drag) stays the scheduler's.
+   */
+  private readonly eventRef = contentChild('event', { read: TemplateRef });
+  protected readonly eventTpl = computed(() => this.eventRef() ?? null);
+
+  /** Scrolls the week or day view so `hour` (0 to 24, fractions allowed) is at the top of the time grid. Does nothing in other views or when the grid does not scroll. */
+  scrollToHourNow(hour: number): void {
+    const sc = this.host.querySelector<HTMLElement>('.tng-sch__scroll');
+    const body = sc?.querySelector<HTMLElement>('.tng-sch__tbody');
+    if (!sc || !body || !Number.isFinite(hour)) return;
+    const h0 = this.h0();
+    const h1 = this.h1();
+    const frac = (Math.min(h1, Math.max(h0, hour)) - h0) / (h1 - h0);
+    const stuck = ['.tng-sch__head', '.tng-sch__allday'].reduce((sum, q) => sum + (sc.querySelector<HTMLElement>(q)?.getBoundingClientRect().height ?? 0), 0);
+    const bodyTop = body.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+    sc.scrollTop = Math.max(0, bodyTop + body.getBoundingClientRect().height * frac - stuck);
+  }
+
   /** Emits the event the user clicked, pressed Enter on, or picked in the "more" popover. */
   readonly eventClick = output<TngSchedulerEvent>();
+  /** Like `eventClick`, with the chip's screen rectangle so you can anchor your own popover to it. */
+  readonly eventPick = output<TngSchedulerEventPick>();
   /** Emits the range picked by clicking or dragging over empty cells, or by pressing Enter on a cell. */
   readonly slotSelect = output<TngSchedulerSlot>();
   /** Emits the new start and end after an event was dragged, resized or moved by keyboard. */
@@ -441,7 +518,9 @@ export class TngScheduler {
     const rc = this.resourceColors();
     const adl = this.tx().allDay;
     const out: NEv[] = [];
+    const only = this.resources();
     for (const ev of this.events() ?? []) {
+      if (only && (ev?.resource === undefined || !only.includes(ev.resource))) continue;
       const s = typeof ev?.start?.getTime === 'function' ? ev.start.getTime() : undefined;
       if (s === undefined || !Number.isFinite(s)) continue;
       const e = typeof ev.end?.getTime === 'function' ? ev.end.getTime() : NaN;
@@ -671,6 +750,7 @@ export class TngScheduler {
     effect(() => {
       const v = this.view();
       this.range();
+      this.scrollToHour();
       if (v === 'week' || v === 'day') untracked(() => afterNextRender(() => this.scrollToWork(), { injector: this.injector }));
     });
     afterNextRender(() => {
@@ -746,6 +826,8 @@ export class TngScheduler {
   }
 
   private scrollToWork(): void {
+    const hour = this.scrollToHour();
+    if (hour !== null) return this.scrollToHourNow(hour);
     const sc = this.host.querySelector<HTMLElement>('.tng-sch__scroll');
     const body = this.host.querySelector<HTMLElement>('.tng-sch__tbody');
     if (!sc || !body) return;
@@ -777,9 +859,9 @@ export class TngScheduler {
     let kind: Drag['kind'];
     let n: NEv | null = null;
     if (evEl) {
-      if (!this.editable()) return;
       n = this.byKey().get(evEl.dataset['id'] ?? '') ?? null;
-      if (!n || !c0) return;
+      if (!n || !this.canEdit(n) || !c0) return;
+      if (e.pointerType !== 'mouse' && this.dragPointer() === 'mouse') return;
       kind = target.closest('[data-resize]') ? 'resize' : 'move';
     } else if (c0 && this.selectable()) {
       kind = 'select';
@@ -944,7 +1026,17 @@ export class TngScheduler {
     const evEl = target.closest<HTMLElement>('.tng-sch__ev');
     if (!evEl || this.suppressClick) return;
     const n = this.byKey().get(evEl.dataset['id'] ?? '');
-    if (n) this.eventClick.emit(n.ev);
+    if (n) this.emitPick(n, evEl);
+  }
+
+  private emitPick(n: NEv, el: Element | null): void {
+    this.eventClick.emit(n.ev);
+    if (el) this.eventPick.emit({ event: n.ev, anchor: el.getBoundingClientRect() });
+  }
+
+  /** Whether the user may drag, resize or keyboard-move this event: the `editable` input, unless the event itself sets `editable`. */
+  protected canEdit(n: NEv): boolean {
+    return n.ev.editable ?? this.editable();
   }
 
   private openPopover(btn: HTMLElement): void {
@@ -979,9 +1071,12 @@ export class TngScheduler {
     }
   }
 
-  protected popPick(n: NEv): void {
+  protected popPick(n: NEv, ev?: Event): void {
+    const el = (ev?.currentTarget as Element | null) ?? null;
+    const rect = el?.getBoundingClientRect();
     this.closePopover(false);
     this.eventClick.emit(n.ev);
+    if (rect) this.eventPick.emit({ event: n.ev, anchor: rect });
   }
 
   protected onPopKey(e: KeyboardEvent): void {
@@ -1096,9 +1191,9 @@ export class TngScheduler {
 
   /** Alt+arrows move the focused event, Alt+Shift+Up/Down resize it (needs `editable`). */
   private eventKey(e: KeyboardEvent, el: HTMLElement): void {
-    if (!e.altKey || !this.editable() || el.closest('.tng-sch__pop') || this.view() === 'agenda') return;
+    if (!e.altKey || el.closest('.tng-sch__pop') || this.view() === 'agenda') return;
     const n = this.byKey().get(el.dataset['id'] ?? '');
-    if (!n) return;
+    if (!n || !this.canEdit(n)) return;
     const month = this.view() === 'month';
     const slotMs = this.slot() * 60_000;
     let dd = 0;

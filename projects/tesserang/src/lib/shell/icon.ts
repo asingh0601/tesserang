@@ -31,6 +31,7 @@ function draw(doc: Document, node: TngIconNode): Element {
   host: {
     class: 'tng-icon',
     '[class.tng-icon--block]': 'block()',
+    '[class.tng-icon--spin]': 'spin()',
     '[attr.aria-hidden]': 'label() ? null : "true"',
     '[attr.role]': 'label() ? "img" : null',
     '[attr.aria-label]': 'label() || null',
@@ -55,6 +56,17 @@ function draw(doc: Document, node: TngIconNode): Element {
       display: flex;
       margin-inline: auto;
     }
+    .tng-icon--spin > svg,
+    .tng-icon--spin > i {
+      animation: tng-icon-spin 0.8s linear infinite;
+    }
+    @keyframes tng-icon-spin {
+      to { transform: rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tng-icon--spin > svg,
+      .tng-icon--spin > i { animation-duration: 2.4s; }
+    }
     .tng-icon > svg {
       width: 100%;
       height: 100%;
@@ -78,6 +90,8 @@ export class TngIcon {
    * not. You can also write the name yourself (`lock-fill`, or `tng-plus:lock-fill`). The solid icons are in the `tng-plus` set of `tesserang-icons`.
    */
   readonly filled = input(false, { transform: booleanAttribute });
+  /** Turns the icon round and round, for a busy state (use it with a `loader`/`refresh` style icon). Slower under reduced motion. */
+  readonly spin = input(false, { transform: booleanAttribute });
   /** Accessible name. Without it the icon is decorative and hidden from screen readers; with it the icon is an image with this name. */
   readonly label = input<string | undefined>();
 

@@ -1,0 +1,35 @@
+// The dark-mode hook for application stylesheets. Write the dark design once and it follows the Appearance switch:
+//
+//   @use 'tesserang/styles/dark' as tng;
+//   .card {
+//     background: #fff;
+//     @include tng.dark { background: #151d1f; }
+//   }
+//
+// It emits two rules: one when the mode is forced to dark (`data-tng-mode="dark"`), and one for `system` when the
+// operating system prefers dark. Because it only adds an ancestor (`:root[...] .card`), it works in global sheets and in
+// Angular component styles with emulated encapsulation alike. Inside `:host { ... }` use `dark-host`.
+
+@mixin dark {
+  :root[data-tng-mode='dark'] & {
+    @content;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-tng-mode='system'] & {
+      @content;
+    }
+  }
+}
+
+// For styles that apply to the component's own host element (`:host`): `@include tng.dark-host { color: white; }`
+// written at the top level of the component stylesheet, not inside `:host { }`.
+@mixin dark-host {
+  @at-root :host-context(:root[data-tng-mode='dark']) {
+    @content;
+  }
+  @media (prefers-color-scheme: dark) {
+    @at-root :host-context(:root[data-tng-mode='system']) {
+      @content;
+    }
+  }
+}

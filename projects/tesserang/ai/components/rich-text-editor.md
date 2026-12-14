@@ -195,6 +195,8 @@ A WYSIWYG rich text editor whose value is an HTML string, always passed through 
 | `allowDataImages` | `boolean` | `false` | Keeps `data:` image sources (png, jpeg, gif, webp, avif) in the value and inserts picked or pasted images as data URLs when no `imageHandler` is set. |
 | `maxImageBytes` | `number` | `2 * 1024 * 1024` | Largest image the data-URL fallback accepts, in bytes (default 2 MB). |
 | `imageHandler` | `TngRteImageHandler` | `null` | Stores an image file and returns its URL; used for picked, pasted and dropped images. |
+| `imageTools` | `boolean` | `true` | Shows the image selection frame when a picture is clicked (or selected with Shift+Arrow): a corner handle to resize it (drag, or arrow keys), and a bar with width in px, 25/50/75/100 % presets, left/centre/right alignment, alternative text, move above or below the paragraph, and remove. Turn off to keep pictures as plain content. |
+| `maxImageWidth` | `number` | `0` | Widest an image may be made, in px, by the handle, the width box and the presets (0 means the width of the editing area only). |
 | `markdownShortcuts` | `boolean` | `false` | Turns on Markdown-style shortcuts while typing: `# `, `- `, `1. `, `[] `, `> `, three backticks then Enter, and `code` between backticks. |
 | `pasteAsPlainText` | `boolean` | `false` | Always pastes as plain text (Ctrl+Shift+V does it for one paste). |
 | `showSource` | `boolean` | `true` | Shows the Visual and HTML view tabs. |
@@ -207,6 +209,7 @@ A WYSIWYG rich text editor whose value is an HTML string, always passed through 
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(imageSelect)` | `HTMLImageElement \| null` | Fires with the selected `<img>` element, or null when the selection is cleared, for apps that draw their own image bar. |
 | `(changed)` | `string` | Fires with the sanitised HTML after every change. |
 | `(imageUpload)` | `File` | Fires with the image file when one is picked, pasted or dropped, so the app can upload it (see `imageHandler`). |
 | `(imageError)` | `string` | Fires with a message when an image could not be added. |

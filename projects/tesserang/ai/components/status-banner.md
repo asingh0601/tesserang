@@ -115,8 +115,11 @@ A site-wide banner for status messages such as an outage or planned maintenance.
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `severity` | `TngStatusSeverity` | `'info'` | Colour, icon and role: info, success, warning, danger or maintenance. |
+| `icon` | `string` | `''` | Name of a `tng-icon` to show instead of the built-in icon of the severity (for example `lucide:flask-conical`). |
 | `title` | `string` | `''` | Bold lead-in text before the message. |
-| `dismissible` | `boolean` | `false` | Shows a close button and remembers the dismissal. |
+| `dismissible` | `boolean` | `false` | Shows a close button. The dismissal is remembered in localStorage unless `remember` is false. |
+| `remember` | `boolean` | `true` | Whether a dismissal is stored. False hides the banner for this visit only and writes nothing to storage. |
+| `snoozeDays` | `number` | `0` | Days a dismissal lasts; the banner comes back afterwards. 0 (default) means until `version` changes. |
 | `storageKey` | `string` | `'tng-status-banner'` | localStorage key that holds the dismissed banners. |
 | `id` | `string` | `'default'` | Identifies this banner in storage; use a different id for each announcement. |
 | `version` | `string \| number` | `1` | Raise it to show a dismissed banner again, for example when the message changes. |
@@ -133,6 +136,7 @@ A site-wide banner for status messages such as an outage or planned maintenance.
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(dismissed)` | `void` | Emits when the visitor dismisses the banner. |
+| `(countdownEnded)` | `void` | Emits once when the countdown given by `until` reaches zero. |
 
 **Methods** (call through a template reference or `viewChild`)
 

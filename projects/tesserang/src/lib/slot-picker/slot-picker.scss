@@ -378,3 +378,40 @@
     animation: none !important;
   }
 }
+
+.tng-slots__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.tng-slots__retry {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--tng-border-strong);
+  border-radius: var(--tng-radius);
+  background: var(--tng-surface);
+  color: var(--tng-text);
+  font: inherit;
+  cursor: pointer;
+  &:hover {
+    background: var(--tng-surface-raised);
+  }
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--tng-focus-ring);
+  }
+}
+.tng-slots--loading .tng-slots__loading {
+  animation: tng-slots-pulse 1.2s ease-in-out infinite;
+}
+@keyframes tng-slots-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tng-slots--loading .tng-slots__loading {
+    animation: none;
+  }
+}

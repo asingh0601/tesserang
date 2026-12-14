@@ -145,7 +145,14 @@ let uid = 0;
                 (click)="toggleColumn(col.column)"
               >
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                <span class="tng-kanban__sr">{{ (col.collapsed ? expandLabel() : collapseLabel()) | tngText: (col.collapsed ? 'tng.kanban.expandLabel' : 'tng.kanban.collapseLabel') : (col.collapsed ? 'Expand column' : 'Collapse column') }} ({{ col.column.title }})</span>
+                <span class="tng-kanban__sr">
+                  @if (col.collapsed) {
+                    {{ expandLabel() | tngText: 'tng.kanban.expandLabel' : 'Expand column' }}
+                  } @else {
+                    {{ collapseLabel() | tngText: 'tng.kanban.collapseLabel' : 'Collapse column' }}
+                  }
+                  ({{ col.column.title }})
+                </span>
               </button>
             }
           </div>

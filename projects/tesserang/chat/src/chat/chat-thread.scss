@@ -207,7 +207,23 @@
   }
 
   &__bubble--typing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
     padding: 0.35rem 0;
+    color: var(--tng-text-muted);
+    font-size: 0.88rem;
+  }
+
+  /* Always visible content under a message (the `#after` slot): file cards, warnings. Inherits the tokens, so light and dark follow. */
+  &__after {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 0.3rem;
+    min-width: 0;
+    color: var(--tng-text);
   }
 
   &__msg--error &__bubble {

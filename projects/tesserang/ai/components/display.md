@@ -32,6 +32,8 @@ Setup of the package itself (`npm install tesserang`, the stylesheet, `provideTe
 <tng-tag [rounded]="false" severity="primary">v1.4</tng-tag>
 <tng-tag severity="success" dot>Paid</tng-tag>
 <tng-tag icon="clock" size="sm" color="#7c3aed">Review</tng-tag>
+<tng-tag severity="danger" variant="outlined">Locked</tng-tag>
+<tng-tag severity="dark" variant="solid" uppercase interactive [pressed]="on()" (activated)="toggle()">Open</tng-tag>
 ```
 
 ```ts
@@ -45,9 +47,15 @@ import { TngTag } from 'tesserang';
     <tng-tag [rounded]="false" severity="primary">v1.4</tng-tag>
     <tng-tag severity="success" dot>Paid</tng-tag>
     <tng-tag icon="clock" size="sm" color="#7c3aed">Review</tng-tag>
+    <tng-tag severity="danger" variant="outlined">Locked</tng-tag>
+    <tng-tag severity="dark" variant="solid" uppercase interactive [pressed]="on()" (activated)="toggle()">Open</tng-tag>
   `,
 })
-export class Example {}
+export class Example {
+  protected toggle(): void {
+    // your code
+  }
+}
 ```
 
 ## More examples
@@ -134,8 +142,20 @@ A small status label, e.g. "Paid" or "Draft".
 | `rounded` | `boolean` | `true` | Whether the tag has fully rounded (pill) corners; true by default. |
 | `size` | `TngTagSize` | `'md'` | Size: sm, md (default) or lg. |
 | `icon` | `string` |  | A `tng-icon` name drawn before the text. |
+| `iconSpin` | `boolean` | `false` | Spins the icon, for an in-progress state such as "Syncing". |
+| `minWidth` | `string` |  | A minimum width (CSS length) that keeps the label on one line and centred, so tags of one column line up. |
 | `dot` | `boolean` | `false` | Draws a small coloured dot before the text (a status dot). |
 | `color` | `string` |  | Any CSS colour: replaces the severity colour (text, tint and dot). Dark mode lightens it like the others. |
+| `variant` | `TngTagVariant` | `'soft'` | Look of the tag: `soft` (tinted, default), `outlined` (border, no fill) or `solid` (filled, white text). |
+| `interactive` | `boolean` | `false` | Makes the tag a button (focusable, Enter and Space) that emits `activated`, for a tag that filters a list. Defaults to `false`. |
+| `pressed` | `boolean` | `null` | The on/off state of an interactive tag, exposed as `aria-pressed`; `null` (default) means it is not a toggle. |
+| `uppercase` | `boolean` | `false` | Small upper-case micro text with a little letter spacing. Defaults to `false`. |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(activated)` | `void` | Emits when an interactive tag is clicked or activated with Enter or Space. |
 
 ### TngAvatar (`tng-avatar`)
 
@@ -206,6 +226,18 @@ A key figure with a label and an optional change, e.g. "+12%". It can also show 
 | `accent` | `string` | `''` | Any CSS colour (for example #0d9488 or var(--brand)) for the left edge and the value; it wins over `tone`; empty (default) uses the tone. |
 | `goodWhen` | `'up' \| 'down' \| 'neutral'` | `'up'` | Which direction of `delta` is good news: `'up'` (default, a rise is green and a fall amber), `'down'` (for example churn or cost) or `'neutral'` (no colour). |
 | `deltaLabel` | `string` | `''` | Text after the change chip, for example `vs last month`. |
+| `icon` | `string` | `''` | A `tng-icon` name drawn before the label; empty (default) shows none. |
+| `size` | `'sm' \| 'md'` | `'md'` | Size of the tile: `md` (default) or `sm` (tighter, smaller figure). |
+| `interactive` | `boolean` | `false` | Makes the tile a button (focusable, Enter and Space) that emits `activated`, for a tile that filters a list. Ignored when `href` or `routerLink` is set. Defaults to `false`. |
+| `pressed` | `boolean` | `null` | The on/off state of an interactive tile, exposed as `aria-pressed` and drawn with a primary border; `null` (default) means it is not a toggle. |
+| `href` | `string` |  | Makes the whole tile a link to this URL (relative, http, https, mailto or tel; anything else is ignored). |
+| `routerLink` | `string \| readonly unknown[]` |  | Makes the whole tile a router link: the same value as `routerLink` (a string or a commands array). |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(activated)` | `void` | Emits when an interactive tile is clicked or activated with Enter or Space. |
 
 ### TngSegmented (`tng-segmented`)
 

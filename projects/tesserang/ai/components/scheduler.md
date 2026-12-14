@@ -170,6 +170,9 @@ A calendar with month, week, day and agenda views. Events are placed from the `e
 | `emptyLabel` | `string` | `'No events in this period'` | Text of the agenda when no event is in the period. |
 | `viewsLabel` | `string` | `'View'` | Accessible name of the view switcher group. |
 | `closeLabel` | `string` | `'Close'` | Accessible name of the button that closes the "more" popover. |
+| `resources` | `readonly string[]` | `null` | Only events with one of these `resource` keys are shown; null (default) shows all. An event without a resource is hidden when this list is set. |
+| `scrollToHour` | `number` | `null` | Hour (0 to 24, fractions allowed) the week and day views scroll to when they open or the view changes, while the rest of the day stays reachable by scrolling. Unset scrolls to 8:00. |
+| `dragPointer` | `'mouse' \| 'any'` | `'any'` | Which pointers may drag or resize events: `any` (default; touch needs a long press) or `mouse` (touch and pen never start a drag, so the page can offer its own "Move to..." action). |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -183,13 +186,21 @@ A calendar with month, week, day and agenda views. Events are placed from the `e
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(eventClick)` | `TngSchedulerEvent` | Emits the event the user clicked, pressed Enter on, or picked in the "more" popover. |
+| `(eventPick)` | `TngSchedulerEventPick` | Like `eventClick`, with the chip's screen rectangle so you can anchor your own popover to it. |
 | `(slotSelect)` | `TngSchedulerSlot` | Emits the range picked by clicking or dragging over empty cells, or by pressing Enter on a cell. |
 | `(eventChange)` | `TngSchedulerEventChange` | Emits the new start and end after an event was dragged, resized or moved by keyboard. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#event` | `ng-template` | Template (`#event`) that replaces the content of every event chip. Context: `$implicit` is the event, `view` the current view, `compact` true where space is tight (month bars, short blocks). The chip itself (colour, position, `className`, `muted`, click, drag) stays the scheduler's. |
 
 **Methods** (call through a template reference or `viewChild`)
 
 | Method | Signature | Description |
 | --- | --- | --- |
+| `scrollToHourNow` | `(hour: number): void` | Scrolls the week or day view so `hour` (0 to 24, fractions allowed) is at the top of the time grid. Does nothing in other views or when the grid does not scroll. |
 | `goToday` | `(): void` | Moves the focus date to today. |
 | `step` | `(dir: number): void` | Moves the visible period one step back (-1) or forward (1). |
 

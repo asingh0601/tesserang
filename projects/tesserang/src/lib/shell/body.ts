@@ -12,7 +12,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncaps
   selector: 'tng-body',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'tng-body', '[class.tng-body--fluid]': 'fluid()' },
+  host: { class: 'tng-body', '[class.tng-body--fluid]': 'fluid()', '[class.tng-body--bare]': 'bare()' },
   template: `<ng-content />`,
   styles: `
     .tng-body {
@@ -24,14 +24,21 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncaps
     .tng-body--fluid {
       max-width: none;
     }
-    @media (max-width: 900px) {
-      .tng-body {
-        padding: 1rem 1rem 3rem;
-      }
+    .tng-shell--compact .tng-body {
+      padding: 1rem 1rem 3rem;
+    }
+    .tng-body--bare,
+    .tng-shell--compact .tng-body--bare {
+      flex: 1;
+      min-height: 0;
+      max-width: none;
+      padding: 0;
     }
   `,
 })
 export class TngBody {
+  /** No padding and no maximum width, and it fills the height of a `fullHeight` shell. */
+  readonly bare = input(false, { transform: booleanAttribute });
   /** Removes the maximum content width so the body fills the page when true. */
   readonly fluid = input(false, { transform: booleanAttribute });
 }

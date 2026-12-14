@@ -163,6 +163,9 @@ export function tngCardNumberValid(number: string): boolean {
   return tngCardNumberCheck(number).valid;
 }
 
+/** How an expiry date is written: two digit year (`MM/YY`, default) or four digit year (`MM/YYYY`). */
+export type TngExpiryFormat = 'MM/YY' | 'MM/YYYY';
+
 /** Why an expiry date failed. */
 export type TngExpiryProblem = 'empty' | 'incomplete' | 'month' | 'expired' | 'far';
 
@@ -182,13 +185,15 @@ export interface TngExpiryResult {
  * Checks an expiry date typed as MM/YY (MM/YYYY is accepted too). A card is good through the last day of its month, and
  * a date more than 20 years ahead is rejected as a typo.
  *
+ * With `format` `'MM/YYYY'` the year must be written with four digits (`12/30` is `incomplete`).
+ *
  * @example
  * `tngExpiryCheck('12/30', new Date(2026, 0, 1)).valid` is `true`; `'01/20'` is `expired` in 2026.
  */
-export function tngExpiryCheck(text: string, now: Date = new Date()): TngExpiryResult {
+export function tngExpiryCheck(text: string, now: Date = new Date(), format: TngExpiryFormat = 'MM/YY'): TngExpiryResult {
   const d = tngDigitsOnly(text);
   if (!d) return { valid: false, problem: 'empty' };
-  if (d.length < 4 || d.length === 5) return { valid: false, problem: 'incomplete' };
+  if (d.length < 4 || d.length === 5 || (format === 'MM/YYYY' && d.length === 4)) return { valid: false, problem: 'incomplete' };
   const month = Number(d.slice(0, 2));
   const yy = d.slice(2);
   const year = yy.length === 2 ? 2000 + Number(yy) : Number(yy);
@@ -201,8 +206,8 @@ export function tngExpiryCheck(text: string, now: Date = new Date()): TngExpiryR
 }
 
 /** True for a real expiry date that has not passed. */
-export function tngExpiryValid(text: string, now: Date = new Date()): boolean {
-  return tngExpiryCheck(text, now).valid;
+export function tngExpiryValid(text: string, now: Date = new Date(), format: TngExpiryFormat = 'MM/YY'): boolean {
+  return tngExpiryCheck(text, now, format).valid;
 }
 
 /**
@@ -212,12 +217,50 @@ export function tngExpiryValid(text: string, now: Date = new Date()): boolean {
  * @example
  * `tngExpiryFormat('1230')` is `'12/30'`.
  */
-export function tngExpiryFormat(text: string): string {
+export function tngExpiryFormat(text: string, format: TngExpiryFormat = 'MM/YY'): string {
   let d = tngDigitsOnly(text);
-  if (d.length === 6) d = d.slice(0, 2) + d.slice(4);
+  const long = format === 'MM/YYYY';
+  if (!long && d.length === 6) d = d.slice(0, 2) + d.slice(4);
   if (d.length >= 1 && d[0] > '1') d = '0' + d;
-  d = d.slice(0, 4);
+  d = d.slice(0, long ? 6 : 4);
   return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+}
+
+/** Why a billing postal code failed. */
+export type TngPostalProblem = 'empty' | 'invalid';
+
+/** How a postal code is checked: `us` is five digits or ZIP+4, `any` is a loose check (3 to 10 letters, digits, spaces or hyphens with at least 3 letters or digits). */
+export type TngPostalFormat = 'us' | 'any';
+
+/**
+ * Cleans a postal code while typing. `us` keeps digits only and writes ZIP+4 as `12345-6789`; `any` keeps upper case letters,
+ * digits, spaces and hyphens (at most 10 characters).
+ *
+ * @example
+ * `tngPostalFormat('123456789', 'us')` is `'12345-6789'`.
+ */
+export function tngPostalFormat(text: string, format: TngPostalFormat = 'any'): string {
+  if (format === 'us') {
+    const d = tngDigitsOnly(text).slice(0, 9);
+    return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+  }
+  return (text ?? '').toUpperCase().replace(/[^A-Z0-9 -]/g, '').slice(0, 10);
+}
+
+/**
+ * Checks a billing postal code. `us`: five digits or ZIP+4. `any`: at least three letters or digits. Format only, never proof the code exists.
+ *
+ * @example
+ * `tngPostalCheck('12345', 'us')` is `null`; `tngPostalCheck('1234', 'us')` is `'invalid'`.
+ */
+export function tngPostalCheck(text: string, format: TngPostalFormat = 'any'): TngPostalProblem | null {
+  const t = (text ?? '').trim();
+  if (!t) return 'empty';
+  if (format === 'us') {
+    const n = tngDigitsOnly(t).length;
+    return n === 5 || n === 9 ? null : 'invalid';
+  }
+  return t.replace(/[^A-Z0-9]/gi, '').length >= 3 ? null : 'invalid';
 }
 
 /** True when the security code is digits only and has the length the scheme needs (4 for American Express, else 3). */

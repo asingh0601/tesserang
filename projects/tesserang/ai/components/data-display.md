@@ -252,12 +252,13 @@ A multi-value meter: one bar split into coloured segments, plus a legend.
 | `legendPosition` | `'start' \| 'end'` | `'end'` | Where the legend sits relative to the bar: start or end (default). |
 | `showPercent` | `boolean` | `false` | Shows each segment's percentage in the legend when true. |
 | `ariaLabel` | `string` | `'Meter'` | Accessible name of the meter group. |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | Thickness of the bar: `md` (default), `sm` or `xs` for a thin hairline bar (combine with `[showLegend]="false"` for a bare share strip). |
 
 ### TngDataView (`tng-data-view`)
 
 Import: `import { TngDataView } from 'tesserang';`
 
-Shows a collection as a list or as a grid of cards, with a layout toggle, sorting by a field and a paginator. Draw the items with `<ng-template #listItem let-item>` and `<ng-template #gridItem let-item>` (a missing one falls back to the other). Project `[header]` and `[footer]` content if needed.
+Shows a collection as a list or as a grid of cards, with a layout toggle, sorting by a field and a paginator. Draw the items with `<ng-template #listItem let-item>` and `<ng-template #gridItem let-item>` (a missing one falls back to the other). Project `[header]` and `[footer]` content if needed. For server paging set `lazy`, `totalRecords` and `loading` and react to `(pageChange)`; give an empty state with `<ng-template #empty>`.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -272,6 +273,11 @@ Shows a collection as a list or as a grid of cards, with a layout toggle, sortin
 | `showLayoutToggle` | `boolean` | `true` | Shows the buttons that switch between list and grid layout. |
 | `gridMinWidth` | `string` | `'14rem'` | The minimum card width in grid layout. |
 | `emptyMessage` | `string` | `'No items to show'` | Text shown when there is nothing to list. |
+| `lazy` | `boolean` | `false` | The server decides the page: the view shows `value` as it is (no client sorting or slicing) and pages by `totalRecords`; react to `pageChange`. Defaults to `false`. |
+| `totalRecords` | `number` | `0` | Total number of items on the server, for the paginator in `lazy` mode. |
+| `loading` | `boolean` | `false` | Shows skeleton items (and dims the current items) while a page loads, and sets `aria-busy`. Defaults to `false`. |
+| `skeletonRows` | `number` | `0` | Number of skeleton items to draw while loading an empty view; 0 (default) uses `rows`. |
+| `itemClass` | `string \| ((item: any, index: number) => string \| string[] \| Record<string, boolean>)` |  | Extra classes for each item's wrapper, for state or a stripe: a string, or a function `(item, index) => string \| string[] \| Record<string, boolean>`. |
 | `ariaLabel` | `string` | `''` | Accessible name of the view. |
 | `layoutLabel` | `string` | `'Layout'` | Accessible name of the layout toggle group. |
 | `listLabel` | `string` | `'List view'` | Accessible text of the list layout button. |
@@ -285,11 +291,18 @@ Shows a collection as a list or as a grid of cards, with a layout toggle, sortin
 | `[(rows)]` | `number` | `6` | Number of items per page (two-way). |
 | `[(first)]` | `number` | `0` | Index of the first item on the current page (two-way). |
 
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(pageChange)` | `TngPageEvent` | Emits the page (`first`, `rows`, `page`, `pageNumber`) when the user changes page or page size; load the data in `lazy` mode. |
+
 **Template slots** (`<ng-template #name let-item>` as a content child)
 
 | Slot | Type | Description |
 | --- | --- | --- |
 | `#listItem` | `ng-template` | Template for each item in list layout. Context: `$implicit` is the item, `index` its position overall. |
+| `#empty` | `ng-template` | Content shown when there is nothing to list, instead of `emptyMessage`: `<ng-template #empty>`. |
 | `#gridItem` | `ng-template` | Template for each item in grid layout. Context: `$implicit` is the item, `index` its position overall. |
 
 ### TngTreeTable (`tng-tree-table`)

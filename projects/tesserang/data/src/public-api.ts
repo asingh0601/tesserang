@@ -6,3 +6,5 @@ export * from './spreadsheet/spreadsheet-engine';
 export * from './spreadsheet/spreadsheet-utils';
 export * from './import-wizard/import-wizard';
 export * from './table/table';
+export * from './table/table-sort';
+export * from './table/table-row';

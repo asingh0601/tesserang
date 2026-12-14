@@ -86,6 +86,10 @@ A step by step flow. Steps are `<tng-step value label>` children; the active one
 | --- | --- | --- | --- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout of the step headers: horizontal (default) or vertical. |
 | `linear` | `boolean` | `false` | In linear mode the header buttons only go back; use next() to move forward. |
+| `hidePanels` | `boolean` | `false` | Draws only the step headers and no panels, for a page that owns the content below (a rail that shows where you are). Defaults to `false`. |
+| `showProgress` | `boolean` | `false` | Shows a line such as "Step 2 of 6" with a thin progress bar above the headers. Defaults to `false`. |
+| `progressLabel` | `string` | `'Step {current} of {total}'` | Text of the progress line; `{current}` and `{total}` are replaced. Defaults to `Step {current} of {total}`. |
+| `compactBelow` | `number` | `0` | Viewport width in pixels below which the stepper shows small dots and only the active step in full; 0 (default) keeps the layout of the width. Horizontal steppers only. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 

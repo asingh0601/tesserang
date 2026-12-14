@@ -28,6 +28,10 @@ import {
   tngDigitsOnly,
   tngExpiryCheck,
   tngExpiryFormat,
+  TngExpiryFormat,
+  tngPostalCheck,
+  tngPostalFormat,
+  TngPostalFormat,
   tngIbanCheck,
   tngIbanClean,
   tngIbanFormat,
@@ -61,6 +65,12 @@ export interface TngPaymentMessages {
   expiryExpired: string;
   /** Expiry date is too far in the future. */
   expiryFar: string;
+  /** Cardholder name is empty. */
+  holderEmpty: string;
+  /** Billing postal code is empty. */
+  zipEmpty: string;
+  /** Billing postal code does not have the expected format. */
+  zipInvalid: string;
   /** Security code is empty. */
   cvcEmpty: string;
   /** Security code has the wrong length; `{n}` is the number of digits. */
@@ -98,6 +108,9 @@ export const TNG_PAYMENT_MESSAGES: Readonly<TngPaymentMessages> = {
   expiryMonth: 'The month must be 01 to 12.',
   expiryExpired: 'This card has expired.',
   expiryFar: 'The expiry date is too far ahead.',
+  holderEmpty: 'Enter the name on the card.',
+  zipEmpty: 'Enter the billing postal code.',
+  zipInvalid: 'Check the billing postal code.',
   cvcEmpty: 'Enter the security code.',
   cvcLength: 'The security code has {n} digits.',
   ibanEmpty: 'Enter the IBAN.',
@@ -232,10 +245,14 @@ export class TngCardBrandIcon {
 export interface TngCardValue {
   /** Card number, digits only. */
   number: string;
-  /** Expiry as `MM/YY`. */
+  /** Expiry as `MM/YY`, or `MM/YYYY` with `expiryFormat="MM/YYYY"`. */
   expiry: string;
   /** Security code, digits only. */
   cvc: string;
+  /** Name on the card; present only when `showHolder` is on. */
+  holder?: string;
+  /** Billing postal code; present only when `showBillingZip` is on. */
+  zip?: string;
 }
 
 const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
@@ -307,19 +324,51 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
       <span class="tng-pay__sr" role="status">{{ brandNotice() }}</span>
       <p class="tng-pay__error" [id]="numErrId" aria-live="polite">{{ numberError() }}</p>
     </div>
+    @if (showHolder()) {
+      <div class="tng-pay__field tng-pay__field--wide">
+        @if (showLabels()) {
+          <label class="tng-pay__label" [for]="holdId">{{ holderLabelText() }}</label>
+        }
+        <div class="tng-pay__box" [class.tng-focus]="focus() === 'h'" [class.tng-invalid]="!!holderError() || invalid()">
+          <input
+            #hold
+            class="tng-pay__input"
+            type="text"
+            autocomplete="cc-name"
+            autocapitalize="words"
+            spellcheck="false"
+            [id]="holdId"
+            [attr.name]="name() ? name() + '-holder' : 'ccname'"
+            [attr.placeholder]="holderPlaceholder() || null"
+            [attr.aria-label]="showLabels() ? null : holderLabelText()"
+            [attr.aria-invalid]="holderError() ? 'true' : null"
+            [attr.aria-required]="required() ? 'true' : null"
+            [attr.aria-describedby]="holderError() ? holdErrId : null"
+            [disabled]="isDisabled()"
+            [readOnly]="readonly()"
+            [value]="val().holder ?? ''"
+            (input)="onHolder($event)"
+            (focus)="focus.set('h')"
+            (blur)="blurField('h')"
+          />
+        </div>
+        <p class="tng-pay__error" [id]="holdErrId" aria-live="polite">{{ holderError() }}</p>
+      </div>
+    }
     <div class="tng-pay__field">
       @if (showLabels()) {
         <label class="tng-pay__label" [for]="expId">{{ expiryLabelText() }}</label>
       }
       <div class="tng-pay__box" [class.tng-focus]="focus() === 'e'" [class.tng-invalid]="!!expiryError() || invalid()">
         <input
+          #exp
           class="tng-pay__input"
           type="text"
           inputmode="numeric"
           autocomplete="cc-exp"
           autocapitalize="off"
           spellcheck="false"
-          maxlength="5"
+          [attr.maxlength]="expiryFormat() === 'MM/YYYY' ? 7 : 5"
           [id]="expId"
           [attr.name]="name() ? name() + '-expiry' : 'cc-exp'"
           [attr.placeholder]="expiryPlaceholderText()"
@@ -342,6 +391,7 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
       }
       <div class="tng-pay__box" [class.tng-focus]="focus() === 'c'" [class.tng-invalid]="!!cvcError() || invalid()">
         <input
+          #cvc
           class="tng-pay__input"
           type="text"
           inputmode="numeric"
@@ -365,10 +415,50 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
       </div>
       <p class="tng-pay__error" [id]="cvcErrId" aria-live="polite">{{ cvcError() }}</p>
     </div>
+    @if (showBillingZip()) {
+      <div class="tng-pay__field tng-pay__field--wide">
+        @if (showLabels()) {
+          <label class="tng-pay__label" [for]="zipId">{{ zipLabelText() }}</label>
+        }
+        <div class="tng-pay__box" [class.tng-focus]="focus() === 'z'" [class.tng-invalid]="!!zipError() || invalid()">
+          <input
+            #zip
+            class="tng-pay__input"
+            type="text"
+            [attr.inputmode]="zipFormat() === 'us' ? 'numeric' : 'text'"
+            autocomplete="billing postal-code"
+            autocapitalize="characters"
+            spellcheck="false"
+            [id]="zipId"
+            [attr.name]="name() ? name() + '-zip' : 'postal'"
+            [attr.placeholder]="zipPlaceholder() || null"
+            [attr.aria-label]="showLabels() ? null : zipLabelText()"
+            [attr.aria-invalid]="zipError() ? 'true' : null"
+            [attr.aria-required]="required() ? 'true' : null"
+            [attr.aria-describedby]="zipError() ? zipErrId : null"
+            [disabled]="isDisabled()"
+            [readOnly]="readonly()"
+            [value]="val().zip ?? ''"
+            (input)="onZip($event)"
+            (focus)="focus.set('z')"
+            (blur)="blurField('z')"
+          />
+        </div>
+        <p class="tng-pay__error" [id]="zipErrId" aria-live="polite">{{ zipError() }}</p>
+      </div>
+    }
   `,
 })
 export class TngCardInput implements ControlValueAccessor, Validator {
   private readonly num = viewChild.required<ElementRef<HTMLInputElement>>('num');
+  private readonly holdEl = viewChild<ElementRef<HTMLInputElement>>('hold');
+  private readonly expEl = viewChild<ElementRef<HTMLInputElement>>('exp');
+  private readonly cvcEl = viewChild<ElementRef<HTMLInputElement>>('cvc');
+  private readonly zipEl = viewChild<ElementRef<HTMLInputElement>>('zip');
+  protected readonly holdId = tngUid('tng-card-holder');
+  protected readonly holdErrId = tngUid('tng-card-holder-err');
+  protected readonly zipId = tngUid('tng-card-zip');
+  protected readonly zipErrId = tngUid('tng-card-zip-err');
   protected readonly numId = tngUid('tng-card-num');
   protected readonly expId = tngUid('tng-card-exp');
   protected readonly cvcId = tngUid('tng-card-cvc');
@@ -392,8 +482,32 @@ export class TngCardInput implements ControlValueAccessor, Validator {
   readonly cvcLabel = input('CVC');
   /** Placeholder of the card number field. */
   readonly numberPlaceholder = input('1234 1234 1234 1234');
-  /** Placeholder of the expiry field. */
+  /** Placeholder of the expiry field. Left at its default it follows `expiryFormat` (`MM/YY` or `MM/YYYY`). */
   readonly expiryPlaceholder = input('MM/YY');
+  /**
+   * How the expiry is written and stored: `MM/YY` (default) or `MM/YYYY`, for gateways that want the four digit year. With
+   * `MM/YYYY` the date is only complete with four year digits, and a stored `MM/YY` value is widened to `20YY` when written to the control.
+   */
+  readonly expiryFormat = input<TngExpiryFormat>('MM/YY');
+  /** Adds a cardholder name field after the card number (value `holder`, browser hint `cc-name`). It must be filled for the control to be valid. */
+  readonly showHolder = input(false, { transform: booleanAttribute });
+  /** Label of the cardholder name field. */
+  readonly holderLabel = input('Name on card');
+  /** Placeholder of the cardholder name field. */
+  readonly holderPlaceholder = input('');
+  /** Adds a billing postal code field after the security code (value `zip`, browser hint `billing postal-code`). It must be filled and well formed for the control to be valid. */
+  readonly showBillingZip = input(false, { transform: booleanAttribute });
+  /** Label of the billing postal code field. */
+  readonly zipLabel = input('Billing postal code');
+  /** Placeholder of the billing postal code field. */
+  readonly zipPlaceholder = input('');
+  /** How the billing postal code is cleaned and checked: `any` (default, loose) or `us` (five digits or ZIP+4). */
+  readonly zipFormat = input<TngPostalFormat>('any');
+  /**
+   * Moves focus to the next field when the current one is complete while typing: card number (a valid number of its
+   * usual length) to the holder or expiry, expiry to the security code, security code to the postal code. Off with `[autoAdvance]="false"`.
+   */
+  readonly autoAdvance = input(true, { transform: booleanAttribute });
   /** Placeholder of the security code field. */
   readonly cvcPlaceholder = input('');
   /** Prefix of the name attributes of the three inputs. Leave empty for the standard autofill names. */
@@ -415,8 +529,8 @@ export class TngCardInput implements ControlValueAccessor, Validator {
   /** Emits the recognised card scheme whenever it changes. */
   readonly brandChange = output<TngCardBrand>();
 
-  protected readonly focus = signal<'n' | 'e' | 'c' | null>(null);
-  private readonly touchedFields = signal({ n: false, e: false, c: false });
+  protected readonly focus = signal<'n' | 'e' | 'c' | 'h' | 'z' | null>(null);
+  private readonly touchedFields = signal({ n: false, e: false, c: false, h: false, z: false });
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly val = computed(() => this.value() ?? EMPTY_CARD);
@@ -430,7 +544,12 @@ export class TngCardInput implements ControlValueAccessor, Validator {
   protected readonly numberLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.numberLabel', this.numberLabel(), 'Card number'));
   protected readonly expiryLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.expiryLabel', this.expiryLabel(), 'Expiry'));
   protected readonly cvcLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.cvcLabel', this.cvcLabel(), 'CVC'));
-  protected readonly expiryPlaceholderText = computed(() => tngText(this.i18n, 'tng.paymentInputs.expiryPlaceholder', this.expiryPlaceholder(), 'MM/YY'));
+  protected readonly expiryPlaceholderText = computed(() => {
+    const t = tngText(this.i18n, 'tng.paymentInputs.expiryPlaceholder', this.expiryPlaceholder(), 'MM/YY');
+    return this.expiryFormat() === 'MM/YYYY' && t === 'MM/YY' ? 'MM/YYYY' : t;
+  });
+  protected readonly holderLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.holderLabel', this.holderLabel(), 'Name on card'));
+  protected readonly zipLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.zipLabel', this.zipLabel(), 'Billing postal code'));
   protected readonly acceptedLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.acceptedLabel', this.acceptedLabel(), 'Accepted cards'));
   protected readonly cvcLen = computed(() => tngCardCvcLength(this.val().number));
   private readonly i18n = inject(TngI18n);
@@ -440,10 +559,12 @@ export class TngCardInput implements ControlValueAccessor, Validator {
   private readonly problems = computed(() => {
     const v = this.val();
     const n = tngCardNumberCheck(v.number);
-    const e = tngExpiryCheck(v.expiry, this.now() ?? new Date());
+    const e = tngExpiryCheck(v.expiry, this.now() ?? new Date(), this.expiryFormat());
     const cvcLen = this.cvcLen();
     const cvc = v.cvc === '' ? 'empty' : v.cvc.length !== cvcLen ? 'length' : null;
-    return { n: n.problem ?? null, e: e.problem ?? null, c: cvc };
+    const h = this.showHolder() && !(v.holder ?? '').trim() ? 'empty' : null;
+    const z = this.showBillingZip() ? tngPostalCheck(v.zip ?? '', this.zipFormat()) : null;
+    return { n: n.problem ?? null, e: e.problem ?? null, c: cvc, h, z };
   });
 
   protected readonly numberError = computed(() => {
@@ -461,7 +582,7 @@ export class TngCardInput implements ControlValueAccessor, Validator {
     const touched = this.touchedFields().e;
     if (!p) return '';
     if (p === 'empty') return touched && this.required() ? this.msg().expiryEmpty : '';
-    if (p === 'incomplete') return touched ? this.msg().expiryIncomplete : '';
+    if (p === 'incomplete') return touched ? this.msg().expiryIncomplete.replace('MM/YY', this.expiryFormat()) : '';
     if (p === 'month' || p === 'expired' || p === 'far') {
       // complete input: show the reason straight away
       return this.msg()[p === 'month' ? 'expiryMonth' : p === 'expired' ? 'expiryExpired' : 'expiryFar'];
@@ -476,6 +597,14 @@ export class TngCardInput implements ControlValueAccessor, Validator {
     return fill(this.msg().cvcLength, { n: this.cvcLen() });
   });
 
+  protected readonly holderError = computed(() => (this.problems().h && this.touchedFields().h && this.required() ? this.msg().holderEmpty : ''));
+  protected readonly zipError = computed(() => {
+    const p = this.problems().z;
+    if (!p || !this.touchedFields().z) return '';
+    if (p === 'empty') return this.required() ? this.msg().zipEmpty : '';
+    return this.msg().zipInvalid;
+  });
+
   private onModelChange: (v: TngCardValue) => void = () => undefined;
   private onTouched: () => void = () => undefined;
   private onValidatorChange: () => void = () => undefined;
@@ -485,11 +614,17 @@ export class TngCardInput implements ControlValueAccessor, Validator {
 
   writeValue(v: unknown): void {
     const o = (v ?? {}) as Partial<TngCardValue>;
-    this.value.set({
+    let digits = tngDigitsOnly(o.expiry ?? '');
+    // a stored MM/YY becomes MM/20YY when the control wants four year digits
+    if (this.expiryFormat() === 'MM/YYYY' && digits.length === 4) digits = digits.slice(0, 2) + '20' + digits.slice(2);
+    const next: TngCardValue = {
       number: tngDigitsOnly(o.number ?? '').slice(0, 19),
-      expiry: tngExpiryFormat(o.expiry ?? ''),
+      expiry: tngExpiryFormat(digits, this.expiryFormat()),
       cvc: tngDigitsOnly(o.cvc ?? '').slice(0, 4),
-    });
+    };
+    if (o.holder !== undefined) next.holder = String(o.holder);
+    if (o.zip !== undefined) next.zip = tngPostalFormat(String(o.zip), this.zipFormat());
+    this.value.set(next);
     this.lastBrand = this.brand();
   }
   registerOnChange(fn: (v: TngCardValue) => void): void {
@@ -507,14 +642,18 @@ export class TngCardInput implements ControlValueAccessor, Validator {
   /** Reports `card` errors per field: `{ card: { number?, expiry?, cvc? } }` with the reason codes. An untouched empty control is valid unless `required`. */
   validate(control: AbstractControl): ValidationErrors | null {
     const v = (control.value ?? EMPTY_CARD) as TngCardValue;
-    if (!v.number && !v.expiry && !v.cvc && !this.required()) return null;
+    if (!v.number && !v.expiry && !v.cvc && !v.holder && !v.zip && !this.required()) return null;
     const n = tngCardNumberCheck(v.number ?? '');
-    const e = tngExpiryCheck(v.expiry ?? '', this.now() ?? new Date());
+    const e = tngExpiryCheck(v.expiry ?? '', this.now() ?? new Date(), this.expiryFormat());
     const cvcOk = (v.cvc ?? '').length === tngCardCvcLength(v.number ?? '');
     const a = this.acceptedBrands();
     const rejected = !!a && a.length > 0 && n.brand !== 'unknown' && !a.includes(n.brand);
-    if (n.valid && e.valid && cvcOk && !rejected) return null;
-    const card: { number?: string; expiry?: string; cvc?: string } = {};
+    const holder = this.showHolder() && !(v.holder ?? '').trim() ? 'empty' : null;
+    const zip = this.showBillingZip() ? tngPostalCheck(v.zip ?? '', this.zipFormat()) : null;
+    if (n.valid && e.valid && cvcOk && !rejected && !holder && !zip) return null;
+    const card: { number?: string; expiry?: string; cvc?: string; holder?: string; zip?: string } = {};
+    if (holder) card.holder = holder;
+    if (zip) card.zip = zip;
     if (rejected) card.number = 'brand';
     else if (!n.valid) card.number = n.problem;
     if (!e.valid) card.expiry = e.problem;
@@ -549,17 +688,50 @@ export class TngCardInput implements ControlValueAccessor, Validator {
     const len = tngCardCvcLength(cut);
     if (cvc.length > len) cvc = cvc.slice(0, len);
     this.commit({ ...this.val(), number: cut, cvc });
+    if (this.typedIn(e) && tngCardNumberCheck(cut).valid && cut.length === this.usualLength(cut)) this.advance(this.holdEl() ?? this.expEl());
+  }
+
+  /** The length a number of this scheme usually has: 16 when the scheme allows it, otherwise its longest. */
+  private usualLength(number: string): number {
+    const l = tngCardBrandInfo(tngCardBrand(number)).lengths;
+    return l.includes(16) ? 16 : l[l.length - 1];
+  }
+
+  private typedIn(e: Event): boolean {
+    return !!(e as InputEvent).inputType?.startsWith('insert');
+  }
+
+  private advance(next: ElementRef<HTMLInputElement> | undefined): void {
+    if (!this.autoAdvance() || this.readonly() || !next || next.nativeElement.disabled) return;
+    next.nativeElement.focus();
+  }
+
+  protected onHolder(e: Event): void {
+    const el = e.target as HTMLInputElement;
+    this.commit({ ...this.val(), holder: el.value });
+  }
+
+  protected onZip(e: Event): void {
+    const el = e.target as HTMLInputElement;
+    const text = tngPostalFormat(el.value, this.zipFormat());
+    if (el.value !== text) el.value = text;
+    this.commit({ ...this.val(), zip: text });
   }
 
   protected onExpiry(e: Event): void {
     const el = e.target as HTMLInputElement;
     const ie = e as InputEvent;
     const digits = tngDigitsOnly(el.value);
-    let text = tngExpiryFormat(digits);
+    const fmt = this.expiryFormat();
+    let d = digits;
+    // autofill or paste of MM/YY into a four digit year field: widen the year
+    if (fmt === 'MM/YYYY' && d.length === 4 && (ie.inputType === 'insertFromPaste' || ie.inputType === 'insertReplacementText' || !ie.inputType)) d = d.slice(0, 2) + '20' + d.slice(2);
+    let text = tngExpiryFormat(d, fmt);
     // typing the second digit adds the slash; deleting does not bring it back
-    if (ie.inputType?.startsWith('insert') && digits.length === 2 && text.length === 2 && Number(text) >= 1 && Number(text) <= 12) text += '/';
+    if (ie.inputType?.startsWith('insert') && d.length === 2 && text.length === 2 && Number(text) >= 1 && Number(text) <= 12) text += '/';
     el.value = text;
     this.commit({ ...this.val(), expiry: text });
+    if (this.typedIn(e) && tngExpiryCheck(text, this.now() ?? new Date(), fmt).valid) this.advance(this.cvcEl());
   }
 
   protected onCvc(e: Event): void {
@@ -567,9 +739,10 @@ export class TngCardInput implements ControlValueAccessor, Validator {
     const cvc = tngDigitsOnly(el.value).slice(0, this.cvcLen());
     if (el.value !== cvc) el.value = cvc;
     this.commit({ ...this.val(), cvc });
+    if (this.typedIn(e) && cvc.length === this.cvcLen()) this.advance(this.zipEl());
   }
 
-  protected blurField(f: 'n' | 'e' | 'c'): void {
+  protected blurField(f: 'n' | 'e' | 'c' | 'h' | 'z'): void {
     this.focus.set(null);
     this.touchedFields.update((t) => ({ ...t, [f]: true }));
     this.onTouched();

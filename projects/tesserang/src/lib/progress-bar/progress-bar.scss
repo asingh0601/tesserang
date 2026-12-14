@@ -7,6 +7,16 @@
   background: color-mix(in srgb, var(--tng-text) 12%, transparent);
   overflow: hidden;
 
+  &--sm {
+    --tng-progress-height: 0.5rem;
+  }
+  &--xs {
+    --tng-progress-height: 0.25rem;
+  }
+  &--xs &__label {
+    display: none;
+  }
+
   &--success {
     --tng-progress-color: var(--tng-success);
   }

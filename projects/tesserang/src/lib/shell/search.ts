@@ -1,7 +1,9 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -49,6 +51,9 @@ export interface TngSearchItem {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'tng-search',
+    '[class.tng-search--expandable]': 'expandable()',
+    '[class.tng-search--rest]': 'expandable() && !focused() && !query()',
+    '[attr.aria-busy]': 'loading() || null',
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown)': 'onGlobalKey($event)',
   },
@@ -101,7 +106,11 @@ export interface TngSearchItem {
             </button>
           </li>
         } @empty {
-          <li class="tng-search__empty">{{ emptyText() }}</li>
+          @if (loading()) {
+            <li class="tng-search__empty tng-search__loading" role="status">{{ loadingText() }}</li>
+          } @else {
+            <li class="tng-search__empty">{{ emptyText() }}</li>
+          }
         }
       </ul>
     }
@@ -225,6 +234,11 @@ export interface TngSearchItem {
       color: var(--tng-text-muted);
       font-size: 0.7rem;
     }
+    .tng-search--expandable { width: 100%; max-width: 28rem; transition: max-width var(--tng-transition); }
+    .tng-search--rest { max-width: 2.25rem; }
+    .tng-search--rest .tng-search__field { justify-content: center; gap: 0; padding: 0; border-color: transparent; background: transparent; cursor: pointer; }
+    .tng-search--rest .tng-search__input, .tng-search--rest .tng-search__clear { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; pointer-events: none; }
+    .tng-search__loading { color: var(--tng-text-muted); }
     /* on a phone the header leaves room for the icon only: the focused search opens as a full width bar over the header. */
     @media (max-width: 40rem) {
       /* resting: an icon sized tap target, so neighbouring header buttons never cover it */
@@ -298,6 +312,16 @@ export class TngSearch {
   readonly minChars = input(1);
   /** Open `link` with the router when a result is chosen. */
   readonly navigate = input(true);
+  /** Rests as a search icon and opens to the full box when focused (or while it holds text). */
+  readonly expandable = input(false, { transform: booleanAttribute });
+  /** Shows "Searching..." instead of "No results" while server side results are on their way. */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** Label shown while `loading`. */
+  readonly loadingLabel = input('Searching...');
+  /** Emits when the box gets focus. */
+  readonly opened = output<void>();
+  /** Emits when the box loses focus and its list closes. */
+  readonly closed = output<void>();
 
   /** Emits the item when the user picks a result. */
   readonly selected = output<TngSearchItem>();
@@ -308,7 +332,16 @@ export class TngSearch {
   protected readonly clearText = computed(() => tngText(this.i18n, 'tng.search.clearLabel', this.clearLabel(), 'Clear search'));
   protected readonly emptyText = computed(() => tngText(this.i18n, 'tng.search.emptyLabel', this.emptyLabel(), 'No results'));
   protected readonly listId = `tng-search-list-${TngSearch.nextId++}`;
+  protected readonly loadingText = computed(() => tngText(this.i18n, 'tng.search.loadingLabel', this.loadingLabel(), 'Searching...'));
   protected readonly focused = signal(false);
+  private wasFocused = false;
+  private readonly announce = effect(() => {
+    const now = this.focused();
+    if (now === this.wasFocused) return;
+    this.wasFocused = now;
+    if (now) this.opened.emit();
+    else this.closed.emit();
+  });
   protected readonly active = signal(0);
 
   protected readonly results = computed(() => {

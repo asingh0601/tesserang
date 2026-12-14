@@ -19,6 +19,10 @@ mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'tesserang.css'), result.css);
 const layout = sass.compile(join(root, 'projects', 'tesserang', 'src', 'styles', 'layout.scss'), { style: 'compressed' });
 writeFileSync(join(outDir, 'tesserang-layout.css'), layout.css);
+const base = sass.compile(join(root, 'projects', 'tesserang', 'src', 'styles', 'base.scss'), { style: 'compressed' });
+writeFileSync(join(outDir, 'tesserang-base.css'), base.css);
+// the Sass hook for app stylesheets: @use 'tesserang/styles/dark' as tng;  @include tng.dark { ... }
+copyFileSync(join(root, 'projects', 'tesserang', 'src', 'styles', 'dark.scss'), join(outDir, '_dark.scss'));
 copyFileSync(join(root, 'projects', 'tesserang', 'src', 'styles', 'bootstrap-map.json'), join(outDir, 'bootstrap-map.json'));
 console.log(`build-styles: layout ${layout.css.length} bytes -> dist/tesserang/styles/tesserang-layout.css`);
 console.log(`build-styles: ${result.css.length} bytes -> dist/tesserang/styles/tesserang.css`);

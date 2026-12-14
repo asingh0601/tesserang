@@ -15,8 +15,26 @@ export interface TngSchedulerEvent {
   allDay?: boolean;
   /** Any CSS colour for the event. */
   color?: string;
-  /** Free resource key; with the `resourceColors` input it picks the colour. */
+  /** Free resource key; with the `resourceColors` input it picks the colour; the `resources` input filters by it. */
   resource?: string;
+  /** Extra CSS class or classes on the event chip, for state styling such as `is-overdue` or `needs-ack`. */
+  className?: string;
+  /** Draws the event faded (done, cancelled, missed). */
+  muted?: boolean;
+  /** Name of a `tng-icon` drawn before the title in the default chip content. */
+  icon?: string;
+  /** Overrides the scheduler's `editable` for this event: `false` pins it, `true` lets it move. */
+  editable?: boolean;
+  /** Anything your app needs to keep with the event; never rendered or changed. */
+  data?: unknown;
+}
+
+/** What `eventPick` emits: the event and where its chip is on screen. */
+export interface TngSchedulerEventPick {
+  /** The event the user picked. */
+  event: TngSchedulerEvent;
+  /** The chip's rectangle in viewport coordinates (`getBoundingClientRect`), to anchor a popover. */
+  anchor: DOMRect;
 }
 
 /** A range of time the user picked by clicking or dragging over empty cells. */

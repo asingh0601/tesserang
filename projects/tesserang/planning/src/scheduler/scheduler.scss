@@ -137,6 +137,18 @@
       z-index: 6;
     }
   }
+  &__ev.is-muted {
+    opacity: 0.55;
+    background: color-mix(in srgb, var(--ev) 10%, var(--tng-surface));
+    filter: saturate(0.6);
+  }
+  &__evi {
+    flex: none;
+    width: 0.9em;
+    height: 0.9em;
+    margin-inline-end: 0.2em;
+    vertical-align: -0.1em;
+  }
   &__evn {
     min-width: 0;
     overflow: hidden;

@@ -1,6 +1,6 @@
 # TesseraNG: full documentation for AI agents
 
-Version 22.0.4. Site: https://tesserang.dev. Everything below is also available per page under https://tesserang.dev/components/<slug>.md.
+Version 22.1.0. Site: https://tesserang.dev. Everything below is also available per page under https://tesserang.dev/components/<slug>.md.
 
 
 ---
@@ -481,6 +481,7 @@ Text box styling for a native input or textarea: `<input tngInputText />`, `<tex
 | `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
 | `fluid` | `boolean` | `false` | Stretches the control to the full width of its container. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `valid` | `boolean` | `false` | Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. |
 
 ### TngTextarea (`textarea[tngTextarea]`)
 
@@ -685,6 +686,8 @@ Picks a language. With `provideTngI18n()` it needs no inputs: it lists the confi
 | --- | --- | --- | --- |
 | `languages` | `TngLanguage[]` |  | Languages the user can choose from. Optional when `provideTngI18n()` is used. |
 | `label` | `string` | `'Language'` | Accessible name of the switcher. |
+| `storageKey` | `string` | `DEFAULT_KEY` | localStorage key of the saved choice (default `tng-language`). `null` turns remembering off. |
+| `hrefFor` | `((key: string) => string)` | `null` | Makes each language an ordinary link, for sites whose languages live at their own address (`/es/...`): return the address for a language key. The click still switches the language without a reload when JavaScript runs; search engines and middle-click get the real link. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -752,6 +755,7 @@ Smaller, reset, larger: scales the whole page by changing the root font size.
 | `min` | `number` | `90` | Smallest text size in percent (default 90). |
 | `max` | `number` | `130` | Largest text size in percent (default 130). |
 | `step` | `number` | `5` | Percentage points added or removed by each button press (default 5). |
+| `storageKey` | `string` | `DEFAULT_KEY` | localStorage key of the saved size (default `tng-zoom`). `null` turns remembering off. |
 | `label` | `string` | `'Text size'` | Accessible name of the control. |
 | `smallerLabel` | `string` | `'Smaller text'` | Accessible label of the smaller text button. |
 | `largerLabel` | `string` | `'Larger text'` | Accessible label of the larger text button. |
@@ -964,6 +968,8 @@ Picks a language. With `provideTngI18n()` it needs no inputs: it lists the confi
 | --- | --- | --- | --- |
 | `languages` | `TngLanguage[]` |  | Languages the user can choose from. Optional when `provideTngI18n()` is used. |
 | `label` | `string` | `'Language'` | Accessible name of the switcher. |
+| `storageKey` | `string` | `DEFAULT_KEY` | localStorage key of the saved choice (default `tng-language`). `null` turns remembering off. |
+| `hrefFor` | `((key: string) => string)` | `null` | Makes each language an ordinary link, for sites whose languages live at their own address (`/es/...`): return the address for a language key. The click still switches the language without a reload when JavaScript runs; search engines and middle-click get the real link. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -1449,6 +1455,10 @@ The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `layout` | `'header-first' \| 'sidebar-first'` | `'header-first'` | `header-first` (default): the header runs across the top and the sidebar sits under it. `sidebar-first`: the sidebar runs the full window height from the top edge, with a `[brand]` row as tall as the header, and the header sits beside it over the content only. |
+| `drawerBreakpoint` | `number` | `900` | Window width in px below which the sidebar is an off-canvas drawer (default 900). |
+| `fullHeight` | `boolean` | `false` | Pins the shell to the window height with no footer or back-to-top button, so the routed page scrolls itself (chat, map, editor pages). Use `tng-body bare` inside. |
+| `printChrome` | `boolean` | `false` | Keeps the header, sidebar and footer when printing. By default printing shows only the page. |
 | `scrollTop` | `boolean` | `false` | Shows a back-to-top button on every page of the shell, after the page has been scrolled past `scrollTopThreshold`. |
 | `scrollTopThreshold` | `number` | `400` | Pixels scrolled before the back-to-top button appears. |
 | `scrollTopLabel` | `string` | `'Back to top'` | Accessible name of the back-to-top button. |
@@ -1461,6 +1471,12 @@ The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(menuOpen)]` | `boolean` | `false` |  |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(compactChange)` | `boolean` | Emits when `compact` changes. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -1498,6 +1514,7 @@ Data driven navigation. Hide what a person may not open with `visible`; category
 | `variant` | `'default' \| 'rail'` | `'default'` | `rail` draws a guide line beside text-only entries, as documentation sites do. |
 | `collapsible` | `boolean` | `false` | Shows a button at the bottom that collapses and expands the sidebar. |
 | `persistKey` | `string` | `null` | Remembers the collapsed state in this browser under `tng-sidebar:<key>`. Leave empty to not remember it. |
+| `expandOnHover` | `boolean` | `false` | With `collapsed`: the rail opens over the content while the pointer or keyboard focus is on it, and closes again after (nothing is pushed aside). |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -1538,6 +1555,7 @@ The page content area: padded, and capped to a readable width unless `fluid`.
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `bare` | `boolean` | `false` | No padding and no maximum width, and it fills the height of a `fullHeight` shell. |
 | `fluid` | `boolean` | `false` | Removes the maximum content width so the body fills the page when true. |
 
 ### TngFooter (`tng-footer`)
@@ -1567,6 +1585,9 @@ Search box with a result list. Give it `items` and it filters them itself; for s
 | `maxResults` | `number` | `8` | Maximum number of results shown (default 8). |
 | `minChars` | `number` | `1` | Minimum number of characters before results appear (default 1). |
 | `navigate` | `boolean` | `true` | Open `link` with the router when a result is chosen. |
+| `expandable` | `boolean` | `false` | Rests as a search icon and opens to the full box when focused (or while it holds text). |
+| `loading` | `boolean` | `false` | Shows "Searching..." instead of "No results" while server side results are on their way. |
+| `loadingLabel` | `string` | `'Searching...'` | Label shown while `loading`. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -1578,6 +1599,8 @@ Search box with a result list. Give it `items` and it filters them itself; for s
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(opened)` | `void` | Emits when the box gets focus. |
+| `(closed)` | `void` | Emits when the box loses focus and its list closes. |
 | `(selected)` | `TngSearchItem` | Emits the item when the user picks a result. |
 
 ## Accessibility and keyboard
@@ -1787,6 +1810,14 @@ A data grid: sorting (shift-click for several columns), column and global filter
 | `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | Row selection: none (default), single or multiple. |
 | `lazy` | `boolean` | `false` | Sorting, filtering and paging are done by you: react to `lazyLoad` and set `totalRecords`. |
 | `totalRecords` | `number` | `0` | Total number of rows on the server, used in lazy mode. |
+| `loadingRows` | `number` | `0` | Number of skeleton rows drawn while `loading` is on and there are no rows yet (instead of the empty message); 0 (default) draws none, only the overlay. |
+| `totals` | `Readonly<Record<string, unknown>>` |  | Totals to show in the footer row instead of the ones computed from the loaded rows: an object keyed by column field (numbers are formatted like the column, strings are shown as they are). For `lazy` grids, where the loaded page is not the whole set. Needs `footer`. |
+| `rowExpandable` | `((row: T) => boolean)` |  | Decides per row whether it can be expanded (the chevron is left out for the others): `(row) => boolean`. Needs a `#rowDetail` template; without it every row can. |
+| `expandOnRowClick` | `boolean` | `false` | Expands or collapses a row when the user clicks anywhere on it (not on a link, button or input inside it). Needs a `#rowDetail` template. Defaults to `false`. |
+| `rowSelectable` | `((row: T) => boolean)` |  | Decides per row whether its checkbox can be used (`(row) => boolean`); other rows cannot be selected and are skipped by select all. |
+| `rowLink` | `((row: T) => string \| readonly unknown[])` |  | Makes each row a link: `(row) => string \| any[] \| null`. A click or Enter on the row opens it (a string through the router for a relative path, the browser for http and https; an array as router commands; Ctrl or Cmd click opens a new tab). Null leaves that row inert. |
+| `selectAllScope` | `'page' \| 'all'` | `'page'` | Where "select all" reaches (needs `selectionMode="multiple"`). `page` (default): the header checkbox selects the rows of the current page only. `all`: once the page is selected and the whole set is larger (`total`, or `totalRecords` when `lazy`), a bar offers "Select all N rows"; pressing it sets `allRowsSelected` and emits `selectAllRequested`, and you (or your server) decide which rows that means, because a lazy grid never has them all. |
+| `rowMenu` | `((row: T, index: number) => readonly TngMenuItem[])` |  | Builds the right click menu of a row: `(row, index) => TngMenuItem[]`. The menu opens at the pointer on `contextmenu` (right click, or the menu key on a focused row); an empty list leaves the browser's own menu. Give items a `command` that closes over the row, or handle `rowMenuSelected`. It is not reachable by touch or keyboard alone, so keep the same actions in an `actions` column too. |
 | `rowClass` | `((row: T, index: number) => string \| string[] \| Record<string, boolean>)` |  | Extra classes per row, for state: a function `(row, index) => string \| string[] \| Record<string, boolean>`. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
@@ -1802,11 +1833,14 @@ A data grid: sorting (shift-click for several columns), column and global filter
 | `[(sort)]` | `TngGridSort[]` | `[]` | The active sort order (two-way). |
 | `[(filters)]` | `TngGridFilters` | `{}` | The active column filters (two-way). |
 | `[(search)]` | `string` | `''` | The global search text (two-way). |
+| `[(allRowsSelected)]` | `boolean` | `false` | True while the user has asked for the whole set (two-way). The grid sets it on "Select all N rows" and clears it when the selection is edited by hand, the filters or the search change, or "Clear selection" is pressed. `selection` still holds only the rows that are loaded; apply this flag with the filter state of `selectAllRequested` when you act on the selection. |
 
 **Outputs**
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(selectAllRequested)` | `TngGridSelectAllEvent` | Emits when the user chooses "Select all N rows" (`selectAllScope="all"`), with the set size and the sort, filters and search that define it, so a server can resolve the rows. |
+| `(rowMenuSelected)` | `{ row: T; item: TngMenuItem }` | Emits the chosen item of a row menu and its row (for items without a `command`). |
 | `(lazyLoad)` | `TngGridLazyEvent` | Emits the sort, filter and paging state when lazy data must be loaded. |
 | `(rowClick)` | `T` | Emits the row when the user clicks it. |
 | `(cellEdit)` | `TngGridCellEdit<T>` | Emits when the user commits a cell edit; the grid never changes the row, apply the change to your data. |
@@ -1816,6 +1850,7 @@ A data grid: sorting (shift-click for several columns), column and global filter
 
 | Slot | Type | Description |
 | --- | --- | --- |
+| `#empty` | `ng-template` | Content shown when there are no rows, instead of the built-in message: `<ng-template #empty>` (an icon, a sentence and a button, for example). |
 | `#rowDetail` | `ng-template` | Content of an expanded row: `<ng-template #rowDetail let-row>`. |
 | `#stackRow` | `ng-template` | Draws each row as one block while the grid is stacked (see `stackBelow`): `<ng-template #stackRow let-row let-index="index">`. Without it the cells are stacked with their labels. |
 
@@ -2124,6 +2159,9 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | --- | --- | --- | --- |
 | `options` | `readonly unknown[]` |  | List of options to choose from. |
 | `optionLabel` | `string` |  | Property of an option object used as its label; plain values are shown as they are. |
+| `optionLabelFn` | `TngOptionLabelFn` |  | Function that returns the label of an option (list, search and selected value), for labels that are built from several fields. Wins over `optionLabel` and `optionLabelPrefix`. |
+| `optionLabelPrefix` | `string` |  | Translation prefix: the label of an option is looked up as `<prefix><label>` in `TngI18n` (the plain label when no text exists), so a list of codes shows translated names. |
+| `selectedLabelFn` | `TngOptionLabelFn` |  | Function that returns the text shown in the closed field for the selected option, when it should differ from the list label (for example `+1` for `+1 (United States)`). Ignored when a `#selectedItem` template is given. |
 | `optionValue` | `string` |  | Property of an option object used as its value; the whole option is used when unset. |
 | `optionDisabled` | `string` |  | Property of an option object that marks it as disabled. |
 | `optionGroupLabel` | `string` | `'label'` | Property of a group that holds its label (default label). |
@@ -2141,6 +2179,7 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | `emptyFilterMessage` | `string` | `'No results found'` | Text shown when the search matches no option. |
 | `disabled` | `boolean` | `false` | Disables the control when true. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid when true. |
+| `valid` | `boolean` | `false` | Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. |
 | `fluid` | `boolean` | `false` | Stretches the control to the full width of its container when true. |
 | `dataKey` | `string` |  | Property that uniquely identifies an option object, used to compare values. |
 | `inputId` | `string` |  | Id for the focusable element, so an external label can point to it. |
@@ -2197,6 +2236,8 @@ A dropdown that picks several values; the model is an array. Selected values sho
 | --- | --- | --- | --- |
 | `options` | `readonly unknown[]` |  | List of options to choose from. |
 | `optionLabel` | `string` |  | Property of an option object used as its label; plain values are shown as they are. |
+| `optionLabelFn` | `TngOptionLabelFn` |  | Function that returns the label of an option (list, search and chips). Wins over `optionLabel` and `optionLabelPrefix`. |
+| `optionLabelPrefix` | `string` |  | Translation prefix: the label of an option is looked up as `<prefix><label>` in `TngI18n` (the plain label when no text exists). |
 | `optionValue` | `string` |  | Property of an option object used as its value; the whole option is used when unset. |
 | `optionDisabled` | `string` |  | Property of an option object that marks it as disabled. |
 | `placeholder` | `string` |  | Text shown when nothing is selected. |
@@ -2211,6 +2252,7 @@ A dropdown that picks several values; the model is an array. Selected values sho
 | `emptyFilterMessage` | `string` | `'No results found'` | Text shown when the search matches no option. |
 | `disabled` | `boolean` | `false` | Disables the control when true. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid when true. |
+| `valid` | `boolean` | `false` | Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. |
 | `fluid` | `boolean` | `false` | Stretches the control to the full width of its container when true. |
 | `dataKey` | `string` |  | Property that uniquely identifies an option object, used to compare values. |
 | `inputId` | `string` |  | Id for the focusable element, so an external label can point to it. |
@@ -2452,6 +2494,12 @@ A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngH
 | `resizable` | `boolean` | `false` | Adds a drag handle in the bottom-right corner (also operable with the arrow keys) to resize the dialog. |
 | `resizeLabel` | `string` | `'Resize dialog'` | Accessible label of the resize handle. |
 | `breakpoints` | `Record<string, string>` | `null` | Width changes below a viewport width, for example `{ '960px': '75vw', '640px': '100vw' }`. The smallest key that is at least the viewport width wins; `100vw` (or `100%`) turns the dialog full-screen. |
+| `density` | `'comfortable' \| 'compact' \| 'flush'` | `'comfortable'` | Spacing: `comfortable` (default), `compact` (tighter header, body and footer) or `flush` (no body padding and an edge-to-edge footer, for content that draws its own layout). |
+| `radius` | `'md' \| 'lg' \| 'xl'` | `'md'` | Corner radius of the panel: `md` (default), `lg` or `xl`. |
+| `headerIcon` | `string` | `''` | Icon name (see `tng-icon`) drawn in a tinted rounded badge before the title. |
+| `headerTone` | `'primary' \| 'danger' \| 'warning' \| 'success' \| 'info' \| 'neutral'` | `'primary'` | Colour of the header icon badge. |
+| `maxHeight` | `string` | `''` | Largest CSS height of the panel, for example `min(88vh, 900px)`; the body scrolls. Unset keeps the default `100dvh - 2rem`. |
+| `footerStack` | `'never' \| 'phone'` | `'never'` | `phone` stacks the footer buttons full width below 480px with the last (primary) button on top. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -2477,6 +2525,15 @@ A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngH
 Import: `import { TngConfirm } from 'tesserang';`
 
 Opens confirmation dialogs. Place one `<tng-confirm-dialog />` in the app, then call `confirm()`.
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultHeader` | `string` | `'Confirm'` | Default texts, override for other languages. |
+| `acceptLabel` | `string` | `'Yes'` | Text of the accept button. |
+| `rejectLabel` | `string` | `'No'` | Text of the reject button. |
+| `closeLabel` | `string` | `'Close'` | Accessible text of the close button. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -2747,6 +2804,8 @@ Import: `import { TngTooltip } from 'tesserang';`
 | `tooltipShowDelay` | `number` | `250` | Milliseconds before showing. Default 250. |
 | `tooltipHideDelay` | `number` | `0` | Milliseconds to wait before hiding. Default 0. |
 | `tooltipDisabled` | `boolean` | `false` | Disables the tooltip so it never shows. |
+| `tooltipMultiline` | `boolean` | `false` | Keeps the line breaks (`\n`) of the text and aligns the text to the start, for a short list of facts. |
+| `tooltipClass` | `string` | `''` | Extra CSS class(es) added to the bubble (it lives under the page body, so style it with a global rule such as `.my-tip.tng-tooltip`). |
 
 ### TngPopover (`tng-popover`)
 
@@ -2765,11 +2824,15 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 | `offset` | `number` | `8` | Gap between anchor and panel in px. |
 | `panelClass` | `string` | `''` | Extra classes on the overlay pane (`.tng-overlay-pane`, the element that holds the `.tng-popover` panel inside `document.body`). The classes of `<tng-popover class="x">` are copied to the same element, so write `.x .tng-popover` to style the panel. |
 | `menu` | `boolean` | `false` | A menu: the panel gets `role="menu"`, arrow keys, Home and End move between its items, and Tab closes it. |
+| `tabWalk` | `boolean` | `false` | With `menu`: Tab and Shift+Tab move through the panel's items one by one instead of closing it (a panel with several links, such as an account card). Tab past the last item closes it. |
 | `closeOnItemClick` | `boolean` | `false` | Close when an item inside is activated: a link, a button or an element with `role="menuitem"` (not `aria-haspopup`/`aria-expanded` controls). |
 | `autoFocus` | `boolean` | `true` | Move focus into the panel on open (default true). Turn off for a hover card or a panel opened from a field being typed in. |
 | `keepMounted` | `boolean` | `false` | Keep the content in the page (hidden) while the panel is closed, so crawlers and server-rendered HTML contain its links. It is moved into the floating panel on open and back on close. |
 | `closeOnScroll` | `boolean` | `false` | Close when the page or any ancestor of the anchor scrolls (not when the panel itself scrolls). |
-| `sheet` | `'never' \| 'phone'` | `'never'` | `phone` shows the panel as a bottom sheet across the full width below 640px. |
+| `sheet` | `'never' \| 'phone' \| 'inset'` | `'never'` | Below 640px: `phone` shows the panel as a bottom sheet across the full width; `inset` shows it as a full-width card with 10px side margins under its anchor (an account menu under a header bar); `never` keeps the floating panel. |
+| `appearance` | `'framed' \| 'bare'` | `'framed'` | `bare` removes the frame (padding, border, background, shadow, clipping, max height) so the content draws its own card. |
+| `trigger` | `'click' \| 'hover' \| 'focus' \| 'tap' \| 'manual'` | `'manual'` | Opens the popover without wiring events by hand. `click` toggles on a click of the anchor, `hover` opens on pointer enter (after `openDelay`) and closes on leave (after `closeDelay`), `focus` opens on focus and closes on blur, `tap` opens on hover with a mouse and on a tap/click on touch screens, `manual` (default) leaves it to `toggle()`/`show()`. |
+| `triggerElement` | `HTMLElement \| string` |  | The element `trigger` listens on: an element or a CSS selector. Defaults to the element just before the popover in the template. |
 | `group` | `string` |  | Only one popover with the same group name is open at a time. |
 | `openDelay` | `number` | `0` | Delay in ms before `hoverEnter()` opens. |
 | `closeDelay` | `number` | `150` | Delay in ms before `hoverLeave()` closes; moving onto the panel cancels it. |
@@ -2785,6 +2848,7 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 
 | Method | Signature | Description |
 | --- | --- | --- |
+| `wireTrigger` | `(): void` | Attaches the `trigger` listeners; call again after changing `trigger` or `triggerElement` at run time. |
 | `toggle` | `(target?: Event \| HTMLElement): void` | Opens the panel at the anchor, or closes it when it is open for the same anchor. |
 | `show` | `(target?: Event \| HTMLElement): void` |  |
 | `hide` | `(): void` |  |
@@ -3416,8 +3480,10 @@ A numeric text box with locale aware formatting (`Intl.NumberFormat`), min / max
 | `minFractionDigits` | `number, unknown` | `undefined` | Smallest number of fraction digits shown. |
 | `maxFractionDigits` | `number, unknown` | `undefined` | Largest number of fraction digits kept. |
 | `useGrouping` | `boolean` | `true` | Shows thousands separators. |
-| `min` | `number, unknown` | `undefined` | Smallest allowed value; the input is clamped to it. |
-| `max` | `number, unknown` | `undefined` | Largest allowed value; the input is clamped to it. |
+| `outOfRange` | `'clamp' \| 'invalid'` | `'clamp'` | What happens to a typed value outside `min` and `max`. `clamp` (default) replaces it with the nearest limit. `invalid` keeps what was typed, sets the `min` or `max` validator error on the form control and marks the field `aria-invalid`, so the form can say why. The step buttons stay inside the limits either way. |
+| `keepDecimals` | `boolean` | `false` | Keeps every typed decimal: with no `maxFractionDigits` the locale default (3 digits, 2 for currency) no longer rounds. |
+| `min` | `number, unknown` | `undefined` | Smallest allowed value; the input is clamped to it (see `outOfRange`). |
+| `max` | `number, unknown` | `undefined` | Largest allowed value; the input is clamped to it (see `outOfRange`). |
 | `step` | `number` | `1` | Amount added or removed per step. |
 | `showButtons` | `boolean` | `false` | Shows the increment and decrement buttons. |
 | `buttonLayout` | `TngInputNumberButtonLayout` | `'stacked'` | Placement of the buttons: stacked (default), horizontal or vertical. |
@@ -3450,6 +3516,8 @@ A numeric text box with locale aware formatting (`Intl.NumberFormat`), min / max
 
 | Method | Signature | Description |
 | --- | --- | --- |
+| `validate` | `(_control: AbstractControl): ValidationErrors \| null` |  |
+| `registerOnValidatorChange` | `(fn: () => void): void` |  |
 | `focus` | `(): void` |  |
 
 ### TngInputMask (`tng-input-mask`)
@@ -3466,6 +3534,9 @@ A mask is a string of slots (`9` digit, `a` letter, `*` letter or digit) and lit
 | `slotChar` | `string` | `'_'` | Character shown in place of an unfilled mask slot. |
 | `autoClear` | `boolean` | `true` | Clears a partly typed value on blur. |
 | `unmask` | `boolean` | `false` | Model holds only the typed characters, without the mask literals. |
+| `secret` | `boolean` | `false` | Shows the typed characters as dots (a password field) with a show / hide button, for values such as a social security number. The mask format is kept while revealed. Style hook: `tng-input-mask--secret`. |
+| `showLabel` | `string` | `'Show value'` | Accessible name of the reveal button while the value is hidden. |
+| `hideLabel` | `string` | `'Hide value'` | Accessible name of the reveal button while the value is shown. |
 | `placeholder` | `string` |  | Placeholder text shown while the control is empty. |
 | `inputId` | `string` |  | Id set on the inner input element, so an external label can point to it. |
 | `name` | `string` |  | Name set on the inner input element. |
@@ -3475,6 +3546,12 @@ A mask is a string of slots (`9` digit, `a` letter, `*` letter or digit) and lit
 | `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
 | `readonly` | `boolean` | `false` | Makes the control read-only: the value shows but cannot be changed. |
 | `disabled` | `boolean` | `false` | Disables the control so it cannot be focused or changed. |
+
+**Two-way models** (bind with `[(name)]="signalOrProperty"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `[(revealed)]` | `boolean` | `false` | Two-way: true while a secret field is showing its characters. Set it to reveal or hide the value from code. |
 
 **Outputs**
 
@@ -3958,7 +4035,7 @@ A grey placeholder block that pulses while content loads.
 
 Import: `import { TngProgressBar } from 'tesserang';`
 
-A horizontal progress bar, determinate (0 to max) or indeterminate.
+A horizontal progress bar, determinate (0 to max) or indeterminate. `thresholds` colour the fill by how full it is, `size="xs"` makes a hairline meter, and a `#label` template (or the `valueText` input) replaces the percentage printed inside the fill.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -3969,8 +4046,17 @@ A horizontal progress bar, determinate (0 to max) or indeterminate.
 | `indeterminate` | `boolean` | `false` | Shows an animated bar without a known value when true. |
 | `showValue` | `boolean` | `false` | Print the percentage inside the bar. |
 | `severity` | `'primary' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | Color tone of the bar: primary (default), success, warning or danger. |
-| `height` | `string` | `'0.75rem'` | Any CSS length. |
+| `height` | `string` | `'0.75rem'` | Any CSS length. A `size` of `xs` or `sm` sets a thinner default. |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | Thickness preset: `md` (default), `sm` (0.5rem) or `xs` (0.25rem, a hairline meter without inner label). An explicit `height` wins. |
+| `thresholds` | `readonly TngProgressThreshold[]` | `[]` | Colour bands by percentage: the first band whose `upTo` is at or above the percentage colours the fill (wins over `severity`). Empty uses `severity`. |
+| `valueText` | `string` | `''` | Text printed inside the fill and read as the value by screen readers, for example `4.1 of 10 GB`; empty prints the percentage when `showValue` is on. |
 | `ariaLabel` | `string` |  | Accessible name of the progress bar. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#label` | `ng-template` | Template printed inside the fill instead of the percentage; context: `$implicit`/`value`, `max`, `percent`. |
 
 ## Related
 
@@ -4207,6 +4293,10 @@ A step by step flow. Steps are `<tng-step value label>` children; the active one
 | --- | --- | --- | --- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout of the step headers: horizontal (default) or vertical. |
 | `linear` | `boolean` | `false` | In linear mode the header buttons only go back; use next() to move forward. |
+| `hidePanels` | `boolean` | `false` | Draws only the step headers and no panels, for a page that owns the content below (a rail that shows where you are). Defaults to `false`. |
+| `showProgress` | `boolean` | `false` | Shows a line such as "Step 2 of 6" with a thin progress bar above the headers. Defaults to `false`. |
+| `progressLabel` | `string` | `'Step {current} of {total}'` | Text of the progress line; `{current}` and `{total}` are replaced. Defaults to `Step {current} of {total}`. |
+| `compactBelow` | `number` | `0` | Viewport width in pixels below which the stepper shows small dots and only the active step in full; 0 (default) keeps the layout of the width. Horizontal steppers only. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -4336,6 +4426,8 @@ Tabs with a header strip and one visible panel. A tab's label can be markup (an 
 | `hideHeader` | `boolean` | `false` | Hides the tab strip, for when something else sets `value`. Defaults to `false`. |
 | `hidePanels` | `boolean` | `false` | Draws only the strip and no panels, for tabs that filter one list that sits elsewhere; read `value` or `(changed)`. Defaults to `false`. |
 | `keepAlive` | `boolean` | `false` | Keeps a panel alive after its tab was opened (it is hidden, not destroyed), so half-typed input and scroll positions survive a tab switch. Defaults to `false`. |
+| `variant` | `'underline' \| 'pill'` | `'underline'` | Look of the strip: `underline` (default) or `pill` (a filled rounded tab for the active one). |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal` (default) puts the strip above the panel; `vertical` puts it at the start, beside the panel, and moves between tabs with Up and Down. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -5266,12 +5358,14 @@ Free text multi value entry. Type and press Enter (or the `separator` character)
 
 Import: `import { TngFileUpload } from 'tesserang';`
 
-A drag and drop zone with a file picker. It only collects files (the model is a `File[]`); nothing is sent unless you pass an `uploadHandler`, which gets the pending files when the Upload button is pressed.
+A drag and drop zone with a file picker (or, with `variant="button"`, only a button). It only collects files (the model is a `File[]`); nothing is sent unless you pass an `uploadHandler`, which gets the pending files when the Upload button is pressed.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `TngFileUploadVariant` | `'zone'` | Look of the control. `zone` (default) is the dashed drop zone with the prompt, hint and file list; `button` is only a button (the projected content is its label, no list, no zone); `inline` is the same button with the file list under it. Use the `tngFileDrop` directive on any element to add dropping to the button variants. |
+| `loading` | `boolean` | `false` | Shows the button of the `button` and `inline` variants as busy while your own code works on the files (the built-in upload handler sets it by itself). |
 | `multiple` | `boolean` | `false` | Allows choosing more than one file. |
 | `accept` | `string` |  | Same syntax as the HTML attribute: `.pdf,image/*`. |
 | `capture` | `'user' \| 'environment' \| boolean` | `false` | Opens the camera on phones instead of the file chooser: `'environment'` (rear camera), `'user'` (front camera) or `true` (the browser's choice). Combine with `accept="image/*"`. |
@@ -5741,12 +5835,13 @@ A multi-value meter: one bar split into coloured segments, plus a legend.
 | `legendPosition` | `'start' \| 'end'` | `'end'` | Where the legend sits relative to the bar: start or end (default). |
 | `showPercent` | `boolean` | `false` | Shows each segment's percentage in the legend when true. |
 | `ariaLabel` | `string` | `'Meter'` | Accessible name of the meter group. |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | Thickness of the bar: `md` (default), `sm` or `xs` for a thin hairline bar (combine with `[showLegend]="false"` for a bare share strip). |
 
 ### TngDataView (`tng-data-view`)
 
 Import: `import { TngDataView } from 'tesserang';`
 
-Shows a collection as a list or as a grid of cards, with a layout toggle, sorting by a field and a paginator. Draw the items with `<ng-template #listItem let-item>` and `<ng-template #gridItem let-item>` (a missing one falls back to the other). Project `[header]` and `[footer]` content if needed.
+Shows a collection as a list or as a grid of cards, with a layout toggle, sorting by a field and a paginator. Draw the items with `<ng-template #listItem let-item>` and `<ng-template #gridItem let-item>` (a missing one falls back to the other). Project `[header]` and `[footer]` content if needed. For server paging set `lazy`, `totalRecords` and `loading` and react to `(pageChange)`; give an empty state with `<ng-template #empty>`.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -5761,6 +5856,11 @@ Shows a collection as a list or as a grid of cards, with a layout toggle, sortin
 | `showLayoutToggle` | `boolean` | `true` | Shows the buttons that switch between list and grid layout. |
 | `gridMinWidth` | `string` | `'14rem'` | The minimum card width in grid layout. |
 | `emptyMessage` | `string` | `'No items to show'` | Text shown when there is nothing to list. |
+| `lazy` | `boolean` | `false` | The server decides the page: the view shows `value` as it is (no client sorting or slicing) and pages by `totalRecords`; react to `pageChange`. Defaults to `false`. |
+| `totalRecords` | `number` | `0` | Total number of items on the server, for the paginator in `lazy` mode. |
+| `loading` | `boolean` | `false` | Shows skeleton items (and dims the current items) while a page loads, and sets `aria-busy`. Defaults to `false`. |
+| `skeletonRows` | `number` | `0` | Number of skeleton items to draw while loading an empty view; 0 (default) uses `rows`. |
+| `itemClass` | `string \| ((item: any, index: number) => string \| string[] \| Record<string, boolean>)` |  | Extra classes for each item's wrapper, for state or a stripe: a string, or a function `(item, index) => string \| string[] \| Record<string, boolean>`. |
 | `ariaLabel` | `string` | `''` | Accessible name of the view. |
 | `layoutLabel` | `string` | `'Layout'` | Accessible name of the layout toggle group. |
 | `listLabel` | `string` | `'List view'` | Accessible text of the list layout button. |
@@ -5774,11 +5874,18 @@ Shows a collection as a list or as a grid of cards, with a layout toggle, sortin
 | `[(rows)]` | `number` | `6` | Number of items per page (two-way). |
 | `[(first)]` | `number` | `0` | Index of the first item on the current page (two-way). |
 
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(pageChange)` | `TngPageEvent` | Emits the page (`first`, `rows`, `page`, `pageNumber`) when the user changes page or page size; load the data in `lazy` mode. |
+
 **Template slots** (`<ng-template #name let-item>` as a content child)
 
 | Slot | Type | Description |
 | --- | --- | --- |
 | `#listItem` | `ng-template` | Template for each item in list layout. Context: `$implicit` is the item, `index` its position overall. |
+| `#empty` | `ng-template` | Content shown when there is nothing to list, instead of `emptyMessage`: `<ng-template #empty>`. |
 | `#gridItem` | `ng-template` | Template for each item in grid layout. Context: `$implicit` is the item, `index` its position overall. |
 
 ### TngTreeTable (`tng-tree-table`)
@@ -7173,13 +7280,18 @@ An inline notice in a severity colour. Close it with the button, or let `life` (
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `severity` | `TngMessageSeverity` | `'info'` | Tone of the message: info (default), success, warn or error. |
+| `layout` | `'card' \| 'strip'` | `'card'` | Shape of the message: `card` (default) is a bordered box with a coloured left edge; `strip` is a full-width, one-line banner for the top of a page or card (no side borders or radius, the text on one line with an ellipsis, the `actions` on the same line, the close button at the end). |
 | `text` | `string` | `''` | Plain text; content can be projected instead or as well. |
 | `title` | `string` | `''` | A bold line above the text. |
 | `icon` | `string` |  | A `tng-icon` name instead of the severity icon. Hide the icon with `[showIcon]="false"`. |
+| `iconSpin` | `boolean` | `false` | Spins the icon, for a busy notice ("Saving..."). Pair it with a `loader` style icon. |
+| `role` | `'auto' \| 'alert' \| 'status' \| 'none'` | `'auto'` | The ARIA role: `auto` (default) announces warnings and errors as `alert` and the rest as `status`; `alert` and `status` force one; `none` sets no role, for a static note that is already on the page and should not be read out when it loads. |
 | `closable` | `boolean` | `false` | Shows a close button when true. |
 | `showIcon` | `boolean` | `true` | Shows the severity icon when true (default). |
 | `life` | `number` | `0` | Milliseconds until it dismisses itself; 0 keeps it. |
 | `closeLabel` | `string` | `'Close'` | Accessible label of the close button. |
+| `severity` | `TngMessageSeverity` | `'error'` | Tone of the inline message: error (default), info, success or warn. |
+| `text` | `string` | `''` | Text of the inline message. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -7223,7 +7335,7 @@ A small confirmation anchored to the button that asked, instead of a modal dialo
 
 Import: `import { TngBlockUi } from 'tesserang';`
 
-Blocks a region while something loads: the content becomes inert (no pointer, no keyboard, hidden from assistive tech) under a translucent cover with a spinner and an optional message. With `fullScreen` the cover is fixed over the whole viewport instead (the page itself is not made inert). <tng-block-ui [blocked]="loading" message="Saving..."> ...form... </tng-block-ui>
+Blocks a region while something loads: the content becomes inert (no pointer, no keyboard, hidden from assistive tech) under a translucent cover with a spinner and an optional message. With `fullScreen` the cover is fixed over the whole viewport instead (the page itself is not made inert). `delay` holds the cover back so a fast load never flashes it, and `minDuration` keeps it up long enough to be seen once shown. <tng-block-ui [blocked]="loading" message="Saving..."> ...form... </tng-block-ui>
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -7234,6 +7346,21 @@ Blocks a region while something loads: the content becomes inert (no pointer, no
 | `label` | `string` | `'Loading'` | Announced to screen readers when there is no visible message. |
 | `spinner` | `boolean` | `true` | Shows a spinner on the overlay. |
 | `fullScreen` | `boolean` | `false` | Blocks the whole page instead of the host element. |
+| `delay` | `number` | `0` | Milliseconds `blocked` must stay true before the cover appears, so quick loads do not flash it. Default 0 (immediately). |
+| `minDuration` | `number` | `0` | Milliseconds the cover stays once it has appeared, even if `blocked` turns false sooner. Default 0. |
+| `label` | `string` | `'Loading'` | Announced to screen readers while the overlay shows and no message is set. |
+| `spinner` | `boolean` | `true` | Shows a spinner on the overlay. |
+| `showDelay` | `number` | `null` | Overrides `TngBusy.showDelay` (milliseconds) when set. |
+| `minVisible` | `number` | `null` | Overrides `TngBusy.minVisible` (milliseconds) when set. |
+
+**Methods** (call through a template reference or `viewChild`)
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `show` | `(): void` | Starts a busy period. Every `show()` needs one `hide()`. |
+| `hide` | `(): void` | Ends one busy period. The overlay goes when the last one ends (after `minVisible` if it was already showing). |
+| `reset` | `(): void` | Ends every busy period at once and hides the overlay (for example after a navigation). |
+| `run` | `(work: Promise<T> \| (() => Promise<T>)): Promise<T>` | Runs a promise inside a busy period and returns its result. |
 
 ## Accessibility and keyboard
 
@@ -7471,13 +7598,15 @@ Material-style click ripple. Add it to a button or any block element; the colour
 
 Import: `import { TngKeyFilter } from 'tesserang';`
 
-Blocks characters that do not match a pattern, both when typing and when pasting or dropping text (pasted text keeps only its allowed characters). The pattern is tested per character. This is a typing aid, not validation: keep a validator on the form control. <input tngInputText tngKeyFilter="int" /> <input tngInputText [tngKeyFilter]="/[a-z]/" />
+Blocks characters that do not match a pattern, both when typing and when pasting or dropping text (pasted text keeps only its allowed characters). The pattern is tested per character. This is a typing aid, not validation: keep a validator on the form control. <input tngInputText tngKeyFilter="int" /> <input tngInputText [tngKeyFilter]="/[a-z]/" /> <input tngInputText tngKeyFilter="digits" [tngKeyFilterMax]="9" tngKeyFilterSanitize /> `digits` allows 0-9 only (`int` also allows a minus sign). `tngKeyFilterMax` caps the length, also for paste and drop. `tngKeyFilterSanitize` cleans the value on every `input` event too, so autofill, voice input and scripts that write dashes or spaces into the field are reduced to the allowed characters.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `tngKeyFilter` (required) | `TngKeyFilterPreset \| RegExp \| ''` |  | Preset name or regular expression of the characters allowed in the field. |
+| `tngKeyFilterMax` | `number, unknown` | `null` | Longest value the field may hold, counted in characters. Applies to typing, paste, drop and sanitising. Empty or 0 means no cap. |
+| `tngKeyFilterSanitize` | `boolean` | `false` | Also cleans the value on every `input` event (autofill, IME, programmatic writes that fire `input`), not only on typing, paste and drop. |
 
 ## Forms integration
 
@@ -7650,12 +7779,34 @@ A themed chart. Wraps `@angx/ngx-chart-kit` (bar, horizontal bar, line, area, pi
 | `selectable` | `boolean` | `false` | Makes the table cells buttons that emit `pointSelect`. |
 | `valueFormat` | `ChartKitValueFormat` | `undefined` | Formats values in tooltips and the data table. |
 | `axisFormat` | `ChartKitAxisFormat` | `undefined` | Formats axis tick labels. |
+| `categoryHeader` | `string` | `'Category'` | Column heading of the category column in the data table (default "Category"). |
+| `aspectRatio` | `string \| number` | `undefined` | Fixed width to height ratio (for example `16/9` or `1.6`). When set it replaces `height`. |
+| `legendPosition` | `ChartKitLegendPosition` | `'bottom'` | Where the legend sits: top, bottom, left or right (default bottom). |
+| `tooltips` | `boolean` | `true` | Shows tooltips on hover and focus (default true). |
+| `animate` | `boolean` | `true` | Animates drawing and updates; reduced-motion settings still win (default true). |
+| `beginAtZero` | `boolean` | `true` | Starts the value axis at zero (default true). |
+| `axisMin` | `number` | `undefined` | Fixed minimum of the value axis. |
+| `axisMax` | `number` | `undefined` | Fixed maximum of the value axis. |
+| `axisStep` | `number` | `undefined` | Distance between value axis ticks. |
+| `palette` | `readonly string[]` | `undefined` | Series colours from code; the `--chart-kit-series-*` custom properties are the better route because they follow dark mode. |
+| `locale` | `string` | `undefined` | BCP 47 locale used to format numbers and dates (default: the page language). |
+| `categoryFormat` | `ChartKitCategoryFormat` | `undefined` | Formats category labels, for example to shorten dates. |
+| `seriesStyle` | `ChartKitSeriesStyle` | `undefined` | Bar radius and thickness, line width, point radius, tension and fill opacity for all series; a series can override it with its own `style`. |
+| `cutout` | `string \| number` | `undefined` | Hole size of a doughnut (for example `'70%'`) or pie. |
+| `showShare` | `boolean` | `false` | Adds each value's share of the total to tooltips and the data table. |
+| `loading` | `boolean` | `false` | Shows the loading state instead of the chart while data loads. |
+| `loadingText` | `string` | `'Loading chart…'` | Text of the loading state (default "Loading chart…"). |
+| `emptyText` | `string` | `'No data to display'` | Text shown when there is no data (default "No data to display"). |
+| `errorText` | `string` | `'This chart could not be displayed'` | Text shown when the chart cannot be drawn (default "This chart could not be displayed"). |
+| `emptyValueText` | `string` | `'No data'` | Text for a cell without a value in the data table (default "No data"). |
 
 **Outputs**
 
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(pointSelect)` | `ChartKitPoint` | Fires with the data point when a table cell button is activated. |
+| `(chartCreate)` | `unknown` | Fires with the chart.js instance after it is created, for plugins or direct tweaks. |
+| `(renderError)` | `unknown` | Fires with the error when the chart could not be drawn. |
 
 ## Gotchas
 
@@ -7712,6 +7863,8 @@ Setup of the package itself (`npm install tesserang`, the stylesheet, `provideTe
 <tng-tag [rounded]="false" severity="primary">v1.4</tng-tag>
 <tng-tag severity="success" dot>Paid</tng-tag>
 <tng-tag icon="clock" size="sm" color="#7c3aed">Review</tng-tag>
+<tng-tag severity="danger" variant="outlined">Locked</tng-tag>
+<tng-tag severity="dark" variant="solid" uppercase interactive [pressed]="on()" (activated)="toggle()">Open</tng-tag>
 ```
 
 ```ts
@@ -7725,9 +7878,15 @@ import { TngTag } from 'tesserang';
     <tng-tag [rounded]="false" severity="primary">v1.4</tng-tag>
     <tng-tag severity="success" dot>Paid</tng-tag>
     <tng-tag icon="clock" size="sm" color="#7c3aed">Review</tng-tag>
+    <tng-tag severity="danger" variant="outlined">Locked</tng-tag>
+    <tng-tag severity="dark" variant="solid" uppercase interactive [pressed]="on()" (activated)="toggle()">Open</tng-tag>
   `,
 })
-export class Example {}
+export class Example {
+  protected toggle(): void {
+    // your code
+  }
+}
 ```
 
 ## More examples
@@ -7814,8 +7973,20 @@ A small status label, e.g. "Paid" or "Draft".
 | `rounded` | `boolean` | `true` | Whether the tag has fully rounded (pill) corners; true by default. |
 | `size` | `TngTagSize` | `'md'` | Size: sm, md (default) or lg. |
 | `icon` | `string` |  | A `tng-icon` name drawn before the text. |
+| `iconSpin` | `boolean` | `false` | Spins the icon, for an in-progress state such as "Syncing". |
+| `minWidth` | `string` |  | A minimum width (CSS length) that keeps the label on one line and centred, so tags of one column line up. |
 | `dot` | `boolean` | `false` | Draws a small coloured dot before the text (a status dot). |
 | `color` | `string` |  | Any CSS colour: replaces the severity colour (text, tint and dot). Dark mode lightens it like the others. |
+| `variant` | `TngTagVariant` | `'soft'` | Look of the tag: `soft` (tinted, default), `outlined` (border, no fill) or `solid` (filled, white text). |
+| `interactive` | `boolean` | `false` | Makes the tag a button (focusable, Enter and Space) that emits `activated`, for a tag that filters a list. Defaults to `false`. |
+| `pressed` | `boolean` | `null` | The on/off state of an interactive tag, exposed as `aria-pressed`; `null` (default) means it is not a toggle. |
+| `uppercase` | `boolean` | `false` | Small upper-case micro text with a little letter spacing. Defaults to `false`. |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(activated)` | `void` | Emits when an interactive tag is clicked or activated with Enter or Space. |
 
 ### TngAvatar (`tng-avatar`)
 
@@ -7886,6 +8057,18 @@ A key figure with a label and an optional change, e.g. "+12%". It can also show 
 | `accent` | `string` | `''` | Any CSS colour (for example #0d9488 or var(--brand)) for the left edge and the value; it wins over `tone`; empty (default) uses the tone. |
 | `goodWhen` | `'up' \| 'down' \| 'neutral'` | `'up'` | Which direction of `delta` is good news: `'up'` (default, a rise is green and a fall amber), `'down'` (for example churn or cost) or `'neutral'` (no colour). |
 | `deltaLabel` | `string` | `''` | Text after the change chip, for example `vs last month`. |
+| `icon` | `string` | `''` | A `tng-icon` name drawn before the label; empty (default) shows none. |
+| `size` | `'sm' \| 'md'` | `'md'` | Size of the tile: `md` (default) or `sm` (tighter, smaller figure). |
+| `interactive` | `boolean` | `false` | Makes the tile a button (focusable, Enter and Space) that emits `activated`, for a tile that filters a list. Ignored when `href` or `routerLink` is set. Defaults to `false`. |
+| `pressed` | `boolean` | `null` | The on/off state of an interactive tile, exposed as `aria-pressed` and drawn with a primary border; `null` (default) means it is not a toggle. |
+| `href` | `string` |  | Makes the whole tile a link to this URL (relative, http, https, mailto or tel; anything else is ignored). |
+| `routerLink` | `string \| readonly unknown[]` |  | Makes the whole tile a router link: the same value as `routerLink` (a string or a commands array). |
+
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(activated)` | `void` | Emits when an interactive tile is clicked or activated with Enter or Space. |
 
 ### TngSegmented (`tng-segmented`)
 
@@ -8962,6 +9145,7 @@ A time of day: a typed field plus spinner columns for hours, minutes, optional s
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `valueType` | `TngTimeValueType` | `'date'` | What the model holds: a `Date` (only the time is used) or a 24 hour string `'HH:mm'` / `'HH:mm:ss'`. |
+| `emptyValue` | `''` | `null` | With `valueType="string"`, what clearing the picker emits: `''` (like a native time input) or `null` (default). Dates always use `null`. |
 | `hourFormat` | `12 \| 24 \| 'auto', unknown` | `24` | 12 or 24 hour clock, or `auto` to follow the locale (`locale`, else the app's locale). |
 | `locale` | `string` | `undefined` | Locale used by `hourFormat="auto"`. |
 | `showSeconds` | `boolean` | `false` | Includes seconds. |
@@ -9787,6 +9971,9 @@ A calendar with month, week, day and agenda views. Events are placed from the `e
 | `emptyLabel` | `string` | `'No events in this period'` | Text of the agenda when no event is in the period. |
 | `viewsLabel` | `string` | `'View'` | Accessible name of the view switcher group. |
 | `closeLabel` | `string` | `'Close'` | Accessible name of the button that closes the "more" popover. |
+| `resources` | `readonly string[]` | `null` | Only events with one of these `resource` keys are shown; null (default) shows all. An event without a resource is hidden when this list is set. |
+| `scrollToHour` | `number` | `null` | Hour (0 to 24, fractions allowed) the week and day views scroll to when they open or the view changes, while the rest of the day stays reachable by scrolling. Unset scrolls to 8:00. |
+| `dragPointer` | `'mouse' \| 'any'` | `'any'` | Which pointers may drag or resize events: `any` (default; touch needs a long press) or `mouse` (touch and pen never start a drag, so the page can offer its own "Move to..." action). |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -9800,13 +9987,21 @@ A calendar with month, week, day and agenda views. Events are placed from the `e
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(eventClick)` | `TngSchedulerEvent` | Emits the event the user clicked, pressed Enter on, or picked in the "more" popover. |
+| `(eventPick)` | `TngSchedulerEventPick` | Like `eventClick`, with the chip's screen rectangle so you can anchor your own popover to it. |
 | `(slotSelect)` | `TngSchedulerSlot` | Emits the range picked by clicking or dragging over empty cells, or by pressing Enter on a cell. |
 | `(eventChange)` | `TngSchedulerEventChange` | Emits the new start and end after an event was dragged, resized or moved by keyboard. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#event` | `ng-template` | Template (`#event`) that replaces the content of every event chip. Context: `$implicit` is the event, `view` the current view, `compact` true where space is tight (month bars, short blocks). The chip itself (colour, position, `className`, `muted`, click, drag) stays the scheduler's. |
 
 **Methods** (call through a template reference or `viewChild`)
 
 | Method | Signature | Description |
 | --- | --- | --- |
+| `scrollToHourNow` | `(hour: number): void` | Scrolls the week or day view so `hour` (0 to 24, fractions allowed) is at the top of the time grid. Does nothing in other views or when the grid does not scroll. |
 | `goToday` | `(): void` | Moves the focus date to today. |
 | `step` | `(dir: number): void` | Moves the visible period one step back (-1) or forward (1). |
 
@@ -9969,6 +10164,10 @@ A product tour. Bind `[(open)]` and optionally `[(step)]`; pass `steps`. The pag
 | `closeOnMaskClick` | `boolean` | `false` | Closes the tour when the dimmed page is clicked. |
 | `scrollIntoView` | `boolean` | `true` | Scrolls the target into view when a step is shown. |
 | `missingTarget` | `TngTourMissingTarget` | `'center'` | What to do when a step's target is not found: show the card in the centre or go on to the next step. |
+| `waitForTarget` | `number` | `0` | Milliseconds to wait for targets that are not on the page yet when the tour opens (a menu still rendering, a route that just loaded). The tour checks every 100 ms and starts as soon as every target is visible, or when the time is up, and then applies `missingTarget` to what is still missing. 0 (default) does not wait. |
+| `progress` | `TngTourProgress` | `'both'` | Which progress indicators the card shows: `both` (default), `dots`, `text` or `none`. |
+| `sheetBelow` | `number` | `640` | Viewport width in pixels below which the card becomes a sheet pinned to the top or bottom edge (the side away from the target). 0 turns it off. |
+| `storageKey` | `string` | `''` | localStorage key to remember that the tour was finished or skipped. Read it with `TngTour.hasSeen(key)` to decide whether to start the tour automatically; `TngTour.reset(key)` forgets it. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -9981,6 +10180,7 @@ A product tour. Bind `[(open)]` and optionally `[(step)]`; pass `steps`. The pag
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(targetsMissing)` | `TngTourStep[]` | Emits the steps whose target was missing when the tour started (after any `waitForTarget`), so the app can log or explain them. |
 | `(finished)` | `void` | Emits when the last step's forward button is pressed. |
 | `(skipped)` | `number` | Emits the index of the step that was showing when the tour was skipped, closed with Escape or by a mask click. |
 
@@ -10421,7 +10621,7 @@ A tiny trend chart drawn as SVG: line, area, bar or win/loss. It is fluid by def
 
 Import: `import { TngGauge } from 'tesserang';`
 
-A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) or a horizontal `meter`. It exposes `role="meter"` with the current, minimum and maximum values and a text alternative, and the value is always printed, so colour is never the only signal. The fill animates unless reduced motion is requested.
+A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) or a horizontal `meter`. It exposes `role="meter"` with the current, minimum and maximum values and a text alternative, and the value is always printed, so colour is never the only signal. The fill animates unless reduced motion is requested. Put an `<ng-template #center let-value let-text="text">` inside it to draw your own content in the middle (an icon, two lines, a status word); it replaces the printed value, `centerText` and the unit, while `label` and `subLabel` still print under it.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -10443,10 +10643,17 @@ A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) o
 | `subLabel` | `string` | `''` | A second, smaller line under the caption, for example "of 4 GB"; empty (default) shows none. |
 | `format` | `(value: number) => string` | `defaultFormat` | Formats the printed value. |
 | `size` | `number` | `160` | Width of the gauge in pixels. |
+| `width` | `string` | `''` | Width as any CSS length (`96px`, `6rem`, `100%`); the dial scales with it, so a media query can resize it. Without it the width is `--tng-gauge-size` when that variable is set (for example `.gauge { --tng-gauge-size: 72px }` on a phone), else `size` pixels. `size` still sets the drawing's proportions. |
 | `thickness` | `number` | `12` | Stroke width of the dial in pixels. |
 | `animated` | `boolean` | `true` | Animate the fill when it appears and when the value changes (skipped for reduced motion). |
 | `showTicks` | `boolean` | `false` | Draw tick marks with the scale ends labelled. |
 | `tickCount` | `number` | `5` | Number of tick marks along the scale, ends included. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#center` | `ng-template` | Content drawn in the middle of the dial, in place of the printed value; context: `$implicit`/`value`, `fraction`, `text`, `color`. |
 
 ## Accessibility and keyboard
 
@@ -11557,6 +11764,8 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 | `submitHandler` | `((draft: TngCommentDraft) => Promise<unknown> \| unknown)` | `null` | Saves a new comment or reply on your server. The comment is added only after the promise resolves (a `false` result cancels it, a comment object replaces it); a rejection keeps the text and shows `errorLabel`. Without it comments are added at once. |
 | `sendingLabel` | `string` | `'Sending...'` | Label of the Post button while `submitHandler` runs. |
 | `errorLabel` | `string` | `'Could not send. Your comment was kept.'` | Error shown when `submitHandler` rejects. |
+| `flat` | `boolean` | `false` | Flat list: replies stored in the data are shown in one list in order, and no Reply button is offered. |
+| `timeFormatter` | `((value: TngTimeValue) => string)` | `null` | Builds the tooltip of a comment's time (for example in the signed-in user's time zone). Default: the locale's full date. |
 | `replyLabel` | `string` | `'Reply'` | Label of the Reply button. |
 | `editLabel` | `string` | `'Edit'` | Label of the Edit button. |
 | `deleteLabel` | `string` | `'Delete'` | Label of the Delete button. |
@@ -11573,6 +11782,7 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(comments)]` | `TngComment[]` | `[]` | Two-way list of top-level comments. The component writes a new array instead of changing the one you pass. |
+| `[(draftData)]` | `unknown` | `undefined` | Value that a `#composerExtras` control (a checkbox such as "internal note") collects; sent as `draft.data` and stored on the new comment's `data`, then cleared. Two-way bindable. |
 
 **Outputs**
 
@@ -11583,6 +11793,13 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 | `(commentDeleted)` | `TngComment` | Emits the removed comment (with its replies) after a delete was confirmed. |
 | `(replied)` | `TngCommentReply` | Emits the parent id and the new reply after a reply was added. |
 | `(submitFailed)` | `unknown` | Emits when `submitHandler` rejected; the text is kept. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#composerExtras` | `ng-template` | Template (`#composerExtras`) for controls in the composer, for example a checkbox. Context: `$implicit` is the current `draftData`, `set(value)` changes it, `parentId` is the id of the comment being answered (null for the top composer). |
+| `#author` | `ng-template` | Template (`#author`) that replaces the author name in a comment's header, for example with a hover card. Context: `$implicit` is the comment, `author` its author. |
 
 ## Related
 
@@ -14323,7 +14540,9 @@ A phone number field with a searchable country picker and a national number box 
 | `countryLabel` | `string` | `'Country'` | Accessible name of the country button (the current country is appended) and of the country list. |
 | `searchLabel` | `string` | `'Search countries'` | Placeholder and accessible name of the search box in the country list. |
 | `emptyMessage` | `string` | `'No countries found'` | Text shown when no country matches the search. |
-| `messages` | `{ tooShort: string; tooLong: string; noCountry: string }` | `{ tooShort: 'Phone number is too short', tooLong: 'Phone number is too long', noCountry: 'Choose a country', }` | Text announced when the number is too short, too long or has no country. |
+| `messages` | `{ tooShort: string; tooLong: string; noCountry: string; invalid?: string }` | `{ tooShort: 'Phone number is too short', tooLong: 'Phone number is too long', noCountry: 'Choose a country', invalid: 'Enter a valid phone number', }` | Text announced when the number is too short, too long or has no country. |
+| `strict` | `boolean` | `false` | Strict validity on top of the length check: North American numbers must follow the NANP (area code and exchange start with 2-9 and are not N11), and countries with a known leading-digit rule (for example the United Kingdom has no numbers starting with 4 or 6) are held to it. Reports reason `invalid`. Still not a check that the number is assigned. |
+| `validator` | `((value: TngPhoneValue) => boolean \| string)` |  | Your own rule, run after the built-in checks passed, with the parsed number. Return `true` (or nothing) when the number is fine, `false` to mark it invalid with the default message, or a text to mark it invalid with that message. |
 | `name` | `string` |  | The name attribute of the number input. |
 | `readonly` | `boolean` | `false` | Shows the number without letting the user change it. |
 | `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
@@ -14896,6 +15115,11 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 | `requiredLabel` | `string` | `'Always active'` | Text beside the switch of a required category. |
 | `closeLabel` | `string` | `'Close'` | Accessible label of the dialog close button. |
 | `savedMessage` | `unknown` | `DEFAULT_SAVED_MESSAGE` | Screen reader message announced after a choice is saved. |
+| `renderOnServer` | `boolean` | `false` | Draws the bar on the server (and in the first browser render, so hydration matches) before the visitor's choice is known, so a bar that is part of the first paint does not shift the layout later. The browser then closes it when a valid choice exists. Hide it before first paint with an inline script that sets the attribute named by `answeredAttribute` on `<html>` when the choice is already stored. |
+| `answeredAttribute` | `string` | `'data-tng-consent-answered'` | Name of the attribute on `<html>` that hides a server-drawn bar while it is present (default `data-tng-consent-answered`). The component sets it once a choice exists and removes it on reset. For another name add `:root[name] .tng-consent--ssr { display: none }` to your styles. |
+| `showDeclinedNotice` | `boolean` | `false` | After a refusal, keeps a small notice with an Accept button on screen (so the visitor can change their mind in one click). |
+| `declinedText` | `unknown` | `DEFAULT_DECLINED` | Text of the notice shown after a refusal. |
+| `declinedActionLabel` | `string` | `'Accept'` | Label of the button in the notice shown after a refusal. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -14908,6 +15132,8 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(consentChange)` | `TngConsentRecord` | Emits the saved choice after the visitor accepts, rejects or saves. |
+| `(accepted)` | `TngConsentRecord` | Emits the saved choice when the visitor allows at least one optional category (accept all, or saved switches). |
+| `(declined)` | `TngConsentRecord` | Emits the saved choice when the visitor allows no optional category (reject, or all switches off). Use it to clear storage you own. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -15177,8 +15403,11 @@ A site-wide banner for status messages such as an outage or planned maintenance.
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `severity` | `TngStatusSeverity` | `'info'` | Colour, icon and role: info, success, warning, danger or maintenance. |
+| `icon` | `string` | `''` | Name of a `tng-icon` to show instead of the built-in icon of the severity (for example `lucide:flask-conical`). |
 | `title` | `string` | `''` | Bold lead-in text before the message. |
-| `dismissible` | `boolean` | `false` | Shows a close button and remembers the dismissal. |
+| `dismissible` | `boolean` | `false` | Shows a close button. The dismissal is remembered in localStorage unless `remember` is false. |
+| `remember` | `boolean` | `true` | Whether a dismissal is stored. False hides the banner for this visit only and writes nothing to storage. |
+| `snoozeDays` | `number` | `0` | Days a dismissal lasts; the banner comes back afterwards. 0 (default) means until `version` changes. |
 | `storageKey` | `string` | `'tng-status-banner'` | localStorage key that holds the dismissed banners. |
 | `id` | `string` | `'default'` | Identifies this banner in storage; use a different id for each announcement. |
 | `version` | `string \| number` | `1` | Raise it to show a dismissed banner again, for example when the message changes. |
@@ -15195,6 +15424,7 @@ A site-wide banner for status messages such as an outage or planned maintenance.
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(dismissed)` | `void` | Emits when the visitor dismisses the banner. |
+| `(countdownEnded)` | `void` | Emits once when the countdown given by `until` reaches zero. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -15413,6 +15643,8 @@ A WYSIWYG rich text editor whose value is an HTML string, always passed through 
 | `allowDataImages` | `boolean` | `false` | Keeps `data:` image sources (png, jpeg, gif, webp, avif) in the value and inserts picked or pasted images as data URLs when no `imageHandler` is set. |
 | `maxImageBytes` | `number` | `2 * 1024 * 1024` | Largest image the data-URL fallback accepts, in bytes (default 2 MB). |
 | `imageHandler` | `TngRteImageHandler` | `null` | Stores an image file and returns its URL; used for picked, pasted and dropped images. |
+| `imageTools` | `boolean` | `true` | Shows the image selection frame when a picture is clicked (or selected with Shift+Arrow): a corner handle to resize it (drag, or arrow keys), and a bar with width in px, 25/50/75/100 % presets, left/centre/right alignment, alternative text, move above or below the paragraph, and remove. Turn off to keep pictures as plain content. |
+| `maxImageWidth` | `number` | `0` | Widest an image may be made, in px, by the handle, the width box and the presets (0 means the width of the editing area only). |
 | `markdownShortcuts` | `boolean` | `false` | Turns on Markdown-style shortcuts while typing: `# `, `- `, `1. `, `[] `, `> `, three backticks then Enter, and `code` between backticks. |
 | `pasteAsPlainText` | `boolean` | `false` | Always pastes as plain text (Ctrl+Shift+V does it for one paste). |
 | `showSource` | `boolean` | `true` | Shows the Visual and HTML view tabs. |
@@ -15425,6 +15657,7 @@ A WYSIWYG rich text editor whose value is an HTML string, always passed through 
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(imageSelect)` | `HTMLImageElement \| null` | Fires with the selected `<img>` element, or null when the selection is cleared, for apps that draw their own image bar. |
 | `(changed)` | `string` | Fires with the sanitised HTML after every change. |
 | `(imageUpload)` | `File` | Fires with the image file when one is picked, pasted or dropped, so the app can upload it (see `imageHandler`). |
 | `(imageError)` | `string` | Fires with a message when an image could not be added. |
@@ -17407,6 +17640,7 @@ An avatar button that opens an account menu: the person's name and e-mail, your 
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(openChange)` | `boolean` | Emits true when the menu opens and false when it closes. |
 | `(itemSelected)` | `TngProfileMenuItem` | Emits the chosen item. The menu closes and focus returns to the avatar button. |
 | `(signOut)` | `void` | Emits when the user chooses sign out. The app ends the session. |
 
@@ -17415,6 +17649,7 @@ An avatar button that opens an account menu: the person's name and e-mail, your 
 | Slot | Type | Description |
 | --- | --- | --- |
 | `#header` | `ng-template` | `#header` template replaces the default name and e-mail block (context `$implicit`/`user`: the person). To keep that block and add to it, project content with the attribute `tngProfileCard` (shown under it, for a role, plan or balance) and `tngProfileFooter` (shown above sign out). |
+| `#trigger` | `ng-template` | `#trigger` template replaces the avatar inside the button (context `$implicit`/`user`, `open`). The button, its menu role and keyboard handling stay. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -19230,6 +19465,19 @@ const css = inject(TngTheme).exportTokens('css');
 node tools/export-tokens.mjs --brand "#7c3aed" --radius 12
 ```
 
+```scss
+@use 'tesserang/styles/dark' as tng;
+
+.card {
+  background: #fff;
+  @include tng.dark { background: #151d1f; }
+}
+```
+
+```json
+"styles": ["node_modules/tesserang/styles/tesserang-base.css", "node_modules/tesserang/styles/tesserang.css", "src/styles.css"]
+```
+
 ```bash
 ng generate tesserang:from-primeng --path src
 ng generate tesserang:from-ngx-translate --path src
@@ -19483,6 +19731,9 @@ A scrolling list of chat messages with user, assistant and system roles, avatars
 | `locale` | `string` |  | Locale of dates and times; defaults to the browser's. |
 | `announce` | `boolean` | `true` | Reads out a short announcement when a reply is complete. |
 | `announceDelay` | `number` | `1200` | Milliseconds a reply must stay unchanged before it is announced. |
+| `busyText` | `string` | `''` | Status text shown next to the typing dots while `busy` ("Searching sources", "Still working, 12 s"); empty keeps it screen-reader only. |
+| `transform` | `((text: string) => string)` | `null` | Pre-processing hook applied to the text of assistant messages before it is parsed as Markdown (strip machine blocks, close an open fence). |
+| `htmlRenderer` | `((text: string) => string)` | `null` | Markdown render hook for assistant messages: returns HTML for a text; it is always sanitised and never assigned to `innerHTML` raw. |
 | `stickThreshold` | `number` | `48` | Distance in px from the bottom within which the thread keeps following new messages. Default 48. |
 | `ariaLabel` | `string` | `'Conversation'` | Accessible name of the message list. |
 | `jumpLabel` | `string` | `'Jump to latest'` | Text of the jump to latest button. |
@@ -19512,6 +19763,8 @@ A scrolling list of chat messages with user, assistant and system roles, avatars
 | --- | --- | --- |
 | `#message` | `ng-template` | Custom body of a message (replaces the default text or Markdown); the context has `$implicit` (message), `first` and `last`. |
 | `#actions` | `ng-template` | Content of the per-message actions slot (shown on hover, on focus and always on touch screens); same context as `message`. |
+| `#after` | `ng-template` | Content under the text of every message, always visible (attachment names, generated-file cards, warnings); same context as `message`. Unlike `message` it keeps the default text or Markdown body. |
+| `#busy` | `ng-template` | Content shown next to the typing dots while `busy` (a status line such as "Searching sources"); replaces `busyText`. |
 | `#empty` | `ng-template` | Content shown when there are no messages. |
 | `#header` | `ng-template` | Content at the top of the scrolling area, above the first message (an intake card, a notice); it scrolls with the messages. |
 | `#footer` | `ng-template` | Content at the end of the scrolling area, below the last message and the typing indicator (a processing status, a consent block). |
@@ -19578,6 +19831,12 @@ The prompt box of a chat: an auto-growing textarea, attachments (button, drag an
 | `(filesAdded)` | `File[]` | Emits the files that were accepted when they are added (button, drop or paste): start uploading them here. |
 | `(fileRemoved)` | `File` | Emits a file the user removed from the list: cancel its upload here. |
 
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#leading` | `ng-template` | Extra controls placed in the button bar after the attach button (for example a "packet" button). |
+
 **Methods** (call through a template reference or `viewChild`)
 
 | Method | Signature | Description |
@@ -19600,6 +19859,8 @@ An assistant answer. The text is Markdown, built into DOM nodes from a parsed tr
 | `content` | `string \| AsyncIterable<string> \| Signal<string>` | `''` | The answer: a string, a `Signal<string>` that grows, or an `AsyncIterable<string>` of chunks. |
 | `streaming` | `boolean` | `false` | Marks the text as still being written (cursor, no actions). It is also on automatically while an async iterable runs. |
 | `markdown` | `boolean` | `true` | Renders the text as Markdown; turn off to show it as plain text. |
+| `transform` | `((text: string) => string)` | `null` | Pre-processing hook: a function applied to the text before it is parsed (strip machine blocks, close an open code fence while streaming). It also runs on every streamed update, so keep it fast. The result is still rendered as safe Markdown. |
+| `htmlRenderer` | `((text: string) => string)` | `null` | Markdown render hook: a function that turns the text into HTML with your own Markdown engine (tables, footnotes, ...). The HTML is always passed through the allow-list sanitiser `tngSanitizeHtml` and rebuilt as DOM nodes, never assigned to `innerHTML` unsanitised. When it throws or is not set the built-in renderer is used. |
 | `thinking` | `string` | `''` | Reasoning text for the collapsible section; leave empty to hide the section. |
 | `citations` | `readonly TngCitation[]` | `[]` | Sources; `[n]` markers in the text link to the item with that number. |
 | `showActions` | `boolean` | `true` | Shows the actions row when the message is complete. |
@@ -21222,7 +21483,11 @@ A full-screen viewer for a list of pictures (and optionally videos): open it at 
 | `closeOnBackdrop` | `boolean` | `true` | Close when the empty area around the picture is clicked or tapped. |
 | `showDownload` | `boolean` | `false` | Show a download button for the shown item. |
 | `showOpenOriginal` | `boolean` | `false` | Show an "open original in a new tab" button for the shown item. |
+| `allowedEmbedHosts` | `readonly string[]` | `tngLightboxDefaultEmbedHosts` | Hosts an `embed` item may be loaded from (an entry also allows its sub-domains). Default: YouTube and Vimeo. Your Content-Security-Policy `frame-src` must allow the host that is loaded. |
+| `embedPrivacy` | `boolean` | `true` | Privacy mode for embeds (default on): YouTube loads from `youtube-nocookie.com` and Vimeo gets `dnt=1`, so no tracking cookies are set until the viewer plays the video. |
 | `labels` | `Partial<TngLightboxLabels>` | `{}` | Replaces some or all of the English texts, for translation. |
+| `tngLightboxTrigger` (required) | `TngLightbox` |  | The lightbox to open (a template reference such as `#lb`). |
+| `tngLightboxIndex` | `number` | `0` | The index to open it at. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -21253,6 +21518,10 @@ A full-screen viewer for a list of pictures (and optionally videos): open it at 
 ## Accessibility and keyboard
 
 - TngLightbox: It locks page scroll, traps focus, returns focus to the trigger on close and announces "Image 2 of 8" to screen readers.
+
+## Gotchas
+
+- `TngLightbox` has required inputs: `tngLightboxTrigger`.
 
 ## Related
 
@@ -21786,7 +22055,16 @@ A card form control: number (grouped by scheme, scheme badge, Luhn check), expir
 | `expiryLabel` | `string` | `'Expiry'` | Label of the expiry field. |
 | `cvcLabel` | `string` | `'CVC'` | Label of the security code field. |
 | `numberPlaceholder` | `string` | `'1234 1234 1234 1234'` | Placeholder of the card number field. |
-| `expiryPlaceholder` | `string` | `'MM/YY'` | Placeholder of the expiry field. |
+| `expiryPlaceholder` | `string` | `'MM/YY'` | Placeholder of the expiry field. Left at its default it follows `expiryFormat` (`MM/YY` or `MM/YYYY`). |
+| `expiryFormat` | `TngExpiryFormat` | `'MM/YY'` | How the expiry is written and stored: `MM/YY` (default) or `MM/YYYY`, for gateways that want the four digit year. With `MM/YYYY` the date is only complete with four year digits, and a stored `MM/YY` value is widened to `20YY` when written to the control. |
+| `showHolder` | `boolean` | `false` | Adds a cardholder name field after the card number (value `holder`, browser hint `cc-name`). It must be filled for the control to be valid. |
+| `holderLabel` | `string` | `'Name on card'` | Label of the cardholder name field. |
+| `holderPlaceholder` | `string` | `''` | Placeholder of the cardholder name field. |
+| `showBillingZip` | `boolean` | `false` | Adds a billing postal code field after the security code (value `zip`, browser hint `billing postal-code`). It must be filled and well formed for the control to be valid. |
+| `zipLabel` | `string` | `'Billing postal code'` | Label of the billing postal code field. |
+| `zipPlaceholder` | `string` | `''` | Placeholder of the billing postal code field. |
+| `zipFormat` | `TngPostalFormat` | `'any'` | How the billing postal code is cleaned and checked: `any` (default, loose) or `us` (five digits or ZIP+4). |
+| `autoAdvance` | `boolean` | `true` | Moves focus to the next field when the current one is complete while typing: card number (a valid number of its usual length) to the holder or expiry, expiry to the security code, security code to the postal code. Off with `[autoAdvance]="false"`. |
 | `cvcPlaceholder` | `string` | `''` | Placeholder of the security code field. |
 | `name` | `string` |  | Prefix of the name attributes of the three inputs. Leave empty for the standard autofill names. |
 | `readonly` | `boolean` | `false` | Shows the values without letting the user change them. |
@@ -21796,12 +22074,39 @@ A card form control: number (grouped by scheme, scheme badge, Luhn check), expir
 | `acceptedBrands` | `readonly TngCardBrand[]` | `null` | Restricts the accepted card brands. Shows a row of the accepted marks under the number, dims the others, and flags a detected brand that is not listed. |
 | `acceptedLabel` | `string` | `'Accepted cards'` | Label of the accepted brands row (screen readers). |
 | `now` | `Date` | `null` | Reference date for the expiry check; defaults to today. Useful for tests. |
+| `label` | `string` | `''` | Visible label above the field; leave empty for none and set `ariaLabel`. |
+| `ariaLabel` | `string` | `'IBAN'` | Accessible name used when there is no visible label. |
+| `inputId` | `string` |  | The id of the inner input, so an external label can point at it. |
+| `countries` | `readonly string[]` | `null` | Limits the accepted countries to this list of codes (for example the SEPA countries); other countries are rejected. |
+| `required` | `boolean` | `false` | Treats an empty field as an error (validation) and sets `aria-required`. |
+| `messages` | `Partial<TngPaymentMessages>` | `{}` | Replaces some of the texts (partial object). |
+| `placeholder` | `string` | `'DE89 3704 0044 0532 0130 00'` | Hint text shown while the field is empty. |
+| `name` | `string` |  | The name attribute of the input. |
+| `readonly` | `boolean` | `false` | Shows the IBAN without letting the user change it. |
+| `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
+| `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
+| `country` | `string` |  | Fixes the country: `DE` (or `GR` for Greece) lets users type the number without the prefix; needed for India and Australia, which have none. |
+| `label` | `string` | `''` | Visible label above the field; leave empty for none and set `ariaLabel`. |
+| `ariaLabel` | `string` | `'VAT id'` | Accessible name used when there is no visible label. |
+| `inputId` | `string` |  | The id of the inner input, so an external label can point at it. |
+| `hint` | `string` | `'Format check only; it does not confirm the number is registered.'` | A note under the field; the default reminds users that the check covers the format only. Empty text hides it. |
+| `required` | `boolean` | `false` | Treats an empty field as an error (validation) and sets `aria-required`. |
+| `messages` | `Partial<TngPaymentMessages>` | `{}` | Replaces some of the texts (partial object). |
+| `placeholder` | `string` |  | Hint text shown while the field is empty; defaults to an example of the chosen country. |
+| `name` | `string` |  | The name attribute of the input. |
+| `readonly` | `boolean` | `false` | Shows the id without letting the user change it. |
+| `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
+| `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(value)]` | `TngCardValue` | `{ ...EMPTY_CARD }` | The card details (two-way): `{ number, expiry, cvc }`. Held in memory only. |
+| `[(value)]` | `string` | `''` | The IBAN without spaces, upper case (two-way). |
+| `[(value)]` | `string` | `''` | The id without spaces, upper case, with its country prefix (two-way). |
 
 **Outputs**
 
@@ -21816,6 +22121,12 @@ A card form control: number (grouped by scheme, scheme badge, Luhn check), expir
 | `registerOnValidatorChange` | `(fn: () => void): void` |  |
 | `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports `card` errors per field: `{ card: { number?, expiry?, cvc? } }` with the reason codes. An untouched empty control is valid unless `required`. |
 | `focusNumber` | `(): void` | Moves focus to the card number. |
+| `registerOnValidatorChange` | `(fn: () => void): void` |  |
+| `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports an `iban` error with the reason (`country`, `length`, `chars` or `checksum`); an empty value is valid unless `required`. |
+| `focus` | `(): void` | Moves focus to the input. |
+| `registerOnValidatorChange` | `(fn: () => void): void` |  |
+| `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports a `vat` error with the reason (`country`, `format` or `checksum`); an empty value is valid unless `required`. |
+| `focus` | `(): void` | Moves focus to the input. |
 
 ### TngIbanInput (`tng-iban-input`)
 
@@ -21839,12 +22150,26 @@ An IBAN field. Typing or pasting (with or without spaces, in any case) shows the
 | `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
 | `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
+| `country` | `string` |  | Fixes the country: `DE` (or `GR` for Greece) lets users type the number without the prefix; needed for India and Australia, which have none. |
+| `label` | `string` | `''` | Visible label above the field; leave empty for none and set `ariaLabel`. |
+| `ariaLabel` | `string` | `'VAT id'` | Accessible name used when there is no visible label. |
+| `inputId` | `string` |  | The id of the inner input, so an external label can point at it. |
+| `hint` | `string` | `'Format check only; it does not confirm the number is registered.'` | A note under the field; the default reminds users that the check covers the format only. Empty text hides it. |
+| `required` | `boolean` | `false` | Treats an empty field as an error (validation) and sets `aria-required`. |
+| `messages` | `Partial<TngPaymentMessages>` | `{}` | Replaces some of the texts (partial object). |
+| `placeholder` | `string` |  | Hint text shown while the field is empty; defaults to an example of the chosen country. |
+| `name` | `string` |  | The name attribute of the input. |
+| `readonly` | `boolean` | `false` | Shows the id without letting the user change it. |
+| `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
+| `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(value)]` | `string` | `''` | The IBAN without spaces, upper case (two-way). |
+| `[(value)]` | `string` | `''` | The id without spaces, upper case, with its country prefix (two-way). |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -21852,6 +22177,9 @@ An IBAN field. Typing or pasting (with or without spaces, in any case) shows the
 | --- | --- | --- |
 | `registerOnValidatorChange` | `(fn: () => void): void` |  |
 | `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports an `iban` error with the reason (`country`, `length`, `chars` or `checksum`); an empty value is valid unless `required`. |
+| `focus` | `(): void` | Moves focus to the input. |
+| `registerOnValidatorChange` | `(fn: () => void): void` |  |
+| `validate` | `(control: AbstractControl): ValidationErrors \| null` | Reports a `vat` error with the reason (`country`, `format` or `checksum`); an empty value is valid unless `required`. |
 | `focus` | `(): void` | Moves focus to the input. |
 
 ### TngVatInput (`tng-vat-input`)
@@ -22626,6 +22954,11 @@ A booking time picker: choose a day (week strip or month calendar), then a free 
 | `spotsText` | `(places: number) => string` | `DEFAULT_SPOTS` | Describes a slot's remaining places, for example "3 left". |
 | `unavailableText` | `string` | `'unavailable'` | Words added to a slot's accessible name when it cannot be chosen. |
 | `dayAnnounce` | `(date: string, count: number) => string` | `DEFAULT_DAY_ANNOUNCE` | Spoken and used as a day button's name when it has slots; receives the date text and the number of times. |
+| `loading` | `boolean` | `false` | Shows a loading message instead of the times of the chosen day and marks the picker busy; set it while you fetch slots. |
+| `loadingText` | `string` | `'Loading times...'` | Text shown while `loading` is set. |
+| `error` | `string \| boolean` | `false` | A failure to load slots: `true` or a message. Shows the message with a Retry button instead of the times; falsy hides it. |
+| `errorText` | `string` | `'Could not load times.'` | Text of the default error message when `error` is `true`. |
+| `retryLabel` | `string` | `'Try again'` | Label of the Retry button. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -22640,6 +22973,14 @@ A booking time picker: choose a day (week strip or month calendar), then a free 
 | --- | --- | --- |
 | `(slotSelect)` | `TngSlotSelection` | Emits the chosen slot (start, end, capacity, time zone) when the user picks one. |
 | `(daySelect)` | `string` | Emits the day (`yyyy-mm-dd` in the displayed zone) when the user picks one. |
+| `(visibleRangeChange)` | `TngSlotVisibleRange` | Emits the first and last visible day when the picker first renders and whenever the visible week or month changes (arrows, keyboard, a picked day in another month, a time zone change). Load the slots of that range in the handler and set `loading` meanwhile. |
+| `(retry)` | `void` | Emits when the Retry button of the default error display is pressed (or `retry()` of the `#error` template is called). |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#error` | `ng-template` | Template (`#error`) that replaces the default error display. Context: `$implicit` is the `error` value, `retry()` emits `retry`. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -24603,12 +24944,13 @@ Shows whether a draft is saved: nothing while idle, "Saving..." while a save run
 | `detail` | `string` |  | A short reason shown after the error text, for example the message of the exception. |
 | `locale` | `string` |  | Locale used to format the time, for example `en-GB`. Defaults to the browser's. |
 | `idleText` | `string` | `''` | Text shown while idle (empty by default). |
+| `keepSaved` | `boolean` | `false` | While idle, keeps showing "Saved at {time}" once `savedAt` is set, instead of the idle text. Default false (idle shows only `idleText`). |
 | `savingText` | `string` | `'Saving…'` | Text shown while saving. |
 | `savedText` | `string` | `'Saved at'` | Text shown before the time once saved. |
 | `errorText` | `string` | `'Could not save'` | Text shown when saving failed. |
 | `retryText` | `string` | `'Retry'` | Label of the retry button. |
-| `showAfter` | `number` | `300` | Milliseconds a save must last before "Saving..." appears; faster saves skip it. |
-| `minVisible` | `number` | `600` | Milliseconds "Saving..." stays visible once it has appeared. |
+| `showAfter` | `number` | `300` | Milliseconds a save must last before "Saving..." appears; faster saves skip it. `0` shows it at once. |
+| `minVisible` | `number` | `600` | Milliseconds "Saving..." stays visible once it has appeared. `0` lets it go as soon as the save ends. |
 
 **Outputs**
 
@@ -26472,6 +26814,7 @@ An icon drawn as SVG in the current text colour. `name` is an icon of the built-
 | `size` | `string \| number` |  | Width and height: a CSS length (`1.5rem`) or a number of pixels. Default is 1.15rem. |
 | `block` | `boolean` | `false` | Shows the icon as a block centred in its container (large state icons); it stays inline by default. |
 | `filled` | `boolean` | `false` | Draws the solid (filled) style of the icon: `<tng-icon name="lock" filled />` shows `lock-fill` when the set has it and the normal icon when it does not. You can also write the name yourself (`lock-fill`, or `tng-plus:lock-fill`). The solid icons are in the `tng-plus` set of `tesserang-icons`. |
+| `spin` | `boolean` | `false` | Turns the icon round and round, for a busy state (use it with a `loader`/`refresh` style icon). Slower under reduced motion. |
 | `label` | `string` |  | Accessible name. Without it the icon is decorative and hidden from screen readers; with it the icon is an image with this name. |
 
 ---

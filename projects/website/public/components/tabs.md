@@ -95,6 +95,8 @@ Tabs with a header strip and one visible panel. A tab's label can be markup (an 
 | `hideHeader` | `boolean` | `false` | Hides the tab strip, for when something else sets `value`. Defaults to `false`. |
 | `hidePanels` | `boolean` | `false` | Draws only the strip and no panels, for tabs that filter one list that sits elsewhere; read `value` or `(changed)`. Defaults to `false`. |
 | `keepAlive` | `boolean` | `false` | Keeps a panel alive after its tab was opened (it is hidden, not destroyed), so half-typed input and scroll positions survive a tab switch. Defaults to `false`. |
+| `variant` | `'underline' \| 'pill'` | `'underline'` | Look of the strip: `underline` (default) or `pill` (a filled rounded tab for the active one). |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal` (default) puts the strip above the panel; `vertical` puts it at the start, beside the panel, and moves between tabs with Up and Down. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 

@@ -126,12 +126,14 @@ Free text multi value entry. Type and press Enter (or the `separator` character)
 
 Import: `import { TngFileUpload } from 'tesserang';`
 
-A drag and drop zone with a file picker. It only collects files (the model is a `File[]`); nothing is sent unless you pass an `uploadHandler`, which gets the pending files when the Upload button is pressed.
+A drag and drop zone with a file picker (or, with `variant="button"`, only a button). It only collects files (the model is a `File[]`); nothing is sent unless you pass an `uploadHandler`, which gets the pending files when the Upload button is pressed.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `TngFileUploadVariant` | `'zone'` | Look of the control. `zone` (default) is the dashed drop zone with the prompt, hint and file list; `button` is only a button (the projected content is its label, no list, no zone); `inline` is the same button with the file list under it. Use the `tngFileDrop` directive on any element to add dropping to the button variants. |
+| `loading` | `boolean` | `false` | Shows the button of the `button` and `inline` variants as busy while your own code works on the files (the built-in upload handler sets it by itself). |
 | `multiple` | `boolean` | `false` | Allows choosing more than one file. |
 | `accept` | `string` |  | Same syntax as the HTML attribute: `.pdf,image/*`. |
 | `capture` | `'user' \| 'environment' \| boolean` | `false` | Opens the camera on phones instead of the file chooser: `'environment'` (rear camera), `'user'` (front camera) or `true` (the browser's choice). Combine with `accept="image/*"`. |

@@ -8,8 +8,13 @@ export interface TngLightboxItem {
   caption?: string;
   /** Alternative text of the picture; defaults to the caption. */
   alt?: string;
-  /** Force the kind; by default a file ending in mp4, webm, ogv, m4v or mov is a video and everything else an image. */
-  type?: 'image' | 'video';
+  /**
+   * Force the kind; by default a file ending in mp4, webm, ogv, m4v or mov is a video and everything else an image.
+   * `embed` shows a hosted video (YouTube, Vimeo) in an iframe: `src` (or `embedUrl`) is the page or embed address of the video; only hosts in the lightbox's `allowedEmbedHosts` are loaded.
+   */
+  type?: 'image' | 'video' | 'embed';
+  /** For `type: 'embed'`: the address to embed when it differs from `src`, for example a `https://www.youtube.com/embed/ID` URL. */
+  embedUrl?: string;
   /** Poster picture of a video, also used as its thumbnail. */
   poster?: string;
   /** Address of the original file for the "open original" and download actions; defaults to `src`. */
@@ -48,6 +53,10 @@ export interface TngLightboxLabels {
   thumbnails: string;
   /** Accessible name of one thumbnail button. */
   thumbnail: string;
+  /** Title of the iframe of an embedded video that has no caption. */
+  embedTitle: string;
+  /** Shown when an embedded video's address is not allowed. */
+  embedBlocked: string;
 }
 
 /** The English texts used when the app does not translate the lightbox. */
@@ -66,6 +75,8 @@ export const tngLightboxDefaultLabels: TngLightboxLabels = {
   counter: 'Image {n} of {total}',
   thumbnails: 'Thumbnails',
   thumbnail: 'Show image {n}',
+  embedTitle: 'Embedded video',
+  embedBlocked: 'This video cannot be shown here.',
 };
 
 /** A zoom and pan state: `x` and `y` are the pixel offsets of the picture from the middle of the stage. */
@@ -81,9 +92,9 @@ export interface TngLightboxView {
 const VIDEO_EXT = /\.(mp4|m4v|webm|ogv|mov)$/i;
 
 /** Whether an item is an image or a video, from its `type` or the file extension of its `src`. */
-export function tngLightboxKind(item: Pick<TngLightboxItem, 'src' | 'type'> | null | undefined): 'image' | 'video' {
+export function tngLightboxKind(item: Pick<TngLightboxItem, 'src' | 'type'> | null | undefined): 'image' | 'video' | 'embed' {
   if (!item) return 'image';
-  if (item.type === 'video' || item.type === 'image') return item.type;
+  if (item.type === 'video' || item.type === 'image' || item.type === 'embed') return item.type;
   const path = (item.src ?? '').split(/[?#]/)[0];
   return VIDEO_EXT.test(path) ? 'video' : 'image';
 }
@@ -161,4 +172,50 @@ export function tngLightboxDistance(ax: number, ay: number, bx: number, by: numb
 /** Fills the `{n}` and `{total}` placeholders of a text. */
 export function tngLightboxFormat(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
+}
+
+/** Hosts an `embed` item may load by default: YouTube (also the privacy-friendly domain) and Vimeo's player. */
+export const tngLightboxDefaultEmbedHosts: readonly string[] = ['youtube.com', 'www.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com', 'youtu.be', 'player.vimeo.com', 'vimeo.com'];
+
+/**
+ * Turns the address of an embedded video into the address to put in an iframe, or null when it must not be loaded.
+ * Only `https` addresses on an allowed host (exact host, or a sub-domain of an entry) pass. With `privacy` on (default) YouTube links become
+ * `https://www.youtube-nocookie.com/embed/ID` (no tracking cookies until played) and Vimeo links get `dnt=1`. Watch, short, live and `youtu.be` links are converted to embed form.
+ * Allow the resulting host in your Content-Security-Policy `frame-src`.
+ */
+export function tngLightboxEmbedUrl(raw: string | null | undefined, allowedHosts: readonly string[] = tngLightboxDefaultEmbedHosts, privacy = true): string | null {
+  if (!raw) return null;
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:' || u.username || u.password) return null;
+  const host = u.hostname.toLowerCase();
+  const allowed = allowedHosts.some((h) => {
+    const a = h.toLowerCase();
+    return host === a || host.endsWith('.' + a);
+  });
+  if (!allowed) return null;
+  const start = u.searchParams.get('t') ?? u.searchParams.get('start');
+  const startSec = start && /^\d+$/.test(start) ? start : '';
+  const id = (v: string | undefined | null): string | null => (v && /^[\w-]{6,20}$/.test(v) ? v : null);
+  const yt = host === 'youtu.be' || host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com');
+  if (yt) {
+    const parts = u.pathname.split('/').filter(Boolean);
+    let vid: string | null = null;
+    if (host === 'youtu.be') vid = id(parts[0]);
+    else if (parts[0] === 'watch') vid = id(u.searchParams.get('v'));
+    else if (['embed', 'shorts', 'live', 'v'].includes(parts[0])) vid = id(parts[1]);
+    if (!vid) return null;
+    const base = privacy || host.endsWith('youtube-nocookie.com') ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+    return `${base}/embed/${vid}${startSec ? '?start=' + startSec : ''}`;
+  }
+  if (host === 'vimeo.com' || host.endsWith('.vimeo.com')) {
+    const vid = u.pathname.split('/').filter(Boolean).find((p) => /^\d+$/.test(p));
+    if (!vid) return null;
+    return `https://player.vimeo.com/video/${vid}${privacy ? '?dnt=1' : ''}`;
+  }
+  return u.toString();
 }

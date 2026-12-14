@@ -1,0 +1,235 @@
+@use '../charts-extra/ce-base' as *;
+
+@include ce-host('tng-cartesian-chart');
+@include ce-tip('tng-cartesian-chart');
+
+.tng-cartesian-chart {
+  &__zero {
+    stroke: var(--tng-text-muted);
+    stroke-width: 1.25;
+    shape-rendering: crispEdges;
+  }
+
+  &__cat-label {
+    font-size: 11px;
+    fill: var(--tng-text-muted);
+    pointer-events: none;
+  }
+
+  &__band {
+    fill: transparent;
+  }
+
+  &__cat.is-active &__band {
+    fill: color-mix(in srgb, var(--tng-text) 7%, transparent);
+  }
+
+  &__bar {
+    cursor: pointer;
+    stroke: var(--tng-surface);
+    stroke-width: 0.5;
+    animation: tng-ce-in 0.4s ease-out both;
+
+    &.is-selected {
+      stroke: var(--tng-text);
+      stroke-width: 2;
+    }
+
+    @include ce-reduce;
+  }
+
+  &__cat.is-active &__bar {
+    filter: brightness(1.08);
+  }
+
+  &__line {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    pointer-events: none;
+
+    &--soft {
+      opacity: 0.95;
+    }
+  }
+
+  &__area {
+    stroke: none;
+    pointer-events: none;
+  }
+
+  &__pt {
+    fill: var(--tng-surface);
+    stroke-width: 2;
+    pointer-events: none;
+
+    &--area {
+      opacity: 0;
+    }
+
+    &.is-selected {
+      fill: var(--tng-text);
+    }
+  }
+
+  &__cat.is-active &__pt {
+    stroke-width: 3.5;
+
+    &--area {
+      opacity: 1;
+    }
+  }
+
+  &__hit {
+    fill: transparent;
+    cursor: pointer;
+  }
+
+  &__legend {
+    justify-content: center;
+  }
+
+  &__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.35rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: var(--tng-text-muted);
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &:hover:not(:disabled) {
+      color: var(--tng-text);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    &.is-off {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+  }
+
+  &__swatch {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 3px;
+
+    &--line {
+      height: 3px;
+      width: 1rem;
+      border-radius: 2px;
+    }
+  }
+
+  &__tip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    white-space: nowrap;
+  }
+
+  &__tip-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0.9;
+
+    em {
+      margin-left: auto;
+      padding-left: 0.75rem;
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    &.is-on {
+      opacity: 1;
+      font-weight: 700;
+    }
+  }
+
+  &__tip-sw {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--tng-bg) 60%, transparent);
+  }
+
+  &__tip-total {
+    margin-top: 0.15rem;
+    padding-top: 0.2rem;
+    border-top: 1px solid color-mix(in srgb, var(--tng-bg) 35%, transparent);
+    opacity: 1;
+  }
+
+  &__loading {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0.5rem 0.75rem;
+    min-height: 6rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+  }
+
+  &__skeleton {
+    position: absolute;
+    inset: 0.75rem 0.75rem 1.75rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 0.5rem;
+
+    span {
+      flex: 1 1 0;
+      max-width: 3rem;
+      border-radius: 4px 4px 0 0;
+      background: color-mix(in srgb, var(--tng-text) 12%, transparent);
+      animation: tng-cartesian-pulse 1.3s ease-in-out infinite;
+    }
+
+    span:nth-child(even) {
+      animation-delay: 0.2s;
+    }
+  }
+
+  &__loading-text {
+    position: relative;
+    color: var(--tng-text-muted);
+    font-size: 0.8125rem;
+  }
+}
+
+@keyframes tng-cartesian-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-cartesian-chart__skeleton span {
+    animation: none;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-cartesian-chart__loading {
+  background: var(--tng-surface-raised, var(--tng-surface));
+}
+
+:root[data-tng-mode='dark'] .tng-cartesian-chart__cat.is-active .tng-cartesian-chart__band {
+  fill: color-mix(in srgb, var(--tng-text) 10%, transparent);
+}

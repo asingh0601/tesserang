@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   booleanAttribute,
@@ -22,7 +22,8 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngIcon, TngI18n, tngText } from 'tesserang';
+import { Router } from '@angular/router';
+import { TngContextMenu, TngIcon, TngI18n, tngSafeHref, tngText, type TngMenuItem } from 'tesserang';
 import { TngPopup } from 'tesserang';
 import { TngPageEvent, TngPaginator } from 'tesserang';
 import {
@@ -38,6 +39,7 @@ import {
   TngGridLazyEvent,
   TngGridPivot,
   TngGridRowDetail,
+  TngGridSelectAllEvent,
   TngGridSort,
 } from './grid-types';
 
@@ -137,7 +139,7 @@ function compare(a: unknown, b: unknown): number {
  */
 @Component({
   selector: 'tng-data-grid',
-  imports: [NgTemplateOutlet, TngIcon, TngPopup, TngPaginator],
+  imports: [NgTemplateOutlet, TngContextMenu, TngIcon, TngPopup, TngPaginator],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './data-grid.scss',
@@ -154,7 +156,7 @@ function compare(a: unknown, b: unknown): number {
           }
           <ng-content select="[toolbar]" />
           <span class="tng-grid__spacer"></span>
-          @if (selection().length) {
+          @if (selection().length || allRowsSelected()) {
             <span class="tng-grid__selected">{{ selectedText() }}</span>
           }
           @if (activeFilterCount()) {
@@ -207,6 +209,16 @@ function compare(a: unknown, b: unknown): number {
       }
 
       <div class="tng-grid__sr" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+      @if (selectAllBar(); as bar) {
+        <div class="tng-grid__selectbar" role="status">
+          <span>{{ bar === 'all' ? allSelectedText() : pageSelectedText() }}</span>
+          @if (bar === 'all') {
+            <button type="button" class="tng-grid__link" (click)="clearAllSelection()">{{ text().clearSelection }}</button>
+          } @else {
+            <button type="button" class="tng-grid__link" (click)="requestSelectAll()">{{ selectAllOfferText() }}</button>
+          }
+        </div>
+      }
       <div #scroller class="tng-grid__scroller" [style.max-height]="height() || null" [style.height]="virtual() ? height() : null" (scroll)="onScroll()">
         <table class="tng-grid__table" [class.is-fixed]="frozen()" [style.min-width.px]="frozen() ? tableWidth() : null" [attr.aria-label]="label() || null" [attr.aria-rowcount]="pivotModel() ? pivotModel()!.rows.length + 1 : total()" [attr.role]="editableGrid() ? 'grid' : null">
           @if (pivotModel(); as pv) {
@@ -364,17 +376,19 @@ function compare(a: unknown, b: unknown): number {
                 </tr>
               } @else {
                 @let row = it.row!;
-                <tr [class]="rowCls(row, it.ri)" [class.is-selected]="isSelected(row)" [class.is-expanded]="isExpanded(row)" [attr.aria-selected]="selectable() ? isSelected(row) : null" (click)="onRowClick(row)">
+                <tr [class]="rowCls(row, it.ri)" [class.is-selected]="isSelected(row)" [class.is-expanded]="isExpanded(row)" [class.is-link]="!!rowLink()" [class.is-clickable]="expandOnRowClick() && canExpand(row)" [attr.aria-selected]="selectable() ? isSelected(row) : null" [attr.tabindex]="rowLink() ? 0 : null" (click)="onRowClick(row, $event)" (keydown.enter)="onRowKey(row, $event)" (contextmenu)="onRowContext(row, it.ri, $event)">
                   @if (expandable()) {
                     <td class="tng-grid__exp" (click)="$event.stopPropagation()">
-                      <button type="button" class="tng-grid__toggle tng-grid__toggle--row" [attr.aria-expanded]="isExpanded(row)" [attr.aria-controls]="isExpanded(row) ? detailId(it.ri) : null" [attr.aria-label]="isExpanded(row) ? text().collapseRow : text().expandRow" (click)="toggleExpand(row)">
-                        <tng-icon [name]="isExpanded(row) ? 'chevron-down' : 'chevron-right'" />
-                      </button>
+                      @if (canExpand(row)) {
+                        <button type="button" class="tng-grid__toggle tng-grid__toggle--row" [attr.aria-expanded]="isExpanded(row)" [attr.aria-controls]="isExpanded(row) ? detailId(it.ri) : null" [attr.aria-label]="isExpanded(row) ? text().collapseRow : text().expandRow" (click)="toggleExpand(row)">
+                          <tng-icon [name]="isExpanded(row) ? 'chevron-down' : 'chevron-right'" />
+                        </button>
+                      }
                     </td>
                   }
                   @if (selectable()) {
                     <td class="tng-grid__sel" (click)="$event.stopPropagation()">
-                      <input type="checkbox" class="tng-grid__check" [attr.aria-label]="text().selectRow" [checked]="isSelected(row)" (change)="toggleRow(row)" />
+                      <input type="checkbox" class="tng-grid__check" [attr.aria-label]="text().selectRow" [checked]="isSelected(row)" [disabled]="!canSelect(row)" (change)="toggleRow(row)" />
                     </td>
                   }
                   @if (stacked() && stackRowTpl(); as st) {
@@ -442,7 +456,29 @@ function compare(a: unknown, b: unknown): number {
               }
             } @empty {
               @if (!loading()) {
-                <tr class="tng-grid__empty"><td [attr.colspan]="colCount()">{{ text().empty }}</td></tr>
+                <tr class="tng-grid__empty">
+                  <td [attr.colspan]="colCount()">
+                    @if (emptyTpl(); as et) {
+                      <ng-container *ngTemplateOutlet="et" />
+                    } @else {
+                      {{ text().empty }}
+                    }
+                  </td>
+                </tr>
+              } @else if (loadingRows() > 0) {
+                @for (n of skeletonRows(); track n) {
+                  <tr class="tng-grid__skeleton" aria-hidden="true">
+                    @if (expandable()) {
+                      <td class="tng-grid__exp"></td>
+                    }
+                    @if (selectable()) {
+                      <td class="tng-grid__sel"></td>
+                    }
+                    @for (c of visibleColumns(); track c.field) {
+                      <td [class]="alignClass(c)"><span class="tng-grid__skel"></span></td>
+                    }
+                  </tr>
+                }
               }
             }
             @if (virtual() && bottomSpace() > 0) {
@@ -465,7 +501,7 @@ function compare(a: unknown, b: unknown): number {
           }
           }
         </table>
-        @if (loading()) {
+        @if (loading() && !skeletonShown()) {
           <div class="tng-grid__mask" role="status" aria-live="polite">
             <span class="tng-grid__spinner" [attr.aria-label]="text().loading"></span>
           </div>
@@ -480,6 +516,9 @@ function compare(a: unknown, b: unknown): number {
           [rowsPerPageOptions]="rowsPerPageOptions()"
           (pageChange)="onPage($event)"
         />
+      }
+      @if (rowMenu()) {
+        <tng-context-menu #rowCtx [items]="ctxItems()" [disabled]="true" [longPress]="0" [ariaLabel]="text().rowMenuLabel" (itemSelected)="onRowMenuItem($event)" />
       }
     </div>
   `,
@@ -579,6 +618,41 @@ export class TngDataGrid<T extends object = any> {
   /** Total number of rows on the server, used in lazy mode. */
   readonly totalRecords = input(0, { transform: numberAttribute });
 
+  /** Number of skeleton rows drawn while `loading` is on and there are no rows yet (instead of the empty message); 0 (default) draws none, only the overlay. */
+  readonly loadingRows = input(0, { transform: numberAttribute });
+  /** Totals to show in the footer row instead of the ones computed from the loaded rows: an object keyed by column field (numbers are formatted like the column, strings are shown as they are). For `lazy` grids, where the loaded page is not the whole set. Needs `footer`. */
+  readonly totals = input<Readonly<Record<string, unknown>> | null | undefined>();
+  /** Decides per row whether it can be expanded (the chevron is left out for the others): `(row) => boolean`. Needs a `#rowDetail` template; without it every row can. */
+  readonly rowExpandable = input<((row: T) => boolean) | null | undefined>();
+  /** Expands or collapses a row when the user clicks anywhere on it (not on a link, button or input inside it). Needs a `#rowDetail` template. Defaults to `false`. */
+  readonly expandOnRowClick = input(false, { transform: booleanAttribute });
+  /** Decides per row whether its checkbox can be used (`(row) => boolean`); other rows cannot be selected and are skipped by select all. */
+  readonly rowSelectable = input<((row: T) => boolean) | null | undefined>();
+  /** Makes each row a link: `(row) => string | any[] | null`. A click or Enter on the row opens it (a string through the router for a relative path, the browser for http and https; an array as router commands; Ctrl or Cmd click opens a new tab). Null leaves that row inert. */
+  readonly rowLink = input<((row: T) => string | readonly unknown[] | null | undefined) | null | undefined>();
+  /**
+   * Where "select all" reaches (needs `selectionMode="multiple"`). `page` (default): the header checkbox selects the rows of the current page only. `all`: once the page is selected and
+   * the whole set is larger (`total`, or `totalRecords` when `lazy`), a bar offers "Select all N rows"; pressing it sets `allRowsSelected` and emits `selectAllRequested`, and you (or your server) decide
+   * which rows that means, because a lazy grid never has them all.
+   */
+  readonly selectAllScope = input<'page' | 'all'>('page');
+  /**
+   * True while the user has asked for the whole set (two-way). The grid sets it on "Select all N rows" and clears it when the selection is edited by hand, the filters or the search change, or "Clear selection"
+   * is pressed. `selection` still holds only the rows that are loaded; apply this flag with the filter state of `selectAllRequested` when you act on the selection.
+   */
+  readonly allRowsSelected = model(false);
+  /** Emits when the user chooses "Select all N rows" (`selectAllScope="all"`), with the set size and the sort, filters and search that define it, so a server can resolve the rows. */
+  readonly selectAllRequested = output<TngGridSelectAllEvent>();
+  /**
+   * Builds the right click menu of a row: `(row, index) => TngMenuItem[]`. The menu opens at the pointer on `contextmenu` (right click, or the menu key on a focused row); an empty list leaves the browser's own menu.
+   * Give items a `command` that closes over the row, or handle `rowMenuSelected`. It is not reachable by touch or keyboard alone, so keep the same actions in an `actions` column too.
+   */
+  readonly rowMenu = input<((row: T, index: number) => readonly TngMenuItem[] | null | undefined) | null | undefined>();
+  /** Emits the chosen item of a row menu and its row (for items without a `command`). */
+  readonly rowMenuSelected = output<{ row: T; item: TngMenuItem }>();
+  /** Content shown when there are no rows, instead of the built-in message: `<ng-template #empty>` (an icon, a sentence and a button, for example). */
+  protected readonly emptyTpl = contentChild('empty', { read: TemplateRef });
+
   /** Emits the sort, filter and paging state when lazy data must be loaded. */
   readonly lazyLoad = output<TngGridLazyEvent>();
   /** Emits the row when the user clicks it. */
@@ -605,6 +679,8 @@ export class TngDataGrid<T extends object = any> {
     return Object.keys(v).filter((k) => v[k]).join(' ');
   }
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router, { optional: true });
+  private readonly doc = inject(DOCUMENT);
   private readonly uid = ++nextGridId;
   protected readonly errorId = `tng-grid-err-${this.uid}`;
   private readonly hidden = signal<Set<string> | null>(null);
@@ -637,6 +713,9 @@ export class TngDataGrid<T extends object = any> {
   });
   protected readonly selectable = computed(() => this.selectionMode() !== 'none');
   protected readonly showToolbar = computed(() => this.globalSearch() || this.columnChooser() || this.exportable() || this.selection().length > 0 || this.activeFilterCount() > 0 || this.toolbar());
+  protected readonly skeletonRows = computed(() => Array.from({ length: Math.min(25, Math.max(0, this.loadingRows())) }, (_, i) => i));
+  /** True while the skeleton rows stand in for rows that have not arrived. */
+  protected readonly skeletonShown = computed(() => this.loading() && this.loadingRows() > 0 && this.windowItems().length === 0 && !this.pivotModel());
   protected readonly paginate = computed(() => this.paginator() && !this.virtual());
 
   protected readonly hiddenSet = computed(() => this.hidden() ?? new Set(this.columns().filter((c) => c.hidden).map((c) => c.field)));
@@ -650,7 +729,10 @@ export class TngDataGrid<T extends object = any> {
     const seen = new Set(placed.map((c) => c.field));
     return [...placed, ...cols.filter((c) => !seen.has(c.field))];
   });
-  protected readonly visibleColumns = computed(() => this.orderedColumns().filter((c) => !this.hiddenSet().has(c.field)));
+  protected readonly visibleColumns = computed(() => {
+    const w = this.hostWidth();
+    return this.orderedColumns().filter((c) => !this.hiddenSet().has(c.field) && !(c.hideBelow && w > 0 && w < c.hideBelow));
+  });
   protected readonly detailTemplate = computed<TemplateRef<unknown> | null>(() => this.rowDetail() ?? this.rowDetailDirective()?.template ?? null);
   protected readonly expandable = computed(() => !!this.detailTemplate() && !this.virtual() && !this.pivot());
   protected readonly editableGrid = computed(() => !this.pivot() && this.columns().some((c) => !!c.editor));
@@ -659,7 +741,8 @@ export class TngDataGrid<T extends object = any> {
   private readonly groupFields = computed(() => (this.pivot() ? [] : this.groupBy().filter((f) => !!f)));
   /** Number of visible columns the label cell of a group header or footer spans; -1 when no column aggregates. */
   private readonly aggStart = computed(() => {
-    const i = this.visibleColumns().findIndex((c) => !!c.aggregate);
+    const t = this.totals();
+    const i = this.visibleColumns().findIndex((c) => !!c.aggregate || (!!t && c.field in t));
     return i < 0 ? -1 : Math.max(1, i);
   });
   protected readonly hasAgg = computed(() => this.aggStart() >= 0);
@@ -806,7 +889,7 @@ export class TngDataGrid<T extends object = any> {
     return out;
   });
 
-  protected readonly footerCells = computed(() => (this.footer() && this.hasAgg() ? this.aggCells(this.sorted()) : []));
+  protected readonly footerCells = computed(() => (this.footer() && this.hasAgg() ? this.aggCells(this.sorted(), this.totals()) : []));
 
   // virtual window
   private readonly windowRange = computed(() => {
@@ -887,14 +970,71 @@ export class TngDataGrid<T extends object = any> {
   });
 
   protected readonly selectedKeys = computed(() => new Set(this.selection().map((r) => this.keyOf(r))));
+  protected canSelect(row: T): boolean {
+    const f = this.rowSelectable();
+    return f ? !!f(row) : true;
+  }
+
+  protected canExpand(row: T): boolean {
+    const f = this.rowExpandable();
+    return f ? !!f(row) : true;
+  }
+
   protected readonly allSelected = computed(() => {
-    const rows = this.pageRows();
+    const rows = this.pageRows().filter((r) => this.canSelect(r));
     return rows.length > 0 && rows.every((r) => this.selectedKeys().has(this.keyOf(r)));
   });
-  protected readonly someSelected = computed(() => !this.allSelected() && this.pageRows().some((r) => this.selectedKeys().has(this.keyOf(r))));
-  protected readonly selectedText = computed(() => this.text().selected.replace('{n}', String(this.selection().length)));
+  protected readonly someSelected = computed(() => !this.allSelected() && this.pageRows().filter((r) => this.canSelect(r)).some((r) => this.selectedKeys().has(this.keyOf(r))));
+  protected readonly selectedText = computed(() =>
+    this.allRowsSelected() ? this.allSelectedText() : this.text().selected.replace('{n}', String(this.selection().length)),
+  );
+  protected readonly allSelectedText = computed(() => this.text().allRowsSelected.replace('{total}', String(this.total())));
+  protected readonly pageSelectedText = computed(() => this.text().pageSelected.replace('{n}', String(this.pageRows().filter((r) => this.canSelect(r)).length)));
+  protected readonly selectAllOfferText = computed(() => this.text().selectAllOffer.replace('{total}', String(this.total())));
+  /** `'all'` while the whole set is chosen, `'offer'` when the page is selected and the set is larger, else null. */
+  protected readonly selectAllBar = computed<'all' | 'offer' | null>(() => {
+    if (this.selectionMode() !== 'multiple' || this.selectAllScope() !== 'all') return null;
+    if (this.allRowsSelected()) return 'all';
+    return this.allSelected() && this.total() > this.pageRows().length ? 'offer' : null;
+  });
+  private lastSetKey: string | null = null;
+
+  protected requestSelectAll(): void {
+    this.allRowsSelected.set(true);
+    this.selectAllRequested.emit({ total: this.total(), sort: this.sort(), filters: this.filters(), search: this.search() });
+  }
+
+  protected clearAllSelection(): void {
+    this.allRowsSelected.set(false);
+    this.selection.set([]);
+  }
+
+  // ---- row menu ----
+  private readonly rowCtx = viewChild<TngContextMenu>('rowCtx');
+  protected readonly ctxItems = signal<TngMenuItem[]>([]);
+  private ctxRow: T | null = null;
+
+  protected onRowContext(row: T, index: number, e: MouseEvent): void {
+    const items = this.rowMenu()?.(row, index);
+    if (!items?.some((i) => !i.separator && i.visible !== false)) return;
+    e.preventDefault();
+    this.ctxRow = row;
+    this.ctxItems.set([...items]);
+    afterNextRender(() => this.rowCtx()?.show(e), { injector: this.injector });
+  }
+
+  protected onRowMenuItem(item: TngMenuItem): void {
+    if (this.ctxRow !== null) this.rowMenuSelected.emit({ row: this.ctxRow, item });
+  }
 
   constructor() {
+    effect(() => {
+      const key = JSON.stringify([this.filters(), this.search()]);
+      untracked(() => {
+        if (this.lastSetKey !== null && this.lastSetKey !== key) this.allRowsSelected.set(false);
+        this.lastSetKey = key;
+      });
+    });
     this.destroyRef.onDestroy(() => this.lazyTimer && clearTimeout(this.lazyTimer));
     effect(() => {
       const key = this.stateKey();
@@ -937,8 +1077,9 @@ export class TngDataGrid<T extends object = any> {
   }
 
   protected alignClass(c: TngGridColumn<T>): string {
-    const a = c.align ?? (c.type === 'number' ? 'end' : 'start');
-    return `tng-align-${a} ${c.class ?? ''}`;
+    const a = c.align ?? (c.type === 'number' || c.type === 'actions' ? 'end' : 'start');
+    const extra = (c.type === 'actions' ? ' tng-grid__actions' : '') + (c.sticky ? ` tng-grid__sticky-${c.sticky}` : '');
+    return `tng-align-${a} ${c.class ?? ''}${extra}`;
   }
 
   protected cellClass(c: TngGridColumn<T>): string {
@@ -958,7 +1099,7 @@ export class TngDataGrid<T extends object = any> {
 
   // ---- sorting ----
   protected sortable(c: TngGridColumn<T>): boolean {
-    return c.sortable !== false;
+    return c.sortable !== false && c.type !== 'actions';
   }
 
   protected sortIndex(c: TngGridColumn<T>): number {
@@ -1059,6 +1200,8 @@ export class TngDataGrid<T extends object = any> {
   }
 
   protected toggleRow(row: T): void {
+    if (!this.canSelect(row)) return;
+    this.allRowsSelected.set(false);
     const key = this.keyOf(row);
     if (this.selectionMode() === 'single') {
       this.selection.set(this.isSelected(row) ? [] : [row]);
@@ -1068,16 +1211,52 @@ export class TngDataGrid<T extends object = any> {
   }
 
   protected toggleAll(): void {
-    const rows = this.pageRows();
+    this.allRowsSelected.set(false);
+    const rows = this.pageRows().filter((r) => this.canSelect(r));
     const keys = new Set(rows.map((r) => this.keyOf(r)));
     if (this.allSelected()) this.selection.update((sel) => sel.filter((r) => !keys.has(this.keyOf(r))));
     else this.selection.update((sel) => [...sel, ...rows.filter((r) => !this.selectedKeys().has(this.keyOf(r)))]);
   }
 
-  protected onRowClick(row: T): void {
+  protected onRowClick(row: T, e?: MouseEvent): void {
     if (this.editing()) return;
     this.rowClick.emit(row);
     if (this.selectionMode() === 'single') this.toggleRow(row);
+    const inner = e?.target instanceof Element ? e.target.closest('a[href], button, input, select, textarea, label, [role="button"], [role="link"], [role="menuitem"]') : null;
+    const onControl = !!inner && e?.currentTarget instanceof Element && e.currentTarget.contains(inner);
+    if (onControl) return;
+    if (this.expandOnRowClick() && this.expandable() && this.canExpand(row)) this.toggleExpand(row);
+    if (this.rowLink()) this.followLink(row, e);
+  }
+
+  protected onRowKey(row: T, e: Event): void {
+    if (!this.rowLink() || e.target !== e.currentTarget) return;
+    e.preventDefault();
+    this.followLink(row, e as KeyboardEvent);
+  }
+
+  private followLink(row: T, e?: MouseEvent | KeyboardEvent): void {
+    const link = this.rowLink()?.(row);
+    if (link === null || link === undefined || link === '') return;
+    const win = this.doc.defaultView;
+    const newTab = !!e && (e.ctrlKey || e.metaKey);
+    if (typeof link === 'string') {
+      const safe = tngSafeHref(link);
+      if (!safe) return;
+      const absolute = /^[a-z][a-z0-9+.-]*:/i.test(safe) || safe.startsWith('//');
+      if (newTab) {
+        win?.open(safe, '_blank', 'noopener');
+      } else if (!absolute && this.router) {
+        void this.router.navigateByUrl(safe);
+      } else {
+        win?.location.assign(safe);
+      }
+      return;
+    }
+    if (this.router) {
+      if (newTab) win?.open(this.router.serializeUrl(this.router.createUrlTree(link as unknown[])), '_blank', 'noopener');
+      else void this.router.navigate(link as unknown[]);
+    }
   }
 
   // ---- columns ----
@@ -1281,12 +1460,17 @@ export class TngDataGrid<T extends object = any> {
   }
 
   /** Aggregate cells for the visible columns after the label cell. */
-  private aggCells(rows: readonly T[]): AggCell[] {
+  private aggCells(rows: readonly T[], totals?: Readonly<Record<string, unknown>> | null): AggCell[] {
     const start = this.aggStart();
     if (start < 0) return [];
     return this.visibleColumns()
       .slice(start)
       .map((c) => {
+        if (totals && c.field in totals) {
+          const v = totals[c.field];
+          const text = empty(v) ? '' : typeof v === 'string' ? v : this.fmtAgg(c, c.aggregate ?? 'sum', v);
+          return { field: c.field, cls: this.alignClass(c), label: '', text };
+        }
         const kind = c.aggregate;
         const text = kind ? this.fmtAgg(c, kind, aggregateOf(rows.map((r) => resolve(r, c.field)), kind)) : '';
         return { field: c.field, cls: this.alignClass(c), label: kind ? this.text()[kind] : '', text };
@@ -1319,6 +1503,7 @@ export class TngDataGrid<T extends object = any> {
   }
 
   protected toggleExpand(row: T): void {
+    if (!this.canExpand(row)) return;
     const key = this.keyOf(row);
     this.expandedRows.update((rows) => (this.isExpanded(row) ? rows.filter((r) => this.keyOf(r) !== key) : [...rows, row]));
   }
@@ -1581,7 +1766,7 @@ export class TngDataGrid<T extends object = any> {
   // ---- export ----
   /** The filtered and sorted rows (all pages) as CSV text. */
   toCsv(): string {
-    const cols = this.visibleColumns();
+    const cols = this.visibleColumns().filter((c) => c.type !== 'actions');
     const pv = this.pivotModel();
     // Neutralise spreadsheet formula injection: cells starting with = + - @ tab or CR get a leading apostrophe.
     const esc = (raw: string) => {

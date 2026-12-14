@@ -4,7 +4,7 @@ import { TngI18n, TngLanguage, TngTextPipe } from '../i18n/i18n';
 import { TngIcon } from './icon';
 import { TngPopup } from './popup';
 
-const STORAGE_KEY = 'tng-language';
+const DEFAULT_KEY = 'tng-language';
 
 /**
  * Picks a language. With `provideTngI18n()` it needs no inputs: it lists the configured languages and
@@ -41,7 +41,7 @@ const STORAGE_KEY = 'tng-language';
       <ul class="tng-menu" role="listbox" [attr.aria-label]="label() | tngText: 'tng.languageSwitcher.label' : 'Language'">
         @for (l of list(); track l.key) {
           <li role="option" [attr.aria-selected]="l.key === current()">
-            <button type="button" class="tng-menu__item" [class.is-selected]="l.key === current()" (click)="choose(l.key); p.close()">
+            <a class="tng-menu__item" [class.is-selected]="l.key === current()" [attr.href]="hrefFor()?.(l.key) ?? null" [attr.hreflang]="hrefFor() ? l.key : null" [attr.role]="hrefFor() ? null : 'button'" tabindex="0" (click)="$event.preventDefault(); choose(l.key); p.close()" (keydown.enter)="$event.preventDefault(); choose(l.key); p.close()">
               @if (l.flag) {
                 <img class="tng-langswitch__flag" [src]="l.flag" alt="" width="20" height="15" />
               } @else if (l.icon) {
@@ -51,7 +51,7 @@ const STORAGE_KEY = 'tng-language';
               @if (l.key === current()) {
                 <tng-icon name="check" />
               }
-            </button>
+            </a>
           </li>
         }
       </ul>
@@ -68,6 +68,13 @@ export class TngLanguageSwitcher {
   readonly value = model<string>();
   /** Accessible name of the switcher. */
   readonly label = input('Language');
+  /** localStorage key of the saved choice (default `tng-language`). `null` turns remembering off. */
+  readonly storageKey = input<string | null>(DEFAULT_KEY);
+  /**
+   * Makes each language an ordinary link, for sites whose languages live at their own address (`/es/...`): return the address for a language key.
+   * The click still switches the language without a reload when JavaScript runs; search engines and middle-click get the real link.
+   */
+  readonly hrefFor = input<((key: string) => string) | null>(null);
   /** Emits the language code when the user picks a language. */
   readonly changed = output<string>();
 
@@ -84,7 +91,7 @@ export class TngLanguageSwitcher {
     afterNextRender(() => {
       let stored: string | null | undefined;
       try {
-        stored = this.doc.defaultView?.localStorage.getItem(STORAGE_KEY);
+        stored = this.doc.defaultView?.localStorage.getItem(this.storageKey() ?? DEFAULT_KEY);
       } catch {
         stored = null;
       }
@@ -109,7 +116,7 @@ export class TngLanguageSwitcher {
     this.value.set(key);
     void this.i18n?.use(key);
     try {
-      this.doc.defaultView?.localStorage.setItem(STORAGE_KEY, key);
+      this.storageKey() && this.doc.defaultView?.localStorage.setItem(this.storageKey()!, key);
     } catch {
       // ignore
     }

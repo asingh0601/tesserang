@@ -9,10 +9,13 @@ import {
   output,
   signal,
   viewChild,
+  inject,
+  model,
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngControlSize } from '../input-text/input-text';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 interface Cell {
   ch: string;
@@ -43,11 +46,12 @@ const TESTS: Record<string, RegExp> = { '9': /^[0-9]$/, a: /^[A-Za-z]$/, '*': /^
     '[class.tng-filled]': 'raw().length > 0',
     '[class.tng-disabled]': 'isDisabled()',
     '[class.tng-invalid]': 'invalid()',
+    '[class.tng-input-mask--secret]': 'secret()',
   },
   template: `
     <input
       #inp
-      type="text"
+      [attr.type]="secret() && !revealed() ? 'password' : 'text'"
       class="tng-inputtext tng-input-mask__input"
       [class.tng-inputtext--sm]="tngSize() === 'small'"
       [class.tng-inputtext--lg]="tngSize() === 'large'"
@@ -69,6 +73,23 @@ const TESTS: Record<string, RegExp> = { '9': /^[0-9]$/, a: /^[A-Za-z]$/, '*': /^
       (focus)="onFocusEvent($event)"
       (blur)="onBlurEvent($event)"
     />
+    @if (secret()) {
+      <button
+        type="button"
+        class="tng-input-mask__toggle"
+        [disabled]="isDisabled()"
+        [attr.aria-label]="revealed() ? hideText() : showText()"
+        [attr.aria-pressed]="revealed()"
+        (mousedown)="$event.preventDefault()"
+        (click)="revealed.set(!revealed())"
+      >
+        @if (revealed()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0112 6c5 0 8.5 4.2 9.5 6-.5 1-1.6 2.5-3.2 3.8M6.7 7.7C4.6 9 3.3 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.5 0 2.8-.4 4-.9M9.9 9.9a3 3 0 004.2 4.2" /></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12C3.5 10.2 7 6 12 6s8.5 4.2 9.5 6c-1 1.8-4.5 6-9.5 6s-8.5-4.2-9.5-6zM9 12a3 3 0 106 0 3 3 0 10-6 0" /></svg>
+        }
+      </button>
+    }
   `,
 })
 export class TngInputMask implements ControlValueAccessor {
@@ -80,6 +101,17 @@ export class TngInputMask implements ControlValueAccessor {
   readonly autoClear = input(true, { transform: booleanAttribute });
   /** Model holds only the typed characters, without the mask literals. */
   readonly unmask = input(false, { transform: booleanAttribute });
+  /**
+   * Shows the typed characters as dots (a password field) with a show / hide button, for values such as a social
+   * security number. The mask format is kept while revealed. Style hook: `tng-input-mask--secret`.
+   */
+  readonly secret = input(false, { transform: booleanAttribute });
+  /** Two-way: true while a secret field is showing its characters. Set it to reveal or hide the value from code. */
+  readonly revealed = model(false);
+  /** Accessible name of the reveal button while the value is hidden. */
+  readonly showLabel = input('Show value');
+  /** Accessible name of the reveal button while the value is shown. */
+  readonly hideLabel = input('Hide value');
   /** Placeholder text shown while the control is empty. */
   readonly placeholder = input<string>();
   /** Id set on the inner input element, so an external label can point to it. */
@@ -108,6 +140,9 @@ export class TngInputMask implements ControlValueAccessor {
   /** Emits the change event when the user commits a new value. */
   readonly changed = output<Event>();
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly showText = computed(() => tngText(this.i18n, 'tng.inputMask.showLabel', this.showLabel(), 'Show value'));
+  protected readonly hideText = computed(() => tngText(this.i18n, 'tng.inputMask.hideLabel', this.hideLabel(), 'Hide value'));
   protected readonly raw = signal('');
   protected readonly hasFocus = signal(false);
   private readonly cvaDisabled = signal(false);

@@ -346,3 +346,52 @@ describe('TngPopover menu, hover, groups and scroll', () => {
     f.destroy();
   });
 });
+
+describe('TngPopover tabWalk', () => {
+  @Component({
+    imports: [TngPopover],
+    template: `<button id="o" (click)="p.toggle($event)">o</button><tng-popover #p menu [tabWalk]="walk"><a href="#a" id="a">A</a><a href="#b" id="b">B</a></tng-popover>`,
+  })
+  class WalkHost {
+    walk = true;
+  }
+  afterEach(() => document.querySelectorAll('.tng-overlay-pane').forEach((e) => e.remove()));
+
+  const open = async (walk: boolean) => {
+    const f = TestBed.createComponent(WalkHost);
+    f.componentInstance.walk = walk;
+    f.detectChanges();
+    (f.nativeElement.querySelector('#o') as HTMLElement).focus();
+    (f.nativeElement.querySelector('#o') as HTMLElement).click();
+    f.detectChanges();
+    await f.whenStable();
+    return f;
+  };
+  const tab = (shift = false) => {
+    const e = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: shift, bubbles: true, cancelable: true });
+    (document.activeElement ?? document.body).dispatchEvent(e);
+    return e;
+  };
+
+  it('Tab moves to the next item and keeps the panel open', async () => {
+    await open(true);
+    expect(document.activeElement?.id).toBe('a');
+    const e = tab();
+    expect(e.defaultPrevented).toBe(true);
+    expect(document.activeElement?.id).toBe('b');
+    expect(document.querySelector('.tng-overlay-pane .tng-popover')).not.toBeNull();
+  });
+
+  it('Tab past the last item closes the panel', async () => {
+    await open(true);
+    tab();
+    tab();
+    expect(document.querySelector('.tng-overlay-pane .tng-popover')).toBeNull();
+  });
+
+  it('without tabWalk Tab closes at once', async () => {
+    await open(false);
+    tab();
+    expect(document.querySelector('.tng-overlay-pane .tng-popover')).toBeNull();
+  });
+});

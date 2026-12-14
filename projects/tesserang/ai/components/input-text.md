@@ -110,6 +110,7 @@ Text box styling for a native input or textarea: `<input tngInputText />`, `<tex
 | `tngSize` | `TngControlSize` |  | Visual size of the control: small, medium or large. |
 | `fluid` | `boolean` | `false` | Stretches the control to the full width of its container. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
+| `valid` | `boolean` | `false` | Shows the success look (green border) when true. Like `invalid`, it only draws: bind it yourself. `invalid` wins when both are set. |
 
 ### TngTextarea (`textarea[tngTextarea]`)
 

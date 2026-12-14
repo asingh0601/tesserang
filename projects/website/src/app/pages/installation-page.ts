@@ -53,6 +53,16 @@ registerEn('installation', en);
     <tng-code-block [code]="tokenCode" language="ts" />
     <tng-code-block [code]="tokenCli" language="bash" />
 
+    <h2>{{ 'installation.dark.heading' | t }}</h2>
+    <p [tHtml]="'installation.dark.text'"></p>
+    <tng-code-block [code]="darkCode" language="scss" />
+
+    <h2>{{ 'installation.base.heading' | t }}</h2>
+    <p [tHtml]="'installation.base.text'"></p>
+    <tng-code-block [code]="baseStyles" language="json" />
+    <p [tHtml]="'installation.base.tokens'"></p>
+    <p [tHtml]="'installation.base.keys'"></p>
+
     <h2>{{ 'installation.migrate.heading' | t }}</h2>
     <p [tHtml]="'installation.migrate.text'"></p>
     <tng-code-block [code]="migrateCode" language="bash" />
@@ -80,6 +90,13 @@ export const appConfig: ApplicationConfig = {
     provideTesserang({ brand: '#0f766e', mode: 'dark' }),
   ],
 };`;
+  protected readonly darkCode = `@use 'tesserang/styles/dark' as tng;
+
+.card {
+  background: #fff;
+  @include tng.dark { background: #151d1f; }
+}`;
+  protected readonly baseStyles = `"styles": ["node_modules/tesserang/styles/tesserang-base.css", "node_modules/tesserang/styles/tesserang.css", "src/styles.css"]`;
   protected readonly manualInstall = 'npm install tesserang';
   protected readonly manualStyles = `"styles": ["node_modules/tesserang/styles/tesserang.css", "src/styles.css"]`;
   protected readonly providerCode = `provideTesserang({

@@ -21,6 +21,7 @@ import {
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { tngEscapeClaimed, tngUid } from '../overlay/overlay';
 import { TngTextPipe } from '../i18n/i18n';
+import { TngIcon } from '../shell/icon';
 import {
   tngFocusInitial,
   tngSyncHostClasses,
@@ -51,7 +52,7 @@ export type TngDialogPosition = 'center' | 'top' | 'bottom';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './dialog.scss',
-  imports: [TngTextPipe],
+  imports: [TngTextPipe, TngIcon],
   host: { class: 'tng-dialog-host', '(document:keydown.escape)': 'onEscape($event)' },
   template: `
     @if (visible()) {
@@ -72,6 +73,11 @@ export type TngDialogPosition = 'center' | 'top' | 'bottom';
           [class.tng-dialog--dragging]="dragging() || resizing()"
           [class.tng-dialog--resizable]="resizable()"
           [class.tng-dialog--full]="fullScreen()"
+          [class.tng-dialog--compact]="density() === 'compact'"
+          [class.tng-dialog--flush]="density() === 'flush'"
+          [class.tng-dialog--r-lg]="radius() === 'lg'"
+          [class.tng-dialog--r-xl]="radius() === 'xl'"
+          [class.tng-dialog--stack-phone]="footerStack() === 'phone'"
           role="dialog"
           [attr.aria-modal]="modal() ? 'true' : null"
           [attr.aria-labelledby]="showHeader() ? titleId : null"
@@ -80,12 +86,15 @@ export type TngDialogPosition = 'center' | 'top' | 'bottom';
           [style.width]="shownWidth()"
           [style.height]="sizeH() === null ? null : sizeH() + 'px'"
           [style.max-width]="fullScreen() ? '100vw' : maxWidth()"
-          [style.max-height]="fullScreen() ? '100dvh' : null"
+          [style.max-height]="fullScreen() ? '100dvh' : maxHeight() || null"
           [style.transform]="offsetX() || offsetY() ? 'translate(' + offsetX() + 'px,' + offsetY() + 'px)' : null"
           (keydown)="onKeydown($event)"
         >
           @if (showHeader()) {
           <div class="tng-dialog__header" [class.tng-dialog__header--draggable]="draggable()" (pointerdown)="dragStart($event)">
+            @if (headerIcon(); as hi) {
+              <span class="tng-dialog__icon" [class]="'tng-dialog__icon--' + headerTone()" aria-hidden="true"><tng-icon [name]="hi" /></span>
+            }
             <div class="tng-dialog__title" [id]="titleId">{{ header() }}<ng-content select="[tngHeader]" /></div>
             @if (closable()) {
               <button type="button" class="tng-dialog__close" data-tng-close [attr.aria-label]="closeLabel() | tngText: 'tng.dialog.closeLabel' : 'Close'" (click)="close()">
@@ -156,6 +165,19 @@ export class TngDialog implements OnDestroy {
    * at least the viewport width wins; `100vw` (or `100%`) turns the dialog full-screen.
    */
   readonly breakpoints = input<Record<string, string> | null>(null);
+
+  /** Spacing: `comfortable` (default), `compact` (tighter header, body and footer) or `flush` (no body padding and an edge-to-edge footer, for content that draws its own layout). */
+  readonly density = input<'comfortable' | 'compact' | 'flush'>('comfortable');
+  /** Corner radius of the panel: `md` (default), `lg` or `xl`. */
+  readonly radius = input<'md' | 'lg' | 'xl'>('md');
+  /** Icon name (see `tng-icon`) drawn in a tinted rounded badge before the title. */
+  readonly headerIcon = input<string>('');
+  /** Colour of the header icon badge. */
+  readonly headerTone = input<'primary' | 'danger' | 'warning' | 'success' | 'info' | 'neutral'>('primary');
+  /** Largest CSS height of the panel, for example `min(88vh, 900px)`; the body scrolls. Unset keeps the default `100dvh - 2rem`. */
+  readonly maxHeight = input<string>('');
+  /** `phone` stacks the footer buttons full width below 480px with the last (primary) button on top. */
+  readonly footerStack = input<'never' | 'phone'>('never');
 
   /** Emits after it has opened. */
   readonly opened = output<void>();

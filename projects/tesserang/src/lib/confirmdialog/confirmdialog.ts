@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injectable, input, signal, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injectable, input, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { TngButton, TngButtonVariant } from '../button/button';
 import { TngIcon } from '../shell/icon';
 import { TngDialog } from '../dialog/dialog';
@@ -8,7 +9,8 @@ export type TngConfirmOutcome = 'accept' | 'reject' | 'cancel';
 
 export interface TngConfirmOptions {
   header?: string;
-  message: string;
+  /** The message text, or a template (so a name can be bold or a link). A template gets `{ $implicit: options }` as context. */
+  message: string | TemplateRef<unknown>;
   /** Called when the user accepts. */
   accept?: () => void;
   /** Called when the user rejects or dismisses (Escape, close button, backdrop). */
@@ -33,6 +35,10 @@ export interface TngConfirmOptions {
   severity?: 'danger' | 'warning' | 'info' | 'success';
   /** Extra class or classes put on the dialog panel, so a page can restyle this one prompt. */
   panelClass?: string | string[];
+  /** `badge` draws the icon in a tinted rounded badge above the title text and an accent band along the top edge in the colour of `severity`. Default `plain`. */
+  appearance?: 'plain' | 'badge';
+  /** Stack the buttons full width below 480px with the accept button on top. Default true with `appearance: 'badge'`, false otherwise. */
+  stackButtonsOnPhone?: boolean;
 }
 
 const SEVERITY_ICON: Record<NonNullable<TngConfirmOptions['severity']>, string> = { danger: 'alert-triangle', warning: 'alert-triangle', info: 'info', success: 'check-circle' };
@@ -92,7 +98,7 @@ export class TngConfirm {
  */
 @Component({
   selector: 'tng-confirm-dialog',
-  imports: [TngDialog, TngButton, TngIcon],
+  imports: [TngDialog, TngButton, TngIcon, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: `
@@ -116,6 +122,44 @@ export class TngConfirm {
     .tng-confirm--warning .tng-confirm__icon { color: var(--tng-warning); }
     .tng-confirm--info .tng-confirm__icon { color: var(--tng-info); }
     .tng-confirm--success .tng-confirm__icon { color: var(--tng-success); }
+    .tng-confirm--badge {
+      --_tone: var(--tng-primary);
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+    .tng-confirm--badge.tng-confirm--danger { --_tone: var(--tng-danger); }
+    .tng-confirm--badge.tng-confirm--warning { --_tone: var(--tng-warning); }
+    .tng-confirm--badge.tng-confirm--info { --_tone: var(--tng-info); }
+    .tng-confirm--badge.tng-confirm--success { --_tone: var(--tng-success); }
+    .tng-confirm--badge::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--_tone), color-mix(in srgb, var(--_tone) 55%, white));
+    }
+    .tng-confirm--badge .tng-confirm__body { flex-direction: column; align-items: center; text-align: center; padding-top: 0.25rem; }
+    .tng-confirm--badge .tng-confirm__icon {
+      box-sizing: border-box;
+      width: 3.25rem;
+      height: 3.25rem;
+      padding: 0.8rem;
+      border-radius: 1rem;
+      color: var(--_tone);
+      background: color-mix(in srgb, var(--_tone) 14%, var(--tng-surface));
+    }
+    :root[data-tng-mode='dark'] .tng-confirm--badge .tng-confirm__icon { background: color-mix(in srgb, var(--_tone) 24%, var(--tng-surface)); }
+    @media (prefers-color-scheme: dark) {
+      :root[data-tng-mode='system'] .tng-confirm--badge .tng-confirm__icon { background: color-mix(in srgb, var(--_tone) 24%, var(--tng-surface)); }
+    }
+    .tng-confirm--badge .tng-dialog__footer { justify-content: center; }
+    .tng-confirm--badge .tng-dialog__footer > [tngFooter] { justify-content: center; }
+    .tng-confirm--badge .tng-dialog__footer > [tngFooter] > * { min-width: 6.75rem; }
+    @media (max-width: 480px) {
+      .tng-confirm--stack .tng-dialog__footer > [tngFooter] { flex-direction: column-reverse; align-items: stretch; }
+      .tng-confirm--stack .tng-dialog__footer > [tngFooter] > * { width: 100%; }
+    }
   `,
   template: `
     <tng-dialog
@@ -133,7 +177,7 @@ export class TngConfirm {
         @if (iconName(); as ic) {
           <tng-icon class="tng-confirm__icon" [name]="ic" />
         }
-        <p class="tng-confirm__message">{{ req()?.message }}</p>
+        <p class="tng-confirm__message">@if (messageTemplate(); as tpl) {<ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: req() }" />} @else {{{ messageText() }}}</p>
       </div>
       <div tngFooter>
         @if (!req()?.hideReject) {
@@ -166,10 +210,20 @@ export class TngConfirmDialog {
     const r = this.req();
     return r?.icon ?? (r?.severity ? SEVERITY_ICON[r.severity] : null);
   });
+  protected readonly messageTemplate = computed(() => {
+    const m = this.req()?.message;
+    return m && typeof m !== 'string' ? m : null;
+  });
+  protected readonly messageText = computed(() => {
+    const m = this.req()?.message;
+    return typeof m === 'string' ? m : '';
+  });
   protected readonly panelClasses = computed(() => {
     const r = this.req();
     const extra = r?.panelClass ? (Array.isArray(r.panelClass) ? r.panelClass : [r.panelClass]) : [];
-    return ['tng-confirm', ...(r?.severity ? [`tng-confirm--${r.severity}`] : []), ...extra].join(' ');
+    const badge = r?.appearance === 'badge';
+    const stack = r?.stackButtonsOnPhone ?? badge;
+    return ['tng-confirm', ...(badge ? ['tng-confirm--badge'] : []), ...(stack ? ['tng-confirm--stack'] : []), ...(r?.severity ? [`tng-confirm--${r.severity}`] : []), ...extra].join(' ');
   });
   private readonly i18n = inject(TngI18n);
   protected readonly headerText = computed(() => tngText(this.i18n, 'tng.confirmDialog.defaultHeader', this.defaultHeader(), 'Confirm'));

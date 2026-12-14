@@ -135,6 +135,21 @@
     font-weight: 650;
   }
 
+  &__comment.is-flagged &__main {
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--tng-radius);
+    background: color-mix(in srgb, var(--tng-warning) 12%, var(--tng-surface));
+    box-shadow: inset 3px 0 0 var(--tng-warning);
+  }
+
+  &__extras {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    margin-top: 0.4rem;
+  }
+
   &__badge {
     padding: 0.05rem 0.5rem;
     border: 1px solid var(--tng-border);
@@ -244,6 +259,10 @@
 }
 
 :root[data-tng-mode='dark'] .tng-comments {
+  &__comment.is-flagged &__main {
+    background: color-mix(in srgb, var(--tng-warning) 16%, var(--tng-surface));
+  }
+
   &__link.is-danger {
     color: color-mix(in srgb, var(--tng-danger) 60%, white);
   }
@@ -255,6 +274,10 @@
 
 @media (prefers-color-scheme: dark) {
   :root[data-tng-mode='system'] .tng-comments {
+    &__comment.is-flagged &__main {
+      background: color-mix(in srgb, var(--tng-warning) 16%, var(--tng-surface));
+    }
+
     &__link.is-danger {
       color: color-mix(in srgb, var(--tng-danger) 60%, white);
     }

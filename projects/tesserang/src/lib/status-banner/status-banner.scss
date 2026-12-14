@@ -30,6 +30,10 @@
   &--danger {
     --tng-sev: var(--tng-danger);
   }
+  &--neutral {
+    --tng-sev: var(--tng-text-muted);
+    --tng-sev-mix: 10%;
+  }
   &--maintenance {
     --tng-sev: var(--tng-text-muted);
     --tng-sev-mix: 16%;
@@ -37,8 +41,8 @@
   }
   &--sticky {
     position: sticky;
-    top: 0;
-    z-index: 1100;
+    top: var(--tng-sticky-offset, 0px);
+    z-index: var(--tng-z-sticky, 1100);
   }
   &--inline {
     border: 1px solid color-mix(in srgb, var(--tng-sev) 45%, transparent);

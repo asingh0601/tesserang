@@ -4,7 +4,7 @@
 
 .tng-consent {
   box-sizing: border-box;
-  z-index: 1200;
+  z-index: var(--tng-z-overlay, 1200);
   display: flex;
   gap: 1rem 1.5rem;
   padding: 1rem 1.25rem;
@@ -223,5 +223,24 @@
 @media (prefers-reduced-motion: reduce) {
   .tng-consent {
     animation: none;
+  }
+}
+
+// A bar drawn on the server stays hidden while the page marks the choice as already made (set before first paint).
+:root[data-tng-consent-answered] .tng-consent--ssr {
+  display: none;
+}
+
+// The notice that stays after a refusal: one line of text and an Accept button, using the surface and border tokens (dark follows them).
+.tng-consent--declined {
+  align-items: center;
+  justify-content: space-between;
+  animation: none;
+
+  .tng-consent__desc {
+    margin: 0;
+  }
+  .tng-consent__btn {
+    min-width: 6rem;
   }
 }

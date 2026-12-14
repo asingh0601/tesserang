@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, output, signal, ViewEncapsulation } from '@angular/core';
 import { TngIcon } from '../shell/icon';
 
 /**
@@ -39,6 +39,8 @@ export class TngClearable {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Accessible name of the clear button. */
   readonly label = input('Clear');
+  /** Emits only when the person presses the clear button (not when the value changes any other way, such as typing or a form reset). */
+  readonly cleared = output<void>();
   protected readonly filled = signal(false);
   private field: HTMLInputElement | HTMLTextAreaElement | null = null;
   private readonly destroyRef = inject(DestroyRef);
@@ -71,5 +73,6 @@ export class TngClearable {
     f.dispatchEvent(new Event('change', { bubbles: true }));
     this.filled.set(false);
     f.focus();
+    this.cleared.emit();
   }
 }

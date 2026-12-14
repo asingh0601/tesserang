@@ -1,10 +1,12 @@
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
+  TemplateRef,
   DestroyRef,
   effect,
   ElementRef,
@@ -50,7 +52,7 @@ export interface TngChatSend {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './chat-composer.scss',
-  imports: [TngTextPipe],
+  imports: [TngTextPipe, NgTemplateOutlet],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngChatComposer), multi: true }],
   host: {
     class: 'tng-composer',
@@ -129,6 +131,9 @@ export interface TngChatSend {
           </button>
           <input #picker type="file" class="tng-composer__picker" tabindex="-1" aria-hidden="true" [accept]="accept()" [multiple]="maxFiles() !== 1" (change)="onPick($event)" />
         }
+        @if (leadingTpl(); as tpl) {
+          <span class="tng-composer__leading"><ng-container [ngTemplateOutlet]="tpl" /></span>
+        }
         <span class="tng-composer__spacer"></span>
         @if (maxLength() > 0) {
           <span class="tng-composer__count" [id]="id + '-c'" [class.tng-composer__count--over]="overLimit()" [class.tng-composer__count--near]="nearLimit()">
@@ -181,6 +186,8 @@ export class TngChatComposer implements ControlValueAccessor {
    * While a file is `uploading` sending is paused; an `error` chip shows `message` and can still be removed.
    */
   readonly fileStatus = input<ReadonlyMap<File, TngChatFileStatus> | null>(null);
+  /** Extra controls placed in the button bar after the attach button (for example a "packet" button). */
+  readonly leadingTpl = contentChild<TemplateRef<void>>('leading');
   /** Shows the stop button while `busy` (default). Off keeps the send button, disabled, so the box cannot cancel. */
   readonly showStop = input(true, { transform: booleanAttribute });
   protected readonly Math = Math;

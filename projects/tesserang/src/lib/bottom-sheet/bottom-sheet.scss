@@ -5,7 +5,7 @@
 .tng-sheet-layer {
   position: fixed;
   inset: 0;
-  z-index: 1300;
+  z-index: var(--tng-z-dialog, 1300);
   pointer-events: none;
   font-family: var(--tng-font);
   font-size: var(--tng-font-size);

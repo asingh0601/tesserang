@@ -10,11 +10,13 @@ import {
   Injector,
   input,
   output,
+  signal,
   TemplateRef,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { TngAvatar, TngI18n, tngText } from 'tesserang';
 import { tngSafeHref as tngSafeUrl } from 'tesserang';
 import { TngPopover, TngPopoverPlacement } from 'tesserang';
@@ -46,6 +48,8 @@ export interface TngProfileMenuItem {
   disabled?: boolean;
   /** Renders a link. Only http, https, mailto, tel and relative URLs are used. */
   href?: string;
+  /** Router link: the entry navigates inside the app without a reload (`itemSelected` still fires). Wins over `href`. */
+  link?: string;
 }
 /** A line between groups of items. */
 export interface TngProfileMenuSeparator {
@@ -83,7 +87,7 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
  */
 @Component({
   selector: 'tng-profile-menu',
-  imports: [NgTemplateOutlet, TngAvatar, TngPopover, TngIcon],
+  imports: [NgTemplateOutlet, TngAvatar, TngPopover, TngIcon, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './profile-menu.scss',
@@ -98,7 +102,11 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
       (click)="pop.toggle($event)"
       (keydown)="onTriggerKey($event)"
     >
-      <tng-avatar [label]="u().name" [image]="u().avatar ?? null" size="md" />
+      @if (triggerTpl(); as t) {
+        <ng-container *ngTemplateOutlet="t; context: { $implicit: u(), user: u(), open: isOpen() }" />
+      } @else {
+        <tng-avatar [label]="u().name" [image]="u().avatar ?? null" size="md" />
+      }
       @if (notifications() > 0) {
         <span class="tng-profile__badge" aria-hidden="true">{{ badgeText() }}</span>
       }
@@ -131,7 +139,18 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
                   <div class="tng-profile__section" aria-hidden="true">{{ b.heading }}</div>
                 }
                 @for (it of b.items; track $index) {
-                  @if (safe(it.href) && !it.disabled) {
+                  @if (it.link && !it.disabled) {
+                    <a
+                      class="tng-profile__item"
+                      role="menuitem"
+                      tabindex="-1"
+                      [routerLink]="it.link"
+                      [class.tng-profile__item--danger]="it.danger"
+                      (click)="choose(it)"
+                    >
+                      <ng-container *ngTemplateOutlet="row; context: { $implicit: it }" />
+                    </a>
+                  } @else if (safe(it.href) && !it.disabled) {
                     <a
                       class="tng-profile__item"
                       role="menuitem"
@@ -207,6 +226,12 @@ export class TngProfileMenu {
    * with the attribute `tngProfileCard` (shown under it, for a role, plan or balance) and `tngProfileFooter` (shown above sign out).
    */
   protected readonly headerTpl = contentChild<TemplateRef<{ $implicit: TngProfileUser; user: TngProfileUser }>>('header');
+  /** `#trigger` template replaces the avatar inside the button (context `$implicit`/`user`, `open`). The button, its menu role and keyboard handling stay. */
+  protected readonly triggerTpl = contentChild<TemplateRef<{ $implicit: TngProfileUser; user: TngProfileUser; open: boolean }>>('trigger');
+  /** True while the menu is open. */
+  readonly isOpen = signal(false);
+  /** Emits true when the menu opens and false when it closes. */
+  readonly openChange = output<boolean>();
   /** The signed in person. */
   readonly user = input<TngProfileUser>({ name: '' });
   /** Menu entries: items, `{ separator: true }` lines and `{ section: 'Title' }` group headings. Sign out is separate. */
@@ -313,11 +338,15 @@ export class TngProfileMenu {
 
   /** However it closed (Escape, outside press, item), focus goes back to the button unless it already moved somewhere useful. */
   protected onHidden(): void {
+    this.isOpen.set(false);
+    this.openChange.emit(false);
     const a = this.doc.activeElement;
     if (!a || a === this.doc.body) this.trigger().nativeElement.focus();
   }
 
   protected onShown(): void {
+    this.isOpen.set(true);
+    this.openChange.emit(true);
     afterNextRender(() => this.items$()[0]?.focus(), { injector: this.injector });
   }
 

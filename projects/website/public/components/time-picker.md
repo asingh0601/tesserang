@@ -97,6 +97,7 @@ A time of day: a typed field plus spinner columns for hours, minutes, optional s
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `valueType` | `TngTimeValueType` | `'date'` | What the model holds: a `Date` (only the time is used) or a 24 hour string `'HH:mm'` / `'HH:mm:ss'`. |
+| `emptyValue` | `''` | `null` | With `valueType="string"`, what clearing the picker emits: `''` (like a native time input) or `null` (default). Dates always use `null`. |
 | `hourFormat` | `12 \| 24 \| 'auto', unknown` | `24` | 12 or 24 hour clock, or `auto` to follow the locale (`locale`, else the app's locale). |
 | `locale` | `string` | `undefined` | Locale used by `hourFormat="auto"`. |
 | `showSeconds` | `boolean` | `false` | Includes seconds. |

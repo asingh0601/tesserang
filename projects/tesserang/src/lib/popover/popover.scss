@@ -51,3 +51,27 @@
     padding-bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* `sheet="inset"`: a full-width card with 10px side margins under the anchor on phones */
+@media (max-width: 640px) {
+  .tng-overlay-pane--inset {
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+  }
+  .tng-overlay-pane--inset .tng-popover {
+    max-width: none;
+  }
+}
+
+/* `appearance="bare"`: the content draws its own card */
+.tng-overlay-pane--bare .tng-popover {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  max-height: none;
+}

@@ -1,4 +1,6 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, model, ViewEncapsulation } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, model, numberAttribute, output, PLATFORM_ID, signal, ViewEncapsulation } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TngScrollTop } from '../scroll-top/scroll-top';
@@ -24,7 +26,7 @@ import { TngTextPipe } from '../i18n/i18n';
  */
 @Component({
   selector: 'tng-app-shell',
-  imports: [TngScrollTop, TngTextPipe],
+  imports: [TngScrollTop, TngTextPipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -33,16 +35,26 @@ import { TngTextPipe } from '../i18n/i18n';
     '[class.tng-shell--no-sidebar]': '!hasSidebar()',
     '[class.tng-shell--no-header]': '!showHeader()',
     '[class.tng-shell--no-footer]': '!showFooter()',
+    '[class.tng-shell--sidebar-first]': "layout() === 'sidebar-first'",
+    '[class.tng-shell--compact]': 'compact()',
+    '[class.tng-shell--full-height]': 'fullHeight()',
+    '[class.tng-shell--print-chrome]': 'printChrome()',
     '(keydown.escape)': 'menuOpen.set(false)',
   },
   template: `
-    <ng-content select="tng-header" />
+    <ng-template #hdr><ng-content select="tng-header" /></ng-template>
+    @if (layout() === 'header-first') {
+      <ng-container [ngTemplateOutlet]="hdr" />
+    }
     <div class="tng-shell__row">
       <ng-content select="tng-sidebar" />
       @if (menuOpen() && hasSidebar()) {
         <div class="tng-shell__scrim" (click)="menuOpen.set(false)"></div>
       }
       <div class="tng-shell__col">
+        @if (layout() === 'sidebar-first') {
+          <ng-container [ngTemplateOutlet]="hdr" />
+        }
         <main class="tng-shell__main"><ng-content /></main>
         <ng-content select="tng-footer" />
       </div>
@@ -71,6 +83,7 @@ import { TngTextPipe } from '../i18n/i18n';
       flex: 1;
       flex-direction: column;
       min-width: 0;
+      --tng-sticky-offset: var(--tng-header-height);
     }
     .tng-shell__main {
       flex: 1;
@@ -87,19 +100,53 @@ import { TngTextPipe } from '../i18n/i18n';
     .tng-shell--no-header {
       --tng-header-height: 0px;
     }
-    @media (max-width: 900px) {
-      .tng-shell__scrim {
-        display: block;
-        position: fixed;
-        inset: var(--tng-header-height) 0 0;
-        z-index: 25;
-        background: rgba(0, 0, 0, 0.45);
-      }
+    .tng-shell--compact .tng-shell__scrim {
+      display: block;
+      position: fixed;
+      inset: var(--tng-header-height) 0 0;
+      z-index: var(--tng-z-scrim, 25);
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .tng-shell--sidebar-first .tng-header { border-left: 0; }
+    .tng-shell--full-height {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .tng-shell--full-height .tng-shell__row { min-height: 0; }
+    .tng-shell--full-height .tng-shell__col { min-height: 0; overflow: hidden; }
+    .tng-shell--full-height .tng-shell__main { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .tng-shell--full-height .tng-footer,
+    .tng-shell--full-height .tng-scroll-top { display: none; }
+    @media print {
+      .tng-shell:not(.tng-shell--print-chrome) .tng-header,
+      .tng-shell:not(.tng-shell--print-chrome) .tng-sidebar,
+      .tng-shell:not(.tng-shell--print-chrome) .tng-footer,
+      .tng-shell:not(.tng-shell--print-chrome) .tng-shell__scrim,
+      .tng-shell:not(.tng-shell--print-chrome) .tng-scroll-top { display: none !important; }
+      .tng-shell:not(.tng-shell--print-chrome) { min-height: 0; background: #fff; color: #000; }
+      .tng-shell:not(.tng-shell--print-chrome) .tng-body { max-width: none; padding: 0; }
     }
   `,
 })
 export class TngAppShell {
-  /** Whether the phone drawer is open. Two way bindable. */
+  /**
+   * `header-first` (default): the header runs across the top and the sidebar sits under it.
+   * `sidebar-first`: the sidebar runs the full window height from the top edge, with a `[brand]` row as tall as the header, and the header sits beside it over the content only.
+   */
+  readonly layout = input<'header-first' | 'sidebar-first'>('header-first');
+  /** Window width in px below which the sidebar is an off-canvas drawer (default 900). */
+  readonly drawerBreakpoint = input(900, { transform: numberAttribute });
+  /** True while the window is narrower than `drawerBreakpoint`, so the sidebar is a drawer. */
+  private readonly width = signal(Infinity);
+  readonly compact = computed(() => this.width() < this.drawerBreakpoint());
+  /** Emits when `compact` changes. */
+  readonly compactChange = output<boolean>();
+  /** Pins the shell to the window height with no footer or back-to-top button, so the routed page scrolls itself (chat, map, editor pages). Use `tng-body bare` inside. */
+  readonly fullHeight = input(false, { transform: booleanAttribute });
+  /** Keeps the header, sidebar and footer when printing. By default printing shows only the page. */
+  readonly printChrome = input(false, { transform: booleanAttribute });
   /** Shows a back-to-top button on every page of the shell, after the page has been scrolled past `scrollTopThreshold`. */
   readonly scrollTop = input(false, { transform: booleanAttribute });
   /** Pixels scrolled before the back-to-top button appears. */
@@ -120,6 +167,21 @@ export class TngAppShell {
   readonly menuOpen = model(false);
 
   constructor() {
+    const win = inject(DOCUMENT).defaultView;
+    if (isPlatformBrowser(inject(PLATFORM_ID)) && win) {
+      this.width.set(win.innerWidth);
+      const on = (): void => this.width.set(win.innerWidth);
+      win.addEventListener('resize', on, { passive: true });
+      inject(DestroyRef).onDestroy(() => win.removeEventListener('resize', on));
+      let last = this.compact();
+      effect(() => {
+        const now = this.compact();
+        if (now === last) return;
+        last = now;
+        this.compactChange.emit(now);
+        if (!now) this.menuOpen.set(false);
+      });
+    }
     inject(Router)
       .events.pipe(takeUntilDestroyed())
       .subscribe((e) => {

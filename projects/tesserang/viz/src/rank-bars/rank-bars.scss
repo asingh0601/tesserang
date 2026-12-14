@@ -1,0 +1,132 @@
+.tng-rank-bars {
+  --tng-rank-track: color-mix(in srgb, var(--tng-text) 12%, transparent);
+  --tng-rank-bar-h: 0.6rem;
+  display: block;
+  max-width: 100%;
+  font-family: var(--tng-font);
+  font-size: 0.8125rem;
+  color: var(--tng-text);
+
+  &--sm {
+    --tng-rank-bar-h: 0.4rem;
+  }
+
+  &--xs {
+    --tng-rank-bar-h: 0.25rem;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__btn {
+    display: grid;
+    grid-template-columns: minmax(5rem, 11rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.2rem 0.25rem;
+    border: 0;
+    border-radius: var(--tng-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+
+  &--ranked &__btn {
+    grid-template-columns: auto minmax(5rem, 11rem) minmax(0, 1fr) auto;
+  }
+
+  button.tng-rank-bars__btn {
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--tng-text) 6%, transparent);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  &__rank {
+    min-width: 1.25rem;
+    color: var(--tng-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__track {
+    display: block;
+    height: var(--tng-rank-bar-h);
+    border-radius: 999px;
+    background: var(--tng-rank-track);
+    overflow: hidden;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: inherit;
+    transition: width 240ms ease;
+  }
+
+  &__value {
+    min-width: 3.5rem;
+    color: var(--tng-text);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px dashed var(--tng-border-strong);
+    border-radius: var(--tng-radius);
+    color: var(--tng-text-muted);
+    text-align: center;
+  }
+}
+
+// phone: the name and the amount share the first line, the bar spans the second
+@media (max-width: 480px) {
+  .tng-rank-bars .tng-rank-bars__btn {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.15rem;
+  }
+
+  .tng-rank-bars--ranked .tng-rank-bars__btn {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .tng-rank-bars .tng-rank-bars__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tng-rank-bars__fill {
+    transition: none;
+  }
+}
+
+:root[data-tng-mode='dark'] .tng-rank-bars {
+  --tng-rank-track: color-mix(in srgb, var(--tng-text) 16%, transparent);
+}

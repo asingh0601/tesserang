@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, output, ViewEncapsulation } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { tngSafeUrl } from '../menu/safe-url';
 import { TngI18n, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 import { TngSparkline, TngSparklineType } from '../sparkline/sparkline';
@@ -12,11 +14,13 @@ export type TngStatTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
  * @example
  * ```html
  * <tng-stat label="Revenue" value="$48,200" change="+12.4% vs last month" trend="up" />
+ * <tng-stat label="Unpaid" [value]="12" icon="clock" size="sm" interactive [pressed]="filter() === 'unpaid'" (activated)="filter.set('unpaid')" />
+ * <tng-stat label="Account" value="Pro" icon="user" href="/account" />
  * ```
  */
 @Component({
   selector: 'tng-stat',
-  imports: [TngIcon, TngSparkline],
+  imports: [TngIcon, TngSparkline, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -28,9 +32,35 @@ export type TngStatTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
     '[class.tng-stat--info]': "tone() === 'info'",
     '[class.tng-stat--accented]': 'accentColor() !== null',
     '[style.--tng-stat-accent]': 'accentColor()',
+    '[class.tng-stat--sm]': "size() === 'sm'",
+    '[class.tng-stat--link]': 'hasLink()',
+    '[class.tng-stat--interactive]': 'isButton()',
+    '[attr.role]': "isButton() ? 'button' : null",
+    '[attr.tabindex]': 'isButton() ? 0 : null',
+    '[attr.aria-pressed]': 'isButton() && pressed() !== null ? pressed() : null',
+    '(click)': 'onActivate()',
+    '(keydown.enter)': 'onKey($event)',
+    '(keydown.space)': 'onKey($event)',
   },
   template: `
-    <p class="tng-stat__label">{{ label() }}</p>
+    @if (safeHref(); as h) {
+      <a class="tng-stat__hit" [href]="h" [attr.aria-label]="label() + ': ' + value()"></a>
+    } @else if (routerLink() !== null && routerLink() !== undefined) {
+      <a class="tng-stat__hit" [routerLink]="routerLink()!" [attr.aria-label]="label() + ': ' + value()"></a>
+    }
+    @if (icon() || hasLink()) {
+      <p class="tng-stat__label tng-stat__label--row">
+        @if (icon()) {
+          <tng-icon class="tng-stat__icon" [name]="icon()" />
+        }
+        <span class="tng-stat__label-text">{{ label() }}</span>
+        @if (hasLink()) {
+          <tng-icon class="tng-stat__arrow" name="chevron-right" />
+        }
+      </p>
+    } @else {
+      <p class="tng-stat__label">{{ label() }}</p>
+    }
     <p class="tng-stat__line">
       <strong class="tng-stat__value">{{ value() }}</strong>
       @if (change()) {
@@ -66,7 +96,22 @@ export type TngStatTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
       border-radius: calc(var(--tng-radius) * 1.5);
       background: var(--tng-surface);
     }
+    .tng-stat { position: relative; }
     .tng-stat__label { margin: 0; color: var(--tng-text-muted); font-size: 0.8125rem; }
+    .tng-stat__label--row { display: flex; align-items: center; gap: 0.4rem; }
+    .tng-stat__label-text { flex: 1; min-width: 0; }
+    .tng-stat__icon { flex: none; width: 1.1rem; height: 1.1rem; color: var(--tng-stat-accent, var(--tng-primary)); }
+    .tng-stat__arrow { flex: none; width: 1rem; height: 1rem; opacity: 0.6; }
+    .tng-stat__hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+    .tng-stat__hit:focus-visible { outline: 2px solid var(--tng-primary); outline-offset: 2px; }
+    .tng-stat--link:hover, .tng-stat--interactive:hover { border-color: color-mix(in srgb, var(--tng-primary) 45%, var(--tng-border)); background: color-mix(in srgb, var(--tng-primary) 4%, var(--tng-surface)); }
+    .tng-stat--interactive { cursor: pointer; user-select: none; }
+    .tng-stat--interactive:focus-visible { outline: 2px solid var(--tng-primary); outline-offset: 2px; }
+    .tng-stat--interactive[aria-pressed='true'] { border-color: var(--tng-primary); box-shadow: 0 0 0 1px var(--tng-primary); }
+    .tng-stat--sm { padding: 0.6rem 0.8rem; }
+    .tng-stat--sm .tng-stat__value { font-size: 1.2rem; }
+    .tng-stat--sm .tng-stat__label { font-size: 0.75rem; }
+    .tng-stat--sm .tng-stat__spark { margin-top: 0.35rem; }
     .tng-stat__line { margin: 0.15rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; }
     .tng-stat__value { font-size: 1.6rem; font-weight: 750; letter-spacing: -0.02em; }
     .tng-stat__change { color: var(--tng-text-muted); font-size: 0.78rem; font-weight: 700; }
@@ -88,9 +133,11 @@ export type TngStatTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
     .tng-stat--info { --tng-stat-accent: var(--tng-info, var(--tng-primary)); }
     .tng-stat--toned, .tng-stat--accented { border-inline-start: 3px solid var(--tng-stat-accent); }
     .tng-stat--toned .tng-stat__value, .tng-stat--accented .tng-stat__value { color: color-mix(in srgb, var(--tng-stat-accent) 75%, var(--tng-text)); }
+    :root[data-tng-mode='dark'] .tng-stat__icon { color: color-mix(in srgb, var(--tng-stat-accent, var(--tng-primary)) 65%, white); }
     :root[data-tng-mode='dark'] .tng-stat__delta.is-up { color: color-mix(in srgb, var(--tng-success) 70%, white); }
     :root[data-tng-mode='dark'] .tng-stat__delta.is-down { color: color-mix(in srgb, var(--tng-warning) 70%, white); }
     @media (prefers-color-scheme: dark) {
+      :root[data-tng-mode='system'] .tng-stat__icon { color: color-mix(in srgb, var(--tng-stat-accent, var(--tng-primary)) 65%, white); }
       :root[data-tng-mode='system'] .tng-stat__delta.is-up { color: color-mix(in srgb, var(--tng-success) 70%, white); }
       :root[data-tng-mode='system'] .tng-stat__delta.is-down { color: color-mix(in srgb, var(--tng-warning) 70%, white); }
     }
@@ -160,4 +207,33 @@ export class TngStat {
     if (d === null || d === undefined || Number.isNaN(d)) return '';
     return new Intl.NumberFormat(this.locale(), { style: 'percent', maximumFractionDigits: 1 }).format(Math.abs(d) / 100);
   });
+
+  /** A `tng-icon` name drawn before the label; empty (default) shows none. */
+  readonly icon = input('');
+  /** Size of the tile: `md` (default) or `sm` (tighter, smaller figure). */
+  readonly size = input<'sm' | 'md'>('md');
+  /** Makes the tile a button (focusable, Enter and Space) that emits `activated`, for a tile that filters a list. Ignored when `href` or `routerLink` is set. Defaults to `false`. */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  /** The on/off state of an interactive tile, exposed as `aria-pressed` and drawn with a primary border; `null` (default) means it is not a toggle. */
+  readonly pressed = input<boolean | null>(null);
+  /** Makes the whole tile a link to this URL (relative, http, https, mailto or tel; anything else is ignored). */
+  readonly href = input<string | null | undefined>();
+  /** Makes the whole tile a router link: the same value as `routerLink` (a string or a commands array). */
+  readonly routerLink = input<string | readonly unknown[] | null | undefined>();
+  /** Emits when an interactive tile is clicked or activated with Enter or Space. */
+  readonly activated = output<void>();
+
+  protected readonly safeHref = computed(() => tngSafeUrl(this.href()));
+  protected readonly hasLink = computed(() => !!this.safeHref() || (this.routerLink() !== null && this.routerLink() !== undefined));
+  protected readonly isButton = computed(() => this.interactive() && !this.hasLink());
+
+  protected onActivate(): void {
+    if (this.isButton()) this.activated.emit();
+  }
+
+  protected onKey(e: Event): void {
+    if (!this.isButton() || e.target !== e.currentTarget) return;
+    e.preventDefault();
+    this.activated.emit();
+  }
 }

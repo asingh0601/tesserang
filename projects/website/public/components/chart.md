@@ -139,12 +139,34 @@ A themed chart. Wraps `@angx/ngx-chart-kit` (bar, horizontal bar, line, area, pi
 | `selectable` | `boolean` | `false` | Makes the table cells buttons that emit `pointSelect`. |
 | `valueFormat` | `ChartKitValueFormat` | `undefined` | Formats values in tooltips and the data table. |
 | `axisFormat` | `ChartKitAxisFormat` | `undefined` | Formats axis tick labels. |
+| `categoryHeader` | `string` | `'Category'` | Column heading of the category column in the data table (default "Category"). |
+| `aspectRatio` | `string \| number` | `undefined` | Fixed width to height ratio (for example `16/9` or `1.6`). When set it replaces `height`. |
+| `legendPosition` | `ChartKitLegendPosition` | `'bottom'` | Where the legend sits: top, bottom, left or right (default bottom). |
+| `tooltips` | `boolean` | `true` | Shows tooltips on hover and focus (default true). |
+| `animate` | `boolean` | `true` | Animates drawing and updates; reduced-motion settings still win (default true). |
+| `beginAtZero` | `boolean` | `true` | Starts the value axis at zero (default true). |
+| `axisMin` | `number` | `undefined` | Fixed minimum of the value axis. |
+| `axisMax` | `number` | `undefined` | Fixed maximum of the value axis. |
+| `axisStep` | `number` | `undefined` | Distance between value axis ticks. |
+| `palette` | `readonly string[]` | `undefined` | Series colours from code; the `--chart-kit-series-*` custom properties are the better route because they follow dark mode. |
+| `locale` | `string` | `undefined` | BCP 47 locale used to format numbers and dates (default: the page language). |
+| `categoryFormat` | `ChartKitCategoryFormat` | `undefined` | Formats category labels, for example to shorten dates. |
+| `seriesStyle` | `ChartKitSeriesStyle` | `undefined` | Bar radius and thickness, line width, point radius, tension and fill opacity for all series; a series can override it with its own `style`. |
+| `cutout` | `string \| number` | `undefined` | Hole size of a doughnut (for example `'70%'`) or pie. |
+| `showShare` | `boolean` | `false` | Adds each value's share of the total to tooltips and the data table. |
+| `loading` | `boolean` | `false` | Shows the loading state instead of the chart while data loads. |
+| `loadingText` | `string` | `'Loading chart…'` | Text of the loading state (default "Loading chart…"). |
+| `emptyText` | `string` | `'No data to display'` | Text shown when there is no data (default "No data to display"). |
+| `errorText` | `string` | `'This chart could not be displayed'` | Text shown when the chart cannot be drawn (default "This chart could not be displayed"). |
+| `emptyValueText` | `string` | `'No data'` | Text for a cell without a value in the data table (default "No data"). |
 
 **Outputs**
 
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(pointSelect)` | `ChartKitPoint` | Fires with the data point when a table cell button is activated. |
+| `(chartCreate)` | `unknown` | Fires with the chart.js instance after it is created, for plugins or direct tweaks. |
+| `(renderError)` | `unknown` | Fires with the error when the chart could not be drawn. |
 
 ## Gotchas
 

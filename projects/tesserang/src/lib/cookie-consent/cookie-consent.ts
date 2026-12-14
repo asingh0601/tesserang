@@ -10,6 +10,7 @@ import {
   Injectable,
   Injector,
   input,
+  OnInit,
   model,
   output,
   PLATFORM_ID,
@@ -133,6 +134,7 @@ export const TNG_DEFAULT_CONSENT_CATEGORIES: TngConsentCategory[] = [
 
 const DEFAULT_DESCRIPTION = 'We use cookies to run this site and, with your permission, to remember your preferences and understand how it is used. You can change your mind at any time.';
 const DEFAULT_PREFS_DESCRIPTION = 'Choose which categories you allow. Strictly necessary storage cannot be switched off because the site does not work without it.';
+const DEFAULT_DECLINED = 'You declined optional cookies. Some features may be unavailable.';
 const DEFAULT_SAVED_MESSAGE = 'Your cookie choices have been saved.';
 
 /**
@@ -295,6 +297,7 @@ export class TngConsent {
         [class.tng-consent--card]="position() === 'card'"
         [class.tng-consent--center]="position() === 'center'"
         [class.tng-consent--inline]="inline()"
+        [class.tng-consent--ssr]="renderOnServer()"
         role="region"
         [attr.aria-labelledby]="titleId"
       >
@@ -311,6 +314,22 @@ export class TngConsent {
           <button type="button" tng-button class="tng-consent__btn" (click)="rejectNonEssential()">{{ rejectLabel() | tngText: 'tng.cookieConsent.rejectLabel' : 'Reject non-essential' }}</button>
           <button type="button" tng-button class="tng-consent__btn" (click)="acceptAll()">{{ acceptLabel() | tngText: 'tng.cookieConsent.acceptLabel' : 'Accept all' }}</button>
           <button type="button" tng-button variant="outline" class="tng-consent__btn" (click)="openPreferences()">{{ customiseLabel() | tngText: 'tng.cookieConsent.customiseLabel' : 'Customise' }}</button>
+        </div>
+      </div>
+    }
+    @if (declinedNotice()) {
+      <div
+        class="tng-consent tng-consent--declined"
+        [class.tng-consent--bar]="position() === 'bar'"
+        [class.tng-consent--card]="position() === 'card'"
+        [class.tng-consent--center]="position() === 'center'"
+        [class.tng-consent--inline]="inline()"
+        role="region"
+        [attr.aria-label]="declinedText() | tngText: 'tng.cookieConsent.declinedText' : DEFAULT_DECLINED"
+      >
+        <p class="tng-consent__desc">{{ declinedText() | tngText: 'tng.cookieConsent.declinedText' : DEFAULT_DECLINED }}</p>
+        <div class="tng-consent__actions">
+          <button type="button" tng-button class="tng-consent__btn" (click)="acceptAll()">{{ declinedActionLabel() | tngText: 'tng.cookieConsent.declinedActionLabel' : 'Accept' }}</button>
         </div>
       </div>
     }
@@ -347,7 +366,7 @@ export class TngConsent {
     </tng-dialog>
   `,
 })
-export class TngCookieConsent {
+export class TngCookieConsent implements OnInit {
   private readonly svc = inject(TngConsent);
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
@@ -400,8 +419,27 @@ export class TngCookieConsent {
   /** Screen reader message announced after a choice is saved. */
   readonly savedMessage = input(DEFAULT_SAVED_MESSAGE);
 
+  /**
+   * Draws the bar on the server (and in the first browser render, so hydration matches) before the visitor's choice is known, so a bar that is
+   * part of the first paint does not shift the layout later. The browser then closes it when a valid choice exists. Hide it before first paint with an
+   * inline script that sets the attribute named by `answeredAttribute` on `<html>` when the choice is already stored.
+   */
+  readonly renderOnServer = input(false, { transform: booleanAttribute });
+  /** Name of the attribute on `<html>` that hides a server-drawn bar while it is present (default `data-tng-consent-answered`). The component sets it once a choice exists and removes it on reset. For another name add `:root[name] .tng-consent--ssr { display: none }` to your styles. */
+  readonly answeredAttribute = input('data-tng-consent-answered');
+  /** After a refusal, keeps a small notice with an Accept button on screen (so the visitor can change their mind in one click). */
+  readonly showDeclinedNotice = input(false, { transform: booleanAttribute });
+  /** Text of the notice shown after a refusal. */
+  readonly declinedText = input(DEFAULT_DECLINED);
+  /** Label of the button in the notice shown after a refusal. */
+  readonly declinedActionLabel = input('Accept');
+
   /** Emits the saved choice after the visitor accepts, rejects or saves. */
   readonly consentChange = output<TngConsentRecord>();
+  /** Emits the saved choice when the visitor allows at least one optional category (accept all, or saved switches). */
+  readonly accepted = output<TngConsentRecord>();
+  /** Emits the saved choice when the visitor allows no optional category (reject, or all switches off). Use it to clear storage you own. */
+  readonly declined = output<TngConsentRecord>();
 
   protected readonly titleId = tngUid('tng-consent-title');
   protected readonly prefsOpen = signal(false);
@@ -410,6 +448,13 @@ export class TngCookieConsent {
   protected readonly safePolicy = computed(() => tngSafeUrl(this.policyUrl()));
   private readonly i18n = inject(TngI18n);
   protected readonly DEFAULT_DESCRIPTION = DEFAULT_DESCRIPTION;
+  protected readonly DEFAULT_DECLINED = DEFAULT_DECLINED;
+  /** True when a valid choice exists and it allows no optional category. */
+  private readonly isDeclined = computed(() => {
+    const rec = this.svc.record();
+    return !!rec && !this.categories().some((c) => !c.required && rec.categories[c.id] === true);
+  });
+  protected readonly declinedNotice = computed(() => this.showDeclinedNotice() && !this.open() && this.isDeclined());
   protected readonly DEFAULT_PREFS_DESCRIPTION = DEFAULT_PREFS_DESCRIPTION;
   /** The categories with the built-in ones translated (a category the app wrote itself is shown as given). */
   protected readonly shownCategories = computed(() =>
@@ -426,6 +471,11 @@ export class TngCookieConsent {
 
   private previous: HTMLElement | null = null;
   private loaded = false;
+
+  ngOnInit(): void {
+    // Server and first browser render agree: the bar is drawn, and the browser closes it when a choice is stored.
+    if (this.renderOnServer() && !this.open()) this.open.set(true);
+  }
 
   constructor() {
     effect(() => {
@@ -446,6 +496,15 @@ export class TngCookieConsent {
     effect(() => {
       const rec = this.svc.record();
       if (this.loaded && !rec) untracked(() => this.setOpen(true));
+    });
+    // The attribute that hides a server-drawn bar before paint follows the stored choice.
+    effect(() => {
+      const name = this.answeredAttribute();
+      const answered = !!this.svc.record();
+      if (!this.browser || !name || !/^[a-z][a-z0-9-]*$/i.test(name)) return;
+      const root = this.doc.documentElement;
+      if (answered) root.setAttribute(name, '');
+      else root.removeAttribute(name);
     });
     effect(() => {
       const n = this.svc.preferencesRequests();
@@ -519,5 +578,7 @@ export class TngCookieConsent {
       { injector: this.injector },
     );
     this.consentChange.emit(rec);
+    if (this.categories().some((c) => !c.required && categories[c.id])) this.accepted.emit(rec);
+    else this.declined.emit(rec);
   }
 }

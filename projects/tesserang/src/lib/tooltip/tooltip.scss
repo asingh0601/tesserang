@@ -14,6 +14,11 @@
     0 6px 18px rgba(2, 6, 23, 0.28),
     0 0 0 1px color-mix(in srgb, var(--tng-surface) 18%, transparent);
 
+  &--multiline {
+    white-space: pre-line;
+    text-align: start;
+  }
+
   &::after {
     content: '';
     position: absolute;

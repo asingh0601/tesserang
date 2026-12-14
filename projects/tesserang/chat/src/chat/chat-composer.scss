@@ -60,6 +60,14 @@
     flex: 1 1 auto;
   }
 
+  /* The `#leading` slot: extra buttons beside the attach button. */
+  &__leading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
   &__picker {
     @include tng-chat-sr;
   }

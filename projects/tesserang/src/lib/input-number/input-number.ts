@@ -3,16 +3,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   forwardRef,
   input,
   numberAttribute,
   output,
   signal,
+  untracked,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import { TngControlSize } from '../input-text/input-text';
 import { TngTextPipe } from '../i18n/i18n';
 
@@ -48,7 +50,10 @@ function optNumber(v: unknown): number | undefined {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './input-number.scss',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngInputNumber), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngInputNumber), multi: true },
+    { provide: NG_VALIDATORS, useExisting: forwardRef(() => TngInputNumber), multi: true },
+  ],
   host: {
     class: 'tng-input-number',
     '[class.tng-input-number--stacked]': 'showButtons() && buttonLayout() === "stacked"',
@@ -57,7 +62,7 @@ function optNumber(v: unknown): number | undefined {
     '[class.tng-fluid]': 'fluid()',
     '[class.tng-filled]': 'value() !== null',
     '[class.tng-disabled]': 'isDisabled()',
-    '[class.tng-invalid]': 'invalid()',
+    '[class.tng-invalid]': 'showInvalid()',
   },
   template: `
     @if (showButtons() && buttonLayout() === 'horizontal') {
@@ -78,7 +83,8 @@ function optNumber(v: unknown): number | undefined {
       class="tng-inputtext tng-input-number__input"
       [class.tng-inputtext--sm]="tngSize() === 'small'"
       [class.tng-inputtext--lg]="tngSize() === 'large'"
-      [class.tng-invalid]="invalid()"
+      [class.tng-invalid]="showInvalid()"
+      [attr.aria-invalid]="showInvalid() || null"
       role="spinbutton"
       autocomplete="off"
       [attr.inputmode]="inputMode()"
@@ -124,7 +130,7 @@ function optNumber(v: unknown): number | undefined {
     }
   `,
 })
-export class TngInputNumber implements ControlValueAccessor {
+export class TngInputNumber implements ControlValueAccessor, Validator {
   /** Number format: decimal (default) or currency. */
   readonly mode = input<'decimal' | 'currency'>('decimal');
   /** ISO 4217 currency code such as "USD"; needed in currency mode. */
@@ -139,9 +145,16 @@ export class TngInputNumber implements ControlValueAccessor {
   readonly maxFractionDigits = input<number | undefined, unknown>(undefined, { transform: optNumber });
   /** Shows thousands separators. */
   readonly useGrouping = input(true, { transform: booleanAttribute });
-  /** Smallest allowed value; the input is clamped to it. */
+  /**
+   * What happens to a typed value outside `min` and `max`. `clamp` (default) replaces it with the nearest limit. `invalid` keeps what was typed, sets the
+   * `min` or `max` validator error on the form control and marks the field `aria-invalid`, so the form can say why. The step buttons stay inside the limits either way.
+   */
+  readonly outOfRange = input<'clamp' | 'invalid'>('clamp');
+  /** Keeps every typed decimal: with no `maxFractionDigits` the locale default (3 digits, 2 for currency) no longer rounds. */
+  readonly keepDecimals = input(false, { transform: booleanAttribute });
+  /** Smallest allowed value; the input is clamped to it (see `outOfRange`). */
   readonly min = input<number | undefined, unknown>(undefined, { transform: optNumber });
-  /** Largest allowed value; the input is clamped to it. */
+  /** Largest allowed value; the input is clamped to it (see `outOfRange`). */
   readonly max = input<number | undefined, unknown>(undefined, { transform: optNumber });
   /** Amount added or removed per step. */
   readonly step = input(1, { transform: numberAttribute });
@@ -198,11 +211,42 @@ export class TngInputNumber implements ControlValueAccessor {
   private cvaTouched: () => void = () => undefined;
 
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
+  /** `min` or `max` when the value is outside the limits, else null. */
+  private readonly rangeError = computed<'min' | 'max' | null>(() => {
+    const n = this.value();
+    if (n === null) return null;
+    const min = this.min();
+    const max = this.max();
+    if (min !== undefined && n < min) return 'min';
+    if (max !== undefined && n > max) return 'max';
+    return null;
+  });
+  protected readonly showInvalid = computed(() => this.invalid() || (this.outOfRange() === 'invalid' && this.rangeError() !== null));
+  private cvaValidatorChange: () => void = () => undefined;
+
+  validate(_control: AbstractControl): ValidationErrors | null {
+    if (this.outOfRange() !== 'invalid') return null;
+    const e = this.rangeError();
+    if (!e) return null;
+    return e === 'min' ? { min: { min: this.min(), actual: this.value() } } : { max: { max: this.max(), actual: this.value() } };
+  }
+  registerOnValidatorChange(fn: () => void): void {
+    this.cvaValidatorChange = fn;
+  }
+  private firstLimits = true;
+  /** Limits changed after the start: ask the form to run the validator again. */
+  private readonly limitsWatch = effect(() => {
+    this.min();
+    this.max();
+    if (this.outOfRange() !== 'invalid') return;
+    if (this.firstLimits) this.firstLimits = false;
+    else untracked(() => this.cvaValidatorChange());
+  });
 
   private readonly formatter = computed<Intl.NumberFormat>(() => {
     const currency = this.mode() === 'currency';
     let min = this.minFractionDigits();
-    const max = this.maxFractionDigits();
+    const max = this.maxFractionDigits() ?? (this.keepDecimals() ? 20 : undefined);
     if (min !== undefined && max !== undefined && min > max) min = max;
     const opts: Intl.NumberFormatOptions = {
       style: currency ? 'currency' : 'decimal',
@@ -332,8 +376,8 @@ export class TngInputNumber implements ControlValueAccessor {
     let n = this.value();
     if (n === null && !this.allowEmpty()) n = 0;
     if (n !== null) {
-      n = this.clamp(n);
-      if (this.format() || this.maxFractionDigits() !== undefined) n = Number(n.toFixed(Math.min(this.maxDigits(), 100)));
+      if (this.outOfRange() === 'clamp') n = this.clamp(n);
+      if (this.format() || this.maxFractionDigits() !== undefined || this.keepDecimals()) n = Number(n.toFixed(Math.min(this.maxDigits(), 100)));
     }
     this.setValue(n);
     this.setText(this.formatValue(n));
