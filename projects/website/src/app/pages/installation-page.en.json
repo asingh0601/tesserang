@@ -7,6 +7,11 @@
     "optionsIntro": "Pass the options on the command line to skip the questions:",
     "writes": "What it writes into your app config:"
   },
+  "migrate": {
+    "heading": "Migrating from PrimeNG or ngx-translate",
+    "text": "Two more schematics convert what maps one to one: <code>from-primeng</code> (imports, components such as <code>p-dialog</code> and <code>pButton</code>, event names) and <code>from-ngx-translate</code> (the pipe, <code>TranslateService</code>, <code>instant()</code>, <code>currentLang</code>). Use <code>--dry-run</code> first.",
+    "note": "Whatever cannot be converted (tables, menus, <code>pTemplate</code>, PrimeIcons, theme and loader configuration, observables) is left as it is and printed as a warning with file and line, so nothing is changed silently. Review the diff before you commit."
+  },
   "options": {
     "option": "Option",
     "whatItDoes": "What it does",

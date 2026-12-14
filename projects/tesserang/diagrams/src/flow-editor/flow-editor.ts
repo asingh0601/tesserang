@@ -1,4 +1,4 @@
-import { DOCUMENT, NgClass, NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   booleanAttribute,
@@ -218,7 +218,7 @@ function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
   selector: 'tng-flow-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgClass, NgTemplateOutlet, TngIcon],
+  imports: [NgTemplateOutlet, TngIcon],
   host: {
     class: 'tng-flow',
     '[class.tng-flow--readonly]': 'readonly()',

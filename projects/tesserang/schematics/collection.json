@@ -5,6 +5,16 @@
       "description": "Adds Tesserang to an Angular application: theme stylesheet, provideTesserang() and optional font and translations.",
       "factory": "./ng-add/index#ngAdd",
       "schema": "./ng-add/schema.json"
+    },
+    "from-ngx-translate": {
+      "description": "Migrates an app from ngx-translate to TesseraNG's TngI18n: the translate pipe, TranslateService, instant() and currentLang. Lists what needs a hand.",
+      "factory": "./from-ngx-translate/index#fromNgxTranslate",
+      "schema": "./from-ngx-translate/schema.json"
+    },
+    "from-primeng": {
+      "description": "Migrates an app from PrimeNG to TesseraNG: imports, one to one components and directives, event names. Lists what needs a hand (tables, menus, templates, icons, theme).",
+      "factory": "./from-primeng/index#fromPrimeng",
+      "schema": "./from-primeng/schema.json"
     }
   }
 }

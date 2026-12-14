@@ -15,7 +15,7 @@ import {
   signal,
   TransferState,
 } from '@angular/core';
-import { firstValueFrom, Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
 
 /** One language of the app: a code, a label for the switcher and an optional short text for its button. */
 export interface TngLanguage {
@@ -117,6 +117,27 @@ function deepMerge(base: TngMessages | undefined, extra: TngMessages): TngMessag
     out[k] = isObject(a) && isObject(b) ? deepMerge(a, b) : b;
   }
   return out;
+}
+
+/** Reads the first value of an observable as a promise (the same as rxjs `firstValueFrom`, without importing rxjs at run time). */
+function firstValue<T>(source: Observable<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    let done = false;
+    let sub: { unsubscribe(): void } | undefined;
+    sub = source.subscribe({
+      next: (v) => {
+        if (done) return;
+        done = true;
+        resolve(v);
+        sub?.unsubscribe();
+      },
+      error: reject,
+      complete: () => {
+        if (!done) reject(new Error('The loader completed without a value'));
+      },
+    });
+    if (done) sub.unsubscribe();
+  });
 }
 
 function show(v: unknown, language: string): string {
@@ -337,7 +358,8 @@ export class TngI18n {
         let json: unknown;
         if (loader) {
           const r = loader(language);
-          json = r instanceof Promise ? await r : await firstValueFrom(r);
+          // an observable is read once (its first value) without importing rxjs at run time
+          json = r instanceof Promise ? await r : await firstValue(r);
         } else {
           const res = await fetch(url!(language));
           if (!res.ok) throw new Error(`Could not load "${language}" (${res.status})`);

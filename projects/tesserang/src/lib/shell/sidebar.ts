@@ -4,7 +4,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { filter } from 'rxjs';
 import { TngTextPipe } from '../i18n/i18n';
 import { TngIcon } from './icon';
 
@@ -352,19 +351,17 @@ export class TngSidebar {
 
   constructor() {
     // A group opened by hand stays open only until the person goes somewhere.
-    this.router.events
-      .pipe(
-        filter((e) => e instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (!(e instanceof NavigationEnd)) return;
+      {
         this.url.set(this.router.url);
         this.openGroups.set({});
         // groups the person opened by hand close again; the ones the app put in `expanded` stay
         if (this.handOpened.size) this.expanded.update((list) => list.filter((l) => !this.handOpened.has(l)));
         this.handOpened.clear();
         this.revealActive();
-      });
+      }
+    });
     // a page opened by its own address (or after a reload) shows its entry too
     this.revealActive();
     // the collapsed state is restored after the first render (never during it, so server and browser HTML agree) and written on every change

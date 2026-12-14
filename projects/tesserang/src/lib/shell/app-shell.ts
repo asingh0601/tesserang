@@ -1,7 +1,6 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, model, ViewEncapsulation } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter } from 'rxjs';
 import { TngScrollTop } from '../scroll-top/scroll-top';
 import { TngTextPipe } from '../i18n/i18n';
 
@@ -122,11 +121,10 @@ export class TngAppShell {
 
   constructor() {
     inject(Router)
-      .events.pipe(
-        filter((e) => e instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => this.menuOpen.set(false));
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((e) => {
+        if (e instanceof NavigationEnd) this.menuOpen.set(false);
+      });
   }
 
   toggleMenu(): void {

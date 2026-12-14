@@ -63,6 +63,11 @@ const css = inject(TngTheme).exportTokens('css');
 node tools/export-tokens.mjs --brand "#7c3aed" --radius 12
 ```
 
+```bash
+ng generate tesserang:from-primeng --path src
+ng generate tesserang:from-ngx-translate --path src
+```
+
 
 ---
 

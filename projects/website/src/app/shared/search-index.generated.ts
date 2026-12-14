@@ -861,6 +861,7 @@ export const SEARCH_INDEX: SearchHeading[] = [
  {"l":"/installation","h":"By hand","a":"by-hand","t":2},
  {"l":"/installation","h":"provideTesserang options","a":"providetesserang-options","t":2},
  {"l":"/installation","h":"Export the design tokens","a":"export-the-design-tokens","t":2},
+ {"l":"/installation","h":"Migrating from PrimeNG or ngx-translate","a":"migrating-from-primeng-or-ngx-translate","t":2},
  {"l":"/playground","h":"Playground","a":"","t":1},
  {"l":"/playground","h":"Result","a":"result","t":2},
  {"l":"/chat","h":"Chat and AI messages","a":"","t":1},

@@ -52,6 +52,11 @@ registerEn('installation', en);
     </p>
     <tng-code-block [code]="tokenCode" language="ts" />
     <tng-code-block [code]="tokenCli" language="bash" />
+
+    <h2>{{ 'installation.migrate.heading' | t }}</h2>
+    <p [tHtml]="'installation.migrate.text'"></p>
+    <tng-code-block [code]="migrateCode" language="bash" />
+    <p class="muted" [tHtml]="'installation.migrate.note'"></p>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }
@@ -65,6 +70,7 @@ registerEn('installation', en);
 })
 export class InstallationPage {
   protected readonly ngAdd = 'ng add tesserang';
+  protected readonly migrateCode = `ng generate tesserang:from-primeng --path src\nng generate tesserang:from-ngx-translate --path src`;
   protected readonly ngAddOptions = 'ng add tesserang --project my-app --brand teal --mode dark --i18n --font --icons';
   protected readonly appConfig = `import { ApplicationConfig } from '@angular/core';
 import { provideTesserang } from 'tesserang';

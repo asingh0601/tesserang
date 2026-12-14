@@ -48,16 +48,18 @@ export class TngClearable {
       this.field = this.host.querySelector('input,textarea');
       const f = this.field;
       if (!f) return;
+      const ac = new AbortController();
+      const on = { signal: ac.signal };
       const update = () => this.filled.set(f.value.length > 0 && !f.disabled && !f.readOnly);
-      f.addEventListener('input', update);
-      f.addEventListener('change', update);
+      f.addEventListener('input', update, on);
+      f.addEventListener('change', update, on);
       // forms write values without an input event, so look again shortly and on focus
-      f.addEventListener('focus', update);
+      f.addEventListener('focus', update, on);
       const t = setInterval(update, 400);
       update();
       queueMicrotask(update);
       setTimeout(update, 0);
-      this.destroyRef.onDestroy(() => clearInterval(t));
+      this.destroyRef.onDestroy(() => (clearInterval(t), ac.abort()));
     });
   }
 

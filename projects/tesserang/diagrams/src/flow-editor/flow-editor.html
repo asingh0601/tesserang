@@ -59,7 +59,7 @@
         data-node
         [attr.data-node-id]="v.node.id"
         [attr.aria-label]="nodeAria(v.node)"
-        [ngClass]="v.node.type ? 'tng-flow__node--' + v.node.type : ''"
+        [class]="v.node.type ? 'tng-flow__node--' + v.node.type : ''"
         [class.tng-flow__node--selected]="isSelected(v.node.id)"
         [class.tng-flow__node--target]="kbConnect()?.candidates?.[kbConnect()!.index]?.nodeId === v.node.id"
         [class.tng-flow__node--custom]="!!nodeTpl()"
@@ -94,7 +94,7 @@
             data-side="input"
             [attr.data-node-id]="v.node.id"
             [attr.data-port-id]="p.port.id"
-            [ngClass]="portClass(v.node.id, p.port.id, 'input')"
+            [class]="portClass(v.node.id, p.port.id, 'input')"
             [style.top.%]="p.top"
           ></span>
         }
@@ -105,7 +105,7 @@
             data-side="output"
             [attr.data-node-id]="v.node.id"
             [attr.data-port-id]="p.port.id"
-            [ngClass]="portClass(v.node.id, p.port.id, 'output')"
+            [class]="portClass(v.node.id, p.port.id, 'output')"
             [style.top.%]="p.top"
           ></span>
         }

@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "TesserangFromNgxTranslate",
+  "title": "Migrate from ngx-translate to TesseraNG's translation layer",
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Folder to migrate, relative to the workspace root.",
+      "default": "src"
+    }
+  }
+}
