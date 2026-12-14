@@ -119,7 +119,7 @@ export class DynamicDialogPage {
 
   protected edit(): void {
     const ref = this.dialogs.open<EditPerson, Person, Person>(EditPerson, { header: this.site.t('dynamic-dialog.demos.open.header'), width: '24rem', data: this.person });
-    ref.onClose.subscribe((saved) => {
+    void ref.afterClosed.then((saved) => {
       if (saved) this.person = saved;
       this.result.set(saved ? { key: 'dynamic-dialog.demos.open.saved', params: { name: saved.name, role: saved.role } } : { key: 'dynamic-dialog.dismissed' });
     });
@@ -127,7 +127,7 @@ export class DynamicDialogPage {
 
   protected stack(): void {
     const ref = this.dialogs.open<StackStep, number, number>(StackStep, { header: this.site.t('dynamic-dialog.demos.stack.header', { level: 1 }), data: 1, width: '26rem' });
-    ref.onClose.subscribe((level) => this.stackResult.set(level ? { key: 'dynamic-dialog.demos.stack.closed', params: { level } } : { key: 'dynamic-dialog.dismissed' }));
+    void ref.afterClosed.then((level) => this.stackResult.set(level ? { key: 'dynamic-dialog.demos.stack.closed', params: { level } } : { key: 'dynamic-dialog.dismissed' }));
   }
 
   protected plain(): void {
@@ -152,7 +152,7 @@ edit() {
   const ref = this.dialogs.open<EditPerson, Person, Person>(EditPerson, {
     header: 'Edit person', width: '24rem', data: this.person,
   });
-  ref.onClose.subscribe((saved) => { if (saved) this.person = saved; });
+  void ref.afterClosed.then((saved) => { if (saved) this.person = saved; });
   // or: result = toSignal(ref.onClose);
 }`;
   protected readonly stackCode = `<button tng-button variant="outline" (click)="stack()">Open a stack</button>`;

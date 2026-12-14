@@ -17,7 +17,6 @@ import {
   ViewContainerRef,
   ViewEncapsulation,
 } from '@angular/core';
-import { AsyncSubject, Observable } from 'rxjs';
 import { TngDialog } from '../dialog/dialog';
 
 /** Injection token that gives a component opened by `TngDialogService` the `data` of its config. */
@@ -50,32 +49,31 @@ export interface TngDialogConfig<D = unknown> {
 /**
  * Handle to an open dialog. The opened component can inject it to close itself: `inject(TngDialogRef).close(value)`.
  *
- * Results: `onClose` is an Observable that emits once with the result and completes; late subscribers still receive it,
- * and `toSignal(ref.onClose)` makes it a signal. `result` and `closed` are signals that read the same outcome.
+ * Results: `result` is a signal of the outcome and `closed` turns true when the dialog is gone (use them in `computed` or `effect`).
+ * `afterClosed` is a promise that resolves once with the result, also for late callers: `const saved = await ref.afterClosed;`.
  * When the user dismisses the dialog (Escape, close button, backdrop) the result is `undefined`.
  */
 export class TngDialogRef<C = unknown, R = unknown> {
-  private readonly subject = new AsyncSubject<R | undefined>();
+  private resolveClosed!: (r: R | undefined) => void;
   private readonly resultSignal = signal<R | undefined>(undefined);
   private readonly closedSignal = signal(false);
   private dispose: (() => void) | null = null;
 
   /** The component instance shown in the dialog. */
   componentInstance!: C;
-  /** Emits the result once when the dialog closes, then completes. Late subscribers receive it too. */
-  readonly onClose: Observable<R | undefined> = this.subject.asObservable();
+  /** Resolves once with the result when the dialog closes (`undefined` when dismissed). Awaiting it late still gives the result. */
+  readonly afterClosed = new Promise<R | undefined>((resolve) => (this.resolveClosed = resolve));
   /** Signal of the result; `undefined` until the dialog closes, and when it was dismissed. */
   readonly result = this.resultSignal.asReadonly();
   /** Signal that turns true once the dialog has closed. */
   readonly closed = this.closedSignal.asReadonly();
 
-  /** Closes the dialog and delivers `result` to `onClose`. Safe to call more than once. */
+  /** Closes the dialog and delivers `result` to `afterClosed`. Safe to call more than once. */
   close(result?: R): void {
     if (this.closedSignal()) return;
     this.resultSignal.set(result);
     this.closedSignal.set(true);
-    this.subject.next(result);
-    this.subject.complete();
+    this.resolveClosed(result);
     const d = this.dispose;
     this.dispose = null;
     d?.();
@@ -171,7 +169,7 @@ export class TngDynamicDialogHost {
  *
  * ```ts
  * const ref = inject(TngDialogService).open(EditUser, { header: 'Edit user', data: user });
- * ref.onClose.subscribe((saved) => ...);
+ * const saved = await ref.afterClosed;
  * ```
  */
 @Injectable({ providedIn: 'root' })

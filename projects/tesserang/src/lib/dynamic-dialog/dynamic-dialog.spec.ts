@@ -40,13 +40,14 @@ describe('TngDialogService', () => {
     expect(document.body.style.overflow).toBe('hidden');
   });
 
-  it('closes with a result from the component, completes onClose and cleans up', async () => {
+  it('closes with a result from the component, resolves afterClosed and cleans up', async () => {
     const ref = service.open<Body, unknown, string>(Body, { data: { name: 'Ada' } });
     app.tick();
     const results: (string | undefined)[] = [];
-    ref.onClose.subscribe((r) => results.push(r));
+    void ref.afterClosed.then((r) => results.push(r));
     (document.querySelector('.done') as HTMLElement).click();
     app.tick();
+    await ref.afterClosed;
     expect(results).toEqual(['saved']);
     expect(ref.result()).toBe('saved');
     expect(ref.closed()).toBe(true);
@@ -54,9 +55,7 @@ describe('TngDialogService', () => {
     expect(document.querySelector('.tng-dynamic-dialog-host')).toBeNull();
     expect(document.body.style.overflow).not.toBe('hidden');
     // a late subscriber still gets the result
-    let late: string | undefined;
-    ref.onClose.subscribe((r) => (late = r));
-    expect(late).toBe('saved');
+    expect(await ref.afterClosed).toBe('saved');
   });
 
   it('dismisses with undefined on Escape, the close button and the backdrop', async () => {

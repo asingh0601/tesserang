@@ -34,7 +34,7 @@
   },
   "results": {
     "heading": "Results: observable, signals, no promise",
-    "text": "<code>ref.onClose</code> is an RxJS observable that emits once, with the value passed to <code>close(value)</code>, and completes. A subscriber that arrives after the dialog closed still gets the value, and <code>toSignal(ref.onClose)</code> turns it into a signal. If the user dismisses the dialog (Escape, close button, backdrop) the value is <code>undefined</code>. <code>ref.result()</code> and <code>ref.closed()</code> are signals that carry the same outcome, and <code>ref.componentInstance</code> is the live component."
+    "text": "<code>ref.afterClosed</code> is a promise that resolves once with the value passed to <code>close(value)</code>; awaiting it after the dialog closed still gives the value. If the user dismisses the dialog (Escape, close button, backdrop) the value is <code>undefined</code>. <code>ref.result()</code> and <code>ref.closed()</code> are signals that carry the same outcome, and <code>ref.componentInstance</code> is the live component."
   },
   "data": {
     "heading": "Data and inputs",

@@ -5475,7 +5475,7 @@ export const API: Record<string, ApiEntry> = {
    }
   ],
   "description": "Opens any standalone component in a dialog from code. No template tag is needed: the service creates the modal, attaches it to the page and destroys it again on close. Dialogs stack; Escape closes the top one.",
-  "example": "const ref = inject(TngDialogService).open(EditUser, { header: 'Edit user', data: user });\nref.onClose.subscribe((saved) => ...);",
+  "example": "const ref = inject(TngDialogService).open(EditUser, { header: 'Edit user', data: user });\nconst saved = await ref.afterClosed;",
   "importPath": "tesserang"
  },
  "TngEditor": {
@@ -6588,7 +6588,7 @@ export const API: Record<string, ApiEntry> = {
     "description": "True when a text exists for the key in the current language or, failing that, in the default language."
    }
   ],
-  "description": "A small translation layer with no extra packages. It holds the current language, the texts of each language (given in code, fetched from JSON or produced by your own loader) and a `t()` that reads signals, so views update when the language or the texts change. - `t()`, `tr()` and the `tngT` pipe never throw: an empty or missing key gives `''`. - `use(language)` returns a promise and switches only once the texts are in (watch `switching` and `loading`); a failed load keeps the current language and is reported in `loadError` and `onLoadError`. - The default language is always loaded and is the fallback of `t()` and `has()`. - On the server the loaded texts reach the browser through TransferState; `initialLanguage` can read a cookie or `?lang=`. - Placeholders are written `{{name}}` (the single brace `{name}` works too, so texts with literal braces need care) and accept text, numbers, booleans, dates, null and dotted names.",
+  "description": "A small translation layer with no extra packages. It holds the current language, the texts of each language (given in code, fetched from JSON or produced by your own loader) and a `t()` that reads signals, so views update when the language or the texts change. - `t()`, `tr()` and the `tngT` pipe never throw: an empty or missing key gives `''`. - `use(language)` returns a promise and switches only once the texts are in (watch `switching` and `loading`); a failed load keeps the current language and is reported in `loadError` and `onLoadError`. - The default language is always loaded and is the fallback of `t()` and `has()`. - On the server the loaded texts reach the browser through TransferState; `initialLanguage` can read a cookie or `?lang=`. - Placeholders are written `{{name}}` (the single brace `{name}` works too, so texts with literal braces need care) and accept text, numbers, booleans, dates and dotted names; null and undefined keep the placeholder as written (like ngx-translate).",
   "example": "provideTngI18n({ languages: [{ key: 'en', label: 'English' }, { key: 'es', label: 'Español' }],\n  messages: { en: { hello: 'Hello {{name}}' }, es: { hello: 'Hola {{name}}' } } });",
   "importPath": "tesserang"
  },
