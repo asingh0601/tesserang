@@ -14,7 +14,7 @@ Use diff viewer when you need this: compare two texts side by side or inline.
 
 ## When not to use
 
-If this is not quite what you need, look at: [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Fieldset and inplace](https://tesserang.dev/components/fieldset-inplace.md) (collapsible grouped sections and click-to-edit content); [Highlight](https://tesserang.dev/components/highlight.md) (mark the part of a text that matches a search); [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner).
+If this is not quite what you need, look at: [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Fieldset and inplace](https://tesserang.dev/components/fieldset-inplace.md) (collapsible grouped sections and click-to-edit content); [Flags](https://tesserang.dev/components/flags.md) (country flags as inline SVG, with a searchable gallery); [Highlight](https://tesserang.dev/components/highlight.md) (mark the part of a text that matches a search).
 
 ## Install and import
 
@@ -158,8 +158,8 @@ Compares two texts and shows the result side by side or inline, with line number
 
 - [Copy button](https://tesserang.dev/components/copy-button.md): Copy text to the clipboard with feedback.
 - [Fieldset and inplace](https://tesserang.dev/components/fieldset-inplace.md): Collapsible grouped sections and click-to-edit content.
+- [Flags](https://tesserang.dev/components/flags.md): Country flags as inline SVG, with a searchable gallery.
 - [Highlight](https://tesserang.dev/components/highlight.md): Mark the part of a text that matches a search.
-- [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md): Inline notices, anchored confirmations and a blocking cover with a spinner.
 
 ---
 

@@ -15,7 +15,7 @@ Use chips and file upload when you need this: free-text multi-value entry, and a
 
 ## When not to use
 
-If this is not quite what you need, look at: [Tag and email input](https://tesserang.dev/components/tag-input.md) (type values that turn into removable, validated chips); [Select](https://tesserang.dev/components/select.md) (single select, multi-select with chips, and autocomplete); [Advanced inputs](https://tesserang.dev/components/input-number.md) (formatted number entry, input masks, one time codes and a strength meter); [Phone input](https://tesserang.dev/components/phone-input.md) (a phone number with a country picker, formatting and validation).
+If this is not quite what you need, look at: [File picking and card extras](https://tesserang.dev/components/file-picking.md) (upload variants, picker and drop directives, rules, plus card input extras); [Tag and email input](https://tesserang.dev/components/tag-input.md) (type values that turn into removable, validated chips); [Select](https://tesserang.dev/components/select.md) (single select, multi-select with chips, and autocomplete); [Input helpers](https://tesserang.dev/components/input-helpers.md) (key filter, text case, secret mask, number range, time, select labels and strict phone).
 
 ## Install and import
 
@@ -198,10 +198,10 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Related
 
+- [File picking and card extras](https://tesserang.dev/components/file-picking.md): Upload variants, picker and drop directives, rules, plus card input extras.
 - [Tag and email input](https://tesserang.dev/components/tag-input.md): Type values that turn into removable, validated chips.
 - [Select](https://tesserang.dev/components/select.md): Single select, multi-select with chips, and autocomplete.
-- [Advanced inputs](https://tesserang.dev/components/input-number.md): Formatted number entry, input masks, one time codes and a strength meter.
-- [Phone input](https://tesserang.dev/components/phone-input.md): A phone number with a country picker, formatting and validation.
+- [Input helpers](https://tesserang.dev/components/input-helpers.md): Key filter, text case, secret mask, number range, time, select labels and strict phone.
 
 ---
 

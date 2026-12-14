@@ -1,0 +1,36 @@
+{
+  "title": "Compare table",
+  "lead": "A feature matrix: plans as columns, features in labelled groups, with ticks, text, prices and a highlighted recommended plan.",
+  "basic": {
+    "heading": "Plans and groups",
+    "demo": "Matrix with a highlighted plan",
+    "label": "Plans compared"
+  },
+  "stack": {
+    "heading": "Cards on a phone",
+    "intro": "Set <code>stackBelow</code> to a viewport width in pixels. Below it each row becomes a small card that lists the plans one under another. Without it a narrow table scrolls sideways and keeps the first column in place.",
+    "demo": "stackBelow with euro prices"
+  },
+  "cells": {
+    "heading": "What a cell can hold",
+    "bool": "<code>true</code> and <code>false</code>: a tick and a cross.",
+    "text": "A string or number is shown as text; <code>{ text, included }</code> adds a tick or cross before the text.",
+    "price": "<code>{ price, unit }</code>: a number is formatted with <code>currency</code> and <code>locale</code>; a string is shown as it is.",
+    "free": "<code>{ free: true }</code> shows the Free label.",
+    "array": "<code>cells</code> may be an object keyed by plan id or an array in the order of <code>plans</code>. <code>null</code> shows a dash."
+  },
+  "api": {
+    "heading": "Inputs",
+    "plans": "<code>plans</code> (id, name, description, badge, highlighted) and <code>groups</code> (label, icon, rows of label, hint and cells). A plan of the pricing table can be passed as it is.",
+    "highlight": "<code>highlight</code> is the id of the recommended plan and wins over <code>highlighted</code> on the plans.",
+    "currency": "<code>currency</code> (default USD), <code>locale</code> and <code>stackBelow</code> (0 never stacks).",
+    "labels": "Screen reader texts: <code>featureLabel</code>, <code>includedLabel</code>, <code>notIncludedLabel</code> and <code>freeLabel</code>, also available as <code>tng.compareTable.*</code> translation keys."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "table": "A real <code>table</code> with column headers, row headers and <code>rowgroup</code> headers; <code>label</code> is the hidden caption.",
+    "cells": "A tick and a cross carry hidden text (Included, Not included); an empty cell reads as not included. Colour is never the only cue.",
+    "scroll": "A table that scrolls sideways is a focusable region, so the keyboard can scroll it. In card mode the table is plain content.",
+    "dark": "Tints and colours come from tokens, so dark mode needs no extra work."
+  }
+}

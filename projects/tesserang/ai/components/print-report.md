@@ -14,7 +14,7 @@ Use print report when you need this: a paged layout with headers, footers and pa
 
 ## When not to use
 
-If this is not quite what you need, look at: [Page blocks](https://tesserang.dev/components/site-blocks.md) (hero, feature grid, FAQ, testimonials, footer and a docs layout); [Dashboard grid](https://tesserang.dev/components/dashboard-grid.md) (a grid of widgets you drag and resize, with layout save and restore); [Header tools](https://tesserang.dev/components/header-tools.md) (language switcher, colour mode, theme colour, text size and notification bell); [Masonry](https://tesserang.dev/components/masonry.md) (a column layout that packs items of different heights).
+If this is not quite what you need, look at: [Page blocks](https://tesserang.dev/components/site-blocks.md) (hero, feature grid, FAQ, testimonials, footer and a docs layout); [App shell options](https://tesserang.dev/components/shell-options.md) (sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode); [Dashboard grid](https://tesserang.dev/components/dashboard-grid.md) (a grid of widgets you drag and resize, with layout save and restore); [Header tools](https://tesserang.dev/components/header-tools.md) (language switcher, colour mode, theme colour, text size and notification bell).
 
 ## Install and import
 
@@ -163,9 +163,9 @@ A paged document for printing. It shows the report on a paper-sized sheet with e
 ## Related
 
 - [Page blocks](https://tesserang.dev/components/site-blocks.md): Hero, feature grid, FAQ, testimonials, footer and a docs layout.
+- [App shell options](https://tesserang.dev/components/shell-options.md): Sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode.
 - [Dashboard grid](https://tesserang.dev/components/dashboard-grid.md): A grid of widgets you drag and resize, with layout save and restore.
 - [Header tools](https://tesserang.dev/components/header-tools.md): Language switcher, colour mode, theme colour, text size and notification bell.
-- [Masonry](https://tesserang.dev/components/masonry.md): A column layout that packs items of different heights.
 
 ---
 

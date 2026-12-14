@@ -1,0 +1,29 @@
+{
+  "title": "Range calendar",
+  "lead": "A calendar for picking a date range such as a stay, with several months on screen, day rules and your own content in every day.",
+  "basic": {
+    "heading": "Pick a range",
+    "demo": "Two months, 2 to 14 nights",
+    "picked": "Picked: {{range}}"
+  },
+  "rules": {
+    "heading": "Day rules and a day template",
+    "intro": "<code>dayRules</code> is a function that returns a rule for a day: <code>disabled</code> (booked), <code>noStart</code>, <code>noEnd</code>, a <code>reason</code> (tooltip and spoken name) and a <code>className</code>. The <code>#day</code> template replaces the number, for example to add a price.",
+    "demo": "Booked days, no arrivals and a price per night"
+  },
+  "api": {
+    "heading": "Inputs and outputs",
+    "value": "<code>value</code> is two-way: <code>[start, end]</code>, or <code>[date, null]</code> while the end is awaited. <code>months</code> (1 to 12, default 2) sit side by side and stack on a phone; <code>month</code> is the first visible month (two-way).",
+    "limits": "<code>minRange</code> (default 1, 0 allows one day) and <code>maxRange</code> (0 = no limit) count days between start and end. <code>min</code>, <code>max</code> and <code>disabledDates</code> limit the days.",
+    "rules": "<code>dayRules</code>, <code>weekStart</code> (0 = Sunday), <code>locale</code> and <code>disabled</code>.",
+    "events": "Outputs <code>rangeSelect</code> (a complete range), <code>startSelect</code> (a start was picked) and <code>visibleMonthChange</code>.",
+    "labels": "Texts to translate: <code>prevLabel</code>, <code>nextLabel</code>, <code>startLabel</code>, <code>endLabel</code>, <code>insideLabel</code>, <code>unavailableLabel</code>, <code>rangeLimitText</code> (with <code>{min}</code> and <code>{max}</code>) and <code>pickEndText</code>."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "keys": "Arrow keys move between days, Enter or Space picks, Page Up and Page Down change month, Escape drops a pending start. Only one day is in the tab order.",
+    "names": "Each day button has a full date as its name, plus the words start, end, in range or unavailable (and the rule's reason). The first and last day of the range are marked pressed.",
+    "live": "A polite status region announces that the end is awaited and when the length is out of range.",
+    "dark": "Range tints and day states come from tokens; add your own classes with tokens too."
+  }
+}

@@ -14,7 +14,7 @@ Use product tour when you need this: highlight parts of the page step by step to
 
 ## When not to use
 
-If this is not quite what you need, look at: [Command palette](https://tesserang.dev/components/command-palette.md) (a Ctrl+K style searchable list of commands); [What's new](https://tesserang.dev/components/whats-new.md) (a changelog popup that shows only unseen entries).
+If this is not quite what you need, look at: [Command palette](https://tesserang.dev/components/command-palette.md) (a Ctrl+K style searchable list of commands); [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md) (tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button); [What's new](https://tesserang.dev/components/whats-new.md) (a changelog popup that shows only unseen entries).
 
 ## Install and import
 
@@ -174,6 +174,7 @@ A product tour. Bind `[(open)]` and optionally `[(step)]`; pass `steps`. The pag
 ## Related
 
 - [Command palette](https://tesserang.dev/components/command-palette.md): A Ctrl+K style searchable list of commands.
+- [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md): Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button.
 - [What's new](https://tesserang.dev/components/whats-new.md): A changelog popup that shows only unseen entries.
 
 ---

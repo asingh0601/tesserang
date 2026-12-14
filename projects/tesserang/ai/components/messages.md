@@ -14,7 +14,7 @@ Use message, confirm popup, block UI when you need this: inline notices, anchore
 
 ## When not to use
 
-If this is not quite what you need, look at: [Status banner](https://tesserang.dev/components/status-banner.md) (a site wide banner for incidents, maintenance and news); [Chat and AI messages](https://tesserang.dev/components/chat.md) (message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations); [Empty state and result](https://tesserang.dev/components/empty-state.md) (standard layouts for no data, success, error and not found); [Diff viewer](https://tesserang.dev/components/diff-viewer.md) (compare two texts side by side or inline).
+If this is not quite what you need, look at: [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md) (tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button); [Status banner](https://tesserang.dev/components/status-banner.md) (a site wide banner for incidents, maintenance and news); [Chat and AI messages](https://tesserang.dev/components/chat.md) (message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations); [Empty state and result](https://tesserang.dev/components/empty-state.md) (standard layouts for no data, success, error and not found).
 
 ## Install and import
 
@@ -194,10 +194,10 @@ Blocks a region while something loads: the content becomes inert (no pointer, no
 
 ## Related
 
+- [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md): Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button.
 - [Status banner](https://tesserang.dev/components/status-banner.md): A site wide banner for incidents, maintenance and news.
 - [Chat and AI messages](https://tesserang.dev/components/chat.md): Message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations.
 - [Empty state and result](https://tesserang.dev/components/empty-state.md): Standard layouts for no data, success, error and not found.
-- [Diff viewer](https://tesserang.dev/components/diff-viewer.md): Compare two texts side by side or inline.
 
 ---
 

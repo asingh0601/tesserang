@@ -344,7 +344,7 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - [Listbox and tree select](https://tesserang.dev/components/list-pickers.md): Always-visible lists, a dropdown showing a tree, and nested cascading options.
 - [Chips and file upload](https://tesserang.dev/components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews.
 - [Date picker](https://tesserang.dev/components/datepicker.md): Single dates and ranges with limits, locales and inline mode.
-- [Tag and email input](https://tesserang.dev/components/tag-input.md): Type values that turn into removable, validated chips.
+- [File picking and card extras](https://tesserang.dev/components/file-picking.md): Upload variants, picker and drop directives, rules, plus card input extras.
 
 ---
 

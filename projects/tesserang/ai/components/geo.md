@@ -15,7 +15,7 @@ Use map and location picker when you need this: a coloured region map and a lati
 
 ## When not to use
 
-If this is not quite what you need, look at: [Calendar heatmap](https://tesserang.dev/components/calendar-heatmap.md) (a year of daily values as a grid of coloured squares); [Import wizard](https://tesserang.dev/components/import-wizard.md) (import a CSV file in steps: upload, map columns, preview errors, confirm); [Mind map](https://tesserang.dev/components/mind-map.md) (a branching map of ideas you can expand, collapse and edit); [Heatmap, treemap, funnel and Sankey](https://tesserang.dev/components/viz.md) (four more chart types drawn as SVG without a chart library).
+If this is not quite what you need, look at: [Calendar heatmap](https://tesserang.dev/components/calendar-heatmap.md) (a year of daily values as a grid of coloured squares); [Import wizard](https://tesserang.dev/components/import-wizard.md) (import a CSV file in steps: upload, map columns, preview errors, confirm); [Mind map](https://tesserang.dev/components/mind-map.md) (a branching map of ideas you can expand, collapse and edit); [Scheduler, slot picker, lightbox and comments: extras](https://tesserang.dev/components/scheduler-extras.md) (#event template, resources, range-driven slot loading, embeds and comment extras).
 
 ## Install and import
 
@@ -300,7 +300,7 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - [Calendar heatmap](https://tesserang.dev/components/calendar-heatmap.md): A year of daily values as a grid of coloured squares.
 - [Import wizard](https://tesserang.dev/components/import-wizard.md): Import a CSV file in steps: upload, map columns, preview errors, confirm.
 - [Mind map](https://tesserang.dev/components/mind-map.md): A branching map of ideas you can expand, collapse and edit.
-- [Heatmap, treemap, funnel and Sankey](https://tesserang.dev/components/viz.md): Four more chart types drawn as SVG without a chart library.
+- [Scheduler, slot picker, lightbox and comments: extras](https://tesserang.dev/components/scheduler-extras.md): #event template, resources, range-driven slot loading, embeds and comment extras.
 
 ---
 

@@ -15,7 +15,7 @@ Use time slot picker when you need this: pick a day and a free time slot, with t
 
 ## When not to use
 
-If this is not quite what you need, look at: [Availability grid](https://tesserang.dev/components/availability-grid.md) (mark weekly available hours by painting cells in a day by time grid); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews); [Date picker](https://tesserang.dev/components/datepicker.md) (single dates and ranges with limits, locales and inline mode); [Time picker](https://tesserang.dev/components/time-picker.md) (hours, minutes and optional seconds, 12 or 24 hour).
+If this is not quite what you need, look at: [Availability grid](https://tesserang.dev/components/availability-grid.md) (mark weekly available hours by painting cells in a day by time grid); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews); [Date picker](https://tesserang.dev/components/datepicker.md) (single dates and ranges with limits, locales and inline mode); [File picking and card extras](https://tesserang.dev/components/file-picking.md) (upload variants, picker and drop directives, rules, plus card input extras).
 
 ## Install and import
 
@@ -240,7 +240,7 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - [Availability grid](https://tesserang.dev/components/availability-grid.md): Mark weekly available hours by painting cells in a day by time grid.
 - [Chips and file upload](https://tesserang.dev/components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews.
 - [Date picker](https://tesserang.dev/components/datepicker.md): Single dates and ranges with limits, locales and inline mode.
-- [Time picker](https://tesserang.dev/components/time-picker.md): Hours, minutes and optional seconds, 12 or 24 hour.
+- [File picking and card extras](https://tesserang.dev/components/file-picking.md): Upload variants, picker and drop directives, rules, plus card input extras.
 
 ---
 

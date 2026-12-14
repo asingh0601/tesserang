@@ -1,0 +1,33 @@
+{
+  "title": "Descriptions",
+  "lead": "A description list: label and value pairs laid out in columns, for the details of a record.",
+  "data": {
+    "heading": "Pairs as data",
+    "demo": "Bordered list with a copy button",
+    "caseTitle": "Case"
+  },
+  "markup": {
+    "heading": "Pairs with markup",
+    "intro": "Use <code>tng-description</code> children for values that need markup, such as a tag or a link. Children come after the pairs given as <code>items</code>.",
+    "demo": "Items and children together"
+  },
+  "layouts": {
+    "heading": "Layouts",
+    "vertical": "Vertical, three columns, small",
+    "stacked": "Stacked"
+  },
+  "api": {
+    "heading": "Inputs",
+    "items": "<code>items</code>: label, value, copyable, span and hidden. A value is plain text, never HTML.",
+    "columns": "<code>columns</code> (1 to 6, default 2), <code>layout</code> (<code>horizontal</code>, <code>vertical</code>, <code>stacked</code>), <code>bordered</code>, <code>size</code> and <code>labelWidth</code>. Below 560px there is always one column.",
+    "copy": "<code>copyable</code> on the list or a pair adds a copy button; <code>copyLabel</code> and <code>copiedLabel</code> set its texts.",
+    "empty": "A pair without a value shows <code>emptyValue</code> (default a dash)."
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "dl": "The markup is a real <code>dl</code> with <code>dt</code> and <code>dd</code>, so screen readers announce each pair.",
+    "name": "Without a <code>title</code>, set <code>ariaLabel</code> to name the list.",
+    "copy": "Copy buttons are named with the pair's label, for example Copy: Reference.",
+    "dark": "All colours come from tokens, so dark mode needs no extra work."
+  }
+}

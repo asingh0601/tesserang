@@ -15,7 +15,7 @@ Use it for a date, a date range, a time, or a date with time.
 
 ## When not to use
 
-If this is not quite what you need, look at: [Color picker](https://tesserang.dev/components/color-picker.md) (inline or popup picker with hue and saturation area, hex and RGB); [Range slider](https://tesserang.dev/components/date-range-slider.md) (pick a number or date range by dragging two handles); [Select](https://tesserang.dev/components/select.md) (single select, multi-select with chips, and autocomplete); [Time slot picker](https://tesserang.dev/components/slot-picker.md) (pick a day and a free time slot, with time zone display and disabled slots).
+If this is not quite what you need, look at: [Input helpers](https://tesserang.dev/components/input-helpers.md) (key filter, text case, secret mask, number range, time, select labels and strict phone); [Range calendar](https://tesserang.dev/components/range-calendar.md) (pick a date range over several months, with day rules and a price in each day); [Color picker](https://tesserang.dev/components/color-picker.md) (inline or popup picker with hue and saturation area, hex and RGB); [Range slider](https://tesserang.dev/components/date-range-slider.md) (pick a number or date range by dragging two handles).
 
 ## Install and import
 
@@ -189,10 +189,10 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Related
 
+- [Input helpers](https://tesserang.dev/components/input-helpers.md): Key filter, text case, secret mask, number range, time, select labels and strict phone.
+- [Range calendar](https://tesserang.dev/components/range-calendar.md): Pick a date range over several months, with day rules and a price in each day.
 - [Color picker](https://tesserang.dev/components/color-picker.md): Inline or popup picker with hue and saturation area, hex and RGB.
 - [Range slider](https://tesserang.dev/components/date-range-slider.md): Pick a number or date range by dragging two handles.
-- [Select](https://tesserang.dev/components/select.md): Single select, multi-select with chips, and autocomplete.
-- [Time slot picker](https://tesserang.dev/components/slot-picker.md): Pick a day and a free time slot, with time zone display and disabled slots.
 
 ---
 

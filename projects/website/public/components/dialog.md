@@ -228,10 +228,10 @@ A panel that slides in from an edge of the screen. Bind `[(visible)]`; project t
 
 ## Related
 
+- [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md): Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button.
 - [Dynamic dialog](https://tesserang.dev/components/dynamic-dialog.md): Open any component in a dialog from code and get its result.
 - [Shortcuts dialog](https://tesserang.dev/components/shortcuts-dialog.md): A cheat sheet of keyboard shortcuts opened with a key, grouped and searchable.
 - [Tooltip and popover](https://tesserang.dev/components/tooltip.md): Hints on hover and focus, and anchored floating panels.
-- [What's new](https://tesserang.dev/components/whats-new.md): A changelog popup that shows only unseen entries.
 
 ---
 

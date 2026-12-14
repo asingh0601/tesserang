@@ -14,7 +14,7 @@ Use qR code when you need this: a QR code generated in the browser, no image ser
 
 ## When not to use
 
-If this is not quite what you need, look at: [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks).
+If this is not quite what you need, look at: [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks); [Flags](https://tesserang.dev/components/flags.md) (country flags as inline SVG, with a searchable gallery).
 
 ## Install and import
 
@@ -170,6 +170,7 @@ A QR code generated in the browser by a built-in encoder (versions 1 to 40, leve
 - [Account blocks](https://tesserang.dev/components/auth-blocks.md): Login card, code verification, profile menu, API keys and sessions.
 - [Copy button](https://tesserang.dev/components/copy-button.md): Copy text to the clipboard with feedback.
 - [Tag, avatar, card, stat](https://tesserang.dev/components/display.md): Labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks.
+- [Flags](https://tesserang.dev/components/flags.md): Country flags as inline SVG, with a searchable gallery.
 
 ---
 

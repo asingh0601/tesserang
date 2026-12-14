@@ -15,7 +15,7 @@ Use advanced inputs when you need this: formatted number entry, input masks, one
 
 ## When not to use
 
-If this is not quite what you need, look at: [Phone input](https://tesserang.dev/components/phone-input.md) (a phone number with a country picker, formatting and validation); [Currency input](https://tesserang.dev/components/currency-input.md) (an amount with a currency symbol, grouping and locale rules); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews); [Card, IBAN and VAT inputs](https://tesserang.dev/components/payment-inputs.md) (inputs that format and validate card numbers, IBANs and VAT ids).
+If this is not quite what you need, look at: [Input helpers](https://tesserang.dev/components/input-helpers.md) (key filter, text case, secret mask, number range, time, select labels and strict phone); [Phone input](https://tesserang.dev/components/phone-input.md) (a phone number with a country picker, formatting and validation); [Currency input](https://tesserang.dev/components/currency-input.md) (an amount with a currency symbol, grouping and locale rules); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews).
 
 ## Install and import
 
@@ -278,10 +278,10 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Related
 
+- [Input helpers](https://tesserang.dev/components/input-helpers.md): Key filter, text case, secret mask, number range, time, select labels and strict phone.
 - [Phone input](https://tesserang.dev/components/phone-input.md): A phone number with a country picker, formatting and validation.
 - [Currency input](https://tesserang.dev/components/currency-input.md): An amount with a currency symbol, grouping and locale rules.
 - [Chips and file upload](https://tesserang.dev/components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews.
-- [Card, IBAN and VAT inputs](https://tesserang.dev/components/payment-inputs.md): Inputs that format and validate card numbers, IBANs and VAT ids.
 
 ---
 

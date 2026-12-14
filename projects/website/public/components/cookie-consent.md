@@ -14,7 +14,7 @@ Use cookie consent when you need this: a consent banner with categories and a sa
 
 ## When not to use
 
-Prefer a native element when the browser already gives you the control and you need no styling or behaviour beyond it.
+If this is not quite what you need, look at: [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md) (tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button).
 
 ## Install and import
 
@@ -178,6 +178,10 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 ## Accessibility and keyboard
 
 - TngCookieConsent: The banner is non-modal and does not take focus; the preferences dialog is modal, traps focus, closes on Escape and returns focus to the button that opened it.
+
+## Related
+
+- [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md): Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button.
 
 ---
 

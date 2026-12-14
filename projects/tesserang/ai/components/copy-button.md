@@ -14,7 +14,7 @@ Use copy button when you need this: copy text to the clipboard with feedback.
 
 ## When not to use
 
-If this is not quite what you need, look at: [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Comment thread](https://tesserang.dev/components/comment-thread.md) (nested comments with replies, edit and delete); [Diff viewer](https://tesserang.dev/components/diff-viewer.md) (compare two texts side by side or inline); [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks).
+If this is not quite what you need, look at: [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Comment thread](https://tesserang.dev/components/comment-thread.md) (nested comments with replies, edit and delete); [Descriptions](https://tesserang.dev/components/descriptions.md) (label and value pairs in columns with copy buttons and three layouts); [Diff viewer](https://tesserang.dev/components/diff-viewer.md) (compare two texts side by side or inline).
 
 ## Install and import
 
@@ -147,8 +147,8 @@ A button that copies text to the clipboard and confirms it. The icon swaps to a 
 
 - [Account blocks](https://tesserang.dev/components/auth-blocks.md): Login card, code verification, profile menu, API keys and sessions.
 - [Comment thread](https://tesserang.dev/components/comment-thread.md): Nested comments with replies, edit and delete.
+- [Descriptions](https://tesserang.dev/components/descriptions.md): Label and value pairs in columns with copy buttons and three layouts.
 - [Diff viewer](https://tesserang.dev/components/diff-viewer.md): Compare two texts side by side or inline.
-- [Tag, avatar, card, stat](https://tesserang.dev/components/display.md): Labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks.
 
 ---
 

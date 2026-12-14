@@ -1,0 +1,67 @@
+{
+  "title": "Table and display options",
+  "lead": "Options added in 22.1.0 for the plain table, the data grid, tags, stat tiles, tabs, the stepper and the timeline.",
+  "col": {
+    "name": "Name",
+    "plan": "Plan",
+    "amount": "Amount",
+    "status": "Status"
+  },
+  "table": {
+    "heading": "Plain table",
+    "intro": "Add <code>tngTable</code> to a native table. <code>th[tngSortable]</code> reports the sort (you sort your rows), <code>tr[tngRowToggle]</code> opens a detail row, <code>[loading]</code> dims the rows, <code>tng-cell-num</code> aligns figures, and <code>tng-cell-sticky-start</code> / <code>tng-cell-sticky-end</code> keep a cell at the edge of a scrolling wrapper.",
+    "label": "Customers",
+    "sortToggle": "Sortable headers, expandable rows and loading",
+    "toggleLoading": "Toggle loading",
+    "cards": "Card mode below 640px (resize to see it)"
+  },
+  "grid": {
+    "heading": "Data grid options",
+    "columns": "Per column: <code>sticky</code> (<code>start</code> or <code>end</code>), <code>hideBelow</code> (pixels) and <code>type: 'actions'</code> for a column of buttons drawn with a <code>tngCell</code> template.",
+    "rows": "<code>rowExpandable</code> and <code>expandOnRowClick</code> with a <code>tngRowDetail</code> template, <code>rowLink</code> (a row becomes a link, Ctrl or Cmd click opens a new tab), <code>rowMenu</code> (a right-click menu), <code>rowSelectable</code>, <code>footer</code> with <code>totals</code> from the server, and <code>loadingRows</code> for skeleton rows.",
+    "select": "<code>selectAllScope=\"all\"</code> offers Select all N rows after the page is selected; it sets <code>allRowsSelected</code> and emits <code>selectAllRequested</code> so a server can resolve the rows.",
+    "demo": "Sticky columns, actions, expansion, totals and a row menu (right-click a row)",
+    "edit": "Edit",
+    "picked": "Last action: {{item}}",
+    "selectAll": "Select all rows, not only the page (check the header box)",
+    "skeleton": "Skeleton rows while loading"
+  },
+  "tag": {
+    "heading": "Tag variants",
+    "demo": "Variants, icon, uppercase and an interactive tag",
+    "locked": "Locked",
+    "solid": "Solid",
+    "small": "Small",
+    "filter": "Filter"
+  },
+  "stat": {
+    "heading": "Stat tile extras",
+    "demo": "Icon, delta, note, goodWhen and an interactive tile"
+  },
+  "tabs": {
+    "heading": "Tabs",
+    "demo": "Pill variant, vertical, with badges",
+    "panelA": "Inbox content",
+    "panelB": "Sent content"
+  },
+  "stepper": {
+    "heading": "Stepper",
+    "demo": "Progress line, compact dots below 560px and a warning step",
+    "warn": "Some answers are missing."
+  },
+  "timeline": {
+    "heading": "Timeline state",
+    "demo": "done, current and upcoming events",
+    "label": "Case progress"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "sort": "A sortable header is a button inside the <code>th</code>; the <code>th</code> carries <code>aria-sort</code>. Enter or Space sorts.",
+    "toggle": "A toggle row is focusable with <code>aria-expanded</code> and <code>aria-controls</code>; Enter or Space opens it. Use <code>tngRowToggleSkip</code> on anything inside that must not toggle.",
+    "loading": "A loading table sets <code>aria-busy</code>.",
+    "cards": "In card mode keep a <code>data-label</code> on every cell, because the header row is hidden visually.",
+    "rowMenu": "A row menu is a right-click aid only; keep the same actions in an actions column for touch and keyboard users.",
+    "pressed": "Interactive tags and tiles are buttons with <code>aria-pressed</code> when you bind <code>pressed</code>; state is never colour alone. Timeline states and warning steps carry text or a marker, not only a colour.",
+    "dark": "Every example uses tokens, so dark mode needs no extra work."
+  }
+}

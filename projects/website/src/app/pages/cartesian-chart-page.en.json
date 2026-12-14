@@ -1,0 +1,42 @@
+{
+  "title": "Cartesian chart",
+  "lead": "Bars, stacked bars, horizontal bars, lines, areas and any mix of them on one value axis, drawn as SVG with no chart library.",
+  "when": "<b>When to use it:</b> comparing values across categories or time with a legend, tooltips and keyboard access. Use <code>tng-chart</code> (Chart.js) for pie or radar needs, <code>tng-sparkline</code> for a tiny trend, and <code>tng-rank-bars</code> for a simple ranked list.",
+  "none": "none",
+  "bars": {
+    "heading": "Bars",
+    "intro": "Pass the category labels and one series per measure. Each series has a key, a label and one value per category.",
+    "grouped": "Grouped bars",
+    "stacked": "Stacked bars",
+    "horizontal": "Horizontal bars"
+  },
+  "lines": {
+    "heading": "Lines, areas and mixed charts",
+    "line": "Line, zoomed in",
+    "area": "Stacked areas",
+    "mixed": "Bars with a line"
+  },
+  "interact": {
+    "heading": "Legend, tooltips and selection",
+    "intro": "The legend entries hide and show series (<code>hidden</code>, two-way). With <code>selectable</code> a click keeps the value highlighted (<code>selection</code>, two-way); <code>pointClick</code> fires either way. Hover or focus a category for the tooltip.",
+    "select": "Selection and hidden series",
+    "picked": "Last click: {{value}}",
+    "hiddenSeries": "Hidden series: {{value}}",
+    "formats": "Formats and a fixed axis"
+  },
+  "states": {
+    "heading": "Loading and empty",
+    "demo": "Loading placeholder and empty text",
+    "start": "Show loading",
+    "stop": "Stop loading"
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "name": "Set <code>label</code> to name the chart; without it a generated summary of the data is the accessible name.",
+    "keys": "The chart is one tab stop. <b>Left and right</b> arrows (up and down in a horizontal chart) move between categories, the other pair steps through the series, <b>Home</b> and <b>End</b> jump to the ends, <b>Enter</b> selects and <b>Escape</b> clears the tooltip.",
+    "table": "A hidden data table with every visible series is in the page for screen readers, so no value depends on seeing the drawing.",
+    "live": "The tooltip text is announced through a polite live region as the focus moves.",
+    "legend": "Legend entries are real buttons with <code>aria-pressed</code>; set <code>legendToggle</code> to false for a read-only legend.",
+    "colour": "Series colours come from theme tokens and flip in dark mode. Values are in the tooltip and the table, so colour is never the only signal."
+  }
+}

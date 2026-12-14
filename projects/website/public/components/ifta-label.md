@@ -14,7 +14,7 @@ Use ifta label when you need this: a label that sits inside the top of the field
 
 ## When not to use
 
-If this is not quite what you need, look at: [Input adornments](https://tesserang.dev/components/input-decor.md) (floating labels, icons inside fields and joined input groups); [Tag and email input](https://tesserang.dev/components/tag-input.md) (type values that turn into removable, validated chips).
+If this is not quite what you need, look at: [Input adornments](https://tesserang.dev/components/input-decor.md) (floating labels, icons inside fields and joined input groups); [Form field](https://tesserang.dev/components/form-field.md) (label, required mark, hint, errors and valid state around any control); [Input helpers](https://tesserang.dev/components/input-helpers.md) (key filter, text case, secret mask, number range, time, select labels and strict phone); [Tag and email input](https://tesserang.dev/components/tag-input.md) (type values that turn into removable, validated chips).
 
 ## Install and import
 
@@ -150,6 +150,8 @@ A label that always sits small inside the top of the field box, with the control
 ## Related
 
 - [Input adornments](https://tesserang.dev/components/input-decor.md): Floating labels, icons inside fields and joined input groups.
+- [Form field](https://tesserang.dev/components/form-field.md): Label, required mark, hint, errors and valid state around any control.
+- [Input helpers](https://tesserang.dev/components/input-helpers.md): Key filter, text case, secret mask, number range, time, select labels and strict phone.
 - [Tag and email input](https://tesserang.dev/components/tag-input.md): Type values that turn into removable, validated chips.
 
 ---

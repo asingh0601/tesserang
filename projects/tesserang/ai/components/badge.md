@@ -14,7 +14,7 @@ Use badge and divider when you need this: counts, status dots and section divide
 
 ## When not to use
 
-If this is not quite what you need, look at: [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks); [Order tracking](https://tesserang.dev/components/order-tracking.md) (a shipment timeline with status, dates and carrier events); [Status banner](https://tesserang.dev/components/status-banner.md) (a site wide banner for incidents, maintenance and news).
+If this is not quite what you need, look at: [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md) (tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button); [Descriptions](https://tesserang.dev/components/descriptions.md) (label and value pairs in columns with copy buttons and three layouts); [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks); [Order tracking](https://tesserang.dev/components/order-tracking.md) (a shipment timeline with status, dates and carrier events).
 
 ## Install and import
 
@@ -120,9 +120,10 @@ A line between content. Put text or an icon inside to label it.
 
 ## Related
 
+- [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md): Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button.
+- [Descriptions](https://tesserang.dev/components/descriptions.md): Label and value pairs in columns with copy buttons and three layouts.
 - [Tag, avatar, card, stat](https://tesserang.dev/components/display.md): Labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks.
 - [Order tracking](https://tesserang.dev/components/order-tracking.md): A shipment timeline with status, dates and carrier events.
-- [Status banner](https://tesserang.dev/components/status-banner.md): A site wide banner for incidents, maintenance and news.
 
 ---
 

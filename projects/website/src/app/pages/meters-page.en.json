@@ -1,0 +1,38 @@
+{
+  "title": "Meters and rank bars",
+  "lead": "Ranked bars, progress bars with colour bands, multi-value meters and dial gauges for amounts, quotas and scores.",
+  "when": "<b>When to use it:</b> <code>tng-rank-bars</code> for a top-N list, <code>tng-progress-bar</code> for one value against a limit, <code>tng-meter-group</code> for how one total splits up, <code>tng-gauge</code> for a single KPI against a scale. For trends over time use the cartesian chart.",
+  "none": "none",
+  "rank": {
+    "heading": "Rank bars",
+    "intro": "A name, a bar sized by its share of the largest value, and the amount. Sort, limit and number the rows with inputs.",
+    "basic": "Top five, sorted, with rank numbers",
+    "interactive": "Clickable rows",
+    "picked": "Clicked: {{value}}"
+  },
+  "progress": {
+    "heading": "Progress bar",
+    "intro": "<code>thresholds</code> colour the fill by how full it is, <code>size</code> sets the thickness, and a <code>#label</code> template or <code>valueText</code> replaces the percentage inside the fill.",
+    "thresholds": "Colour bands",
+    "sizes": "Sizes",
+    "label": "Label slot and value text"
+  },
+  "group": {
+    "heading": "Meter group",
+    "demo": "Medium, small and hairline"
+  },
+  "gauge": {
+    "heading": "Gauge",
+    "intro": "A <code>#center</code> template replaces the printed value inside the dial. The <code>width</code> input takes any CSS length, and <code>--tng-gauge-size</code> sizes it from CSS.",
+    "center": "Custom centre",
+    "width": "Width and CSS variable"
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "rank": "<code>tng-rank-bars</code> is a list with one item per row, and the amount is always printed. Interactive rows are real buttons. Name the list with <code>label</code>.",
+    "progress": "<code>tng-progress-bar</code> has <code>role=\"progressbar\"</code> with value, minimum and maximum. Set <code>ariaLabel</code>, and <code>valueText</code> when the percentage alone says too little (for example \"4.1 of 10 GB\"). The hairline <code>xs</code> size prints no inner label.",
+    "group": "<code>tng-meter-group</code> is a <code>role=\"meter\"</code> with a spoken summary of every segment; keep the legend on unless the total is named elsewhere.",
+    "gauge": "<code>tng-gauge</code> exposes <code>role=\"meter\"</code> with its range and a text alternative. A custom centre is visual only, so use <code>valueText</code> if the spoken value should differ.",
+    "colour": "Bands and tones use theme tokens that adapt in dark mode, and the value is always printed, so colour is never the only signal."
+  }
+}

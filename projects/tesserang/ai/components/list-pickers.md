@@ -15,7 +15,7 @@ Use listbox and tree select when you need this: always-visible lists, a dropdown
 
 ## When not to use
 
-If this is not quite what you need, look at: [Select](https://tesserang.dev/components/select.md) (single select, multi-select with chips, and autocomplete); [Select button](https://tesserang.dev/components/select-button.md) (a segmented choice for a few options); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews); [Color picker](https://tesserang.dev/components/color-picker.md) (inline or popup picker with hue and saturation area, hex and RGB).
+If this is not quite what you need, look at: [Select](https://tesserang.dev/components/select.md) (single select, multi-select with chips, and autocomplete); [Input helpers](https://tesserang.dev/components/input-helpers.md) (key filter, text case, secret mask, number range, time, select labels and strict phone); [Select button](https://tesserang.dev/components/select-button.md) (a segmented choice for a few options); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews).
 
 ## Install and import
 
@@ -244,9 +244,9 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 ## Related
 
 - [Select](https://tesserang.dev/components/select.md): Single select, multi-select with chips, and autocomplete.
+- [Input helpers](https://tesserang.dev/components/input-helpers.md): Key filter, text case, secret mask, number range, time, select labels and strict phone.
 - [Select button](https://tesserang.dev/components/select-button.md): A segmented choice for a few options.
 - [Chips and file upload](https://tesserang.dev/components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews.
-- [Color picker](https://tesserang.dev/components/color-picker.md): Inline or popup picker with hue and saturation area, hex and RGB.
 
 ---
 

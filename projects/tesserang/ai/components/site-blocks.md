@@ -14,7 +14,7 @@ Use page blocks when you need this: hero, feature grid, FAQ, testimonials, foote
 
 ## When not to use
 
-If this is not quite what you need, look at: [Print report](https://tesserang.dev/components/print-report.md) (a paged layout with headers, footers and page breaks for printing); [Dashboard grid](https://tesserang.dev/components/dashboard-grid.md) (a grid of widgets you drag and resize, with layout save and restore); [Masonry](https://tesserang.dev/components/masonry.md) (a column layout that packs items of different heights).
+If this is not quite what you need, look at: [Print report](https://tesserang.dev/components/print-report.md) (a paged layout with headers, footers and page breaks for printing); [Dashboard grid](https://tesserang.dev/components/dashboard-grid.md) (a grid of widgets you drag and resize, with layout save and restore); [Masonry](https://tesserang.dev/components/masonry.md) (a column layout that packs items of different heights); [App shell options](https://tesserang.dev/components/shell-options.md) (sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode).
 
 ## Install and import
 
@@ -277,6 +277,7 @@ Three pane documentation shell: navigation on the left (the library's sidebar), 
 - [Print report](https://tesserang.dev/components/print-report.md): A paged layout with headers, footers and page breaks for printing.
 - [Dashboard grid](https://tesserang.dev/components/dashboard-grid.md): A grid of widgets you drag and resize, with layout save and restore.
 - [Masonry](https://tesserang.dev/components/masonry.md): A column layout that packs items of different heights.
+- [App shell options](https://tesserang.dev/components/shell-options.md): Sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode.
 
 ---
 

@@ -571,6 +571,66 @@
     "instantCheckout": {
       "label": "Instant checkout",
       "desc": "Pay buttons for Razorpay, PayPal, Stripe, Google Pay, Apple Pay and UPI, with your server creating and verifying the order."
+    },
+    "cartesianChart": {
+      "label": "Cartesian chart",
+      "desc": "Bars, stacked bars, horizontal bars, lines, areas and mixed charts as SVG, with legend toggle, tooltips and keyboard access."
+    },
+    "meters": {
+      "label": "Meters and rank bars",
+      "desc": "Ranked bars, progress bars with colour bands, multi-value meters and dial gauges."
+    },
+    "formField": {
+      "label": "Form field",
+      "desc": "Label, required mark, hint, errors and valid state around any control."
+    },
+    "flags": {
+      "label": "Flags",
+      "desc": "Country flags as inline SVG, with a searchable gallery."
+    },
+    "inputHelpers": {
+      "label": "Input helpers",
+      "desc": "Key filter, text case, secret mask, number range, time, select labels and strict phone."
+    },
+    "filePicking": {
+      "label": "File picking and card extras",
+      "desc": "Upload variants, picker and drop directives, rules, plus card input extras."
+    },
+    "compareTable": {
+      "label": "Compare table",
+      "desc": "Feature matrix of plans: ticks, text, prices, a highlighted plan, cards on a phone."
+    },
+    "descriptions": {
+      "label": "Descriptions",
+      "desc": "Label and value pairs in columns with copy buttons and three layouts."
+    },
+    "listFilter": {
+      "label": "List row and filter bar",
+      "desc": "A record as a row with a status stripe, and filters with chips, collapse and URL sync."
+    },
+    "rangeCalendar": {
+      "label": "Range calendar",
+      "desc": "Pick a date range over several months, with day rules and a price in each day."
+    },
+    "tableOptions": {
+      "label": "Table and display options",
+      "desc": "Sortable and expandable plain tables, card mode, grid options, tags, stat tiles, tabs, stepper and timeline state."
+    },
+    "schedulerExtras": {
+      "label": "Scheduler, slot picker, lightbox and comments: extras",
+      "desc": "#event template, resources, range-driven slot loading, embeds and comment extras."
+    },
+    "shellOptions": {
+      "label": "App shell options",
+      "desc": "Sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode."
+    },
+    "overlayOptions": {
+      "label": "Overlay and feedback options",
+      "desc": "Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button."
+    },
+    "iconsPack": {
+      "label": "Own icon pack",
+      "desc": "The TesseraNG icon pack: core, extra and solid line icons, brand marks, alias names and a searchable gallery, plus a migration note from bare Bootstrap names."
     }
   }
 }

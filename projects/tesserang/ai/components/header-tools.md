@@ -14,7 +14,7 @@ Use header tools when you need this: language switcher, colour mode, theme colou
 
 ## When not to use
 
-If this is not quite what you need, look at: [Translation](https://tesserang.dev/components/i18n.md) (built-in language layer: pass your JSON, switch language, no extra packages); [Color picker](https://tesserang.dev/components/color-picker.md) (inline or popup picker with hue and saturation area, hex and RGB); [Notification list](https://tesserang.dev/components/notification-list.md) (a notification centre list with read, unread and grouping); [Print report](https://tesserang.dev/components/print-report.md) (a paged layout with headers, footers and page breaks for printing).
+If this is not quite what you need, look at: [App shell options](https://tesserang.dev/components/shell-options.md) (sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode); [Translation](https://tesserang.dev/components/i18n.md) (built-in language layer: pass your JSON, switch language, no extra packages); [Color picker](https://tesserang.dev/components/color-picker.md) (inline or popup picker with hue and saturation area, hex and RGB); [Notification list](https://tesserang.dev/components/notification-list.md) (a notification centre list with read, unread and grouping).
 
 ## Install and import
 
@@ -242,10 +242,10 @@ A bell with an unread badge and a dropdown list. It holds no data of its own: pa
 
 ## Related
 
+- [App shell options](https://tesserang.dev/components/shell-options.md): Sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode.
 - [Translation](https://tesserang.dev/components/i18n.md): Built-in language layer: pass your JSON, switch language, no extra packages.
 - [Color picker](https://tesserang.dev/components/color-picker.md): Inline or popup picker with hue and saturation area, hex and RGB.
 - [Notification list](https://tesserang.dev/components/notification-list.md): A notification centre list with read, unread and grouping.
-- [Print report](https://tesserang.dev/components/print-report.md): A paged layout with headers, footers and page breaks for printing.
 
 ---
 

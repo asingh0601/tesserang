@@ -15,7 +15,7 @@ Use chat and AI messages when you need this: message thread, prompt composer wit
 
 ## When not to use
 
-If this is not quite what you need, look at: [Comment thread](https://tesserang.dev/components/comment-thread.md) (nested comments with replies, edit and delete); [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner).
+If this is not quite what you need, look at: [Comment thread](https://tesserang.dev/components/comment-thread.md) (nested comments with replies, edit and delete); [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner); [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md) (tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button).
 
 ## Install and import
 
@@ -484,6 +484,7 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 - [Comment thread](https://tesserang.dev/components/comment-thread.md): Nested comments with replies, edit and delete.
 - [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md): Inline notices, anchored confirmations and a blocking cover with a spinner.
+- [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md): Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button.
 
 ---
 

@@ -14,7 +14,7 @@ Use pricing table when you need this: plan cards with a billing toggle and a fea
 
 ## When not to use
 
-If this is not quite what you need, look at: [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks); [Notification list](https://tesserang.dev/components/notification-list.md) (a notification centre list with read, unread and grouping).
+If this is not quite what you need, look at: [Compare table](https://tesserang.dev/components/compare-table.md) (feature matrix of plans: ticks, text, prices, a highlighted plan, cards on a phone); [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Descriptions](https://tesserang.dev/components/descriptions.md) (label and value pairs in columns with copy buttons and three layouts); [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks).
 
 ## Install and import
 
@@ -118,9 +118,10 @@ Plan cards with a monthly or yearly toggle and a feature comparison list. The pl
 
 ## Related
 
+- [Compare table](https://tesserang.dev/components/compare-table.md): Feature matrix of plans: ticks, text, prices, a highlighted plan, cards on a phone.
 - [Account blocks](https://tesserang.dev/components/auth-blocks.md): Login card, code verification, profile menu, API keys and sessions.
+- [Descriptions](https://tesserang.dev/components/descriptions.md): Label and value pairs in columns with copy buttons and three layouts.
 - [Tag, avatar, card, stat](https://tesserang.dev/components/display.md): Labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks.
-- [Notification list](https://tesserang.dev/components/notification-list.md): A notification centre list with read, unread and grouping.
 
 ---
 

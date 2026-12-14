@@ -136,10 +136,10 @@ Import: `import { TngTextarea } from 'tesserang';`
 
 ## Related
 
+- [Form field](https://tesserang.dev/components/form-field.md): Label, required mark, hint, errors and valid state around any control.
 - [Mention](https://tesserang.dev/components/mention.md): A text area that suggests names after an @ or other trigger.
 - [Chips and file upload](https://tesserang.dev/components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews.
-- [Input adornments](https://tesserang.dev/components/input-decor.md): Floating labels, icons inside fields and joined input groups.
-- [Tag and email input](https://tesserang.dev/components/tag-input.md): Type values that turn into removable, validated chips.
+- [File picking and card extras](https://tesserang.dev/components/file-picking.md): Upload variants, picker and drop directives, rules, plus card input extras.
 
 ---
 

@@ -14,7 +14,7 @@ Use empty state and result when you need this: standard layouts for no data, suc
 
 ## When not to use
 
-If this is not quite what you need, look at: [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner); [Highlight](https://tesserang.dev/components/highlight.md) (mark the part of a text that matches a search).
+If this is not quite what you need, look at: [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner); [Descriptions](https://tesserang.dev/components/descriptions.md) (label and value pairs in columns with copy buttons and three layouts); [Highlight](https://tesserang.dev/components/highlight.md) (mark the part of a text that matches a search).
 
 ## Install and import
 
@@ -140,6 +140,7 @@ The outcome of an operation or a status page: an animated status icon (or the co
 ## Related
 
 - [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md): Inline notices, anchored confirmations and a blocking cover with a spinner.
+- [Descriptions](https://tesserang.dev/components/descriptions.md): Label and value pairs in columns with copy buttons and three layouts.
 - [Highlight](https://tesserang.dev/components/highlight.md): Mark the part of a text that matches a search.
 
 ---

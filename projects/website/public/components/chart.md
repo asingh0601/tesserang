@@ -15,7 +15,7 @@ Use `tng-chart` for bar, line, area, pie, doughnut and radar charts that follow 
 
 ## When not to use
 
-If this is not quite what you need, look at: [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md) (timelines, organisation charts, meters, list or grid views and tree tables); [Waterfall, candlestick, bullet and radar](https://tesserang.dev/components/charts-extra.md) (four more chart types drawn as SVG); [Drillable donut chart](https://tesserang.dev/components/donut-chart.md) (a donut chart with a legend that drills into a slice); [Heatmap, treemap, funnel and Sankey](https://tesserang.dev/components/viz.md) (four more chart types drawn as SVG without a chart library).
+If this is not quite what you need, look at: [Cartesian chart](https://tesserang.dev/components/cartesian-chart.md) (bars, stacked bars, horizontal bars, lines, areas and mixed charts as SVG, with legend toggle, tooltips and keyboard access); [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md) (timelines, organisation charts, meters, list or grid views and tree tables); [Waterfall, candlestick, bullet and radar](https://tesserang.dev/components/charts-extra.md) (four more chart types drawn as SVG); [Drillable donut chart](https://tesserang.dev/components/donut-chart.md) (a donut chart with a legend that drills into a slice).
 
 ## Install and import
 
@@ -177,10 +177,10 @@ A themed chart. Wraps `@angx/ngx-chart-kit` (bar, horizontal bar, line, area, pi
 
 ## Related
 
+- [Cartesian chart](https://tesserang.dev/components/cartesian-chart.md): Bars, stacked bars, horizontal bars, lines, areas and mixed charts as SVG, with legend toggle, tooltips and keyboard access.
 - [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md): Timelines, organisation charts, meters, list or grid views and tree tables.
 - [Waterfall, candlestick, bullet and radar](https://tesserang.dev/components/charts-extra.md): Four more chart types drawn as SVG.
 - [Drillable donut chart](https://tesserang.dev/components/donut-chart.md): A donut chart with a legend that drills into a slice.
-- [Heatmap, treemap, funnel and Sankey](https://tesserang.dev/components/viz.md): Four more chart types drawn as SVG without a chart library.
 
 ---
 

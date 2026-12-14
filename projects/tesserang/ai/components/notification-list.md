@@ -14,7 +14,7 @@ Use notification list when you need this: a notification centre list with read, 
 
 ## When not to use
 
-If this is not quite what you need, look at: [Header tools](https://tesserang.dev/components/header-tools.md) (language switcher, colour mode, theme colour, text size and notification bell); [Activity feed](https://tesserang.dev/components/activity-feed.md) (a step by step history of what happened and who did it); [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Pricing table](https://tesserang.dev/components/pricing-table.md) (plan cards with a billing toggle and a feature list).
+If this is not quite what you need, look at: [Header tools](https://tesserang.dev/components/header-tools.md) (language switcher, colour mode, theme colour, text size and notification bell); [Activity feed](https://tesserang.dev/components/activity-feed.md) (a step by step history of what happened and who did it); [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Descriptions](https://tesserang.dev/components/descriptions.md) (label and value pairs in columns with copy buttons and three layouts).
 
 ## Install and import
 
@@ -144,7 +144,7 @@ A notification centre: items grouped by day, read and unread state, mark all as 
 - [Header tools](https://tesserang.dev/components/header-tools.md): Language switcher, colour mode, theme colour, text size and notification bell.
 - [Activity feed](https://tesserang.dev/components/activity-feed.md): A step by step history of what happened and who did it.
 - [Account blocks](https://tesserang.dev/components/auth-blocks.md): Login card, code verification, profile menu, API keys and sessions.
-- [Pricing table](https://tesserang.dev/components/pricing-table.md): Plan cards with a billing toggle and a feature list.
+- [Descriptions](https://tesserang.dev/components/descriptions.md): Label and value pairs in columns with copy buttons and three layouts.
 
 ---
 

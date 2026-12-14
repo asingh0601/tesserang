@@ -14,7 +14,7 @@ Use input adornments when you need this: floating labels, icons inside fields an
 
 ## When not to use
 
-If this is not quite what you need, look at: [Ifta label](https://tesserang.dev/components/ifta-label.md) (a label that sits inside the top of the field); [Tag and email input](https://tesserang.dev/components/tag-input.md) (type values that turn into removable, validated chips); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews); [Cron builder](https://tesserang.dev/components/cron-builder.md) (build a cron expression with fields and presets, with a plain language description and next run times).
+If this is not quite what you need, look at: [Ifta label](https://tesserang.dev/components/ifta-label.md) (a label that sits inside the top of the field); [Input helpers](https://tesserang.dev/components/input-helpers.md) (key filter, text case, secret mask, number range, time, select labels and strict phone); [Form field](https://tesserang.dev/components/form-field.md) (label, required mark, hint, errors and valid state around any control); [Tag and email input](https://tesserang.dev/components/tag-input.md) (type values that turn into removable, validated chips).
 
 ## Install and import
 
@@ -122,9 +122,9 @@ No inputs, outputs or public methods.
 ## Related
 
 - [Ifta label](https://tesserang.dev/components/ifta-label.md): A label that sits inside the top of the field.
+- [Input helpers](https://tesserang.dev/components/input-helpers.md): Key filter, text case, secret mask, number range, time, select labels and strict phone.
+- [Form field](https://tesserang.dev/components/form-field.md): Label, required mark, hint, errors and valid state around any control.
 - [Tag and email input](https://tesserang.dev/components/tag-input.md): Type values that turn into removable, validated chips.
-- [Chips and file upload](https://tesserang.dev/components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews.
-- [Cron builder](https://tesserang.dev/components/cron-builder.md): Build a cron expression with fields and presets, with a plain language description and next run times.
 
 ---
 

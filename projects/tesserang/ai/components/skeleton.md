@@ -14,7 +14,7 @@ Use skeleton, progress when you need this: loading placeholders and progress bar
 
 ## When not to use
 
-If this is not quite what you need, look at: [Order and pick lists, chips](https://tesserang.dev/components/lists-indicators.md) (reorder lists, move items between two lists, chips, spinners and avatar groups); [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner); [Poll](https://tesserang.dev/components/poll.md) (a poll with single or multiple choice, results bars and a closing time); [Status banner](https://tesserang.dev/components/status-banner.md) (a site wide banner for incidents, maintenance and news).
+If this is not quite what you need, look at: [Order and pick lists, chips](https://tesserang.dev/components/lists-indicators.md) (reorder lists, move items between two lists, chips, spinners and avatar groups); [Meters and rank bars](https://tesserang.dev/components/meters.md) (ranked bars, progress bars with colour bands, multi-value meters and dial gauges); [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner); [Poll](https://tesserang.dev/components/poll.md) (a poll with single or multiple choice, results bars and a closing time).
 
 ## Install and import
 
@@ -121,9 +121,9 @@ A horizontal progress bar, determinate (0 to max) or indeterminate. `thresholds`
 ## Related
 
 - [Order and pick lists, chips](https://tesserang.dev/components/lists-indicators.md): Reorder lists, move items between two lists, chips, spinners and avatar groups.
+- [Meters and rank bars](https://tesserang.dev/components/meters.md): Ranked bars, progress bars with colour bands, multi-value meters and dial gauges.
 - [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md): Inline notices, anchored confirmations and a blocking cover with a spinner.
 - [Poll](https://tesserang.dev/components/poll.md): A poll with single or multiple choice, results bars and a closing time.
-- [Status banner](https://tesserang.dev/components/status-banner.md): A site wide banner for incidents, maintenance and news.
 
 ---
 

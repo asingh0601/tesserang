@@ -14,7 +14,7 @@ Use comment thread when you need this: nested comments with replies, edit and de
 
 ## When not to use
 
-If this is not quite what you need, look at: [Chat and AI messages](https://tesserang.dev/components/chat.md) (message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Fieldset and inplace](https://tesserang.dev/components/fieldset-inplace.md) (collapsible grouped sections and click-to-edit content); [Rating summary](https://tesserang.dev/components/rating-summary.md) (average, count and a histogram of star ratings).
+If this is not quite what you need, look at: [Chat and AI messages](https://tesserang.dev/components/chat.md) (message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations); [Scheduler, slot picker, lightbox and comments: extras](https://tesserang.dev/components/scheduler-extras.md) (#event template, resources, range-driven slot loading, embeds and comment extras); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Fieldset and inplace](https://tesserang.dev/components/fieldset-inplace.md) (collapsible grouped sections and click-to-edit content).
 
 ## Install and import
 
@@ -146,9 +146,9 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 ## Related
 
 - [Chat and AI messages](https://tesserang.dev/components/chat.md): Message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations.
+- [Scheduler, slot picker, lightbox and comments: extras](https://tesserang.dev/components/scheduler-extras.md): #event template, resources, range-driven slot loading, embeds and comment extras.
 - [Copy button](https://tesserang.dev/components/copy-button.md): Copy text to the clipboard with feedback.
 - [Fieldset and inplace](https://tesserang.dev/components/fieldset-inplace.md): Collapsible grouped sections and click-to-edit content.
-- [Rating summary](https://tesserang.dev/components/rating-summary.md): Average, count and a histogram of star ratings.
 
 ---
 

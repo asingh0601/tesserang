@@ -1,0 +1,76 @@
+{
+  "title": "Form field",
+  "lead": "One wrapper for a control, its label, a required mark, a hint and the error text. It links the label and the messages to the control for screen readers and shows the first error once the user has left the field.",
+  "labels": {
+    "heading": "Label variants",
+    "demo": "Top, over, in and on",
+    "text": "A top label sits above the control. The three floating looks (over, in, on) come from tng-float-label.",
+    "top": "Full name",
+    "over": "Email (over)",
+    "in": "City (in)",
+    "on": "Company (on)",
+    "hint": "As on your passport"
+  },
+  "basics": {
+    "heading": "Required, hint and addons",
+    "demo": "Required mark, hint, prefix and suffix",
+    "text": "Validators.required is detected by itself and draws the star; assistive technology hears the word from requiredLabel. The hint is replaced by the error while there is one.",
+    "name": "Username",
+    "hint": "Letters and digits, no spaces",
+    "price": "Price",
+    "unit": "per month",
+    "rich": "Rich hint",
+    "richText": "Read the",
+    "richLink": "privacy notice"
+  },
+  "errors": {
+    "heading": "Errors",
+    "demo": "Reactive form with a submit",
+    "text": "The error shows after the control was touched, or for every field of the form once it is submitted. Reset hides them again.",
+    "email": "Email",
+    "password": "Password",
+    "age": "Age",
+    "submit": "Create account",
+    "reset": "Reset",
+    "done": "Submitted: the form is valid.",
+    "when": "Show errors on",
+    "touched": "Touched (default)",
+    "dirty": "Dirty",
+    "submitted": "Only after submit",
+    "always": "Always"
+  },
+  "messages": {
+    "heading": "Error messages",
+    "text": "The text of an error is looked up in this order: the messages input of the field, a message the validator itself returned, provideTngValidationMessages for the whole app, then the English defaults. Texts go through TngI18n, so a key such as forms.required works too. Placeholders like requiredLength are filled from the error value; a function gets the error value and returns the text.",
+    "demo": "Messages for one field",
+    "appWide": "Messages for the whole app",
+    "taken": "That username is taken"
+  },
+  "valid": {
+    "heading": "Valid state",
+    "demo": "Success look",
+    "text": "showValid draws the success colour when the control is valid, changed and not empty. valid forces it on or off, for example while an async check runs. validMessage replaces the hint.",
+    "code": "Promo code",
+    "ok": "Code accepted",
+    "hint": "Try SAVE10"
+  },
+  "server": {
+    "heading": "Server error",
+    "demo": "An error from outside the form",
+    "text": "The error input shows a message at once, whatever the control state. Clear it to hide it. Set it from the response of your API.",
+    "email": "Email",
+    "save": "Save",
+    "message": "This email is already registered"
+  },
+  "signal": {
+    "heading": "Signal Forms",
+    "text": "With Signal Forms bind the state of the field instead of a control: fieldState takes form.email() (its invalid, touched, errors and optionally dirty, pending and required)."
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "one": "The label points at the control (for and id); the wrapper gives the control an id when it has none. With no single control inside (a radio group) the field becomes role group labelled by the label.",
+    "two": "The hint, the error and the success text are linked with aria-describedby; an error also sets aria-invalid, and a required field sets aria-required unless the control is natively required.",
+    "three": "The message area is a polite live region, so a new error is read without moving focus. The star is hidden from screen readers and replaced by the word required.",
+    "four": "Colour is never the only signal: an error is always written out as text. The look uses tokens only, so light and dark mode both follow the theme."
+  }
+}

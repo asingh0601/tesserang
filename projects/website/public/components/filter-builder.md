@@ -15,7 +15,7 @@ Use filter builder when you need this: an and/or rule editor that builds a query
 
 ## When not to use
 
-If this is not quite what you need, look at: [Data grid](https://tesserang.dev/components/grid.md) (virtual scrolling, sorting, filters, selection, column tools and CSV export); [Saved views](https://tesserang.dev/components/saved-views.md) (save, name, share and restore grid filters, sorts and columns); [Email builder](https://tesserang.dev/components/email-builder.md) (drag and drop blocks to design an email and export email safe HTML); [Flow editor](https://tesserang.dev/components/flow-editor.md) (drag nodes and connect them with edges: diagrams and workflows).
+If this is not quite what you need, look at: [Data grid](https://tesserang.dev/components/grid.md) (virtual scrolling, sorting, filters, selection, column tools and CSV export); [List row and filter bar](https://tesserang.dev/components/list-filter.md) (a record as a row with a status stripe, and filters with chips, collapse and URL sync); [Saved views](https://tesserang.dev/components/saved-views.md) (save, name, share and restore grid filters, sorts and columns); [Email builder](https://tesserang.dev/components/email-builder.md) (drag and drop blocks to design an email and export email safe HTML).
 
 ## Install and import
 
@@ -185,9 +185,9 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 ## Related
 
 - [Data grid](https://tesserang.dev/components/grid.md): Virtual scrolling, sorting, filters, selection, column tools and CSV export.
+- [List row and filter bar](https://tesserang.dev/components/list-filter.md): A record as a row with a status stripe, and filters with chips, collapse and URL sync.
 - [Saved views](https://tesserang.dev/components/saved-views.md): Save, name, share and restore grid filters, sorts and columns.
 - [Email builder](https://tesserang.dev/components/email-builder.md): Drag and drop blocks to design an email and export email safe HTML.
-- [Flow editor](https://tesserang.dev/components/flow-editor.md): Drag nodes and connect them with edges: diagrams and workflows.
 
 ---
 

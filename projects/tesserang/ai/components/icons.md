@@ -14,7 +14,7 @@ Use icons when you need this: the optional tesserang-icons package: the TesseraN
 
 ## When not to use
 
-Prefer a native element when the browser already gives you the control and you need no styling or behaviour beyond it.
+If this is not quite what you need, look at: [Own icon pack](https://tesserang.dev/components/icons-pack.md) (the TesseraNG icon pack: core, extra and solid line icons, brand marks, alias names and a searchable gallery, plus a migration note from bare Bootstrap names).
 
 ## Install and import
 
@@ -106,6 +106,10 @@ An icon drawn as SVG in the current text colour. `name` is an icon of the built-
 | `filled` | `boolean` | `false` | Draws the solid (filled) style of the icon: `<tng-icon name="lock" filled />` shows `lock-fill` when the set has it and the normal icon when it does not. You can also write the name yourself (`lock-fill`, or `tng-plus:lock-fill`). The solid icons are in the `tng-plus` set of `tesserang-icons`. |
 | `spin` | `boolean` | `false` | Turns the icon round and round, for a busy state (use it with a `loader`/`refresh` style icon). Slower under reduced motion. |
 | `label` | `string` |  | Accessible name. Without it the icon is decorative and hidden from screen readers; with it the icon is an image with this name. |
+
+## Related
+
+- [Own icon pack](https://tesserang.dev/components/icons-pack.md): The TesseraNG icon pack: core, extra and solid line icons, brand marks, alias names and a searchable gallery, plus a migration note from bare Bootstrap names.
 
 ---
 

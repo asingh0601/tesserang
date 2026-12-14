@@ -14,7 +14,7 @@ Use tooltip and popover when you need this: hints on hover and focus, and anchor
 
 ## When not to use
 
-If this is not quite what you need, look at: [Dialog and drawer](https://tesserang.dev/components/dialog.md) (modal windows, confirmation prompts and side panels); [Window](https://tesserang.dev/components/window.md) (a draggable, resizable window with minimise and maximise).
+If this is not quite what you need, look at: [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md) (tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button); [Dialog and drawer](https://tesserang.dev/components/dialog.md) (modal windows, confirmation prompts and side panels); [Window](https://tesserang.dev/components/window.md) (a draggable, resizable window with minimise and maximise).
 
 ## Install and import
 
@@ -149,6 +149,7 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 
 ## Related
 
+- [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md): Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button.
 - [Dialog and drawer](https://tesserang.dev/components/dialog.md): Modal windows, confirmation prompts and side panels.
 - [Window](https://tesserang.dev/components/window.md): A draggable, resizable window with minimise and maximise.
 

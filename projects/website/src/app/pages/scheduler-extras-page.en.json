@@ -1,0 +1,41 @@
+{
+  "title": "Scheduler, slot picker, lightbox and comments: extras",
+  "lead": "Newer options of four planning and media components: your own event content, resource filters, loading slots by range, hosted video and richer comments.",
+  "scheduler": {
+    "heading": "Scheduler",
+    "intro": "The <code>#event</code> template replaces the content of every event chip (context: the event, <code>view</code> and <code>compact</code>); the chip keeps the scheduler's colour, position, drag and click. <code>eventPick</code> emits the event and its chip rectangle, to anchor a popover. <code>resources</code> shows only events with those <code>resource</code> keys, and <code>resourceColors</code> colours them. Events also take <code>className</code>, <code>muted</code>, <code>icon</code> and a per-event <code>editable</code>.",
+    "demo": "Custom chip, resource filter and eventPick",
+    "all": "All",
+    "court": "Court",
+    "office": "Office",
+    "label": "Case calendar",
+    "picked": "Picked: {{title}}"
+  },
+  "slot": {
+    "heading": "Slot picker",
+    "intro": "<code>visibleRangeChange</code> emits the first and last visible day when the picker first renders and whenever the week or month changes. Load that range, and set <code>loading</code> meanwhile; <code>error</code> shows a message with a Retry button (the <code>retry</code> output).",
+    "demo": "Loading state driven by the visible range (page the weeks)",
+    "range": "Last range: {{range}}"
+  },
+  "lightbox": {
+    "heading": "Lightbox embeds",
+    "intro": "An item with <code>type: 'embed'</code> shows a hosted video in a sandboxed iframe. Only hosts in <code>allowedEmbedHosts</code> (default YouTube and Vimeo) are loaded, over https, and <code>embedPrivacy</code> (on by default) uses the no-cookie address. Your Content-Security-Policy <code>frame-src</code> must allow the host.",
+    "demo": "A YouTube embed (loads only when you open it)",
+    "open": "Open video"
+  },
+  "comments": {
+    "heading": "Comment thread extras",
+    "intro": "<code>badge</code> and <code>flagged</code> on a comment mark it (an internal note gets a tint). <code>submitHandler</code> saves on your server and adds the comment only when it resolves; a rejection keeps the text. <code>flat</code> lists replies in one list. <code>#composerExtras</code> adds controls such as a checkbox whose value goes through <code>draftData</code> into <code>draft.data</code>; <code>#author</code> replaces the author name.",
+    "demo": "Internal note checkbox with an asynchronous save",
+    "internal": "Internal note"
+  },
+  "a11y": {
+    "heading": "Accessibility and keyboard",
+    "scheduler": "The scheduler stays keyboard driven (arrows, Enter, Alt+arrows to move an event). A custom chip must keep readable text; do not rely on colour alone to tell resources apart.",
+    "eventPick": "<code>eventPick</code> fires for mouse and keyboard picks, so a popover opened from it is reachable without a pointer; return focus to the chip when it closes.",
+    "slot": "While <code>loading</code> the picker is marked busy and shows text, and an error is announced with a Retry button.",
+    "lightbox": "The viewer is a dialog; an embedded frame has a title (the caption), and a blocked host shows an alert instead of a blank frame.",
+    "comments": "Give a flagged comment a <code>badge</code> such as Internal, so the tint is never the only cue. The composer extras sit inside the form, so keep a visible label on each control.",
+    "dark": "All colours come from tokens; give your own chip content tokens too."
+  }
+}

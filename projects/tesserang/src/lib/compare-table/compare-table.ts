@@ -168,7 +168,7 @@ interface Resolved {
   `,
   styles: `
     .tng-compare { display: block; color: var(--tng-text); font-family: var(--tng-font); font-size: 0.875rem; }
-    .tng-compare__scroll { overflow-x: auto; border: 1px solid var(--tng-border); border-radius: calc(var(--tng-radius) * 1.5); background: var(--tng-surface); }
+    .tng-compare__scroll { position: relative; overflow-x: auto; border: 1px solid var(--tng-border); border-radius: calc(var(--tng-radius) * 1.5); background: var(--tng-surface); }
     .tng-compare__scroll:focus-visible { outline: 2px solid var(--tng-primary); outline-offset: 2px; }
     .tng-compare__table { width: 100%; min-width: var(--tng-compare-min-width, 36rem); border-collapse: separate; border-spacing: 0; }
     .tng-compare__caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

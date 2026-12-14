@@ -14,7 +14,7 @@ Use heatmap, treemap, funnel and Sankey when you need this: four more chart type
 
 ## When not to use
 
-If this is not quite what you need, look at: [Waterfall, candlestick, bullet and radar](https://tesserang.dev/components/charts-extra.md) (four more chart types drawn as SVG); [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md) (timelines, organisation charts, meters, list or grid views and tree tables); [Mind map](https://tesserang.dev/components/mind-map.md) (a branching map of ideas you can expand, collapse and edit); [Sparkline and gauge](https://tesserang.dev/components/sparkline.md) (tiny trend lines and dial gauges drawn as SVG).
+If this is not quite what you need, look at: [Waterfall, candlestick, bullet and radar](https://tesserang.dev/components/charts-extra.md) (four more chart types drawn as SVG); [Cartesian chart](https://tesserang.dev/components/cartesian-chart.md) (bars, stacked bars, horizontal bars, lines, areas and mixed charts as SVG, with legend toggle, tooltips and keyboard access); [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md) (timelines, organisation charts, meters, list or grid views and tree tables); [Mind map](https://tesserang.dev/components/mind-map.md) (a branching map of ideas you can expand, collapse and edit).
 
 ## Install and import
 
@@ -342,9 +342,9 @@ A Sankey diagram drawn as SVG. Columns are computed from the links (a link that 
 ## Related
 
 - [Waterfall, candlestick, bullet and radar](https://tesserang.dev/components/charts-extra.md): Four more chart types drawn as SVG.
+- [Cartesian chart](https://tesserang.dev/components/cartesian-chart.md): Bars, stacked bars, horizontal bars, lines, areas and mixed charts as SVG, with legend toggle, tooltips and keyboard access.
 - [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md): Timelines, organisation charts, meters, list or grid views and tree tables.
 - [Mind map](https://tesserang.dev/components/mind-map.md): A branching map of ideas you can expand, collapse and edit.
-- [Sparkline and gauge](https://tesserang.dev/components/sparkline.md): Tiny trend lines and dial gauges drawn as SVG.
 
 ---
 

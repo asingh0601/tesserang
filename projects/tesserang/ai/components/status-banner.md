@@ -14,7 +14,7 @@ Use status banner when you need this: a site wide banner for incidents, maintena
 
 ## When not to use
 
-If this is not quite what you need, look at: [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner); [Badge and divider](https://tesserang.dev/components/badge.md) (counts, status dots and section dividers); [Order tracking](https://tesserang.dev/components/order-tracking.md) (a shipment timeline with status, dates and carrier events); [Skeleton, progress](https://tesserang.dev/components/skeleton.md) (loading placeholders and progress bars).
+If this is not quite what you need, look at: [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner); [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md) (tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button); [Badge and divider](https://tesserang.dev/components/badge.md) (counts, status dots and section dividers); [Order tracking](https://tesserang.dev/components/order-tracking.md) (a shipment timeline with status, dates and carrier events).
 
 ## Install and import
 
@@ -147,9 +147,9 @@ A site-wide banner for status messages such as an outage or planned maintenance.
 ## Related
 
 - [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md): Inline notices, anchored confirmations and a blocking cover with a spinner.
+- [Overlay and feedback options](https://tesserang.dev/components/overlay-options.md): Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button.
 - [Badge and divider](https://tesserang.dev/components/badge.md): Counts, status dots and section dividers.
 - [Order tracking](https://tesserang.dev/components/order-tracking.md): A shipment timeline with status, dates and carrier events.
-- [Skeleton, progress](https://tesserang.dev/components/skeleton.md): Loading placeholders and progress bars.
 
 ---
 

@@ -14,7 +14,7 @@ Use fieldset and inplace when you need this: collapsible grouped sections and cl
 
 ## When not to use
 
-If this is not quite what you need, look at: [Comment thread](https://tesserang.dev/components/comment-thread.md) (nested comments with replies, edit and delete); [Diff viewer](https://tesserang.dev/components/diff-viewer.md) (compare two texts side by side or inline); [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner).
+If this is not quite what you need, look at: [Comment thread](https://tesserang.dev/components/comment-thread.md) (nested comments with replies, edit and delete); [Diff viewer](https://tesserang.dev/components/diff-viewer.md) (compare two texts side by side or inline); [Flags](https://tesserang.dev/components/flags.md) (country flags as inline SVG, with a searchable gallery); [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner).
 
 ## Install and import
 
@@ -128,6 +128,7 @@ Click-to-edit. Shows `<ng-container display>` until activated (click, Enter or S
 
 - [Comment thread](https://tesserang.dev/components/comment-thread.md): Nested comments with replies, edit and delete.
 - [Diff viewer](https://tesserang.dev/components/diff-viewer.md): Compare two texts side by side or inline.
+- [Flags](https://tesserang.dev/components/flags.md): Country flags as inline SVG, with a searchable gallery.
 - [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md): Inline notices, anchored confirmations and a blocking cover with a spinner.
 
 ---

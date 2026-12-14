@@ -14,7 +14,7 @@ Use scheduler when you need this: month, week and day calendar views with events
 
 ## When not to use
 
-If this is not quite what you need, look at: [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md) (timelines, organisation charts, meters, list or grid views and tree tables); [Calendar heatmap](https://tesserang.dev/components/calendar-heatmap.md) (a year of daily values as a grid of coloured squares); [Saved views](https://tesserang.dev/components/saved-views.md) (save, name, share and restore grid filters, sorts and columns); [Tree](https://tesserang.dev/components/tree.md) (expandable hierarchy with single, multiple and checkbox selection).
+If this is not quite what you need, look at: [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md) (timelines, organisation charts, meters, list or grid views and tree tables); [Scheduler, slot picker, lightbox and comments: extras](https://tesserang.dev/components/scheduler-extras.md) (#event template, resources, range-driven slot loading, embeds and comment extras); [Range calendar](https://tesserang.dev/components/range-calendar.md) (pick a date range over several months, with day rules and a price in each day); [Calendar heatmap](https://tesserang.dev/components/calendar-heatmap.md) (a year of daily values as a grid of coloured squares).
 
 ## Install and import
 
@@ -212,9 +212,9 @@ A calendar with month, week, day and agenda views. Events are placed from the `e
 ## Related
 
 - [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md): Timelines, organisation charts, meters, list or grid views and tree tables.
+- [Scheduler, slot picker, lightbox and comments: extras](https://tesserang.dev/components/scheduler-extras.md): #event template, resources, range-driven slot loading, embeds and comment extras.
+- [Range calendar](https://tesserang.dev/components/range-calendar.md): Pick a date range over several months, with day rules and a price in each day.
 - [Calendar heatmap](https://tesserang.dev/components/calendar-heatmap.md): A year of daily values as a grid of coloured squares.
-- [Saved views](https://tesserang.dev/components/saved-views.md): Save, name, share and restore grid filters, sorts and columns.
-- [Tree](https://tesserang.dev/components/tree.md): Expandable hierarchy with single, multiple and checkbox selection.
 
 ---
 

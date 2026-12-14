@@ -1,0 +1,79 @@
+{
+  "title": "Input helpers",
+  "lead": "Small options that make text boxes behave: keep out the wrong characters, fix the letter case, hide a secret, keep or reject out-of-range numbers, clear a time to an empty string, build select labels and check phone numbers strictly.",
+  "keyFilter": {
+    "heading": "Key filter",
+    "text": "tngKeyFilter blocks characters while typing, pasting and dropping. It is a typing aid, not validation: keep a validator on the control. tngKeyFilterMax caps the length (also for paste). tngKeyFilterSanitize cleans the value on every input event too, so autofill, voice input and scripts that write dashes or spaces are reduced to the allowed characters.",
+    "demo": "Digits only, capped, sanitised",
+    "digits": "Digits only",
+    "zip": "ZIP code (5 digits, max)",
+    "card": "Card number (sanitised)",
+    "cardHint": "Paste 4242-4242 or 4242 4242: dashes and spaces are removed.",
+    "regex": "Letters a to f (own pattern)",
+    "value": "Model value: {value}"
+  },
+  "textCase": {
+    "heading": "Text case",
+    "text": "tngTextCase rewrites the text as title, upper, lower or sentence case and tells the form. By default it runs when the field loses focus; tngTextCaseOn=\"input\" rewrites while typing and keeps the caret. A word that already mixes cases (McDonald, iPhone) is left alone in title case.",
+    "demo": "Title on blur, upper while typing",
+    "name": "Name (title case on blur)",
+    "code": "Code (upper case while typing)",
+    "sentence": "Note (sentence case on blur)"
+  },
+  "mask": {
+    "heading": "Secret mask",
+    "text": "With secret the typed characters show as dots and a button reveals them. The mask format is kept while revealed. The reveal state is a model, so you can bind revealed. The two label inputs name the button for screen readers.",
+    "demo": "Hide and show a social security number",
+    "ssn": "Social security number",
+    "value": "Model value: {value}"
+  },
+  "number": {
+    "heading": "Number: out of range and decimals",
+    "text": "By default a typed value outside min and max is replaced by the nearest limit. With outOfRange=\"invalid\" it is kept, the control gets a min or max error, and the field is aria-invalid so the form can say why. keepDecimals stops the locale default (3 digits) from rounding what was typed.",
+    "range": "Clamp and invalid",
+    "clamp": "Clamp (default), 1 to 10",
+    "invalid": "Invalid, 1 to 10",
+    "decimals": "Keep decimals",
+    "rounded": "Rounded (default)",
+    "kept": "keepDecimals",
+    "rangeError": "Enter a number from 1 to 10",
+    "value": "Model value: {value}"
+  },
+  "time": {
+    "heading": "Time: empty value",
+    "text": "With valueType=\"string\" the model is a 24 hour HH:mm text. emptyValue picks what clearing writes: null (default) or an empty string, like a native time input. A date model always gets null.",
+    "demo": "Clear the time and watch the model",
+    "label": "Start time",
+    "empty": "Empty string",
+    "null": "Null",
+    "value": "Model value: {value}"
+  },
+  "select": {
+    "heading": "Select: labels and valid state",
+    "text": "optionLabelFn builds the label from several fields (list, search and selected value). selectedLabelFn can show something shorter in the closed field. optionLabelPrefix looks the label up as a translation key (prefix plus label) in TngI18n, so a list of codes shows translated names. valid draws the success look; like invalid it only draws, so bind it yourself.",
+    "demo": "Dial codes with a short selected label",
+    "label": "Country code",
+    "valid": "Valid state",
+    "validLabel": "Plan",
+    "prefixCode": "Translated option labels"
+  },
+  "phone": {
+    "heading": "Phone: strict checks",
+    "text": "The length check is the default. strict adds the North American plan (area code and exchange start with 2 to 9) and known leading-digit rules per country. validator is your own rule, run after the built-in checks: return true or nothing for fine, false for the default message, or a text to show. The control reports the error tngPhone with a reason, so the form field can show it.",
+    "demo": "Strict plus your own rule",
+    "label": "US mobile number",
+    "try": "Try +1 123 456 7890 (strict fails) or a 555 area code (our rule fails).",
+    "tooShort": "The number is too short",
+    "tooLong": "The number is too long",
+    "noCountry": "Choose a country",
+    "invalid": "Enter a valid phone number",
+    "own": "We do not accept 555 numbers"
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "one": "Pair a key filter with a visible hint and an inputmode (numeric for digits) so touch keyboards show the right keys; a blocked key gives no message, so say what is allowed.",
+    "two": "The reveal button of the secret mask is named by showLabel and hideLabel; translate both inputs.",
+    "three": "Invalid out-of-range numbers and phones are marked aria-invalid, and tng-form-field links the message to the control with aria-describedby.",
+    "four": "Text case changes happen on blur by default so a screen reader user is not interrupted while typing; use input only for short codes."
+  }
+}

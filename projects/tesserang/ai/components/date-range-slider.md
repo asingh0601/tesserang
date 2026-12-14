@@ -15,7 +15,7 @@ Use range slider when you need this: pick a number or date range by dragging two
 
 ## When not to use
 
-If this is not quite what you need, look at: [Currency input](https://tesserang.dev/components/currency-input.md) (an amount with a currency symbol, grouping and locale rules); [Date picker](https://tesserang.dev/components/datepicker.md) (single dates and ranges with limits, locales and inline mode); [Slider, rating, knob, toggle](https://tesserang.dev/components/slider.md) (range sliders, star ratings, a circular knob and pressable toggle buttons); [Address book](https://tesserang.dev/components/address-book.md) (pick, add, edit and delete saved addresses, with a default address).
+If this is not quite what you need, look at: [Range calendar](https://tesserang.dev/components/range-calendar.md) (pick a date range over several months, with day rules and a price in each day); [Currency input](https://tesserang.dev/components/currency-input.md) (an amount with a currency symbol, grouping and locale rules); [Date picker](https://tesserang.dev/components/datepicker.md) (single dates and ranges with limits, locales and inline mode); [Input helpers](https://tesserang.dev/components/input-helpers.md) (key filter, text case, secret mask, number range, time, select labels and strict phone).
 
 ## Install and import
 
@@ -170,10 +170,10 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Related
 
+- [Range calendar](https://tesserang.dev/components/range-calendar.md): Pick a date range over several months, with day rules and a price in each day.
 - [Currency input](https://tesserang.dev/components/currency-input.md): An amount with a currency symbol, grouping and locale rules.
 - [Date picker](https://tesserang.dev/components/datepicker.md): Single dates and ranges with limits, locales and inline mode.
-- [Slider, rating, knob, toggle](https://tesserang.dev/components/slider.md): Range sliders, star ratings, a circular knob and pressable toggle buttons.
-- [Address book](https://tesserang.dev/components/address-book.md): Pick, add, edit and delete saved addresses, with a default address.
+- [Input helpers](https://tesserang.dev/components/input-helpers.md): Key filter, text case, secret mask, number range, time, select labels and strict phone.
 
 ---
 

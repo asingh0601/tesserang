@@ -69,5 +69,20 @@
     "roles": "The surface is <code>role=\"textbox\"</code> with <code>aria-multiline</code>, <code>aria-readonly</code> and <code>aria-invalid</code>; the counter is its description. Tool buttons have names and <code>aria-pressed</code> for toggles; menus use <code>role=\"menu\"</code> with radio items.",
     "dialogs": "The link and image dialogs are labelled, validate with an <code>aria-invalid</code> field and a <code>role=\"alert\"</code> message, close with <kbd>Esc</kbd> and return the focus to the button that opened them.",
     "live": "Uploading, a reached character limit and image errors are announced in a polite live region. All texts come from the <code>labels</code> input."
+  },
+  "frame": {
+    "title": "Image frame",
+    "intro": "Click a picture (or select it with Shift+Arrow) and a frame appears: a corner handle to resize it, and a bar with the width in pixels, 25, 50, 75 and 100 % presets, left, centre and right alignment, alternative text, move above or below the paragraph, and remove. <code>imageTools</code> turns the frame on (default) or off, <code>maxImageWidth</code> caps the width in pixels (0 means the width of the editing area), and <code>(imageSelect)</code> emits the selected <code>img</code>, or <code>null</code> when the selection clears, for apps that draw their own bar.",
+    "demo": "Resize, align and describe a picture",
+    "tools": "Show the image frame (imageTools)",
+    "cap": "Limit pictures to 320 px (maxImageWidth)",
+    "selected": "Selected picture: {{value}}",
+    "none": "none",
+    "noAlt": "no alternative text",
+    "keysTitle": "Using the frame",
+    "keys": "With the handle focused, <kbd>Arrow</kbd> keys change the width by 10 px (<kbd>Shift</kbd> for 1 px), <kbd>Home</kbd> sets the smallest width, <kbd>End</kbd> the largest and <kbd>Delete</kbd> removes the picture.",
+    "bar": "<kbd>Esc</kbd> in the bar clears the selection and puts the caret back in the text. The width box and the alternative text apply on Enter or when the field loses focus.",
+    "result": "An image handler may return a URL or a <code>TngRteImageResult</code>, <code>{ url, width?, alt? }</code>, to insert the picture at a width with alternative text. The alternative text defaults to the file name.",
+    "a11y": "The handle is a slider with a name, minimum, maximum and current width; the bar is a labelled toolbar and the alignment buttons report their state with <code>aria-pressed</code>. Selecting a picture is announced. Always give a picture alternative text that says what it shows, or an empty one when it is decoration."
   }
 }

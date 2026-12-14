@@ -14,7 +14,7 @@ Use tag, avatar, card, stat when you need this: labels, avatars, cards, stat til
 
 ## When not to use
 
-If this is not quite what you need, look at: [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Badge and divider](https://tesserang.dev/components/badge.md) (counts, status dots and section dividers); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md) (inline notices, anchored confirmations and a blocking cover with a spinner).
+If this is not quite what you need, look at: [Account blocks](https://tesserang.dev/components/auth-blocks.md) (login card, code verification, profile menu, API keys and sessions); [Table and display options](https://tesserang.dev/components/table-options.md) (sortable and expandable plain tables, card mode, grid options, tags, stat tiles, tabs, stepper and timeline state); [Badge and divider](https://tesserang.dev/components/badge.md) (counts, status dots and section dividers); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback).
 
 ## Install and import
 
@@ -301,9 +301,9 @@ A syntax highlighted code listing with a language label and a copy button.
 ## Related
 
 - [Account blocks](https://tesserang.dev/components/auth-blocks.md): Login card, code verification, profile menu, API keys and sessions.
+- [Table and display options](https://tesserang.dev/components/table-options.md): Sortable and expandable plain tables, card mode, grid options, tags, stat tiles, tabs, stepper and timeline state.
 - [Badge and divider](https://tesserang.dev/components/badge.md): Counts, status dots and section dividers.
 - [Copy button](https://tesserang.dev/components/copy-button.md): Copy text to the clipboard with feedback.
-- [Message, confirm popup, block UI](https://tesserang.dev/components/messages.md): Inline notices, anchored confirmations and a blocking cover with a spinner.
 
 ---
 

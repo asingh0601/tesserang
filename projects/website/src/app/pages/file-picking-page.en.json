@@ -1,0 +1,66 @@
+{
+  "title": "File picking and card extras",
+  "lead": "Three ways to get files from the user: the tng-file-upload control in three variants, a directive that turns any button into a picker, and a directive that turns any element into a drop target. All of them check the type, size and count and tell you what was turned away. A section at the end covers the optional fields of the card input.",
+  "upload": {
+    "heading": "File upload variants",
+    "text": "zone is a drag and drop area with a button, button is only the button, inline is a compact row for forms. The model is a File array; nothing is sent unless you pass an uploadHandler.",
+    "zone": "Zone (default)",
+    "button": "Button",
+    "inline": "Inline",
+    "accept": "Images and PDFs, up to 2 MB, 3 files",
+    "rejected": "Rejected: {list}",
+    "pickedCount": "Selected files: {count}",
+    "uploaded": "Uploaded {count} file(s) (the demo handler only waits)"
+  },
+  "picker": {
+    "heading": "tngFilePicker",
+    "text": "Put tngFilePicker on any button or link. A click opens the system chooser; the files that passed the rules come out of filesPicked and the others out of rejected. capture opens the camera on phones.",
+    "demo": "A button that attaches PDFs",
+    "button": "Attach PDF",
+    "camera": "Take a photo",
+    "none": "Nothing attached yet.",
+    "attached": "Attached: {list}"
+  },
+  "drop": {
+    "heading": "tngFileDrop",
+    "text": "Put tngFileDrop on any element, such as a card or a chat row. While files are dragged over it the element shows a dashed outline and the text of dropOverlay. Dragged text and links are ignored. Pair it with tngFilePicker so there is also a way that needs no dragging.",
+    "demo": "A drop target with a picker",
+    "overlay": "Drop images to attach",
+    "hint": "Drop images here",
+    "or": "or",
+    "browse": "browse",
+    "dropped": "Dropped: {list}"
+  },
+  "rules": {
+    "heading": "Rules and rejections",
+    "text": "accept uses the HTML syntax (.pdf, image/*, an exact type). maxFileSize is in bytes and maxFiles limits one choice. A rejected file carries a reason: type, size or count. Without multiple only the first valid file is kept. tngFilterFiles and tngFileMatchesAccept run the same checks in your own code.",
+    "type": "wrong type",
+    "size": "too large",
+    "count": "over the limit",
+    "demo": "Reasons shown",
+    "try": "Choose or drop files: only PNG and JPEG up to 100 KB, at most 2.",
+    "label": "Photos"
+  },
+  "card": {
+    "heading": "Card input extras",
+    "text": "tng-card-input from tesserang/payments can ask for more than the number, expiry and security code.",
+    "extras": "Holder and billing postal code",
+    "extrasText": "showHolder adds a name field (autofill hint cc-name) that must be filled; showBillingZip adds a postal code that must be filled and well formed, and zipFormat us checks five digits or ZIP+4.",
+    "format": "Four digit expiry year",
+    "formatText": "expiryFormat MM/YYYY is for gateways that want the four digit year. A stored MM/YY value is widened to 20YY.",
+    "advance": "Auto advance off",
+    "advanceText": "By default focus moves on when a field is complete: number, then holder or expiry, then the security code, then the postal code. Turn it off with autoAdvance false when you prefer to move on yourself.",
+    "holder": "Cardholder name",
+    "zip": "ZIP code",
+    "value": "Value: {value}",
+    "note": "The value only exists in memory. Use the test numbers of your payment provider; never type a real card on a demo page."
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "one": "Put tngFilePicker on a real button or link so it can be reached and used with the keyboard; the directive only adds the chooser.",
+    "two": "Dragging is never the only way: keep a button or tngFilePicker next to every drop target, because drag and drop does not work for keyboard, switch and most screen reader users.",
+    "three": "Announce results in text. Rejections are plain strings with the file name and the reason, shown in a status region here; do the same, and do not rely on colour.",
+    "four": "Give the upload control a name with ariaLabel or a label that points at it. A disabled picker sets aria-disabled and does not open.",
+    "five": "The card fields keep the browser autofill hints (cc-number, cc-exp, cc-csc, cc-name, billing postal-code), so password managers and phone keyboards can fill them."
+  }
+}

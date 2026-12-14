@@ -15,7 +15,7 @@ Use address autocomplete when you need this: suggest addresses from any provider
 
 ## When not to use
 
-If this is not quite what you need, look at: [Address book](https://tesserang.dev/components/address-book.md) (pick, add, edit and delete saved addresses, with a default address); [Captcha](https://tesserang.dev/components/captcha.md) (cloudflare Turnstile or Google reCAPTCHA v3 through one component); [Contrast checker](https://tesserang.dev/components/contrast-checker.md) (check the WCAG contrast of a text and background colour pair and suggest fixes); [Instant checkout](https://tesserang.dev/components/instant-checkout.md) (pay buttons for Razorpay, PayPal, Stripe, Google Pay, Apple Pay and UPI, with your server creating and verifying the order).
+If this is not quite what you need, look at: [Address book](https://tesserang.dev/components/address-book.md) (pick, add, edit and delete saved addresses, with a default address); [Captcha](https://tesserang.dev/components/captcha.md) (cloudflare Turnstile or Google reCAPTCHA v3 through one component); [Contrast checker](https://tesserang.dev/components/contrast-checker.md) (check the WCAG contrast of a text and background colour pair and suggest fixes); [File picking and card extras](https://tesserang.dev/components/file-picking.md) (upload variants, picker and drop directives, rules, plus card input extras).
 
 ## Install and import
 
@@ -158,7 +158,7 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - [Address book](https://tesserang.dev/components/address-book.md): Pick, add, edit and delete saved addresses, with a default address.
 - [Captcha](https://tesserang.dev/components/captcha.md): Cloudflare Turnstile or Google reCAPTCHA v3 through one component.
 - [Contrast checker](https://tesserang.dev/components/contrast-checker.md): Check the WCAG contrast of a text and background colour pair and suggest fixes.
-- [Instant checkout](https://tesserang.dev/components/instant-checkout.md): Pay buttons for Razorpay, PayPal, Stripe, Google Pay, Apple Pay and UPI, with your server creating and verifying the order.
+- [File picking and card extras](https://tesserang.dev/components/file-picking.md): Upload variants, picker and drop directives, rules, plus card input extras.
 
 ---
 

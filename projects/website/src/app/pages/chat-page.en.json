@@ -42,5 +42,36 @@
     "suggestions": "Suggestions are one tab stop; arrow keys, Home and End move between them, Enter or Space picks. Citation chips are links (http and https only) or buttons; the snippet popover opens on hover and focus and closes with Escape, and an inline marker such as [1] moves focus to its chip.",
     "typing": "The typing indicator is a status with screen-reader text and no motion when the visitor prefers reduced motion; the streaming cursor stops blinking too.",
     "markdown": "Message Markdown is built as DOM nodes, never <code>innerHTML</code>: raw HTML stays visible as text and link addresses pass the same protocol allowlist as the Markdown editor."
+  },
+  "slots": {
+    "heading": "Hooks and slots of the thread and composer",
+    "intro": "<code>transform</code> runs on the text of assistant messages before it is parsed, to strip machine blocks or close an open code fence while a reply streams. <code>htmlRenderer</code> replaces the Markdown engine: it returns HTML for a text, and the thread sanitises it and builds DOM nodes, never raw <code>innerHTML</code>. The <code>#after</code> template adds content under the text of every message (attachment names, generated-file cards, warnings) and, unlike <code>#message</code>, keeps the default body. While <code>busy</code>, <code>busyText</code> or a <code>#busy</code> template puts a status line next to the typing dots. The composer's <code>#leading</code> template adds your own buttons after the attach button.",
+    "render": {
+      "title": "transform, htmlRenderer and #after",
+      "note": "The reply contains a machine block, [[tool:search lease.pdf]], that the transform removes; the renderer draws bold and code; the file chips come from the #after slot."
+    },
+    "busy": {
+      "title": "busyText and #busy",
+      "start": "Start working",
+      "stop": "Stop working",
+      "rich": "Use the #busy template",
+      "plain": "Use busyText",
+      "searching": "Searching sources",
+      "sources": "3 of 12 read"
+    },
+    "leading": {
+      "title": "A button in the composer: #leading",
+      "placeholder": "Type a message",
+      "button": "Packet",
+      "packet": " [packet attached]",
+      "last": "Last message sent: {{value}}"
+    },
+    "a11y": {
+      "heading": "Accessibility of the hooks",
+      "render": "A custom renderer must produce text a screen reader can read: the output is sanitised, so scripts and event handlers are dropped, but headings, links and images you allow need their own names and alternative text.",
+      "after": "Content in <code>#after</code> is part of the message article, so it is read with the message. Give a file chip a real text name, and make anything clickable a button or link.",
+      "busy": "The thread's busy state is read by screen readers. With <code>busyText</code> or <code>#busy</code> the same words are shown to everyone; keep them short and plain.",
+      "leading": "Buttons you add in <code>#leading</code> join the tab order after the attach button. Give an icon-only button an <code>aria-label</code>."
+    }
   }
 }

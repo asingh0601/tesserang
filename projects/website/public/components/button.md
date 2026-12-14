@@ -106,10 +106,10 @@ Use on a native button or link: <button tng-button variant="outline">Save</butto
 
 ## Related
 
+- [File picking and card extras](https://tesserang.dev/components/file-picking.md): Upload variants, picker and drop directives, rules, plus card input extras.
 - [Select button](https://tesserang.dev/components/select-button.md): A segmented choice for a few options.
 - [Slider, rating, knob, toggle](https://tesserang.dev/components/slider.md): Range sliders, star ratings, a circular knob and pressable toggle buttons.
-- [Choice controls](https://tesserang.dev/components/choice.md): Binary and grouped choices that work with forms.
-- [Advanced inputs](https://tesserang.dev/components/input-number.md): Formatted number entry, input masks, one time codes and a strength meter.
+- [App shell options](https://tesserang.dev/components/shell-options.md): Sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode.
 
 ---
 

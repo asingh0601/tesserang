@@ -1,0 +1,89 @@
+{
+  "title": "Own icon pack",
+  "lead": "The icons drawn for TesseraNG itself, in the optional tesserang-icons package: a core set of line icons, a larger line set, a solid style, brand marks and a table of alias names. Everything here is original artwork, MIT licensed, drawn on a 24 by 24 grid in the current text colour.",
+  "install": {
+    "heading": "Set up",
+    "text": "<code>ng add tesserang --icons</code> installs the package and registers it. By hand, call <code>provideTesseraIcons()</code> next to <code>provideTesserang()</code>. The core set is part of your bundle (about {{core}} icons); the larger sets load as small JSON files the first time one of their icons is drawn, so a page that only uses core icons never fetches them.",
+    "code": "Providers"
+  },
+  "sets": {
+    "heading": "What the pack contains",
+    "intro": "Four groups, all reachable by name from <code>&lt;tng-icon&gt;</code>. The core set answers to a bare name; the other groups are in the set <code>tng-plus</code> and are found by their bare name too once the package is registered, or by the prefix <code>tng-plus:</code> when you want to be exact.",
+    "group": "Group",
+    "count": "Icons",
+    "how": "How to use it",
+    "core": "Core line icons",
+    "coreHow": "<code>name=\"search\"</code> (also written <code>tng:search</code>)",
+    "line": "Extra line icons",
+    "lineHow": "<code>name=\"tng-plus:circle-1\"</code>",
+    "solid": "Solid icons",
+    "solidHow": "<code>name=\"lock\" filled</code> or <code>name=\"lock-fill\"</code>",
+    "brand": "Brand marks",
+    "brandHow": "<code>name=\"brand-visa\"</code>",
+    "aliases": "Alias names",
+    "aliasesHow": "<code>tngIconAlias('bi bi-trash3')</code>"
+  },
+  "gallery": {
+    "heading": "Gallery",
+    "intro": "Every name the pack provides. Search by part of a name, pick a group, and click an icon to see how to write it.",
+    "aria": "Icon pack gallery",
+    "search": "Search the pack",
+    "placeholder": "For example arrow, lock or visa",
+    "groups": "Group",
+    "groupAll": "All",
+    "groupCore": "Core",
+    "groupLine": "Line",
+    "groupSolid": "Solid",
+    "groupBrand": "Brand",
+    "count": "{{count}} icons",
+    "countOne": "1 icon",
+    "empty": "No icon matches. Try a shorter word.",
+    "more": "Show {{count}} more",
+    "selected": "Selected icon",
+    "copy": "Copy tag",
+    "copied": "Copied",
+    "decorative": "The icon is decorative here, so it is hidden from screen readers. Add <code>label</code> when it carries meaning on its own."
+  },
+  "filled": {
+    "heading": "Line and solid",
+    "demo": "The same icon in both styles",
+    "text": "<code>filled</code> swaps an icon for its solid twin (<code>lock</code> becomes <code>lock-fill</code>) when the pack has one, and keeps the line icon when it does not. Solid icons are drawn with a filled shape and holes, so they keep their meaning at small sizes and in a high-contrast mode.",
+    "line": "Line",
+    "solid": "Solid"
+  },
+  "brands": {
+    "heading": "Brand marks",
+    "demo": "Payment cards and messengers",
+    "text": "Simple letter and shape marks that suit a payment form or a contact list. They are original marks, not copies of the logos, and the trademarks stay with their owners. For the official artwork use your payment provider's assets."
+  },
+  "alias": {
+    "heading": "Alias names",
+    "intro": "<code>tngIconAlias()</code> turns a Bootstrap Icons or Font Awesome name into the TesseraNG name that draws the same thing, so an app can keep the names in its data (<code>bi bi-trash3</code>, <code>fa-solid fa-gavel</code>) and still show the pack's own icons. A name with no listed pair comes back unchanged, because many names are the same in both. Add your own pairs with the <code>extra</code> option.",
+    "demo": "Try a legacy name",
+    "input": "Legacy name",
+    "result": "TesseraNG name",
+    "examples": "Examples: <code>bi bi-trash3</code>, <code>bi:arrow-clockwise</code>, <code>fa-solid fa-gavel</code>, <code>fa6-brands:cc-visa</code>.",
+    "tableDemo": "Pairs the pack knows",
+    "legacy": "Legacy name",
+    "own": "TesseraNG name",
+    "tableNote": "{{bi}} Bootstrap, {{fa}} Font Awesome and {{brands}} Font Awesome brand pairs are listed; the table shows the first {{shown}} Bootstrap pairs.",
+    "icon": "Both icons",
+    "name": "Icon name in code",
+    "iconName": "<code>tngIconName</code> is not part of this package. If your app has a helper of that name that maps legacy class strings, replace its body with <code>tngIconAlias</code>, or wrap it around <code>tngIconAlias</code> to keep one place for the mapping."
+  },
+  "migrate": {
+    "heading": "Moving from bare Bootstrap names",
+    "intro": "Before the pack, a bare name such as <code>chat</code> or <code>trash3</code> could only come from one of the big sets. With the pack registered, a bare name is looked up in a fixed order: the TesseraNG core set, then the extra set <code>tng-plus</code>, then Lucide, Tabler, Heroicons, Bootstrap Icons and the rest. So a bare name can now draw a different glyph than it used to.",
+    "step1": "Run your templates and data through <code>tngIconAlias</code> once (a script is enough) to replace Bootstrap and Font Awesome names with TesseraNG names.",
+    "step2": "Where you need the exact old glyph, pin it with a prefix: <code>bi:chat</code>. A prefixed name asks that set directly.",
+    "step3": "Check names the pack draws differently with the gallery above, and keep the Bootstrap set files served (<code>/tng-icons</code>) only while some names still use <code>bi:</code>.",
+    "code": "Before and after"
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "decorative": "An icon without <code>label</code> is decorative: it is hidden from assistive technology. Put the meaning in text next to it, or give the icon a <code>label</code>.",
+    "button": "An icon-only button needs an accessible name on the button (<code>aria-label</code>), not on the icon.",
+    "colour": "Icons use the current text colour, so they follow dark mode and high contrast. Never rely on an icon colour alone to show a state; add text.",
+    "filled": "A solid icon has the same shape as its line twin, so switching a selected state from line to solid is a second cue next to colour, not a replacement for a text or <code>aria-pressed</code> state."
+  }
+}

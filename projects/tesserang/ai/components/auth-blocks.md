@@ -14,7 +14,7 @@ Use account blocks when you need this: login card, code verification, profile me
 
 ## When not to use
 
-If this is not quite what you need, look at: [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks); [Advanced inputs](https://tesserang.dev/components/input-number.md) (formatted number entry, input masks, one time codes and a strength meter); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback); [Notification list](https://tesserang.dev/components/notification-list.md) (a notification centre list with read, unread and grouping).
+If this is not quite what you need, look at: [Tag, avatar, card, stat](https://tesserang.dev/components/display.md) (labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks); [Descriptions](https://tesserang.dev/components/descriptions.md) (label and value pairs in columns with copy buttons and three layouts); [Advanced inputs](https://tesserang.dev/components/input-number.md) (formatted number entry, input masks, one time codes and a strength meter); [Copy button](https://tesserang.dev/components/copy-button.md) (copy text to the clipboard with feedback).
 
 ## Install and import
 
@@ -366,9 +366,9 @@ The active sessions of an account, the current one marked, each other one with a
 ## Related
 
 - [Tag, avatar, card, stat](https://tesserang.dev/components/display.md): Labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks.
+- [Descriptions](https://tesserang.dev/components/descriptions.md): Label and value pairs in columns with copy buttons and three layouts.
 - [Advanced inputs](https://tesserang.dev/components/input-number.md): Formatted number entry, input masks, one time codes and a strength meter.
 - [Copy button](https://tesserang.dev/components/copy-button.md): Copy text to the clipboard with feedback.
-- [Notification list](https://tesserang.dev/components/notification-list.md): A notification centre list with read, unread and grouping.
 
 ---
 

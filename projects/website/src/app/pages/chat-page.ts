@@ -135,6 +135,58 @@ async function* fakeStream(text: string, signal: AbortSignal, delay = 28): Async
       <li [tHtml]="'chat.a11y.typing'"></li>
       <li [tHtml]="'chat.a11y.markdown'"></li>
     </ul>
+
+    <h2>{{ 'chat.slots.heading' | t }}</h2>
+    <p [tHtml]="'chat.slots.intro'"></p>
+
+    <web-demo [title]="'chat.slots.render.title' | t" [code]="renderCode" [ts]="renderTs">
+      <tng-chat-thread class="big chat-short" [messages]="renderMessages()" [transform]="stripBlocks" [htmlRenderer]="renderHtml">
+        <ng-template #after let-m>
+          @if (filesOf(m).length) {
+            <div class="chat-files">
+              @for (f of filesOf(m); track f) {
+                <span class="chat-file">{{ f }}</span>
+              }
+            </div>
+          }
+        </ng-template>
+      </tng-chat-thread>
+      <p class="muted">{{ 'chat.slots.render.note' | t }}</p>
+    </web-demo>
+
+    <web-demo [title]="'chat.slots.busy.title' | t" [code]="busyCode" [ts]="busyTs">
+      <div class="row">
+        <button type="button" class="btn" (click)="working.set(!working())">{{ (working() ? 'chat.slots.busy.stop' : 'chat.slots.busy.start') | t }}</button>
+        <button type="button" class="btn" (click)="richBusy.set(!richBusy())">{{ (richBusy() ? 'chat.slots.busy.plain' : 'chat.slots.busy.rich') | t }}</button>
+      </div>
+      @if (richBusy()) {
+        <tng-chat-thread class="big chat-short" [messages]="busyMessages" [busy]="working()">
+          <ng-template #busy><strong>{{ 'chat.slots.busy.searching' | t }}</strong> <span class="muted">{{ 'chat.slots.busy.sources' | t }}</span></ng-template>
+        </tng-chat-thread>
+      } @else {
+        <tng-chat-thread class="big chat-short" [messages]="busyMessages" [busy]="working()" [busyText]="'chat.slots.busy.searching' | t" />
+      }
+    </web-demo>
+
+    @let packetText = ('chat.slots.leading.packet' | t);
+    <web-demo [title]="'chat.slots.leading.title' | t" [code]="leadingCode">
+      <div class="narrow">
+        <tng-chat-composer [(value)]="leadNote" [placeholder]="'chat.slots.leading.placeholder' | t" (send)="leadSent.set($event.text)">
+          <ng-template #leading>
+            <button type="button" class="btn" (click)="leadNote.set(leadNote() + packetText)">{{ 'chat.slots.leading.button' | t }}</button>
+          </ng-template>
+        </tng-chat-composer>
+        <p class="muted">{{ 'chat.slots.leading.last' | t: { value: leadSent() || ('chat.suggest.nothingYet' | t) } }}</p>
+      </div>
+    </web-demo>
+
+    <h3>{{ 'chat.slots.a11y.heading' | t }}</h3>
+    <ul>
+      <li [tHtml]="'chat.slots.a11y.render'"></li>
+      <li [tHtml]="'chat.slots.a11y.after'"></li>
+      <li [tHtml]="'chat.slots.a11y.busy'"></li>
+      <li [tHtml]="'chat.slots.a11y.leading'"></li>
+    </ul>
   `,
   styles: `
     h1 { margin: 0 0 0.5rem; }
@@ -149,6 +201,9 @@ async function* fakeStream(text: string, signal: AbortSignal, delay = 28): Async
     .btn:hover { border-color: var(--tng-primary); }
     .btn:focus-visible { outline: 2px solid var(--tng-primary); outline-offset: 2px; }
     ul { padding-left: 1.25rem; line-height: 1.6; }
+    .chat-short { height: 18rem; }
+    .chat-files { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+    .chat-file { padding: 0.15rem 0.6rem; border: 1px solid var(--tng-border); border-radius: 999px; background: var(--tng-surface-raised); color: var(--tng-text-muted); font-size: 0.8rem; }
   `,
 })
 export class ChatPage {
@@ -227,6 +282,35 @@ export class ChatPage {
 
   // ---- composer
   protected readonly note = signal('');
+  // ---- slots and hooks
+  protected readonly leadNote = signal('');
+  protected readonly leadSent = signal('');
+  protected readonly working = signal(true);
+  protected readonly richBusy = signal(false);
+  protected readonly busyMessages: TngChatMessage[] = [{ id: 1, role: 'user', content: 'Find the renewal clause.', time: Date.now() - 20000 }];
+  protected readonly renderMessages = signal<TngChatMessage[]>([
+    { id: 1, role: 'user', content: 'Summarise the lease.', time: Date.now() - 60000 },
+    {
+      id: 2,
+      role: 'assistant',
+      content: 'The **term** is 12 months and rent is due on the `first` of the month.\n\n[[tool:search lease.pdf]]',
+      time: Date.now() - 30000,
+      data: { files: ['lease.pdf', 'summary.docx'] },
+    },
+  ]);
+  /** Removes machine blocks such as [[tool:...]] before the text is parsed. */
+  protected readonly stripBlocks = (text: string): string => text.replace(/\[\[[^\]]*\]\]/g, '').trim();
+  /** A tiny renderer: escapes everything first, then allows bold, code and line breaks. The thread sanitises the result again. */
+  protected readonly renderHtml = (text: string): string =>
+    text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
+  protected filesOf(m: TngChatMessage): string[] {
+    return ((m.data as { files?: string[] } | undefined)?.files) ?? [];
+  }
   protected readonly sent = signal('');
 
   // ---- standalone ai message
@@ -379,6 +463,36 @@ cards: TngPromptSuggestion[] = [
   { label: 'Summarise this page', description: 'A three sentence overview.', prompt: 'Summarise the open page' },
 ];`;
 
+  protected readonly renderCode = `<tng-chat-thread [messages]="messages()" [transform]="stripBlocks" [htmlRenderer]="renderHtml">
+  <ng-template #after let-m>
+    @for (f of m.data?.files ?? []; track f) { <span class="file">{{ f }}</span> }
+  </ng-template>
+</tng-chat-thread>`;
+  protected readonly renderTs = `// transform: runs on the text of assistant messages before it is parsed (strip machine blocks, close an open fence)
+stripBlocks = (text: string) => text.replace(/\\[\\[[^\\]]*\\]\\]/g, '').trim();
+
+// htmlRenderer: your own Markdown engine. It returns HTML; the thread sanitises it and builds DOM nodes, never raw innerHTML.
+renderHtml = (text: string) => this.markdown.render(text);
+
+// The #after slot sits under the text of every message and keeps the default body; message.data is yours.
+messages = signal<TngChatMessage[]>([
+  { id: 2, role: 'assistant', content: 'See the files.', data: { files: ['lease.pdf'] } },
+]);`;
+  protected readonly busyCode = `<!-- plain status text next to the typing dots -->
+<tng-chat-thread [messages]="messages()" [busy]="working()" busyText="Searching sources" />
+
+<!-- or your own markup -->
+<tng-chat-thread [messages]="messages()" [busy]="working()">
+  <ng-template #busy><strong>Searching</strong> 3 sources</ng-template>
+</tng-chat-thread>`;
+  protected readonly busyTs = `working = signal(true);
+
+// Without busyText or #busy the status stays screen-reader only.`;
+  protected readonly leadingCode = `<tng-chat-composer [(value)]="draft" (send)="send($event)">
+  <ng-template #leading>
+    <button type="button" (click)="attachPacket()">Packet</button>   <!-- sits after the attach button -->
+  </ng-template>
+</tng-chat-composer>`;
   protected readonly citeCode = `<tng-citations [items]="sources" (pick)="open($event.citation)" />
 <tng-citations [items]="sources" variant="list" label="References" />`;
 

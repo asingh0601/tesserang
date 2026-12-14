@@ -14,7 +14,7 @@ Use timeline, org chart, data view when you need this: timelines, organisation c
 
 ## When not to use
 
-If this is not quite what you need, look at: [Data grid](https://tesserang.dev/components/grid.md) (virtual scrolling, sorting, filters, selection, column tools and CSV export); [Chart](https://tesserang.dev/components/chart.md) (bar, line, area, pie, doughnut and radar charts that follow your theme); [Order and pick lists, chips](https://tesserang.dev/components/lists-indicators.md) (reorder lists, move items between two lists, chips, spinners and avatar groups); [Heatmap, treemap, funnel and Sankey](https://tesserang.dev/components/viz.md) (four more chart types drawn as SVG without a chart library).
+If this is not quite what you need, look at: [Table and display options](https://tesserang.dev/components/table-options.md) (sortable and expandable plain tables, card mode, grid options, tags, stat tiles, tabs, stepper and timeline state); [Data grid](https://tesserang.dev/components/grid.md) (virtual scrolling, sorting, filters, selection, column tools and CSV export); [Meters and rank bars](https://tesserang.dev/components/meters.md) (ranked bars, progress bars with colour bands, multi-value meters and dial gauges); [Chart](https://tesserang.dev/components/chart.md) (bar, line, area, pie, doughnut and radar charts that follow your theme).
 
 ## Install and import
 
@@ -363,10 +363,10 @@ A table whose rows form a tree: the first column carries the expand toggle and i
 
 ## Related
 
+- [Table and display options](https://tesserang.dev/components/table-options.md): Sortable and expandable plain tables, card mode, grid options, tags, stat tiles, tabs, stepper and timeline state.
 - [Data grid](https://tesserang.dev/components/grid.md): Virtual scrolling, sorting, filters, selection, column tools and CSV export.
+- [Meters and rank bars](https://tesserang.dev/components/meters.md): Ranked bars, progress bars with colour bands, multi-value meters and dial gauges.
 - [Chart](https://tesserang.dev/components/chart.md): Bar, line, area, pie, doughnut and radar charts that follow your theme.
-- [Order and pick lists, chips](https://tesserang.dev/components/lists-indicators.md): Reorder lists, move items between two lists, chips, spinners and avatar groups.
-- [Heatmap, treemap, funnel and Sankey](https://tesserang.dev/components/viz.md): Four more chart types drawn as SVG without a chart library.
 
 ---
 

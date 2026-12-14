@@ -1,0 +1,127 @@
+{
+  "title": "App shell options",
+  "lead": "The options of the app shell, the sidebar and the header tools added in 22.1: a sidebar that runs the full window height, a drawer breakpoint, a shell that fills the window for chat and editor pages, print rules, richer navigation entries, a full screen button, an expanding search box, a profile menu with router links, links for each language and a one-call palette. Every layout demo sits in a bordered box of fixed height, so it never takes over this page.",
+  "stage": {
+    "aria": "Shell demo, a small app inside a box",
+    "scroll": "The box scrolls sideways on a narrow screen."
+  },
+  "common": {
+    "brand": "Acme",
+    "home": "Home",
+    "cases": "Cases",
+    "reports": "Reports",
+    "billing": "Billing",
+    "inbox": "Inbox",
+    "docs": "Documentation",
+    "page": "Page content",
+    "pageText": "The routed page goes here. In the demo boxes it scrolls inside the box.",
+    "footer": "© 2026 Acme",
+    "menu": "Menu",
+    "search": "Search",
+    "placeholder": "Search pages",
+    "signedIn": "Signed in as Maya Rao"
+  },
+  "layout": {
+    "heading": "Layout: sidebar first",
+    "intro": "By default the header runs across the top and the sidebar sits under it. With <code>layout=\"sidebar-first\"</code> the sidebar starts at the top edge and runs the full height; the header sits beside it over the content only. Put the logo in the sidebar's <code>[brand]</code> slot (a row as tall as the header) and an account row in its <code>[footer]</code> slot. Both stay in place while the list scrolls.",
+    "demo": "A sidebar that runs the full height",
+    "note": "<code>[brand]</code> and <code>[footer]</code> are attribute selectors for content projected into <code>tng-sidebar</code>, so they work with any element."
+  },
+  "drawer": {
+    "heading": "Drawer breakpoint and compact",
+    "intro": "Below <code>drawerBreakpoint</code> (900 px by default) the sidebar becomes an off-canvas drawer opened from the header's menu button. <code>compact</code> is true while the window is narrower; <code>(compactChange)</code> fires when it flips, so the page can swap a table for a card list at the same moment. The width is the window's, not the box's.",
+    "demo": "Drawer breakpoint",
+    "label": "Breakpoint",
+    "window": "Window width: {{width}} px",
+    "state": "compact is {{state}}",
+    "changes": "(compactChange) fired {{count}} times",
+    "true": "true",
+    "false": "false",
+    "burger": "Open the menu"
+  },
+  "full": {
+    "heading": "Full height pages",
+    "intro": "A chat, a map or an editor wants the whole window with its own scrolling, not a page that grows and a footer under it. <code>fullHeight</code> pins the shell to the window height, hides the footer and the back-to-top button, and lets the page scroll itself. Use <code>&lt;tng-body bare&gt;</code> inside: no padding, no maximum width, and it fills the height.",
+    "demo": "A shell that fills the window",
+    "inner": "This panel scrolls on its own.",
+    "line": "Message {{n}}"
+  },
+  "print": {
+    "heading": "Printing",
+    "intro": "By default printing shows only the page: header, sidebar, footer and the back-to-top button are hidden, and the content loses its maximum width. Set <code>printChrome</code> to keep them, for a dashboard that is printed as it looks on screen."
+  },
+  "nav": {
+    "heading": "Sidebar entries",
+    "intro": "A navigation entry takes a <code>badge</code> with a <code>badgeTone</code> (<code>danger</code>, <code>primary</code>, <code>info</code>, <code>success</code>, <code>warning</code> or <code>neutral</code>) and a <code>badgeLabel</code>, the spoken name of the badge (\"3 unread\"), because a bare number says nothing to a screen reader. An entry with an <code>href</code> that opens in a new tab shows a small arrow mark; set <code>external</code> to force it on or off. <code>id</code> becomes <code>data-nav-id</code> on the link, a stable hook for tours and tests.",
+    "demo": "Badges, external links and ids",
+    "hover": "Expand on hover",
+    "hoverIntro": "With a collapsed icon rail, <code>expandOnHover</code> opens the rail over the content while the pointer or keyboard focus is on it and closes it afterwards. Nothing is pushed aside, so the page does not jump.",
+    "hoverDemo": "A rail that opens over the content",
+    "hoverNote": "Move the pointer over the rail, or Tab into it.",
+    "unread": "3 unread messages",
+    "due": "2 invoices overdue",
+    "new": "New",
+    "beta": "Beta feature"
+  },
+  "fullscreen": {
+    "heading": "Full screen button",
+    "intro": "<code>tng-fullscreen-toggle</code> puts the page, or the element you give as <code>target</code>, in full screen and back. <code>(changed)</code> emits true or false, also when the person leaves with Escape. It hides itself when the browser has no Fullscreen API.",
+    "demo": "Full screen for one element",
+    "target": "This panel can go full screen.",
+    "state": "Full screen: {{state}}",
+    "on": "on",
+    "off": "off"
+  },
+  "search": {
+    "heading": "Search box",
+    "intro": "<code>expandable</code> rests as a search icon in a header and opens to the full box when it gets focus (or while it holds text). <code>loading</code> shows \"Searching...\" in place of \"No results\" while server results are on their way, with <code>filter</code> off. <code>(opened)</code> and <code>(closed)</code> tell the page when the box gets and loses focus.",
+    "demo": "Expandable search with a loading state",
+    "label": "Search the docs",
+    "simulate": "Simulate a slow server",
+    "events": "Events: {{list}}",
+    "none": "none yet",
+    "opened": "opened",
+    "closed": "closed"
+  },
+  "profile": {
+    "heading": "Profile menu",
+    "intro": "<code>tng-profile-menu</code> (from <code>tesserang/blocks</code>) is the account button of a header. An item with <code>link</code> navigates inside the app with the router, without a reload, and still emits <code>(itemSelected)</code>; <code>link</code> wins over <code>href</code>. A <code>#trigger</code> template replaces the avatar inside the button, keeping its menu role and keys. <code>(openChange)</code> emits true or false, for example to pause a poll while the menu is open.",
+    "demo": "Router links and a custom trigger",
+    "open": "Menu is {{state}}",
+    "opened": "open",
+    "closed": "closed",
+    "selected": "Last item: {{id}}",
+    "profile": "Your profile",
+    "settings": "Settings",
+    "docs": "Documentation",
+    "account": "Account",
+    "menuLabel": "Account menu",
+    "signOut": "Sign out"
+  },
+  "language": {
+    "heading": "Language switcher",
+    "intro": "For a site whose languages live at their own addresses (<code>/es/pricing</code>), pass <code>hrefFor</code>: each language becomes a real link, so search engines and a middle click get the address, while an ordinary click still switches without a reload. <code>storageKey</code> names the localStorage entry of the choice (default <code>tng-language</code>; <code>null</code> stops remembering). In this docs site the switcher is driven by the site's <code>TngI18n</code>, so picking a language here changes the docs language.",
+    "demo": "A link for each language",
+    "hrefs": "Addresses produced by hrefFor",
+    "english": "English",
+    "spanish": "Spanish"
+  },
+  "theme": {
+    "heading": "Palette, storage keys and the resolved mode",
+    "intro": "<code>provideTesserang({ palette })</code> sets the colours of light and dark in one place: token names without the <code>--tng-</code> prefix, written into an adopted stylesheet (no inline style, safe under a strict CSP) that follows the mode switch. <code>storageKeys</code> keeps an existing app's saved <code>mode</code> and <code>brand</code> under the names it already used. <code>TngTheme.resolved()</code> is the mode that is showing right now, <code>light</code> or <code>dark</code>, with <code>system</code> already resolved: read it for things a stylesheet cannot reach, such as chart colours.",
+    "demo": "Reading the resolved mode",
+    "resolved": "Resolved mode: {{mode}}",
+    "choice": "Chosen mode: {{mode}}",
+    "switch": "Switch the colour mode"
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "landmarks": "The sidebar's list is a <code>nav</code> named by its <code>label</code> input (default Main navigation), and the routed page sits in <code>main</code>. Set <code>label</code> to the page's language. In <code>sidebar-first</code> the sidebar comes first in the DOM, so the tab order follows what you see: sidebar, then header, then content.",
+    "drawer": "Below the drawer breakpoint the header shows a menu button with an accessible name (<code>menuLabel</code>). Escape closes the drawer, a click on the dimmed area closes it and so does navigating.",
+    "hover": "<code>expandOnHover</code> also opens on keyboard focus, so it is not a mouse-only feature, and each rail item keeps its label as an accessible name.",
+    "badge": "Give a badge a <code>badgeLabel</code>; colour alone never carries the meaning of a badge.",
+    "fullscreen": "The full screen button names its state (Enter full screen or Exit full screen) and Escape always leaves.",
+    "search": "The search box is a combobox with a listbox; while <code>loading</code> it sets <code>aria-busy</code> and the \"Searching...\" line is a status message.",
+    "profile": "The profile menu moves focus to its first item on open, Escape closes it and returns focus to the button, and arrow keys move between items."
+  }
+}

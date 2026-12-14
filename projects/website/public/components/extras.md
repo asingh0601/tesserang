@@ -15,7 +15,7 @@ Use terminal, editor, helpers when you need this: terminal, virtual scroller, ri
 
 ## When not to use
 
-If this is not quite what you need, look at: [Markdown editor](https://tesserang.dev/components/markdown-editor.md) (write markdown with a toolbar and a live safe preview); [Rich text editor](https://tesserang.dev/components/rich-text-editor.md) (a WYSIWYG editor with tables, images, links and clean paste); [Data grid](https://tesserang.dev/components/grid.md) (virtual scrolling, sorting, filters, selection, column tools and CSV export); [Chips and file upload](https://tesserang.dev/components/chips-upload.md) (free-text multi-value entry, and a drag and drop file picker with previews).
+If this is not quite what you need, look at: [Input helpers](https://tesserang.dev/components/input-helpers.md) (key filter, text case, secret mask, number range, time, select labels and strict phone); [Markdown editor](https://tesserang.dev/components/markdown-editor.md) (write markdown with a toolbar and a live safe preview); [Rich text editor](https://tesserang.dev/components/rich-text-editor.md) (a WYSIWYG editor with tables, images, links and clean paste); [Data grid](https://tesserang.dev/components/grid.md) (virtual scrolling, sorting, filters, selection, column tools and CSV export).
 
 ## Install and import
 
@@ -242,10 +242,10 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Related
 
+- [Input helpers](https://tesserang.dev/components/input-helpers.md): Key filter, text case, secret mask, number range, time, select labels and strict phone.
 - [Markdown editor](https://tesserang.dev/components/markdown-editor.md): Write markdown with a toolbar and a live safe preview.
 - [Rich text editor](https://tesserang.dev/components/rich-text-editor.md): A WYSIWYG editor with tables, images, links and clean paste.
 - [Data grid](https://tesserang.dev/components/grid.md): Virtual scrolling, sorting, filters, selection, column tools and CSV export.
-- [Chips and file upload](https://tesserang.dev/components/chips-upload.md): Free-text multi-value entry, and a drag and drop file picker with previews.
 
 ---
 

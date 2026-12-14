@@ -14,7 +14,7 @@ Use split button when you need this: a button with a menu of related actions.
 
 ## When not to use
 
-If this is not quite what you need, look at: [Button](https://tesserang.dev/components/button.md) (variants, sizes and a loading state for buttons and links); [Choice controls](https://tesserang.dev/components/choice.md) (binary and grouped choices that work with forms); [Listbox and tree select](https://tesserang.dev/components/list-pickers.md) (always-visible lists, a dropdown showing a tree, and nested cascading options); [Select](https://tesserang.dev/components/select.md) (single select, multi-select with chips, and autocomplete).
+If this is not quite what you need, look at: [Button](https://tesserang.dev/components/button.md) (variants, sizes and a loading state for buttons and links); [Choice controls](https://tesserang.dev/components/choice.md) (binary and grouped choices that work with forms); [File picking and card extras](https://tesserang.dev/components/file-picking.md) (upload variants, picker and drop directives, rules, plus card input extras); [Listbox and tree select](https://tesserang.dev/components/list-pickers.md) (always-visible lists, a dropdown showing a tree, and nested cascading options).
 
 ## Install and import
 
@@ -190,8 +190,8 @@ A primary action button joined to a trigger that opens a menu of related actions
 
 - [Button](https://tesserang.dev/components/button.md): Variants, sizes and a loading state for buttons and links.
 - [Choice controls](https://tesserang.dev/components/choice.md): Binary and grouped choices that work with forms.
+- [File picking and card extras](https://tesserang.dev/components/file-picking.md): Upload variants, picker and drop directives, rules, plus card input extras.
 - [Listbox and tree select](https://tesserang.dev/components/list-pickers.md): Always-visible lists, a dropdown showing a tree, and nested cascading options.
-- [Select](https://tesserang.dev/components/select.md): Single select, multi-select with chips, and autocomplete.
 
 ---
 

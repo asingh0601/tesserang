@@ -356,6 +356,66 @@ export const SEO_PAGES: Record<string, { title: string; description: string }> =
   "title": "Waterfall, candlestick, bullet and radar · TesseraNG",
   "description": "Waterfall, candlestick, bullet and radar: Four more chart types drawn as SVG."
  },
+ "/icons-pack": {
+  "title": "Own icon pack · TesseraNG",
+  "description": "Own icon pack: The TesseraNG icon pack: core, extra and solid line icons, brand marks, alias names and a searchable gallery, plus a migration note from bare Bootstrap names."
+ },
+ "/overlay-options": {
+  "title": "Overlay and feedback options · TesseraNG",
+  "description": "Overlay and feedback options: Tour steps and waiting, bare and inset popovers, dialog frame, badge confirm, cookie notice, banners, messages, spinning icons and tags, multiline tooltips, busy overlay, autosave and clear button."
+ },
+ "/shell-options": {
+  "title": "App shell options · TesseraNG",
+  "description": "App shell options: Sidebar-first layout, drawer breakpoint, full-height shell, print rules, richer sidebar entries, full screen button, expandable search, profile menu links, per-language links, palette and resolved mode."
+ },
+ "/scheduler-extras": {
+  "title": "Scheduler, slot picker, lightbox and comments: extras · TesseraNG",
+  "description": "Scheduler, slot picker, lightbox and comments: extras: #event template, resources, range-driven slot loading, embeds and comment extras."
+ },
+ "/table-options": {
+  "title": "Table and display options · TesseraNG",
+  "description": "Table and display options: Sortable and expandable plain tables, card mode, grid options, tags, stat tiles, tabs, stepper and timeline state."
+ },
+ "/range-calendar": {
+  "title": "Range calendar · TesseraNG",
+  "description": "Range calendar: Pick a date range over several months, with day rules and a price in each day."
+ },
+ "/list-filter": {
+  "title": "List row and filter bar · TesseraNG",
+  "description": "List row and filter bar: A record as a row with a status stripe, and filters with chips, collapse and URL sync."
+ },
+ "/descriptions": {
+  "title": "Descriptions · TesseraNG",
+  "description": "Descriptions: Label and value pairs in columns with copy buttons and three layouts."
+ },
+ "/compare-table": {
+  "title": "Compare table · TesseraNG",
+  "description": "Compare table: Feature matrix of plans: ticks, text, prices, a highlighted plan, cards on a phone."
+ },
+ "/file-picking": {
+  "title": "File picking and card extras · TesseraNG",
+  "description": "File picking and card extras: Upload variants, picker and drop directives, rules, plus card input extras."
+ },
+ "/input-helpers": {
+  "title": "Input helpers · TesseraNG",
+  "description": "Input helpers: Key filter, text case, secret mask, number range, time, select labels and strict phone."
+ },
+ "/flags": {
+  "title": "Flags · TesseraNG",
+  "description": "Flags: Country flags as inline SVG, with a searchable gallery."
+ },
+ "/form-field": {
+  "title": "Form field · TesseraNG",
+  "description": "Form field: Label, required mark, hint, errors and valid state around any control."
+ },
+ "/meters": {
+  "title": "Meters and rank bars · TesseraNG",
+  "description": "Meters and rank bars: Ranked bars, progress bars with colour bands, multi-value meters and dial gauges."
+ },
+ "/cartesian-chart": {
+  "title": "Cartesian chart · TesseraNG",
+  "description": "Cartesian chart: Bars, stacked bars, horizontal bars, lines, areas and mixed charts as SVG, with legend toggle, tooltips and keyboard access."
+ },
  "/geo": {
   "title": "Map and location picker · TesseraNG",
   "description": "Map and location picker: A coloured region map and a latitude and longitude picker."

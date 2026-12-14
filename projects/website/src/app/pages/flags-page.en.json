@@ -1,0 +1,45 @@
+{
+  "title": "Flags",
+  "lead": "A country or territory flag drawn as inline SVG from artwork that ships with the library. No image file is fetched and no img-src data policy is needed. The artwork is simplified and reads well from 12 to 48 px.",
+  "basic": {
+    "heading": "Basics",
+    "demo": "A flag follows the text size",
+    "text": "The default size is 1em, so a flag next to text grows with it. An unknown code draws a neutral box with the two letters."
+  },
+  "sizes": {
+    "heading": "Sizes, ratios and shapes",
+    "sizes": "Sizes",
+    "sizesText": "A number is pixels, a plain number string too; any other string is a CSS length such as 1.5rem.",
+    "ratios": "Ratios and rounded",
+    "ratiosText": "The 4x3 ratio is the full flag; 1x1 shows the centre square. rounded rounds the corners fully, so a 1x1 flag becomes a circle."
+  },
+  "gallery": {
+    "heading": "Gallery",
+    "text": "Every code with artwork. Search by country name or code; click a flag to copy its code.",
+    "search": "Search flags",
+    "placeholder": "Search by name or code",
+    "count": "{count} flags",
+    "none": "No flag matches your search.",
+    "copied": "Copied {code}"
+  },
+  "phone": {
+    "heading": "Inside the phone input",
+    "demo": "tngPhoneFlag slot",
+    "text": "tng-phone-input draws its flags itself. Put an ng-template with tngPhoneFlag inside it to draw them with tng-flag; the country is the template variable."
+  },
+  "label": {
+    "heading": "Naming a flag",
+    "text": "With the label input the flag is an image with that name; without it the flag is decoration. Keep the country name next to a flag in lists."
+  },
+  "a11y": {
+    "heading": "Accessibility",
+    "one": "A flag without label is hidden from screen readers (aria-hidden). Use it when the country name is written next to it.",
+    "two": "A flag with label gets role img and that text as its name. Use it when the flag stands alone, for example as a language button.",
+    "three": "Flags are never the only way to tell a country apart: show the name or the code as text too."
+  },
+  "helpers": {
+    "heading": "Helpers",
+    "text": "tngFlagCodes() lists the codes, tngHasFlag(code) checks one, tngFlagSvg and tngFlagDataUri return the drawing as markup or a data URI for places a component can not go, such as an image src."
+  },
+  "phoneLabel": "Phone number"
+}

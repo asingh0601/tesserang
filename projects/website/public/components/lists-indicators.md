@@ -14,7 +14,7 @@ Use order and pick lists, chips when you need this: reorder lists, move items be
 
 ## When not to use
 
-If this is not quite what you need, look at: [Sortable list](https://tesserang.dev/components/sortable-list.md) (reorder items by drag and drop or by keyboard); [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md) (timelines, organisation charts, meters, list or grid views and tree tables); [Kanban board](https://tesserang.dev/components/kanban.md) (columns of cards you drag between lists); [Gantt chart](https://tesserang.dev/components/gantt.md) (drag to plan: dependencies, progress, milestones and three zoom scales).
+If this is not quite what you need, look at: [Meters and rank bars](https://tesserang.dev/components/meters.md) (ranked bars, progress bars with colour bands, multi-value meters and dial gauges); [List row and filter bar](https://tesserang.dev/components/list-filter.md) (a record as a row with a status stripe, and filters with chips, collapse and URL sync); [Sortable list](https://tesserang.dev/components/sortable-list.md) (reorder items by drag and drop or by keyboard); [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md) (timelines, organisation charts, meters, list or grid views and tree tables).
 
 ## Install and import
 
@@ -256,10 +256,10 @@ Overlapping avatars with a "+n" counter for the ones that do not fit.
 
 ## Related
 
+- [Meters and rank bars](https://tesserang.dev/components/meters.md): Ranked bars, progress bars with colour bands, multi-value meters and dial gauges.
+- [List row and filter bar](https://tesserang.dev/components/list-filter.md): A record as a row with a status stripe, and filters with chips, collapse and URL sync.
 - [Sortable list](https://tesserang.dev/components/sortable-list.md): Reorder items by drag and drop or by keyboard.
 - [Timeline, org chart, data view](https://tesserang.dev/components/data-display.md): Timelines, organisation charts, meters, list or grid views and tree tables.
-- [Kanban board](https://tesserang.dev/components/kanban.md): Columns of cards you drag between lists.
-- [Gantt chart](https://tesserang.dev/components/gantt.md): Drag to plan: dependencies, progress, milestones and three zoom scales.
 
 ---
 

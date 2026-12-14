@@ -15,7 +15,7 @@ Use the checkbox for a yes/no or a multi pick, the radio button for exactly one 
 
 ## When not to use
 
-If this is not quite what you need, look at: [Select button](https://tesserang.dev/components/select-button.md) (a segmented choice for a few options); [Slider, rating, knob, toggle](https://tesserang.dev/components/slider.md) (range sliders, star ratings, a circular knob and pressable toggle buttons); [Button](https://tesserang.dev/components/button.md) (variants, sizes and a loading state for buttons and links); [Form builder](https://tesserang.dev/components/form-builder.md) (render a whole form from a JSON schema, with validation).
+If this is not quite what you need, look at: [Select button](https://tesserang.dev/components/select-button.md) (a segmented choice for a few options); [Slider, rating, knob, toggle](https://tesserang.dev/components/slider.md) (range sliders, star ratings, a circular knob and pressable toggle buttons); [Button](https://tesserang.dev/components/button.md) (variants, sizes and a loading state for buttons and links); [File picking and card extras](https://tesserang.dev/components/file-picking.md) (upload variants, picker and drop directives, rules, plus card input extras).
 
 ## Install and import
 
@@ -176,7 +176,7 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - [Select button](https://tesserang.dev/components/select-button.md): A segmented choice for a few options.
 - [Slider, rating, knob, toggle](https://tesserang.dev/components/slider.md): Range sliders, star ratings, a circular knob and pressable toggle buttons.
 - [Button](https://tesserang.dev/components/button.md): Variants, sizes and a loading state for buttons and links.
-- [Form builder](https://tesserang.dev/components/form-builder.md): Render a whole form from a JSON schema, with validation.
+- [File picking and card extras](https://tesserang.dev/components/file-picking.md): Upload variants, picker and drop directives, rules, plus card input extras.
 
 ---
 

@@ -14,7 +14,7 @@ Use form builder when you need this: render a whole form from a JSON schema, wit
 
 ## When not to use
 
-If this is not quite what you need, look at: [Form wizard with autosave](https://tesserang.dev/components/form-wizard.md) (a multi step form with per step validation, draft autosave and a saved status indicator); [Choice controls](https://tesserang.dev/components/choice.md) (binary and grouped choices that work with forms); [Cron builder](https://tesserang.dev/components/cron-builder.md) (build a cron expression with fields and presets, with a plain language description and next run times); [Forms integration](https://tesserang.dev/components/forms.md) (ngModel, reactive forms and Signal Forms with the same controls).
+If this is not quite what you need, look at: [Form field](https://tesserang.dev/components/form-field.md) (label, required mark, hint, errors and valid state around any control); [Form wizard with autosave](https://tesserang.dev/components/form-wizard.md) (a multi step form with per step validation, draft autosave and a saved status indicator); [Choice controls](https://tesserang.dev/components/choice.md) (binary and grouped choices that work with forms); [Cron builder](https://tesserang.dev/components/cron-builder.md) (build a cron expression with fields and presets, with a plain language description and next run times).
 
 ## Install and import
 
@@ -190,10 +190,10 @@ Renders a whole form from a JSON schema: `<tng-form-builder [schema]="schema" (s
 
 ## Related
 
+- [Form field](https://tesserang.dev/components/form-field.md): Label, required mark, hint, errors and valid state around any control.
 - [Form wizard with autosave](https://tesserang.dev/components/form-wizard.md): A multi step form with per step validation, draft autosave and a saved status indicator.
 - [Choice controls](https://tesserang.dev/components/choice.md): Binary and grouped choices that work with forms.
 - [Cron builder](https://tesserang.dev/components/cron-builder.md): Build a cron expression with fields and presets, with a plain language description and next run times.
-- [Forms integration](https://tesserang.dev/components/forms.md): ngModel, reactive forms and Signal Forms with the same controls.
 
 ---
 

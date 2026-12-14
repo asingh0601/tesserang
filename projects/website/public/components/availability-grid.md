@@ -15,7 +15,7 @@ Use availability grid when you need this: mark weekly available hours by paintin
 
 ## When not to use
 
-If this is not quite what you need, look at: [Time slot picker](https://tesserang.dev/components/slot-picker.md) (pick a day and a free time slot, with time zone display and disabled slots); [Time picker](https://tesserang.dev/components/time-picker.md) (hours, minutes and optional seconds, 12 or 24 hour); [Date picker](https://tesserang.dev/components/datepicker.md) (single dates and ranges with limits, locales and inline mode); [Advanced inputs](https://tesserang.dev/components/input-number.md) (formatted number entry, input masks, one time codes and a strength meter).
+If this is not quite what you need, look at: [Time slot picker](https://tesserang.dev/components/slot-picker.md) (pick a day and a free time slot, with time zone display and disabled slots); [Time picker](https://tesserang.dev/components/time-picker.md) (hours, minutes and optional seconds, 12 or 24 hour); [Date picker](https://tesserang.dev/components/datepicker.md) (single dates and ranges with limits, locales and inline mode); [Form field](https://tesserang.dev/components/form-field.md) (label, required mark, hint, errors and valid state around any control).
 
 ## Install and import
 
@@ -189,7 +189,7 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - [Time slot picker](https://tesserang.dev/components/slot-picker.md): Pick a day and a free time slot, with time zone display and disabled slots.
 - [Time picker](https://tesserang.dev/components/time-picker.md): Hours, minutes and optional seconds, 12 or 24 hour.
 - [Date picker](https://tesserang.dev/components/datepicker.md): Single dates and ranges with limits, locales and inline mode.
-- [Advanced inputs](https://tesserang.dev/components/input-number.md): Formatted number entry, input masks, one time codes and a strength meter.
+- [Form field](https://tesserang.dev/components/form-field.md): Label, required mark, hint, errors and valid state around any control.
 
 ---
 
