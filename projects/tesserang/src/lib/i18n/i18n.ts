@@ -35,7 +35,9 @@ export interface TngMessages {
 }
 
 /** What a placeholder accepts: text, numbers, booleans and dates; null and undefined keep the placeholder as written, as ngx-translate does. Nested objects can be reached with dotted names, `{{user.name}}`. */
-export type TngI18nParams = Record<string, unknown>;
+export type TngI18nParams = object;
+/** What a key and params argument may be: text and an object, or nothing (an empty key gives an empty string). */
+export type TngI18nKey = string | null | undefined;
 
 export interface TngI18nConfig {
   /** Languages offered by the language switcher. */
@@ -147,8 +149,9 @@ function show(v: unknown, language: string): string {
 }
 
 /** Fills `{{name}}` (and the single brace form `{name}`) from `params`; dotted names reach into objects; unknown names stay as written. */
-function interpolate(text: string, params: TngI18nParams | undefined, language: string): string {
-  if (!params || !text.includes('{')) return text;
+function interpolate(text: string, given: TngI18nParams | null | undefined, language: string): string {
+  if (!given || !text.includes('{')) return text;
+  const params = given as Record<string, unknown>;
   return text.replace(/\{\{?\s*([\w.]+)\s*\}?\}/g, (m, name: string) => {
     if (Object.hasOwn(params, name)) return params[name] === null || params[name] === undefined ? m : show(params[name], language);
     if (name.includes('.')) {
@@ -260,7 +263,7 @@ export class TngI18n {
   }
 
   /** Translates a key. Falls back to the default language, then to the key itself (or `''` with `missingKey: 'empty'`). An empty or non-text key gives `''`. */
-  t(key: string, params?: TngI18nParams): string {
+  t(key: TngI18nKey, params?: TngI18nParams | null): string {
     if (typeof key !== 'string' || !key) return '';
     const all = this.store();
     const lang = this.language();
@@ -277,7 +280,7 @@ export class TngI18n {
    * else `fallback` (the English written in the component). It never returns the key, so an app that has no translation layer sees the
    * built-in English.
    */
-  tr(key: string, fallback: string, params?: TngI18nParams): string {
+  tr(key: TngI18nKey, fallback: string, params?: TngI18nParams | null): string {
     const all = this.store();
     const lang = this.language();
     const text = (typeof key === 'string' && key ? (lookup(all[lang], key) ?? lookup(all[this.defaultLanguage], key)) : undefined) ?? fallback ?? '';
@@ -285,7 +288,7 @@ export class TngI18n {
   }
 
   /** True when a text exists for the key in the current language or, failing that, in the default language. */
-  has(key: string): boolean {
+  has(key: TngI18nKey): boolean {
     if (typeof key !== 'string' || !key) return false;
     const all = this.store();
     return lookup(all[this.language()], key) !== undefined || lookup(all[this.defaultLanguage], key) !== undefined;
@@ -382,12 +385,14 @@ export class TngI18n {
   }
 }
 
-function sameParams(a: TngI18nParams | undefined, b: TngI18nParams | undefined): boolean {
+function sameParams(a: TngI18nParams | null | undefined, b: TngI18nParams | null | undefined): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
-  const ka = Object.keys(a);
-  if (ka.length !== Object.keys(b).length) return false;
-  return ka.every((k) => Object.hasOwn(b, k) && Object.is(a[k], b[k]));
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  const ka = Object.keys(x);
+  if (ka.length !== Object.keys(y).length) return false;
+  return ka.every((k) => Object.hasOwn(y, k) && Object.is(x[k], y[k]));
 }
 
 /**
@@ -402,13 +407,13 @@ function sameParams(a: TngI18nParams | undefined, b: TngI18nParams | undefined):
 export class TngTranslatePipe implements PipeTransform {
   private readonly i18n = inject(TngI18n);
   private lastKey: unknown;
-  private lastParams: TngI18nParams | undefined;
+  private lastParams: TngI18nParams | null | undefined;
   private lastLang = '';
   private lastCatalog: unknown;
   private last = '';
 
   /** Remembers the last answer: with the same key, the same params, the same language and the same texts it returns it without a lookup. */
-  transform(key: string, params?: TngI18nParams): string {
+  transform(key: TngI18nKey, params?: TngI18nParams | null): string {
     const lang = this.i18n.language();
     const catalog = this.i18n.catalog();
     if (key === this.lastKey && lang === this.lastLang && catalog === this.lastCatalog && sameParams(params, this.lastParams)) return this.last;
@@ -427,7 +432,7 @@ export class TngTranslatePipe implements PipeTransform {
  *
  * In a class: `tngText(this.i18n, 'tng.copyButton.copiedLabel', this.copiedLabel(), 'Copied')` (reads signals, so use it inside `computed`).
  */
-export function tngText(i18n: TngI18n, key: string, value: string | null | undefined, fallback: string, params?: TngI18nParams): string {
+export function tngText(i18n: TngI18n, key: TngI18nKey, value: string | null | undefined, fallback: string, params?: TngI18nParams | null): string {
   if (value != null && value !== fallback) return interpolate(value, params, i18n.language());
   return i18n.tr(key, fallback, params);
 }
@@ -439,7 +444,7 @@ export function tngText(i18n: TngI18n, key: string, value: string | null | undef
 export class TngTextPipe implements PipeTransform {
   private readonly i18n = inject(TngI18n);
 
-  transform(value: string | null | undefined, key: string, fallback: string, params?: TngI18nParams): string {
+  transform(value: string | null | undefined, key: TngI18nKey, fallback: string, params?: TngI18nParams | null): string {
     return tngText(this.i18n, key, value, fallback, params);
   }
 }

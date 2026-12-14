@@ -6574,17 +6574,17 @@ export const API: Record<string, ApiEntry> = {
    },
    {
     "name": "t",
-    "type": "(key: string, params?: TngI18nParams): string",
+    "type": "(key: TngI18nKey, params?: TngI18nParams | null): string",
     "description": "Translates a key. Falls back to the default language, then to the key itself (or `''` with `missingKey: 'empty'`). An empty or non-text key gives `''`."
    },
    {
     "name": "tr",
-    "type": "(key: string, fallback: string, params?: TngI18nParams): string",
+    "type": "(key: TngI18nKey, fallback: string, params?: TngI18nParams | null): string",
     "description": "Like `t()` for the texts a component shows by default: the translation of `key` in the current language, else in the default language, else `fallback` (the English written in the component). It never returns the key, so an app that has no translation layer sees the built-in English."
    },
    {
     "name": "has",
-    "type": "(key: string): boolean",
+    "type": "(key: TngI18nKey): boolean",
     "description": "True when a text exists for the key in the current language or, failing that, in the default language."
    }
   ],
@@ -6602,7 +6602,7 @@ export const API: Record<string, ApiEntry> = {
   "methods": [
    {
     "name": "transform",
-    "type": "(key: string, params?: TngI18nParams): string",
+    "type": "(key: TngI18nKey, params?: TngI18nParams | null): string",
     "description": "Remembers the last answer: with the same key, the same params, the same language and the same texts it returns it without a lookup."
    }
   ],
@@ -6620,7 +6620,7 @@ export const API: Record<string, ApiEntry> = {
   "methods": [
    {
     "name": "transform",
-    "type": "(value: string | null | undefined, key: string, fallback: string, params?: TngI18nParams): string",
+    "type": "(value: string | null | undefined, key: TngI18nKey, fallback: string, params?: TngI18nParams | null): string",
     "description": ""
    }
   ],

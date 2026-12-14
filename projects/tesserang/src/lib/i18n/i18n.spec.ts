@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTngI18n, TngI18n, TngTextPipe, TngTranslatePipe } from './i18n';
 
@@ -109,8 +110,8 @@ describe('TngI18n robustness and loading', () => {
   it('never throws on empty, null or undefined keys', () => {
     const i = make({ messages: { en: { a: 'A' } } });
     for (const k of ['', null, undefined, 5] as unknown[]) {
-      expect(i.t(k as string)).toBe('');
-      expect(i.tr(k as string, 'fb')).toBe('fb');
+      expect(i.t(k as string, null)).toBe('');
+      expect(i.tr(k as string, 'fb', null)).toBe('fb');
       expect(i.has(k as string)).toBe(false);
     }
   });
@@ -188,13 +189,38 @@ describe('tngT pipe', () => {
   it('returns an empty string for an empty key and caches the last answer', () => {
     const i18n = setup();
     const pipe = TestBed.runInInjectionContext(() => new TngTranslatePipe());
-    expect(pipe.transform('' as string)).toBe('');
-    expect(pipe.transform(undefined as unknown as string)).toBe('');
+    expect(pipe.transform('')).toBe('');
+    expect(pipe.transform(undefined)).toBe('');
+    expect(pipe.transform(null, null)).toBe('');
     const spy = vi.spyOn(i18n, 't');
     expect(pipe.transform('hello', { name: 'A' })).toBe('Hello A');
     expect(pipe.transform('hello', { name: 'A' })).toBe('Hello A');
     expect(spy).toHaveBeenCalledTimes(1);
     expect(pipe.transform('hello', { name: 'B' })).toBe('Hello B');
     expect(spy).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('tngT typing and templates', () => {
+  it('accepts optional keys and params in a strict template', () => {
+    setup();
+    @Component({ imports: [TngTranslatePipe], template: `{{ key | tngT: params }}|{{ nothing | tngT }}|{{ null | tngT: null }}` })
+    class Host {
+      key: string | undefined = 'hello';
+      params: { name: string } | null | undefined = { name: 'Asha' };
+      nothing: string | null | undefined;
+    }
+    const f = TestBed.createComponent(Host);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toBe('Hello Asha||');
+  });
+});
+
+describe('params typing', () => {
+  it('accepts an interface or DTO as params', () => {
+    const i = setup();
+    interface Who { name: string }
+    const who: Who = { name: 'Ana' };
+    expect(i.t('hello', who)).toBe('Hello Ana');
   });
 });

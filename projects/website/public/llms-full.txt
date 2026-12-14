@@ -1,6 +1,6 @@
 # TesseraNG: full documentation for AI agents
 
-Version 22.0.1. Site: https://tesserang.dev. Everything below is also available per page under https://tesserang.dev/components/<slug>.md.
+Version 22.0.2. Site: https://tesserang.dev. Everything below is also available per page under https://tesserang.dev/components/<slug>.md.
 
 
 ---
@@ -936,9 +936,9 @@ A small translation layer with no extra packages. It holds the current language,
 | `use` | `(language: string): Promise<void>` | Switches the language (if it is one of `languages`), remembers it and loads its texts first when needed. The promise resolves once the switch is done; it never rejects. An unknown code or a failed load leaves the language as it was and is reported in `loadError`. |
 | `whenLoaded` | `(language: string = this.language()): Promise<void>` | Resolves when the texts of a language (default: the current one) and of the default language are loaded or have failed to load. |
 | `addMessages` | `(language: string, messages: TngMessages, options?: { replace?: boolean }): void` | Adds texts for a language. They are merged into what exists level by level; pass `{ replace: true }` to replace that language's texts instead. |
-| `t` | `(key: string, params?: TngI18nParams): string` | Translates a key. Falls back to the default language, then to the key itself (or `''` with `missingKey: 'empty'`). An empty or non-text key gives `''`. |
-| `tr` | `(key: string, fallback: string, params?: TngI18nParams): string` | Like `t()` for the texts a component shows by default: the translation of `key` in the current language, else in the default language, else `fallback` (the English written in the component). It never returns the key, so an app that has no translation layer sees the built-in English. |
-| `has` | `(key: string): boolean` | True when a text exists for the key in the current language or, failing that, in the default language. |
+| `t` | `(key: TngI18nKey, params?: TngI18nParams \| null): string` | Translates a key. Falls back to the default language, then to the key itself (or `''` with `missingKey: 'empty'`). An empty or non-text key gives `''`. |
+| `tr` | `(key: TngI18nKey, fallback: string, params?: TngI18nParams \| null): string` | Like `t()` for the texts a component shows by default: the translation of `key` in the current language, else in the default language, else `fallback` (the English written in the component). It never returns the key, so an app that has no translation layer sees the built-in English. |
+| `has` | `(key: TngI18nKey): boolean` | True when a text exists for the key in the current language or, failing that, in the default language. |
 
 ### TngTranslatePipe (`tngT`)
 
@@ -950,7 +950,7 @@ Import: `import { TngTranslatePipe } from 'tesserang';`
 
 | Method | Signature | Description |
 | --- | --- | --- |
-| `transform` | `(key: string, params?: TngI18nParams): string` | Remembers the last answer: with the same key, the same params, the same language and the same texts it returns it without a lookup. |
+| `transform` | `(key: TngI18nKey, params?: TngI18nParams \| null): string` | Remembers the last answer: with the same key, the same params, the same language and the same texts it returns it without a lookup. |
 
 ### TngLanguageSwitcher (`tng-language-switcher`)
 
