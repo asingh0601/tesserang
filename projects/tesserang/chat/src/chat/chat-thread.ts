@@ -21,7 +21,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngI18n, tngText } from 'tesserang';
+import { TngI18n, TngIcon, tngText } from 'tesserang';
 import { TngAiMessage } from './ai-message';
 import { TngChatMessage, TngChatRow, tngChatBuildRows, tngChatInitials, tngChatToDate, tngChatTruncate } from './chat-logic';
 import { TngTypingIndicator } from './typing-indicator';
@@ -34,6 +34,8 @@ export interface TngChatMessageContext {
   first: boolean;
   /** True for the last message of a group. */
   last: boolean;
+  /** Position of the message in the whole `messages` list. */
+  index: number;
 }
 
 /**
@@ -51,12 +53,15 @@ export interface TngChatMessageContext {
   selector: 'tng-chat-thread',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet, TngAiMessage, TngTypingIndicator],
+  imports: [NgTemplateOutlet, TngAiMessage, TngIcon, TngTypingIndicator],
   styleUrl: './chat-thread.scss',
   host: { class: 'tng-thread' },
   template: `
     <div #scroller class="tng-thread__scroller" role="log" aria-live="off" tabindex="0" [attr.aria-label]="tx().ariaLabel" (scroll)="onScroll()">
       <div #content class="tng-thread__content">
+        @if (headerTpl(); as tpl) {
+          <ng-container [ngTemplateOutlet]="tpl" />
+        }
         @if (hidden() > 0) {
           <button type="button" class="tng-thread__earlier" (click)="loadEarlier()">{{ tx().earlierLabel }} ({{ hidden() }})</button>
         }
@@ -80,6 +85,10 @@ export interface TngChatMessageContext {
                     <span class="tng-thread__avatar" [class.tng-thread__avatar--ai]="m.role === 'assistant'" aria-hidden="true">
                       @if (m.avatar) {
                         <img [src]="m.avatar" alt="" />
+                      } @else if (m.avatarIcon) {
+                        <tng-icon [name]="m.avatarIcon" />
+                      } @else if (m.avatarText) {
+                        {{ m.avatarText }}
                       } @else if (m.role === 'assistant') {
                         <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></svg>
                       } @else {
@@ -100,7 +109,7 @@ export interface TngChatMessageContext {
                 }
                 <div class="tng-thread__bubble" [attr.title]="!row.first && showTimestamps() ? time(m) || null : null">
                   @if (messageTpl(); as tpl) {
-                    <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: m, first: !!row.first, last: !!row.last }" />
+                    <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: m, first: !!row.first, last: !!row.last, index: row.index ?? 0 }" />
                   } @else if (m.role === 'assistant' && markdown()) {
                     <tng-ai-message
                       [content]="m.content"
@@ -125,7 +134,7 @@ export interface TngChatMessageContext {
                 }
                 @if (actionsTpl(); as tpl) {
                   <div class="tng-thread__actions">
-                    <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: m, first: !!row.first, last: !!row.last }" />
+                    <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: m, first: !!row.first, last: !!row.last, index: row.index ?? 0 }" />
                   </div>
                 }
               </div>
@@ -143,6 +152,9 @@ export interface TngChatMessageContext {
             }
             <div class="tng-thread__main"><div class="tng-thread__bubble tng-thread__bubble--typing"><tng-typing-indicator [label]="tx().typingLabel" /></div></div>
           </div>
+        }
+        @if (footerTpl(); as tpl) {
+          <ng-container [ngTemplateOutlet]="tpl" />
         }
         @if (!messages().length && !busy()) {
           <div class="tng-thread__empty">
@@ -213,6 +225,12 @@ export class TngChatThread {
   readonly actionsTpl = contentChild<TemplateRef<TngChatMessageContext>>('actions');
   /** Content shown when there are no messages. */
   readonly emptyTpl = contentChild<TemplateRef<void>>('empty');
+  /** Content at the top of the scrolling area, above the first message (an intake card, a notice); it scrolls with the messages. */
+  readonly headerTpl = contentChild<TemplateRef<void>>('header');
+  /** Content at the end of the scrolling area, below the last message and the typing indicator (a processing status, a consent block). */
+  readonly footerTpl = contentChild<TemplateRef<void>>('footer');
+  /** Distance in px from the bottom within which the thread keeps following new messages. Default 48. */
+  readonly stickThreshold = input(48, { transform: numberAttribute });
   /** Accessible name of the message list. */
   readonly ariaLabel = input('Conversation');
   /** Text of the jump to latest button. */
@@ -390,7 +408,7 @@ export class TngChatThread {
   protected onScroll(): void {
     const el = this.scroller()?.nativeElement;
     if (!el) return;
-    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < this.stickThreshold();
     this.stuck = near;
     this.setAtBottom(near);
     if (el.scrollTop < 120 && this.start() > 0) this.loadEarlier();

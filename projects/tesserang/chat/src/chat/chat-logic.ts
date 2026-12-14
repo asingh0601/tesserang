@@ -42,6 +42,12 @@ export interface TngChatMessage {
   thinking?: string;
   /** Sources of an assistant answer. */
   citations?: TngCitation[];
+  /** Your own data for the message (attachments, a generated document, a retry count); the library never reads it. Use it in the `#message` and `#actions` slots. */
+  data?: unknown;
+  /** A name of a `tng-icon` shown as the avatar (for example `bi-robot`) when there is no `avatar` image. */
+  avatarIcon?: string;
+  /** Short text shown as the avatar (an emoji or two letters) when there is no image or icon. */
+  avatarText?: string;
 }
 
 /** A row of the thread: either a day divider or a message with its position in a group. */
@@ -58,6 +64,8 @@ export interface TngChatRow {
   first?: boolean;
   /** Last message of a group. */
   last?: boolean;
+  /** Position of the message in the whole `messages` list. */
+  index?: number;
 }
 
 /** One entry of a {@link TngPromptSuggestions} list. */
@@ -70,6 +78,16 @@ export interface TngPromptSuggestion {
   prompt?: string;
   /** Key for tracking; defaults to the label. */
   id?: string | number;
+}
+
+/** Upload state of one file in the composer, for its status chip. */
+export interface TngChatFileStatus {
+  /** `uploading` pauses sending; `ready` shows the size as usual; `error` shows `message`. */
+  status: 'uploading' | 'ready' | 'error';
+  /** 0 to 1 while uploading; omit for an unknown length. */
+  progress?: number;
+  /** Text of the error chip. */
+  message?: string;
 }
 
 /** A file waiting in the composer. */
@@ -140,7 +158,7 @@ export function tngChatBuildRows(
       m.role !== 'system' &&
       (d === null || prevDate === null || (d.getTime() - prevDate.getTime() <= gapMinutes * 60000 && d.getTime() >= prevDate.getTime()));
     if (continues && lastMsgRow) lastMsgRow.last = false;
-    const row: TngChatRow = { key: `m-${m.id}`, kind: 'message', message: m, first: !continues, last: true };
+    const row: TngChatRow = { key: `m-${m.id}`, kind: 'message', message: m, first: !continues, last: true, index: offset + i };
     rows.push(row);
     lastMsgRow = row;
     prev = m;

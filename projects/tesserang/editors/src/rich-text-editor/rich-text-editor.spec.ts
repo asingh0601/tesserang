@@ -421,3 +421,19 @@ describe('TngRichTextEditor', () => {
     expect(f.componentInstance.control.value).toContain('data-checked="true"');
   });
 });
+
+describe('TngRichTextEditor selection and insert API', () => {
+  it('reads and sets a selection by text offsets, inserts text and formats a range', async () => {
+    const f = await render();
+    const ed = f.debugElement.query((d) => d.nativeElement.id === 'a').componentInstance as TngRichTextEditor;
+    ed.setSelection(6, 5);
+    expect(ed.getSelection()).toEqual({ index: 6, length: 5 });
+    ed.formatRange(0, 5, 'bold');
+    await tick(f);
+    expect(ed.getHtml()).toContain('<strong>hello</strong>');
+    ed.setSelection(5, 0);
+    ed.insertText('{{name}}');
+    await tick(f);
+    expect(ed.getText()).toContain('hello{{name}} world');
+  });
+});

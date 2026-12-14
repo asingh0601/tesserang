@@ -219,6 +219,9 @@ A WYSIWYG rich text editor whose value is an HTML string, always passed through 
 | `getHtml` | `(): string` | Returns the current sanitised HTML (empty string for an empty document). |
 | `getText` | `(): string` | Returns the current text without markup. |
 | `insertHtml` | `(html: string): void` | Inserts HTML at the caret; it is cleaned and sanitised first. |
+| `setSelection` | `(index: number, length = 0): void` | Selects `length` characters from text offset `index` (0 for a caret) and focuses the editor. Offsets are clamped to the content. |
+| `insertText` | `(text: string): void` | Inserts plain text at the caret, replacing the selection; use it for merge tokens. Markup in the text stays text. |
+| `formatRange` | `(index: number, length: number, format: 'bold' \| 'italic' \| 'underline' \| 'strike' \| 'code' \| 'subscript' \| 'superscript'): void` | Applies or removes a mark on a text range: `bold`, `italic`, `underline`, `strike`, `code`, `subscript` or `superscript`. |
 | `undo` | `(): void` | Undoes the last change. |
 | `redo` | `(): void` | Redoes the last undone change. |
 

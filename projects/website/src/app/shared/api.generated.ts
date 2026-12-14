@@ -19929,6 +19929,21 @@ export const API: Record<string, ApiEntry> = {
     "description": "Inserts HTML at the caret; it is cleaned and sanitised first."
    },
    {
+    "name": "setSelection",
+    "type": "(index: number, length = 0): void",
+    "description": "Selects `length` characters from text offset `index` (0 for a caret) and focuses the editor. Offsets are clamped to the content."
+   },
+   {
+    "name": "insertText",
+    "type": "(text: string): void",
+    "description": "Inserts plain text at the caret, replacing the selection; use it for merge tokens. Markup in the text stays text."
+   },
+   {
+    "name": "formatRange",
+    "type": "(index: number, length: number, format: 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'subscript' | 'superscript'): void",
+    "description": "Applies or removes a mark on a text range: `bold`, `italic`, `underline`, `strike`, `code`, `subscript` or `superscript`."
+   },
+   {
     "name": "undo",
     "type": "(): void",
     "description": "Undoes the last change."
@@ -20162,6 +20177,20 @@ export const API: Record<string, ApiEntry> = {
   "kind": "component",
   "inputs": [
    {
+    "name": "fileStatus",
+    "type": "ReadonlyMap<File, TngChatFileStatus>",
+    "default": "null",
+    "required": false,
+    "description": "Upload state per file for status chips (upload on pick): a map from the `File` to `{ status: 'uploading' | 'ready' | 'error', progress?, message? }`. While a file is `uploading` sending is paused; an `error` chip shows `message` and can still be removed."
+   },
+   {
+    "name": "showStop",
+    "type": "boolean",
+    "default": "true",
+    "required": false,
+    "description": "Shows the stop button while `busy` (default). Off keeps the send button, disabled, so the box cannot cancel."
+   },
+   {
     "name": "placeholder",
     "type": "string",
     "default": "'Message the assistant…'",
@@ -20352,6 +20381,16 @@ export const API: Record<string, ApiEntry> = {
     "name": "attachmentRejected",
     "type": "TngChatAttachmentIssue",
     "description": "Emits for every file that was refused, with the reason."
+   },
+   {
+    "name": "filesAdded",
+    "type": "File[]",
+    "description": "Emits the files that were accepted when they are added (button, drop or paste): start uploading them here."
+   },
+   {
+    "name": "fileRemoved",
+    "type": "File",
+    "description": "Emits a file the user removed from the list: cancel its upload here."
    }
   ],
   "models": [
@@ -20487,6 +20526,13 @@ export const API: Record<string, ApiEntry> = {
     "description": "Milliseconds a reply must stay unchanged before it is announced."
    },
    {
+    "name": "stickThreshold",
+    "type": "number",
+    "default": "48",
+    "required": false,
+    "description": "Distance in px from the bottom within which the thread keeps following new messages. Default 48."
+   },
+   {
     "name": "ariaLabel",
     "type": "string",
     "default": "'Conversation'",
@@ -20611,6 +20657,16 @@ export const API: Record<string, ApiEntry> = {
     "name": "#empty",
     "type": "ng-template",
     "description": "Content shown when there are no messages."
+   },
+   {
+    "name": "#header",
+    "type": "ng-template",
+    "description": "Content at the top of the scrolling area, above the first message (an intake card, a notice); it scrolls with the messages."
+   },
+   {
+    "name": "#footer",
+    "type": "ng-template",
+    "description": "Content at the end of the scrolling area, below the last message and the typing indicator (a processing status, a consent block)."
    }
   ],
   "methods": [

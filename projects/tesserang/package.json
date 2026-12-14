@@ -1,6 +1,6 @@
 {
   "name": "tesserang",
-  "version": "22.0.3",
+  "version": "22.0.4",
   "description": "Angular UI suite built from tiles: forms, data grid, Gantt, charts, overlays, message builders, an app shell and a design-token theme. Signals, standalone, OnPush, dark mode, and AI-agent ready (llms.txt, AGENTS.md, MCP server).",
   "license": "MIT",
   "author": "Abhishek Singh",

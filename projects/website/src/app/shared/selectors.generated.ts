@@ -522,6 +522,7 @@ export const ENTRY_OF: Record<string, string> = {
  "tngChatDayLabel": "tesserang/chat",
  "TngChatDayLabels": "tesserang/chat",
  "tngChatFileSize": "tesserang/chat",
+ "TngChatFileStatus": "tesserang/chat",
  "tngChatFilterFiles": "tesserang/chat",
  "tngChatHost": "tesserang/chat",
  "tngChatInitials": "tesserang/chat",

@@ -276,3 +276,13 @@
     background: color-mix(in srgb, var(--tng-primary) 22%, var(--tng-surface));
   }
 }
+
+.tng-composer__file--error {
+  border-color: var(--tng-danger, #dc2626);
+}
+.tng-composer__file--error .tng-composer__file-size {
+  color: var(--tng-danger, #dc2626);
+}
+.tng-composer__file[data-status='uploading'] {
+  opacity: 0.8;
+}

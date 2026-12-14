@@ -244,7 +244,54 @@ export function tngSanitizeHtml(html: string | null | undefined, options: TngSan
   return sanitizeBody(doc, options, false);
 }
 
+/**
+ * Quill 1 and 2 HTML: bullet and numbered lists are one `<ol>` with `data-list` on each `<li>` (and `ql-indent-N` for depth),
+ * alignment is a `ql-align-*` class, and code is a `ql-code-block-container` of one `div` per line. Turns that into plain
+ * `ul`/`ol` (nested by indent, task lists with `data-task`), `text-align` and `pre`.
+ */
+function quillNormalize(doc: Document): void {
+  doc.querySelectorAll('.ql-ui, .ql-cursor').forEach((e) => e.remove());
+  const cls = (el: Element, re: RegExp): RegExpMatchArray | null => re.exec(el.getAttribute('class') ?? '');
+  doc.querySelectorAll('.ql-code-block-container').forEach((box) => {
+    const pre = doc.createElement('pre');
+    pre.textContent = Array.from(box.querySelectorAll('.ql-code-block')).map((l) => l.textContent ?? '').join('\n');
+    box.replaceWith(pre);
+  });
+  doc.querySelectorAll('ol, ul').forEach((list) => {
+    if (!list.isConnected || !list.querySelector(':scope > li[data-list]')) return;
+    const out = doc.createDocumentFragment();
+    const stack: { el: HTMLElement; kind: string }[] = [];
+    for (const li of Array.from(list.children)) {
+      if (li.tagName !== 'LI') continue;
+      const kind = li.getAttribute('data-list') ?? 'bullet';
+      const depth = +(cls(li, /\bql-indent-(\d)\b/)?.[1] ?? 0);
+      const listKind = kind === 'ordered' ? 'ol' : kind === 'bullet' ? 'ul' : 'task';
+      while (stack.length > depth + 1) stack.pop();
+      if (stack.length === depth + 1 && stack[depth].kind !== listKind) stack.pop();
+      while (stack.length < depth + 1) {
+        const el = doc.createElement(listKind === 'ol' ? 'ol' : 'ul');
+        if (listKind === 'task') el.setAttribute('data-task', '');
+        const parentList = stack.length ? stack[stack.length - 1].el : null;
+        const parentLi = parentList?.lastElementChild;
+        if (parentLi) parentLi.appendChild(el);
+        else (parentList ?? out).appendChild(el);
+        stack.push({ el, kind: listKind });
+      }
+      const item = doc.createElement('li');
+      if (listKind === 'task') item.setAttribute('data-checked', String(kind === 'checked'));
+      while (li.firstChild) item.appendChild(li.firstChild);
+      stack[stack.length - 1].el.appendChild(item);
+    }
+    list.replaceWith(out);
+  });
+  doc.querySelectorAll('[class*="ql-align-"]').forEach((el) => {
+    const m = cls(el, /\bql-align-(center|right|justify)\b/);
+    if (m && !el.getAttribute('style')) el.setAttribute('style', `text-align: ${m[1]}`);
+  });
+}
+
 function sanitizeBody(doc: Document, options: TngSanitizeOptions, paste: boolean): string {
+  quillNormalize(doc);
   const ctx: Ctx = {
     doc,
     opts: {

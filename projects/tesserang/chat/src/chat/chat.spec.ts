@@ -648,3 +648,76 @@ describe('tng-chat-thread', () => {
     expect(live()).toBe('Assistant: Hello world');
   });
 });
+
+describe('chat round two: slots, index, icon avatar and composer uploads', () => {
+  @Component({
+    imports: [TngChatThread],
+    template: `
+      <tng-chat-thread [messages]="list" [stickThreshold]="10">
+        <ng-template #header><div id="hdr">intake</div></ng-template>
+        <ng-template #footer><div id="ftr">processing</div></ng-template>
+        <ng-template #message let-m let-i="index"><span class="mx" [attr.data-i]="i" [attr.data-d]="m.data?.k">{{ m.content }}</span></ng-template>
+      </tng-chat-thread>
+    `,
+  })
+  class ThreadHost {
+    list: TngChatMessage[] = [
+      { id: 1, role: 'user', content: 'a', data: { k: 'x' } },
+      { id: 2, role: 'assistant', content: 'b', avatarText: 'AI' },
+    ];
+  }
+
+  it('renders header and footer slots in the scroller, the message index and data', async () => {
+    TestBed.configureTestingModule({ imports: [ThreadHost] });
+    const f = TestBed.createComponent(ThreadHost);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.tng-thread__scroller #hdr')).not.toBeNull();
+    expect(el.querySelector('.tng-thread__scroller #ftr')).not.toBeNull();
+    const mx = Array.from(el.querySelectorAll<HTMLElement>('.mx'));
+    expect(mx.map((e) => e.dataset['i'])).toEqual(['0', '1']);
+    expect(mx[0].dataset['d']).toBe('x');
+    expect(el.querySelector('.tng-thread__avatar--ai')?.textContent).toContain('AI');
+  });
+
+  it('composer: upload chips pause sending, hides stop, emits filesAdded and fileRemoved', async () => {
+    @Component({
+      imports: [TngChatComposer],
+      template: `<tng-chat-composer [(value)]="v" [(files)]="files" [fileStatus]="st()" [busy]="busy()" [showStop]="false" (filesAdded)="added.push($event)" (fileRemoved)="removed.push($event)" />`,
+    })
+    class H {
+      v = 'hi';
+      busy = signal(false);
+      files: File[] = [];
+      added: File[][] = [];
+      removed: File[] = [];
+      st = signal(new Map<File, { status: 'uploading' | 'ready' | 'error'; progress?: number; message?: string }>());
+    }
+    TestBed.configureTestingModule({ imports: [H] });
+    const f = TestBed.createComponent(H);
+    f.detectChanges();
+    const comp = f.debugElement.children[0].componentInstance as TngChatComposer;
+    const file = new File(['x'], 'a.txt', { type: 'text/plain' });
+    comp.addFiles([file]);
+    f.componentInstance.st.set(new Map([[file, { status: 'uploading' as const, progress: 0.5 }]]));
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(f.componentInstance.added.length).toBe(1);
+    expect(el.querySelector('.tng-composer__file-size')?.textContent).toContain('50%');
+    expect((el.querySelector('.tng-composer__send') as HTMLButtonElement).disabled).toBe(true);
+    f.componentInstance.st.set(new Map([[file, { status: 'error' as const, message: 'Too big' }]]));
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    expect(el.querySelector('.tng-composer__file--error')?.textContent).toContain('Too big');
+    f.componentInstance.busy.set(true);
+    f.detectChanges();
+    expect(el.querySelector('.tng-composer__send--stop')).toBeNull();
+    comp.remove(file);
+    expect(f.componentInstance.removed).toEqual([file]);
+  });
+});

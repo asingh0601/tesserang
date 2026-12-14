@@ -22,7 +22,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngI18n, TngTextPipe, tngText } from 'tesserang';
-import { TngChatAttachmentIssue, tngChatFileSize, tngChatFilterFiles } from './chat-logic';
+import { TngChatAttachmentIssue, TngChatFileStatus, tngChatFileSize, tngChatFilterFiles } from './chat-logic';
 
 let nextId = 0;
 
@@ -67,7 +67,7 @@ export interface TngChatSend {
     @if (files().length) {
       <ul class="tng-composer__files" [attr.aria-label]="filesLabel() | tngText: 'tng.chatComposer.filesLabel' : 'Attachments'">
         @for (f of files(); track f) {
-          <li class="tng-composer__file">
+          <li class="tng-composer__file" [attr.data-status]="status(f)?.status ?? null" [class.tng-composer__file--error]="status(f)?.status === 'error'">
             @if (previewFor(f); as src) {
               <img class="tng-composer__thumb" [src]="src" alt="" />
             } @else {
@@ -75,7 +75,19 @@ export interface TngChatSend {
             }
             <span class="tng-composer__file-text">
               <span class="tng-composer__file-name">{{ f.name }}</span>
-              <span class="tng-composer__file-size">{{ size(f) }}</span>
+              <span class="tng-composer__file-size">
+                @if (status(f); as st) {
+                  @if (st.status === 'uploading') {
+                    {{ st.progress != null ? Math.round(st.progress * 100) + '%' : '…' }}
+                  } @else if (st.status === 'error') {
+                    {{ st.message || 'Failed' }}
+                  } @else {
+                    {{ size(f) }}
+                  }
+                } @else {
+                  {{ size(f) }}
+                }
+              </span>
             </span>
             @if (!isDisabled() && !readonly()) {
               <button type="button" class="tng-composer__remove" [attr.aria-label]="(removeLabel() | tngText: 'tng.chatComposer.removeLabel' : 'Remove') + ' ' + f.name" (click)="remove(f)">
@@ -123,7 +135,7 @@ export interface TngChatSend {
             {{ length() }} / {{ maxLength() }}
           </span>
         }
-        @if (busy()) {
+        @if (busy() && showStop()) {
           <button type="button" class="tng-composer__send tng-composer__send--stop" [attr.aria-label]="stopLabel() | tngText: 'tng.chatComposer.stopLabel' : 'Stop generating'" [title]="stopLabel() | tngText: 'tng.chatComposer.stopLabel' : 'Stop generating'" [disabled]="isDisabled()" (click)="stop.emit()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg>
           </button>
@@ -164,6 +176,17 @@ export class TngChatComposer implements ControlValueAccessor {
   readonly value = model('');
   /** Files waiting to be sent, two-way bindable (cleared after a send). */
   readonly files = model<File[]>([]);
+  /**
+   * Upload state per file for status chips (upload on pick): a map from the `File` to `{ status: 'uploading' | 'ready' | 'error', progress?, message? }`.
+   * While a file is `uploading` sending is paused; an `error` chip shows `message` and can still be removed.
+   */
+  readonly fileStatus = input<ReadonlyMap<File, TngChatFileStatus> | null>(null);
+  /** Shows the stop button while `busy` (default). Off keeps the send button, disabled, so the box cannot cancel. */
+  readonly showStop = input(true, { transform: booleanAttribute });
+  protected readonly Math = Math;
+  protected status(f: File): TngChatFileStatus | undefined {
+    return this.fileStatus()?.get(f);
+  }
   /** Placeholder text. */
   readonly placeholder = input('Message the assistant…');
   /** Accessible name of the text box. */
@@ -220,13 +243,21 @@ export class TngChatComposer implements ControlValueAccessor {
   readonly stop = output<void>();
   /** Emits for every file that was refused, with the reason. */
   readonly attachmentRejected = output<TngChatAttachmentIssue>();
+  /** Emits the files that were accepted when they are added (button, drop or paste): start uploading them here. */
+  readonly filesAdded = output<File[]>();
+  /** Emits a file the user removed from the list: cancel its upload here. */
+  readonly fileRemoved = output<File>();
 
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly length = computed(() => this.value().length);
   protected readonly overLimit = computed(() => this.maxLength() > 0 && this.length() > this.maxLength());
   protected readonly nearLimit = computed(() => this.maxLength() > 0 && this.length() >= this.maxLength() * 0.9 && !this.overLimit());
+  protected readonly uploading = computed(() => {
+    const m = this.fileStatus();
+    return !!m && this.files().some((f) => m.get(f)?.status === 'uploading');
+  });
   protected readonly canSend = computed(
-    () => !this.isDisabled() && !this.readonly() && !this.busy() && !this.overLimit() && (this.value().trim().length > 0 || this.files().length > 0),
+    () => !this.isDisabled() && !this.readonly() && !this.busy() && !this.overLimit() && !this.uploading() && (this.value().trim().length > 0 || this.files().length > 0),
   );
   protected readonly describedBy = computed(() => {
     const ids = [this.maxLength() > 0 ? `${this.id}-c` : '', this.hint() ? `${this.id}-h` : ''].filter(Boolean);
@@ -280,7 +311,10 @@ export class TngChatComposer implements ControlValueAccessor {
   addFiles(list: readonly File[]): void {
     if (!this.attachments() || this.isDisabled() || this.readonly() || !list.length) return;
     const { accepted, issues } = tngChatFilterFiles(list, this.files().length, { accept: this.accept(), maxFileSize: this.maxFileSize(), maxFiles: this.maxFiles() });
-    if (accepted.length) this.files.update((f) => [...f, ...accepted]);
+    if (accepted.length) {
+      this.files.update((f) => [...f, ...accepted]);
+      this.filesAdded.emit(accepted);
+    }
     if (issues.length) {
       for (const i of issues) this.attachmentRejected.emit(i);
       this.issue.set(this.issueText(issues[0]) + (issues.length > 1 ? ` (+${issues.length - 1})` : ''));
@@ -292,6 +326,7 @@ export class TngChatComposer implements ControlValueAccessor {
   /** Removes one waiting file. */
   remove(file: File): void {
     this.files.update((f) => f.filter((x) => x !== file));
+    this.fileRemoved.emit(file);
     this.issue.set('');
     this.focus();
   }

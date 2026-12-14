@@ -996,6 +996,64 @@ export class TngRichTextEditor implements ControlValueAccessor {
     this.run(() => tngInsertHtml(this.root() as HTMLElement, tngCleanPastedHtml(html, this.sanitizeOptions())));
   }
 
+  /**
+   * The selection as text offsets from the start of the content (`index`) and its length in characters; `length` is 0 for a caret.
+   * Line breaks between blocks do not count, so the offsets match `getText()` without its newlines. Null when the editor has no selection.
+   */
+  getSelection(): { index: number; length: number } | null {
+    const root = this.root();
+    const r = root ? tngSelectionRange(root) : null;
+    if (!root || !r) return null;
+    const upTo = (c: Node, o: number): number => {
+      const x = root.ownerDocument.createRange();
+      x.selectNodeContents(root);
+      x.setEnd(c, o);
+      return x.toString().length;
+    };
+    const index = upTo(r.startContainer, r.startOffset);
+    return { index, length: upTo(r.endContainer, r.endOffset) - index };
+  }
+
+  /** Selects `length` characters from text offset `index` (0 for a caret) and focuses the editor. Offsets are clamped to the content. */
+  setSelection(index: number, length = 0): void {
+    const root = this.root();
+    if (!root) return;
+    const doc = root.ownerDocument;
+    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const at = (target: number): [Node, number] => {
+      let seen = 0;
+      let last: Text | null = null;
+      for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+        last = n;
+        if (target <= seen + n.data.length) return [n, target - seen];
+        seen += n.data.length;
+      }
+      return last ? [last, last.data.length] : [root, root.childNodes.length];
+    };
+    const start = Math.max(0, Math.floor(index));
+    walker.currentNode = root;
+    const [sn, so] = at(start);
+    walker.currentNode = root;
+    const [en, eo] = at(start + Math.max(0, Math.floor(length)));
+    const range = doc.createRange();
+    range.setStart(sn, so);
+    range.setEnd(en, eo);
+    root.focus({ preventScroll: true });
+    tngSetSelection(root, range);
+    this.lastRange = range.cloneRange();
+  }
+
+  /** Inserts plain text at the caret, replacing the selection; use it for merge tokens. Markup in the text stays text. */
+  insertText(text: string): void {
+    this.run(() => tngInsertText(this.root() as HTMLElement, text));
+  }
+
+  /** Applies or removes a mark on a text range: `bold`, `italic`, `underline`, `strike`, `code`, `subscript` or `superscript`. */
+  formatRange(index: number, length: number, format: 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'subscript' | 'superscript'): void {
+    this.setSelection(index, length);
+    this.execute(format);
+  }
+
   /** Undoes the last change. */
   undo(): void {
     if (this.hIdx > 0) this.restoreHistory(this.hIdx - 1);

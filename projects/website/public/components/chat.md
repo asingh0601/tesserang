@@ -224,6 +224,7 @@ A scrolling list of chat messages with user, assistant and system roles, avatars
 | `locale` | `string` |  | Locale of dates and times; defaults to the browser's. |
 | `announce` | `boolean` | `true` | Reads out a short announcement when a reply is complete. |
 | `announceDelay` | `number` | `1200` | Milliseconds a reply must stay unchanged before it is announced. |
+| `stickThreshold` | `number` | `48` | Distance in px from the bottom within which the thread keeps following new messages. Default 48. |
 | `ariaLabel` | `string` | `'Conversation'` | Accessible name of the message list. |
 | `jumpLabel` | `string` | `'Jump to latest'` | Text of the jump to latest button. |
 | `earlierLabel` | `string` | `'Show earlier messages'` | Text of the button that loads older messages. |
@@ -253,6 +254,8 @@ A scrolling list of chat messages with user, assistant and system roles, avatars
 | `#message` | `ng-template` | Custom body of a message (replaces the default text or Markdown); the context has `$implicit` (message), `first` and `last`. |
 | `#actions` | `ng-template` | Content of the per-message actions slot (shown on hover, on focus and always on touch screens); same context as `message`. |
 | `#empty` | `ng-template` | Content shown when there are no messages. |
+| `#header` | `ng-template` | Content at the top of the scrolling area, above the first message (an intake card, a notice); it scrolls with the messages. |
+| `#footer` | `ng-template` | Content at the end of the scrolling area, below the last message and the typing indicator (a processing status, a consent block). |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -271,6 +274,8 @@ The prompt box of a chat: an auto-growing textarea, attachments (button, drag an
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `fileStatus` | `ReadonlyMap<File, TngChatFileStatus>` | `null` | Upload state per file for status chips (upload on pick): a map from the `File` to `{ status: 'uploading' \| 'ready' \| 'error', progress?, message? }`. While a file is `uploading` sending is paused; an `error` chip shows `message` and can still be removed. |
+| `showStop` | `boolean` | `true` | Shows the stop button while `busy` (default). Off keeps the send button, disabled, so the box cannot cancel. |
 | `placeholder` | `string` | `'Message the assistant…'` | Placeholder text. |
 | `ariaLabel` | `string` | `'Message'` | Accessible name of the text box. |
 | `busy` | `boolean` | `false` | Shows the assistant as working: the send button becomes a stop button and sending is paused. |
@@ -311,6 +316,8 @@ The prompt box of a chat: an auto-growing textarea, attachments (button, drag an
 | `(send)` | `TngChatSend` | Emits the text and files when the user sends. |
 | `(stop)` | `void` | Emits when the stop button is pressed. |
 | `(attachmentRejected)` | `TngChatAttachmentIssue` | Emits for every file that was refused, with the reason. |
+| `(filesAdded)` | `File[]` | Emits the files that were accepted when they are added (button, drop or paste): start uploading them here. |
+| `(fileRemoved)` | `File` | Emits a file the user removed from the list: cancel its upload here. |
 
 **Methods** (call through a template reference or `viewChild`)
 

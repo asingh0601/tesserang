@@ -222,3 +222,28 @@ describe('text helpers', () => {
     expect(tngHtmlToText('')).toBe('');
   });
 });
+
+describe('Quill HTML import', () => {
+  it('turns data-list items into real bullet, numbered and task lists', () => {
+    const out = tngSanitizeHtml(
+      '<ol><li data-list="bullet"><span class="ql-ui" contenteditable="false"></span>a</li><li data-list="bullet">b</li><li data-list="ordered">c</li><li data-list="unchecked">d</li><li data-list="checked">e</li></ol>',
+    );
+    const doc = new DOMParser().parseFromString(`<body>${out}</body>`, 'text/html');
+    const lists = Array.from(doc.body.children).map((e) => e.tagName + (e.hasAttribute('data-task') ? '*' : ''));
+    expect(lists).toEqual(['UL', 'OL', 'UL*']);
+    expect(doc.body.children[0].querySelectorAll('li').length).toBe(2);
+    expect(doc.body.children[0].textContent).toBe('ab');
+    expect(doc.body.children[2].querySelectorAll('li')[1].getAttribute('data-checked')).toBe('true');
+  });
+
+  it('nests by ql-indent and converts alignment and code blocks', () => {
+    const out = tngSanitizeHtml(
+      '<ol><li data-list="bullet">a</li><li data-list="bullet" class="ql-indent-1">b</li><li data-list="bullet">c</li></ol><p class="ql-align-center">mid</p><div class="ql-code-block-container"><div class="ql-code-block">x = 1</div><div class="ql-code-block">y = 2</div></div>',
+    );
+    const doc = new DOMParser().parseFromString(`<body>${out}</body>`, 'text/html');
+    expect(doc.body.querySelector('ul > li > ul > li')?.textContent).toBe('b');
+    expect(doc.body.querySelectorAll('ul > li').length).toBe(3);
+    expect(doc.body.querySelector('p')?.getAttribute('style')).toContain('text-align: center');
+    expect(doc.body.querySelector('pre')?.textContent).toBe('x = 1\ny = 2');
+  });
+});
