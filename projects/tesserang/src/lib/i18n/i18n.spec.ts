@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideTngI18n, TngI18n } from './i18n';
+import { provideTngI18n, TngI18n, TngTextPipe } from './i18n';
 
 function setup() {
   localStorage.clear();
@@ -67,5 +67,31 @@ describe('TngI18n', () => {
     i18n.addMessages('en', { bye: 'Bye' });
     expect(i18n.t('bye')).toBe('Bye');
     expect(i18n.t('hello', { name: 'A' })).toBe('Hello A');
+  });
+});
+
+describe('TngI18n.tr and tngText', () => {
+  it('falls back to the English given by the component and never returns the key', () => {
+    const i18n = setup();
+    expect(i18n.tr('tng.copy.label', 'Copy')).toBe('Copy');
+    expect(i18n.tr('tng.copy.label', 'Copy {n}', { n: 2 })).toBe('Copy 2');
+  });
+
+  it('uses a translation when one exists for the current language', () => {
+    const i18n = setup();
+    i18n.addMessages('es', { tng: { copy: { label: 'Copiar' } } });
+    i18n.use('es');
+    expect(i18n.tr('tng.copy.label', 'Copy')).toBe('Copiar');
+  });
+
+  it('tngText keeps what the app passed and translates the built-in text', () => {
+    const i18n = setup();
+    const pipe = TestBed.runInInjectionContext(() => new TngTextPipe());
+    expect(pipe.transform('Copy', 'tng.copy.label', 'Copy')).toBe('Copy');
+    expect(pipe.transform(undefined, 'tng.copy.label', 'Copy')).toBe('Copy');
+    i18n.addMessages('es', { tng: { copy: { label: 'Copiar' } } });
+    i18n.use('es');
+    expect(pipe.transform('Copy', 'tng.copy.label', 'Copy')).toBe('Copiar');
+    expect(pipe.transform('Mine', 'tng.copy.label', 'Copy')).toBe('Mine');
   });
 });

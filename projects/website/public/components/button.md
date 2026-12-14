@@ -8,10 +8,6 @@
 - Classes: `TngButton`
 - Import from: `tesserang`
 
-## Overview
-
-A native button or link with variants, sizes and a loading state.
-
 ## When to use
 
 Use it for every click action and for links that should look like buttons. It is a directive on a native `<button>` or `<a>`, so keyboard, form submit and `routerLink` behave natively.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Variants
+### button.variants
 
 ```html
 <button tng-button>Solid</button>
@@ -65,7 +61,7 @@ export class Example {
 <button tng-button variant="danger">Danger</button>
 ```
 
-### Sizes
+### button.sizes
 
 ```html
 <button tng-button size="sm">Small</button>
@@ -73,7 +69,7 @@ export class Example {
 <button tng-button size="lg">Large</button>
 ```
 
-### States
+### button.states
 
 ```html
 <button tng-button [loading]="true">Saving</button>
@@ -97,6 +93,10 @@ Use on a native button or link: <button tng-button variant="outline">Save</butto
 | `variant` | `TngButtonVariant` | `'solid'` | Visual style of the button, such as solid (default). |
 | `size` | `TngButtonSize` | `'md'` | Size of the button: sm, md (default) or lg. |
 | `loading` | `boolean` | `false` | Shows a spinner and blocks clicks while true. |
+| `severity` | `TngButtonSeverity` | `undefined` | Colour of the button: success, secondary, warn, info, help or contrast; none (default) keeps the variant's own colour. |
+| `rounded` | `boolean` | `false` | Makes the button fully rounded (a pill); false by default. |
+| `raised` | `boolean` | `false` | Adds a drop shadow; false by default. |
+| `iconOnly` | `boolean` | `false` | Makes the button a square for an icon alone; false by default. It needs an aria-label (or aria-labelledby or title) because it has no text. |
 
 ## Gotchas
 

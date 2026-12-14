@@ -135,6 +135,23 @@
     font-weight: 650;
   }
 
+  &__badge {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--tng-border);
+    border-radius: 999px;
+    background: var(--tng-surface-raised);
+    color: var(--tng-text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__error {
+    margin: 0.4rem 0 0;
+    color: var(--tng-danger);
+    font-size: 0.85rem;
+  }
+
   &__time,
   &__edited {
     color: var(--tng-text-muted);

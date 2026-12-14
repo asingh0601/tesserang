@@ -19,6 +19,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngKpiFill } from '../kpi-grid/kpi-grid-logic';
 import { TNG_VIZ_PALETTE } from '../viz/viz-utils';
 import {
@@ -211,7 +212,7 @@ function cleanSlices(list: unknown): TngDonutSlice[] {
       }
       <div class="tng-donut__layout">
         <div class="tng-donut__chart" #chart>
-          <svg class="tng-donut__svg" [attr.viewBox]="'0 0 ' + vb + ' ' + vb" role="group" [attr.aria-label]="ariaLabel() + ': ' + summary()" (pointerleave)="tip.set(null)">
+          <svg class="tng-donut__svg" [attr.viewBox]="'0 0 ' + vb + ' ' + vb" role="group" [attr.aria-label]="ariaText() + ': ' + summary()" (pointerleave)="tip.set(null)">
             @if (patterns()) {
               <defs>
                 @for (p of patternSlots; track p) {
@@ -321,7 +322,7 @@ function cleanSlices(list: unknown): TngDonutSlice[] {
         }
       </div>
       <table class="tng-donut__sr">
-        <caption>{{ ariaLabel() }}</caption>
+        <caption>{{ ariaText() }}</caption>
         <thead>
           <tr>
             <th scope="col">{{ t().colName }}</th>
@@ -388,7 +389,16 @@ export class TngDonutChart {
   protected readonly cx = C;
   protected readonly outer = OUTER;
   protected readonly patternSlots = [1, 2, 3, 4, 5, 6, 7];
-  protected readonly t = computed<TngDonutTexts>(() => ({ ...DEFAULT_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngDonutTexts>(() => {
+    const own = this.texts();
+    const out = { ...DEFAULT_TEXTS };
+    for (const k of Object.keys(DEFAULT_TEXTS) as (keyof TngDonutTexts)[]) {
+      out[k] = tngText(this.i18n, 'tng.donutChart.texts.' + k, own[k], DEFAULT_TEXTS[k]);
+    }
+    return out;
+  });
+  protected readonly ariaText = computed(() => tngText(this.i18n, 'tng.donutChart.ariaLabel', this.ariaLabel(), 'Donut chart'));
   protected readonly stack = linkedSignal<TngDonutSlice[], Frame[]>({ source: this.data, computation: () => [] });
   /** The data without null or non-object entries, at every depth. */
   protected readonly slices = computed(() => cleanSlices(this.data()));

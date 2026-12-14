@@ -150,7 +150,8 @@ tng-app-shell:not(.is-home) .tng-shell__main {
       color: var(--tng-primary);
       font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
       font-size: 0.8125rem;
-      white-space: nowrap;
+      // names without spaces stay on one line anyway; a long signature with spaces may wrap instead of widening the whole page
+      white-space: normal;
     }
   }
 }

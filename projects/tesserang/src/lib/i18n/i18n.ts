@@ -121,6 +121,18 @@ export class TngI18n {
     return text.replace(/\{\{?\s*(\w+)\s*\}?\}/g, (m, name: string) => (Object.hasOwn(params, name) ? String(params[name]) : m));
   }
 
+  /**
+   * Like `t()` for the texts a component shows by default: the translation of `key` in the current language, else in the default language,
+   * else `fallback` (the English written in the component). It never returns the key, so an app that has no translation layer sees the
+   * built-in English.
+   */
+  tr(key: string, fallback: string, params?: Record<string, string | number>): string {
+    const all = this.store();
+    const text = lookup(all[this.language()], key) ?? lookup(all[this.fallback], key) ?? fallback;
+    if (!params) return text;
+    return text.replace(/\{\{?\s*(\w+)\s*\}?\}/g, (m, name: string) => (Object.hasOwn(params, name) ? String(params[name]) : m));
+  }
+
   /** True when a text exists for the key in the current language. */
   has(key: string): boolean {
     return lookup(this.store()[this.language()], key) !== undefined;
@@ -177,5 +189,29 @@ export class TngTranslatePipe implements PipeTransform {
 
   transform(key: string, params?: Record<string, string | number>): string {
     return this.i18n.t(key, params);
+  }
+}
+
+/**
+ * The text a component shows for one of its labels: what the app passed to the input, or the built-in text. The built-in text is looked up
+ * under `tng.<component>.<input>` in the translation layer and falls back to the English written in the component, so it is English
+ * unless the app provides translations. A value equal to the English default counts as not passed, so it is translated too.
+ *
+ * In a class: `tngText(this.i18n, 'tng.copyButton.copiedLabel', this.copiedLabel(), 'Copied')` (reads signals, so use it inside `computed`).
+ */
+export function tngText(i18n: TngI18n, key: string, value: string | null | undefined, fallback: string, params?: Record<string, string | number>): string {
+  if (value != null && value !== fallback) return params ? value.replace(/\{\{?\s*(\w+)\s*\}?\}/g, (m, name: string) => (Object.hasOwn(params, name) ? String(params[name]) : m)) : value;
+  return i18n.tr(key, fallback, params);
+}
+
+/**
+ * The same in a template: `{{ label() | tngText: 'tng.copyButton.label' : 'Copy' }}`. Re-evaluates when the language or the texts change.
+ */
+@Pipe({ name: 'tngText', pure: false })
+export class TngTextPipe implements PipeTransform {
+  private readonly i18n = inject(TngI18n);
+
+  transform(value: string | null | undefined, key: string, fallback: string, params?: Record<string, string | number>): string {
+    return tngText(this.i18n, key, value, fallback, params);
   }
 }

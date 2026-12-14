@@ -12,6 +12,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, TngTextPipe, tngText } from 'tesserang';
 import { tngClampTip, tngFitText, tngObserveSize, tngSquarify, tngVizFormat, TNG_VIZ_PALETTE } from './viz-utils';
 
 /** One node of the treemap data. A node with `children` is the sum of them; a leaf needs `value`. */
@@ -83,15 +84,16 @@ const COLOR_LIKE = /^(#|rgb|hsl|var\(|color-mix|oklch|oklab|lab|lch)/i;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './treemap.scss',
+  imports: [TngTextPipe],
   host: {
     class: 'tng-treemap',
     '(pointerleave)': 'tip.set(null)',
   },
   template: `
-    <nav class="tng-treemap__nav" [attr.aria-label]="pathLabel()">
+    <nav class="tng-treemap__nav" [attr.aria-label]="pathLabel() | tngText: 'tng.treemap.pathLabel' : 'Treemap path'">
       <button type="button" class="tng-treemap__btn" [disabled]="!canBack()" (click)="back()">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        <span>{{ backLabel() }}</span>
+        <span>{{ backLabel() | tngText: 'tng.treemap.backLabel' : 'Back' }}</span>
       </button>
       <ol class="tng-treemap__crumbs">
         @for (c of crumbs(); track $index; let last = $last) {
@@ -144,7 +146,7 @@ const COLOR_LIKE = /^(#|rgb|hsl|var\(|color-mix|oklch|oklab|lab|lch)/i;
         }
       </svg>
     } @else {
-      <p class="tng-treemap__empty">{{ emptyText() }}</p>
+      <p class="tng-treemap__empty">{{ emptyText() | tngText: 'tng.treemap.emptyText' : 'No data to show.' }}</p>
     }
     @if (tip(); as p) {
       <div class="tng-treemap__tip" [class.tng-treemap__tip--below]="p.below" [style.left.px]="p.left" [style.top.px]="p.y">{{ p.text }}</div>
@@ -155,6 +157,7 @@ const COLOR_LIKE = /^(#|rgb|hsl|var\(|color-mix|oklch|oklab|lab|lch)/i;
 export class TngTreemap {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly i18n = inject(TngI18n);
 
   /** The data: one root node, or an array of top-level nodes that is wrapped in a root named `rootLabel`. */
   readonly data = input<TngTreemapNode | TngTreemapNode[]>([]);
@@ -191,7 +194,7 @@ export class TngTreemap {
 
   private readonly root = computed<TngTreemapNode>(() => {
     const d = this.data();
-    return Array.isArray(d) ? { name: this.rootLabel(), children: d } : d;
+    return Array.isArray(d) ? { name: tngText(this.i18n, 'tng.treemap.rootLabel', this.rootLabel(), 'All'), children: d } : d;
   });
 
   /** Nodes from the root to the one being shown, following the path as far as it still exists. */
@@ -223,7 +226,7 @@ export class TngTreemap {
     const cats = new Map<string, number>();
     const names = trail.map((n) => n.name);
     const depth = trail.length - 1;
-    const hint = this.drillHint();
+    const hint = tngText(this.i18n, 'tng.treemap.drillHint', this.drillHint(), 'press Enter to open');
     return kids.map((n, i) => {
       const r = rects[i];
       const gap = 1.5;
@@ -267,7 +270,9 @@ export class TngTreemap {
         name: nameFit,
         valueText,
         tip: `${n.name}: ${valueText} (${share}%)`,
-        aria: `${n.name}: ${valueText}, ${share}% of ${cur.name}${canDrill ? ', ' + hint : ''}`,
+        aria:
+          this.i18n.tr('tng.treemap.tileLabel', '{name}: {value}, {pct}% of {parent}', { name: n.name, value: valueText, pct: share, parent: cur.name }) +
+          (canDrill ? ', ' + hint : ''),
       };
     });
   });

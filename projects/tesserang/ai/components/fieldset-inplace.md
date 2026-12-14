@@ -8,10 +8,6 @@
 - Classes: `TngFieldset`, `TngInplace`
 - Import from: `tesserang`
 
-## Overview
-
-A grouped section that can collapse, and a click-to-edit wrapper that swaps display and edit content.
-
 ## When to use
 
 Use fieldset and inplace when you need this: collapsible grouped sections and click-to-edit content.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Inplace
+### fieldset-inplace.inplace.title
 
 ```html
 <tng-inplace [(active)]="editing" [closable]="true">

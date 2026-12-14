@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Choose a day, then a free time slot. Slots are listed by you or generated from working hours, shown in the time zone you pick (only `Intl`, no date library) and the choice is a plain ISO string you can bind with `[(value)]`, `ngModel` or a reactive form.
-
 ## When to use
 
 Use time slot picker when you need this: pick a day and a free time slot, with time zone display and disabled slots.
@@ -59,7 +55,7 @@ export class Example {
 
 ## More examples
 
-### Generated slots in a week strip
+### slot-picker.gen.title
 
 ```html
 <tng-slot-picker [generator]="generator" [timeZone]="zone"
@@ -88,7 +84,7 @@ chosen = signal<string | null>(null);          // ISO string, UTC
 picked = signal<TngSlotSelection | null>(null);
 ```
 
-### Month calendar with taken, full and blocked slots
+### slot-picker.month.title
 
 ```html
 <tng-slot-picker view="month" [slots]="slots" [disabledDates]="blocked"
@@ -108,7 +104,7 @@ blocked = [{ date: '2026-12-25', reason: 'Public holiday' }];
 held = [{ start: '2026-12-15T14:00:00Z', reason: 'Held for a walk-in' }];
 ```
 
-### Time zone selector, 12 or 24 hours
+### slot-picker.zone.title
 
 ```html
 <tng-slot-picker [generator]="generator" [(timeZone)]="zone"
@@ -120,7 +116,7 @@ zone = signal('America/New_York');
 zones = ['America/New_York', 'Europe/London', 'Asia/Kolkata', 'Australia/Sydney'];
 ```
 
-### Across a daylight saving change (New York, 14 March 2027)
+### slot-picker.dst.title
 
 ```html
 <tng-slot-picker [generator]="dstGenerator" timeZone="America/New_York"
@@ -138,7 +134,7 @@ dstGenerator: TngSlotGenerator = {
 // 13 March: six slots. 14 March (clocks 02:00 -> 03:00): five slots, no 2 AM.
 ```
 
-### Disabled
+### slot-picker.disabled.title
 
 ```html
 <tng-slot-picker [generator]="generator" [disabled]="true" />
@@ -158,6 +154,11 @@ A booking time picker: choose a day (week strip or month calendar), then a free 
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `naive` | `boolean` | `false` | Works in plain local clock time with no time zone (default `false`): slots, `value` and `slotSelect` use `yyyy-mm-ddTHH:mm` with no offset, a Date counts as its local clock time, and the zone line is hidden. |
+| `showDayCount` | `boolean` | `false` | Shows the number of free times on each day button instead of the dot (default `false`). |
+| `groupByPeriod` | `boolean` | `false` | Splits the times of a day into a morning and an afternoon group (default `false`). |
+| `amLabel` | `string` | `'Morning'` | Heading of the morning group. |
+| `pmLabel` | `string` | `'Afternoon'` | Heading of the afternoon group. |
 | `slots` | `readonly TngSlot[]` | `[]` | The slots to offer, when you list them yourself (each `start` and `end` as ISO string, Date or milliseconds). |
 | `generator` | `TngSlotGenerator` | `null` | Generates the slots from working hours, duration, buffer, step, breaks and exclusions instead of `slots`. |
 | `view` | `'week' \| 'month'` | `'week'` | How days are chosen: a seven day strip or a month calendar. |
@@ -183,15 +184,15 @@ A booking time picker: choose a day (week strip or month calendar), then a free 
 | `emptyText` | `string` | `'No times available on this day.'` | Shown when the chosen day has no slots. |
 | `dayDisabledText` | `string` | `'This day is not available.'` | Shown when the chosen day is disabled and has no reason of its own. |
 | `fullText` | `string` | `'Full'` | Label of a slot that has no places left. |
-| `spotsText` | `(places: number) => string` | `(n) => `${n} left`` | Describes a slot's remaining places, for example "3 left". |
+| `spotsText` | `(places: number) => string` | `DEFAULT_SPOTS` | Describes a slot's remaining places, for example "3 left". |
 | `unavailableText` | `string` | `'unavailable'` | Words added to a slot's accessible name when it cannot be chosen. |
-| `dayAnnounce` | `(date: string, count: number) => string` | `(d, n) => `${d}: ${n} ${n === 1 ? 'time' : 'times'} available`` | Spoken and used as a day button's name when it has slots; receives the date text and the number of times. |
+| `dayAnnounce` | `(date: string, count: number) => string` | `DEFAULT_DAY_ANNOUNCE` | Spoken and used as a day button's name when it has slots; receives the date text and the number of times. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `[(value)]` | `string` | `null` | The chosen slot start as an ISO string (UTC), or null. Two-way bindable. |
+| `[(value)]` | `string` | `null` | The chosen slot start as an ISO string (UTC), or `yyyy-mm-ddTHH:mm` with no offset when `naive` is on; null when none. Two-way bindable. |
 | `[(timeZone)]` | `string` | `''` | IANA time zone times are shown in; empty uses the browser's. Two-way bindable so a zone selector can change it. |
 
 **Outputs**
@@ -219,10 +220,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- Days are a group of toggle buttons with a roving tab stop: Left and Right (and Up and Down) move by a day or a week, Home and End go to the start or end of the week, Page Up and Page Down change the week or month. Enter or Space picks.
-- Times are a listbox of options (also a roving tab stop); the arrow keys follow the visible grid, Home and End jump to the first or last time. Unavailable times stay focusable, are marked `aria-disabled` and read their reason.
-- Picking a day announces how many times it has. Days without times and blocked days show a message in place of the list.
-- On a narrow container the day list sits above the times; on a wide one they sit side by side. Every text is an input, so the picker can be translated.
 - TngSlotPicker: Keyboard: arrows move between days or slots (roving tabindex), Enter or Space picks, Page Up and Page Down change week or month.
 
 ## Related

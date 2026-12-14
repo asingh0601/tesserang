@@ -179,6 +179,29 @@
     }
   }
 
+  // number of free times, in the place of the dot
+  &__count {
+    min-width: 1.1rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  // heading that starts the morning or afternoon group, one full row of the grid
+  &__group {
+    grid-column: 1 / -1;
+    padding: 0.25rem 0.1rem 0;
+    color: var(--tng-text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
   &__list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));

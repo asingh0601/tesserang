@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   forwardRef,
+  inject,
   input,
   model,
   numberAttribute,
@@ -13,6 +14,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import {
   tngCronDescribe,
   tngCronFieldNames,
@@ -215,7 +217,15 @@ export class TngCronBuilder implements ControlValueAccessor {
   /** Overrides the wording of the plain-language description (for translation). */
   readonly descriptionTexts = input<Partial<TngCronTexts>>({});
 
-  protected readonly t = computed<TngCronBuilderTexts>(() => ({ ...TNG_CRON_BUILDER_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngCronBuilderTexts>(() => {
+    const user = this.texts();
+    const out = { ...TNG_CRON_BUILDER_TEXTS } as Record<string, string>;
+    for (const k of Object.keys(TNG_CRON_BUILDER_TEXTS) as (keyof TngCronBuilderTexts)[]) {
+      out[k] = tngText(this.i18n, 'tng.cronBuilder.texts.' + k, user[k], TNG_CRON_BUILDER_TEXTS[k]);
+    }
+    return out as unknown as TngCronBuilderTexts;
+  });
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   private readonly drafts = signal<Record<number, string>>({});

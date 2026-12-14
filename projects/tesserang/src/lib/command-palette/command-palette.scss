@@ -125,6 +125,26 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  &__label--with-desc {
+    flex: 0 1 auto;
+  }
+  &__desc {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--tng-text-muted);
+    font-size: 0.8em;
+  }
+  &__badge {
+    flex: none;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--tng-surface-raised);
+    color: var(--tng-text-muted);
+    font-size: 0.7rem;
+  }
   &__keys {
     display: inline-flex;
     flex: none;

@@ -1,4 +1,5 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { TngPromptSuggestion } from './chat-logic';
 
 /**
@@ -20,7 +21,7 @@ import { TngPromptSuggestion } from './chat-logic';
     '[class.tng-suggest--cards]': "layout() === 'cards'",
     '[class.tng-suggest--disabled]': 'disabled()',
     role: 'group',
-    '[attr.aria-label]': 'ariaLabel() || null',
+    '[attr.aria-label]': 'ariaText() || null',
     '(keydown)': 'onKey($event)',
   },
   template: `
@@ -43,6 +44,7 @@ import { TngPromptSuggestion } from './chat-logic';
 })
 export class TngPromptSuggestions {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
   protected readonly active = signal(0);
 
   /** The suggestions: plain strings or objects with a label, description and the prompt to send. */
@@ -55,6 +57,8 @@ export class TngPromptSuggestions {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Emits the chosen suggestion; `prompt` is already filled in (defaults to the label). */
   readonly pick = output<TngPromptSuggestion & { prompt: string }>();
+
+  protected readonly ariaText = computed(() => tngText(this.i18n, 'tng.promptSuggestions.ariaLabel', this.ariaLabel(), 'Suggested prompts'));
 
   protected readonly tabStop = computed(() => Math.min(this.active(), this.list().length - 1));
 

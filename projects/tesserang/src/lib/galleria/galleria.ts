@@ -7,6 +7,7 @@ import {
   contentChild,
   effect,
   ElementRef,
+  inject,
   input,
   model,
   numberAttribute,
@@ -16,6 +17,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 export interface TngGalleriaImage {
   src: string;
@@ -47,7 +49,7 @@ export interface TngGalleriaImage {
     '[class.tng-galleria--no-thumbs]': '!showThumbnails()',
     '[attr.role]': 'fullscreen() ? "dialog" : null',
     '[attr.aria-modal]': 'fullscreen() ? "true" : null',
-    '[attr.aria-label]': 'fullscreen() ? ariaLabel() : null',
+    '[attr.aria-label]': 'fullscreen() ? ariaLabelText() : null',
     '(keydown.escape)': 'onEscape($event)',
     '(mouseenter)': 'hover.set(true)',
     '(mouseleave)': 'hover.set(false)',
@@ -60,7 +62,7 @@ export interface TngGalleriaImage {
         tabindex="0"
         role="group"
         aria-roledescription="gallery"
-        [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-label]="ariaLabelText() || null"
         (keydown)="onKey($event)"
         (pointerdown)="dragStart($event)"
         (pointermove)="dragMove($event)"
@@ -77,17 +79,17 @@ export interface TngGalleriaImage {
           }
         }
         @if (showNavigators() && value().length > 1) {
-          <button type="button" class="tng-galleria__nav tng-galleria__prev" [disabled]="!canPrev()" [attr.aria-label]="prevLabel()" (click)="prev()">
+          <button type="button" class="tng-galleria__nav tng-galleria__prev" [disabled]="!canPrev()" [attr.aria-label]="prevLabelText()" (click)="prev()">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
-          <button type="button" class="tng-galleria__nav tng-galleria__next" [disabled]="!canNext()" [attr.aria-label]="nextLabel()" (click)="next()">
+          <button type="button" class="tng-galleria__nav tng-galleria__next" [disabled]="!canNext()" [attr.aria-label]="nextLabelText()" (click)="next()">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </button>
         }
         <div class="tng-galleria__tools">
           <span class="tng-galleria__count" aria-live="polite">{{ shownIndex() + 1 }} / {{ value().length }}</span>
           @if (showFullscreenButton()) {
-            <button type="button" class="tng-galleria__tool" [attr.aria-label]="fullscreen() ? exitFullscreenLabel() : fullscreenLabel()" [attr.aria-pressed]="fullscreen()" (click)="toggleFullscreen()">
+            <button type="button" class="tng-galleria__tool" [attr.aria-label]="fullscreen() ? exitFullscreenLabelText() : fullscreenLabelText()" [attr.aria-pressed]="fullscreen()" (click)="toggleFullscreen()">
               @if (fullscreen()) {
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
               } @else {
@@ -108,22 +110,22 @@ export interface TngGalleriaImage {
         }
       </div>
       @if (showIndicators() && value().length > 1) {
-        <div class="tng-galleria__dots" role="tablist" [attr.aria-label]="slidesLabel()">
+        <div class="tng-galleria__dots" role="tablist" [attr.aria-label]="slidesLabelText()">
           @for (img of value(); track $index; let i = $index) {
-            <button type="button" role="tab" class="tng-galleria__dot" [class.is-active]="i === activeIndex()" [attr.aria-selected]="i === activeIndex()" [attr.aria-label]="slideLabel() + ' ' + (i + 1)" (click)="activeIndex.set(i)"></button>
+            <button type="button" role="tab" class="tng-galleria__dot" [class.is-active]="i === activeIndex()" [attr.aria-selected]="i === activeIndex()" [attr.aria-label]="slideLabelText() + ' ' + (i + 1)" (click)="activeIndex.set(i)"></button>
           }
         </div>
       }
     </div>
     @if (showThumbnails()) {
-      <div class="tng-galleria__thumbs" #thumbs role="group" [attr.aria-label]="thumbnailsLabel()">
+      <div class="tng-galleria__thumbs" #thumbs role="group" [attr.aria-label]="thumbnailsLabelText()">
         @for (img of value(); track $index; let i = $index) {
           <button
             type="button"
             class="tng-galleria__thumb"
             [class.is-active]="i === activeIndex()"
             [attr.aria-current]="i === activeIndex() ? 'true' : null"
-            [attr.aria-label]="img.alt || img.title || slideLabel() + ' ' + (i + 1)"
+            [attr.aria-label]="img.alt || img.title || slideLabelText() + ' ' + (i + 1)"
             (click)="activeIndex.set(i)"
           >
             @if (thumbTpl(); as t) {
@@ -137,7 +139,7 @@ export interface TngGalleriaImage {
     }
   `,
   styles: `
-    .tng-galleria { display: flex; flex-direction: column; gap: 0.6rem; color: var(--tng-text); font-family: var(--tng-font); }
+    .tng-galleria { display: flex; min-width: 0; max-width: 100%; flex-direction: column; gap: 0.6rem; color: var(--tng-text); font-family: var(--tng-font); }
     .tng-galleria--thumbs-top { flex-direction: column-reverse; }
     .tng-galleria--thumbs-left { flex-direction: row-reverse; }
     .tng-galleria--thumbs-right { flex-direction: row; }
@@ -228,6 +230,16 @@ export class TngGalleria {
   readonly slidesLabel = input('Images');
   /** Accessible label prefix of each image. */
   readonly slideLabel = input('Image');
+
+  private readonly i18n = inject(TngI18n);
+  protected readonly ariaLabelText = computed(() => tngText(this.i18n, 'tng.galleria.ariaLabel', this.ariaLabel(), 'Image gallery'));
+  protected readonly prevLabelText = computed(() => tngText(this.i18n, 'tng.galleria.prevLabel', this.prevLabel(), 'Previous image'));
+  protected readonly nextLabelText = computed(() => tngText(this.i18n, 'tng.galleria.nextLabel', this.nextLabel(), 'Next image'));
+  protected readonly fullscreenLabelText = computed(() => tngText(this.i18n, 'tng.galleria.fullscreenLabel', this.fullscreenLabel(), 'Full screen'));
+  protected readonly exitFullscreenLabelText = computed(() => tngText(this.i18n, 'tng.galleria.exitFullscreenLabel', this.exitFullscreenLabel(), 'Exit full screen'));
+  protected readonly thumbnailsLabelText = computed(() => tngText(this.i18n, 'tng.galleria.thumbnailsLabel', this.thumbnailsLabel(), 'Thumbnails'));
+  protected readonly slidesLabelText = computed(() => tngText(this.i18n, 'tng.galleria.slidesLabel', this.slidesLabel(), 'Images'));
+  protected readonly slideLabelText = computed(() => tngText(this.i18n, 'tng.galleria.slideLabel', this.slideLabel(), 'Image'));
 
   /** Template for the large picture. Context: `$implicit` is the image, `index` the active position. */
   readonly itemTpl = contentChild<TemplateRef<unknown>>('item');

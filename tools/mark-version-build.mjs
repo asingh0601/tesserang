@@ -1,5 +1,5 @@
-// Run after `ng build website` on Cloudflare Pages. A build of any branch other than main (for example the v1 branch behind
-// v1.tesserang.dev) is an older or preview copy of the docs: keep it out of search results, and let the canonical links
+// Run after `ng build website` on Cloudflare Pages. A build of any branch other than main (for example the v22 branch behind
+// v22.tesserang.dev) is an older or preview copy of the docs: keep it out of search results, and let the canonical links
 // (set at runtime and during prerender) keep pointing at the latest docs on tesserang.dev.
 //   node tools/mark-version-build.mjs            (reads CF_PAGES_BRANCH, set by Cloudflare Pages; unset = local build, does nothing)
 import { appendFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';

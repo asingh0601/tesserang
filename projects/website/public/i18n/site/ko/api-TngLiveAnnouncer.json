@@ -1,1 +1,1 @@
-{"inputs":{"message":"안내할 텍스트입니다. 비어 있지 않은 값으로 바뀔 때마다 안내됩니다.","politeness":"`polite`(기본값) 또는 `assertive`입니다.","announceInitial":"디렉티브가 시작할 때의 값도 함께 안내합니다."}}
+{"inputs":{"tngAnnounce":"안내할 텍스트입니다. 비어 있지 않은 값으로 바뀔 때마다 안내됩니다.","tngAnnouncePoliteness":"`polite`(기본값) 또는 `assertive`입니다.","tngAnnounceInitial":"디렉티브가 시작할 때의 값도 함께 안내합니다."}}

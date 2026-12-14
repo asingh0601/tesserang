@@ -8,10 +8,6 @@
 - Classes: `TngNotificationList`
 - Import from: `tesserang`
 
-## Overview
-
-A notification centre: items grouped by day, read and unread state, mark all as read, dismiss, an All and Unread filter, an empty state and a Load more button.
-
 ## When to use
 
 Use notification list when you need this: a notification centre list with read, unread and grouping.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Notification centre
+### notification-list.demos.centre.title
 
 ```html
 <tng-notification-list
@@ -78,7 +74,7 @@ export class Inbox {
 }
 ```
 
-### Same data in the header bell
+### notification-list.demos.bell
 
 ```html
 <tng-notification-bell [items]="bellItems()" (markAllRead)="markAll()" />
@@ -142,12 +138,6 @@ A notification centre: items grouped by day, read and unread state, mark all as 
 | `(dismissed)` | `TngNotificationItem` | Emits the notification the user dismissed (it is already removed from `items`). |
 | `(loadMore)` | `void` | Emits when the user presses Load more. |
 | `(unreadCountChange)` | `number` | Emits the number of unread notifications at start and whenever it changes. |
-
-## Accessibility and keyboard
-
-- Each group is a heading with a list; unread items carry hidden text "Unread" and a dot that is not the only cue (bold title).
-- A polite live region announces newly arrived items ("1 new notifications", translatable).
-- Everything is a native button or link: Tab, Enter and Space. After a dismiss, focus moves to the next item.
 
 ## Related
 

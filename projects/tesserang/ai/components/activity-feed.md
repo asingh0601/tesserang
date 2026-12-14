@@ -8,10 +8,6 @@
 - Classes: `TngActivityFeed`
 - Import from: `tesserang`
 
-## Overview
-
-A vertical history of who did what and when, grouped by day, with collapsible detail and a Show more limit.
-
 ## When to use
 
 Use activity feed when you need this: a step by step history of what happened and who did it.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Grouped by day with a limit
+### activity-feed.basic.title
 
 ```html
 <tng-activity-feed [items]="items" [limit]="5" [(expanded)]="expanded" />
@@ -107,12 +103,6 @@ A vertical history of who did what and when, grouped by day, with collapsible de
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(expanded)]` | `boolean` | `false` | Two-way flag: true while all activities are shown. |
-
-## Accessibility and keyboard
-
-- Days are headings above ordered lists; markers are decorative, and the tone is never the only cue because the text states the action.
-- Show details and Show more are buttons with `aria-expanded`; Show details also sets `aria-controls` while open.
-- All labels (Today, Yesterday, Show more with a count placeholder) are inputs you can translate.
 
 ## Related
 

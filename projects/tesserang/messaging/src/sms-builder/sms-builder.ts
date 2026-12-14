@@ -23,6 +23,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from 'tesserang';
 import {
   TNG_SMS_MULTI_GSM,
   TNG_SMS_MULTI_UCS2,
@@ -440,7 +441,13 @@ export class TngSmsBuilder implements ControlValueAccessor {
 
   protected readonly id = computed(() => this.inputId() || this.uid);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
-  protected readonly t = computed<TngSmsTexts>(() => ({ ...DEFAULT_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngSmsTexts>(() => {
+    const user = this.texts() as Record<string, string | undefined>;
+    const out: Record<string, string> = {};
+    for (const [k, en] of Object.entries(DEFAULT_TEXTS)) out[k] = tngText(this.i18n, 'tng.smsBuilder.texts.' + k, user[k], en);
+    return { ...DEFAULT_TEXTS, ...this.texts(), ...out } as TngSmsTexts;
+  });
   protected readonly opt = computed<TngSmsOptions>(() => ({ ...DEFAULT_OPTIONS, ...this.options() }));
 
   private readonly range = computed(() => tngSmsMergeRange(this.value(), this.mergeFields()));

@@ -21,7 +21,9 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, TngTextPipe } from '../i18n/i18n';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
+import { TngControlSize } from '../input-text/input-text';
 import { TngTimeSpinner } from '../time-picker/time-spinner';
 import { tngParseTime, tngTimeFromDate, TngTimeParts } from '../time-picker/time-utils';
 
@@ -67,6 +69,118 @@ function asDate(v: unknown): Date | null {
   return null;
 }
 
+type PatternPart = { lit: string } | { tok: string };
+
+/** Splits a PrimeNG style pattern into tokens and literal text (single quotes escape; two quotes are one quote). */
+function patternParts(pattern: string): PatternPart[] {
+  const out: PatternPart[] = [];
+  let lit = '';
+  const flush = () => {
+    if (lit) out.push({ lit });
+    lit = '';
+  };
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === "'") {
+      if (pattern[i + 1] === "'") {
+        lit += "'";
+        i++;
+      } else {
+        const end = pattern.indexOf("'", i + 1);
+        lit += pattern.slice(i + 1, end < 0 ? undefined : end);
+        i = end < 0 ? pattern.length : end;
+      }
+    } else if ('dDmMyo'.includes(c)) {
+      flush();
+      const two = pattern[i + 1] === c;
+      out.push({ tok: two ? c + c : c });
+      if (two) i++;
+    } else lit += c;
+  }
+  flush();
+  return out;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Formats a date with a PrimeNG style pattern such as `dd/mm/yy`. */
+function formatPattern(pattern: string, d: Date, locale: string): string {
+  const name = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, opts).format(d);
+  const doy = Math.round((day0(d).getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 86400000);
+  return patternParts(pattern)
+    .map((p) => {
+      if ('lit' in p) return p.lit;
+      switch (p.tok) {
+        case 'd': return String(d.getDate());
+        case 'dd': return pad2(d.getDate());
+        case 'D': return name({ weekday: 'short' });
+        case 'DD': return name({ weekday: 'long' });
+        case 'm': return String(d.getMonth() + 1);
+        case 'mm': return pad2(d.getMonth() + 1);
+        case 'M': return name({ month: 'short' });
+        case 'MM': return name({ month: 'long' });
+        case 'y': return pad2(d.getFullYear() % 100);
+        case 'yy': return String(d.getFullYear()).padStart(4, '0');
+        case 'o': return String(doy);
+        default: return String(doy).padStart(3, '0');
+      }
+    })
+    .join('');
+}
+
+/** Reads text written with a PrimeNG style pattern; null when it does not fit or is not a real date. */
+function parsePattern(pattern: string, text: string, locale: string): Date | null {
+  let pos = 0;
+  let y: number | undefined;
+  let m: number | undefined;
+  let d: number | undefined;
+  let doy: number | undefined;
+  const names = (month: boolean, long: boolean) =>
+    Array.from({ length: month ? 12 : 7 }, (_, i) =>
+      new Intl.DateTimeFormat(locale, month ? { month: long ? 'long' : 'short' } : { weekday: long ? 'long' : 'short' }).format(month ? new Date(2001, i, 1) : new Date(2001, 0, 7 + i)).toLowerCase(),
+    );
+  const num = (min: number, max: number): number | null => {
+    const r = new RegExp(`^\\d{${min},${max}}`).exec(text.slice(pos));
+    if (!r) return null;
+    pos += r[0].length;
+    return +r[0];
+  };
+  const word = (list: string[]): number => {
+    const rest = text.slice(pos).toLowerCase();
+    let best = -1;
+    list.forEach((n, i) => {
+      if (rest.startsWith(n) && (best < 0 || n.length > list[best].length)) best = i;
+    });
+    if (best >= 0) pos += list[best].length;
+    return best;
+  };
+  for (const p of patternParts(pattern)) {
+    if ('lit' in p) {
+      if (!text.startsWith(p.lit, pos)) return null;
+      pos += p.lit.length;
+      continue;
+    }
+    let n: number | null;
+    switch (p.tok) {
+      case 'd': case 'dd': n = num(1, 2); if (n === null) return null; d = n; break;
+      case 'm': case 'mm': n = num(1, 2); if (n === null) return null; m = n; break;
+      case 'M': case 'MM': { const i = word(names(true, p.tok === 'MM')); if (i < 0) return null; m = i + 1; break; }
+      case 'D': case 'DD': if (word(names(false, p.tok === 'DD')) < 0) return null; break;
+      case 'y': n = num(2, 2); if (n === null) return null; y = 2000 + n; break;
+      case 'yy': n = num(4, 4); if (n === null) return null; y = n; break;
+      default: n = num(1, 3); if (n === null) return null; doy = n;
+    }
+  }
+  if (pos !== text.length || y === undefined) return null;
+  if (doy !== undefined && m === undefined && d === undefined) {
+    const date = new Date(y, 0, doy);
+    return date.getFullYear() === y ? date : null;
+  }
+  if (m === undefined || d === undefined) return null;
+  const date = new Date(y, m - 1, d);
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d ? date : null;
+}
+
 /**
  * A calendar for picking a date or a date range, as an input with a popup or inline.
  * Works with `ngModel` and reactive forms (value is a `Date`, or `[start, end]` in range mode).
@@ -83,7 +197,7 @@ function asDate(v: unknown): Date | null {
  */
 @Component({
   selector: 'tng-datepicker',
-  imports: [NgTemplateOutlet, TngTimeSpinner],
+  imports: [NgTemplateOutlet, TngTimeSpinner, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './datepicker.scss',
@@ -93,6 +207,8 @@ function asDate(v: unknown): Date | null {
     '[class.tng-disabled]': 'isDisabled()',
     '[class.tng-invalid]': 'invalid()',
     '[class.tng-fluid]': 'fluid()',
+    '[class.tng-datepicker-host--sm]': 'size() === "small"',
+    '[class.tng-datepicker-host--lg]': 'size() === "large"',
   },
   template: `
     @if (inline()) {
@@ -121,7 +237,7 @@ function asDate(v: unknown): Date | null {
           type="button"
           class="tng-datepicker__toggle"
           tabindex="-1"
-          [attr.aria-label]="toggleLabel()"
+          [attr.aria-label]="toggleLabel() | tngText: 'tng.datepicker.toggleLabel' : 'Choose date'"
           [disabled]="isDisabled()"
           (click)="toggleOpen()"
         >
@@ -137,12 +253,12 @@ function asDate(v: unknown): Date | null {
         [class.tng-datepicker__panel--time]="timeOnlyOn()"
         [attr.data-tng-dp]="uid"
         role="dialog"
-        [attr.aria-label]="ariaLabel() || 'Calendar'"
+        [attr.aria-label]="ariaLabel() || (undefined | tngText: 'tng.datepicker.calendarLabel' : 'Calendar')"
         (keydown)="onPanelKey($event)"
       >
         @if (!timeOnlyOn()) {
         <div class="tng-datepicker__head">
-          <button type="button" class="tng-datepicker__nav" [attr.aria-label]="prevLabel()" (click)="step(-1)">
+          <button type="button" class="tng-datepicker__nav" [attr.aria-label]="prevLabel() | tngText: 'tng.datepicker.prevLabel' : 'Previous'" (click)="step(-1)">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
           <div class="tng-datepicker__title" aria-live="polite">
@@ -159,7 +275,7 @@ function asDate(v: unknown): Date | null {
               }
             }
           </div>
-          <button type="button" class="tng-datepicker__nav" [attr.aria-label]="nextLabel()" (click)="step(1)">
+          <button type="button" class="tng-datepicker__nav" [attr.aria-label]="nextLabel() | tngText: 'tng.datepicker.nextLabel' : 'Next'" (click)="step(1)">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </button>
         </div>
@@ -245,13 +361,13 @@ function asDate(v: unknown): Date | null {
               [stepMinute]="stepMinute()"
               [stepSecond]="stepSecond()"
               [disabled]="isDisabled()"
-              [groupLabel]="timeLabel()"
-              [hourLabel]="hourLabel()"
-              [minuteLabel]="minuteLabel()"
-              [secondLabel]="secondLabel()"
-              [meridiemLabel]="meridiemLabel()"
-              [amLabel]="amLabel()"
-              [pmLabel]="pmLabel()"
+              [groupLabel]="timeLabel() | tngText: 'tng.datepicker.timeLabel' : 'Time'"
+              [hourLabel]="hourLabel() | tngText: 'tng.datepicker.hourLabel' : 'Hours'"
+              [minuteLabel]="minuteLabel() | tngText: 'tng.datepicker.minuteLabel' : 'Minutes'"
+              [secondLabel]="secondLabel() | tngText: 'tng.datepicker.secondLabel' : 'Seconds'"
+              [meridiemLabel]="meridiemLabel() | tngText: 'tng.datepicker.meridiemLabel' : 'AM or PM'"
+              [amLabel]="amLabel() | tngText: 'tng.datepicker.amLabel' : 'AM'"
+              [pmLabel]="pmLabel() | tngText: 'tng.datepicker.pmLabel' : 'PM'"
             />
           </div>
         }
@@ -259,13 +375,13 @@ function asDate(v: unknown): Date | null {
         @if (showTodayBtn() || showClear() || (timeOn() && !inline())) {
           <div class="tng-datepicker__foot">
             @if (showTodayBtn()) {
-              <button type="button" class="tng-datepicker__link" [disabled]="todayDisabled()" (click)="pickToday()">{{ todayLabel() }}</button>
+              <button type="button" class="tng-datepicker__link" [disabled]="todayDisabled()" (click)="pickToday()">{{ todayLabel() | tngText: 'tng.datepicker.todayLabel' : 'Today' }}</button>
             }
             @if (showClear()) {
-              <button type="button" class="tng-datepicker__link" (click)="clear()">{{ clearLabel() }}</button>
+              <button type="button" class="tng-datepicker__link" (click)="clear()">{{ clearLabel() | tngText: 'tng.datepicker.clearLabel' : 'Clear' }}</button>
             }
             @if (timeOn() && !inline()) {
-              <button type="button" class="tng-datepicker__link" (click)="close(true)">{{ doneLabel() }}</button>
+              <button type="button" class="tng-datepicker__link" (click)="close(true)">{{ doneLabel() | tngText: 'tng.datepicker.doneLabel' : 'Done' }}</button>
             }
           </div>
         }
@@ -299,6 +415,14 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   readonly locale = input<string | undefined>(undefined);
   /** How the value is shown in the input. */
   readonly format = input<Intl.DateTimeFormatOptions>({ year: 'numeric', month: '2-digit', day: '2-digit' });
+  /**
+   * PrimeNG style pattern for the text in the input, for example `yy-mm-dd`, `dd/mm/yy` or `mm/dd/yy`; typed text is read with it too.
+   * Tokens: `d` `dd` day, `D` `DD` weekday name, `m` `mm` month number, `M` `MM` month name, `y` two digit year, `yy` four digit year,
+   * `o` `oo` day of the year; text in single quotes is kept as is. Unset (default) uses `format` and the locale.
+   */
+  readonly dateFormat = input<string | null | undefined>();
+  /** Visual size of the control: small, large, or medium when unset. */
+  readonly size = input<TngControlSize>();
   /** Hint text shown while no date is chosen. */
   readonly placeholder = input('');
   /** Accessible name for assistive technology when there is no visible label. */
@@ -401,7 +525,9 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   );
 
   protected readonly display = computed(() => {
-    const f = new Intl.DateTimeFormat(this.loc(), this.format());
+    const intl = new Intl.DateTimeFormat(this.loc(), this.format());
+    const pattern = this.dateFormat();
+    const f = { format: (d: Date) => (pattern ? formatPattern(pattern, d, this.loc()) : intl.format(d)) };
     if (this.selectionMode() === 'range') {
       const [a, b] = this.range();
       return a ? `${f.format(a)}${b ? ` – ${f.format(b)}` : ' – '}` : '';
@@ -598,7 +724,7 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
     this.focusCell(this.timeOnlyOn() ? '[data-tng-spin]' : '.tng-datepicker__day[tabindex="0"]');
   }
 
-  close(focusInput: boolean): void {
+  close(focusInput = true): void {
     if (!this.panel) return;
     this.panel.close();
     this.afterClose();
@@ -727,6 +853,11 @@ export class TngDatepicker implements ControlValueAccessor, OnDestroy {
   private parse(text: string): Date | null | undefined {
     const s = text.trim();
     if (!s) return null;
+    const pattern = this.dateFormat();
+    if (pattern) {
+      const p = parsePattern(pattern, s, this.loc());
+      if (p) return p;
+    }
     const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
     let y: number;
     let m: number;

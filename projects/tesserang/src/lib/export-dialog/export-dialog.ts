@@ -1,4 +1,5 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, output, signal, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, model, output, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngDialog } from '../dialog/dialog';
 import {
   TngExportColumn,
@@ -254,7 +255,15 @@ export class TngExportDialog {
   readonly exported = output<TngExportResult>();
 
   protected readonly id = `tng-export-${++uid}`;
-  protected readonly t = computed<TngExportLabels>(() => ({ ...TNG_EXPORT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngExportLabels>(() => {
+    const own = this.labels();
+    const out = { ...TNG_EXPORT_LABELS };
+    for (const k of Object.keys(TNG_EXPORT_LABELS) as (keyof TngExportLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.exportDialog.labels.' + k, own[k], TNG_EXPORT_LABELS[k]);
+    }
+    return out;
+  });
   protected readonly labelOf = (f: TngExportFormat) => FORMAT_LABEL[f];
   protected readonly state = linkedSignal(() => this.columns().map(c => ({ key: c.key, label: c.label ?? c.key, on: true })));
   protected readonly scope = linkedSignal<'all' | 'selected'>(() => (this.selectedRows().length ? 'selected' : 'all'));

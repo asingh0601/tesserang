@@ -19,8 +19,9 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngTextPipe } from '../i18n/i18n';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
-import { optionLabelOf, scrollIntoContainer } from '../common/list-utils';
+import { optionDisabledOf, optionLabelOf, resolveField, scrollIntoContainer } from '../common/list-utils';
 
 export interface TngAutocompleteSearch {
   originalEvent?: Event;
@@ -45,7 +46,7 @@ export interface TngAutocompleteSearch {
  */
 @Component({
   selector: 'tng-autocomplete',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../common/list.scss',
@@ -83,7 +84,7 @@ export interface TngAutocompleteSearch {
       <span class="tng-autocomplete__spin" aria-hidden="true"></span>
     }
     @if (dropdown() && !isDisabled()) {
-      <button type="button" class="tng-select__chevron tng-autocomplete__btn" tabindex="-1" aria-label="Show suggestions" (mousedown)="$event.preventDefault()" (click)="toggleAll()">
+      <button type="button" class="tng-select__chevron tng-autocomplete__btn" tabindex="-1" [attr.aria-label]="undefined | tngText: 'tng.autocomplete.showSuggestions' : 'Show suggestions'" (mousedown)="$event.preventDefault()" (click)="toggleAll()">
         <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
       </button>
     }
@@ -93,23 +94,29 @@ export interface TngAutocompleteSearch {
         <div #listBox class="tng-list-panel__scroll" [style.max-height]="scrollHeight()">
           <ul class="tng-list-panel__list" role="listbox" [id]="listId">
             @for (s of items(); track s.id; let i = $index) {
-              <li
-                class="tng-list-panel__option"
-                role="option"
-                [id]="s.id"
-                [class.tng-focus]="i === focusedIdx()"
-                [attr.aria-selected]="i === focusedIdx()"
-                (click)="pick(s.option, $event)"
-                (mouseenter)="focusedIdx.set(i)"
-              >
-                @if (itemTpl(); as t) {
-                  <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: s.option, index: i }" />
-                } @else {
-                  <span>{{ s.label }}</span>
-                }
-              </li>
+              @if (s.type === 'group') {
+                <li class="tng-list-panel__group" role="presentation">{{ s.label }}</li>
+              } @else {
+                <li
+                  class="tng-list-panel__option"
+                  role="option"
+                  [id]="s.id"
+                  [class.tng-focus]="i === focusedIdx()"
+                  [class.tng-disabled]="s.disabled"
+                  [attr.aria-selected]="i === focusedIdx()"
+                  [attr.aria-disabled]="s.disabled || null"
+                  (click)="onOptionClick(s, $event)"
+                  (mouseenter)="onOptionHover(i, s.disabled)"
+                >
+                  @if (itemTpl(); as t) {
+                    <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: s.option, index: i }" />
+                  } @else {
+                    <span>{{ s.label }}</span>
+                  }
+                </li>
+              }
             } @empty {
-              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ emptyMessage() }}</li>
+              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ emptyMessage() | tngText: 'tng.autocomplete.emptyMessage' : 'No results found' }}</li>
             }
           </ul>
         </div>
@@ -129,9 +136,9 @@ export interface TngAutocompleteSearch {
     @media (prefers-reduced-motion: reduce) { .tng-autocomplete__spin { animation-duration: 2s; } }
   `,
 })
-export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
+export class TngAutocomplete<T = unknown> implements ControlValueAccessor, OnDestroy {
   /** The suggestions to list, set in response to the search output. */
-  readonly suggestions = input<readonly unknown[] | null | undefined>();
+  readonly suggestions = input<readonly T[] | null | undefined>();
   /** Field to show for object suggestions (dotted path allowed). */
   readonly field = input<string | null | undefined>();
   /** Hint text shown while the field is empty. */
@@ -146,6 +153,14 @@ export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
   readonly forceSelection = input(false, { transform: booleanAttribute });
   /** Shows a spinner while suggestions are being fetched. */
   readonly loading = input(false, { transform: booleanAttribute });
+  /** Suggestions are groups: `{ label, items: [...] }` (default false). */
+  readonly group = input(false, { transform: booleanAttribute });
+  /** Property of a group that holds its label (default label). */
+  readonly optionGroupLabel = input('label');
+  /** Property of a group that holds its suggestions (default items). */
+  readonly optionGroupChildren = input('items');
+  /** Property of a suggestion object that marks it as disabled (cannot be picked). */
+  readonly optionDisabled = input<string | null | undefined>();
   /** Text shown when there is nothing to list. */
   readonly emptyMessage = input('No results found');
   /** Disables the control so the user cannot interact with it. */
@@ -164,7 +179,7 @@ export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
   /** Asks for suggestions for a query. An empty query comes from the dropdown button. */
   readonly search = output<TngAutocompleteSearch>();
   /** Emits the suggestion when the user picks one. */
-  readonly selected = output<unknown>();
+  readonly selected = output<T>();
   /** Emits when the user clears the text. */
   readonly cleared = output<void>();
 
@@ -191,9 +206,18 @@ export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
   private onModelChange: (v: unknown) => void = () => undefined;
   private onModelTouched: () => void = () => undefined;
 
-  protected readonly items = computed(() =>
-    (this.suggestions() ?? []).map((o, i) => ({ id: `${this.uid}-${i}`, option: o, label: optionLabelOf(o, this.field()) })),
-  );
+  protected readonly items = computed(() => {
+    const out: { id: string; type: 'group' | 'option'; option: unknown; label: string; disabled: boolean }[] = [];
+    const add = (o: unknown) =>
+      out.push({ id: `${this.uid}-${out.length}`, type: 'option', option: o, label: optionLabelOf(o, this.field()), disabled: optionDisabledOf(o, this.optionDisabled()) });
+    for (const o of this.suggestions() ?? []) {
+      if (this.group()) {
+        out.push({ id: `${this.uid}-${out.length}`, type: 'group', option: o, label: String(resolveField(o, this.optionGroupLabel()) ?? ''), disabled: true });
+        ((resolveField(o, this.optionGroupChildren()) as unknown[] | null | undefined) ?? []).forEach(add);
+      } else add(o);
+    }
+    return out;
+  });
   protected readonly activeId = computed(() => {
     const i = this.focusedIdx();
     return this.open() && i >= 0 ? (this.items()[i]?.id ?? null) : null;
@@ -259,7 +283,7 @@ export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
   }
 
   private showPanel(): void {
-    this.focusedIdx.set(this.items().length ? 0 : -1);
+    this.focusedIdx.set(this.step(-1, 1));
     if (!this.open()) {
       this.open.set(true);
       this.panel.open();
@@ -273,12 +297,30 @@ export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
     this.focusedIdx.set(-1);
   }
 
+  /** Next enabled option after `from` in direction `dir`, wrapping around; -1 when there is none. */
+  private step(from: number, dir: 1 | -1): number {
+    const items = this.items();
+    const n = items.length;
+    for (let k = 1; k <= n; k++) {
+      const i = (((from + dir * k) % n) + n) % n;
+      if (items[i].type === 'option' && !items[i].disabled) return i;
+    }
+    return -1;
+  }
+
+  protected onOptionClick(s: { option: unknown; disabled: boolean }, e: Event): void {
+    if (!s.disabled) this.pick(s.option, e);
+  }
+  protected onOptionHover(i: number, disabled: boolean): void {
+    if (!disabled) this.focusedIdx.set(i);
+  }
+
   protected pick(option: unknown, e?: Event): void {
     this.picked = true;
     this.modelValue.set(option);
     this.text.set(optionLabelOf(option, this.field()));
     this.onModelChange(option);
-    this.selected.emit(option);
+    this.selected.emit(option as T);
     this.hide();
     this.focus();
     void e;
@@ -306,11 +348,11 @@ export class TngAutocomplete implements ControlValueAccessor, OnDestroy {
           this.toggleAll();
           break;
         }
-        if (n) this.focusedIdx.set((this.focusedIdx() + (e.key === 'ArrowDown' ? 1 : -1) + n) % n);
+        if (n) this.focusedIdx.set(this.step(this.focusedIdx(), e.key === 'ArrowDown' ? 1 : -1));
         scrollIntoContainer(this.listBox()?.nativeElement, this.host.nativeElement.ownerDocument.getElementById(this.activeId() ?? ''));
         break;
       case 'Enter':
-        if (this.open() && this.focusedIdx() >= 0) {
+        if (this.open() && this.focusedIdx() >= 0 && !this.items()[this.focusedIdx()]?.disabled) {
           e.preventDefault();
           this.pick(this.items()[this.focusedIdx()].option, e);
         }

@@ -8,10 +8,6 @@
 - Classes: `TngInputText`, `TngTextarea`
 - Import from: `tesserang`
 
-## Overview
-
-Styles a native input or textarea and keeps a filled state for floating labels.
-
 ## When to use
 
 Use the `tngInputText` directive on a native `<input>` (and `tngTextarea` on a `<textarea>`) for single and multi line text with the library styling.
@@ -55,13 +51,13 @@ export class Example {
 
 ## More examples
 
-### Basic
+### input-text.demos.basic.title
 
 ```html
 <input tngInputText placeholder="Your name" [(ngModel)]="name" />
 ```
 
-### Sizes
+### input-text.demos.sizes
 
 ```html
 <input tngInputText tngSize="small" />
@@ -69,14 +65,14 @@ export class Example {
 <input tngInputText tngSize="large" />
 ```
 
-### States
+### input-text.demos.states
 
 ```html
 <input tngInputText invalid />
 <input tngInputText disabled />
 ```
 
-### Field types and validation
+### input-text.demos.types.title
 
 ```html
 <input tngInputText type="email" autocomplete="email" inputmode="email"
@@ -91,7 +87,7 @@ export class Example {
 <input tngInputText type="search" [(ngModel)]="query" />
 ```
 
-### Textarea
+### input-text.demos.textarea
 
 ```html
 <textarea tngTextarea autoResize fluid></textarea>

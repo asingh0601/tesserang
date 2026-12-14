@@ -189,6 +189,28 @@
     margin-top: 0.45rem;
   }
 
+  &__note {
+    margin: 0.25rem 0 0;
+    color: var(--tng-text-muted);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  &.is-success { --tng-kpi-accent: var(--tng-success); }
+  &.is-warning { --tng-kpi-accent: var(--tng-warning); }
+  &.is-danger { --tng-kpi-accent: var(--tng-danger); }
+  &.is-info { --tng-kpi-accent: var(--tng-info, var(--tng-primary)); }
+
+  &.is-toned,
+  &.is-accented {
+    border-inline-start: 3px solid var(--tng-kpi-accent);
+  }
+
+  &.is-toned &__value strong,
+  &.is-accented &__value strong {
+    color: color-mix(in srgb, var(--tng-kpi-accent) 75%, var(--tng-text));
+  }
+
   &__grip {
     position: absolute;
     top: 0.55rem;

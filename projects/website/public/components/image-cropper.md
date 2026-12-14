@@ -8,10 +8,6 @@
 - Classes: `TngImageCropper`
 - Import from: `tesserang/media`
 
-## Overview
-
-Crop, rotate, flip and zoom a picture before it is uploaded. The crop box always stays inside the picture, the result comes back as a `Blob` from `crop()`, and the EXIF orientation of photos is honoured. The demo picture is drawn in your browser; choose your own file to try a photo.
-
 ## When to use
 
 Use image cropper when you need this: crop, rotate and zoom an image before upload.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Crop to a rectangle
+### image-cropper.rect.title
 
 ```html
 <tng-image-cropper
@@ -76,7 +72,7 @@ async save() {
 }
 ```
 
-### Round avatar
+### image-cropper.circle.title
 
 ```html
 <tng-image-cropper
@@ -92,7 +88,7 @@ async save() {
 const png = await this.round().crop({ type: 'image/png' }); // 256 x 256, transparent outside the circle
 ```
 
-### Fixed ratio with your own presets
+### image-cropper.ratio.title
 
 ```html
 <tng-image-cropper
@@ -166,10 +162,6 @@ An image cropper: drag the box or its eight handles, zoom with the wheel, pinch 
 
 ## Accessibility and keyboard
 
-- Focus the crop area with `Tab`. Arrow keys move the box by 1 px (`Shift`: 10 px); with `Alt` they resize it.
-- `+` and `-` zoom; `[` and `]` rotate by 90 degrees. The toolbar has the same actions plus a fine rotation slider.
-- Mouse: drag the box to move it, the eight handles to resize it, the area around it to move the picture, the wheel to zoom.
-- Touch: drag the same way, and pinch with two fingers to zoom. The handles grow on touch screens.
 - TngImageCropper: Keyboard (focus the crop area): arrows move the box (Shift: 10 px), Alt+arrows resize it, plus and minus zoom, `[` and `]` rotate.
 
 ## Related

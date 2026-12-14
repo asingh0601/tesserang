@@ -8,10 +8,6 @@
 - Classes: `TngQrCode`
 - Import from: `tesserang`
 
-## Overview
-
-A QR code generated in the browser by a built-in encoder: no image service, no dependency. It is drawn as one SVG path, so it is crisp at any size and prints well.
-
 ## When to use
 
 Use qR code when you need this: a QR code generated in the browser, no image service.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Error correction levels
+### qr-code.demos.levels
 
 ```html
 @for (l of ['L', 'M', 'Q', 'H']; track l) {
@@ -70,14 +66,14 @@ export class Demo {
 }
 ```
 
-### Colours and quiet zone
+### qr-code.demos.colors
 
 ```html
 <tng-qr-code value="https://tesserang.dev" foreground="#0b3a5b" background="#fff7e6" [size]="140" />
 <tng-qr-code value="https://tesserang.dev" [margin]="1" [size]="140" />
 ```
 
-### Centre logo
+### qr-code.demos.logo
 
 ```html
 <tng-qr-code value="https://tesserang.dev/docs/qr-code" [logo]="logoUrl" [size]="180" />
@@ -92,7 +88,7 @@ export class Demo {
 }
 ```
 
-### Download as SVG or PNG
+### qr-code.demos.download
 
 ```html
 <tng-qr-code #qr value="WIFI:T:WPA;S:Office guest;P:correct-horse-battery;;" [size]="160" />
@@ -114,7 +110,7 @@ export class Demo {
 }
 ```
 
-### Value too long
+### qr-code.demos.tooLong
 
 ```html
 <tng-qr-code [value]="value" errorText="This text is too long to fit in a QR code." (failed)="onFailed($event)" />

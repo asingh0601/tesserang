@@ -76,13 +76,35 @@ export function readRoutes(routesSource) {
   return routes;
 }
 
+/** The English text of a dotted key in a page's `<page>.en.json` (the file holds the keys without the page namespace's first segment). */
+function lookupKey(tree, key) {
+  let node = tree;
+  for (const part of key.split('.').slice(1)) node = node?.[part];
+  return typeof node === 'string' ? node : undefined;
+}
+
+/**
+ * Pages show their texts through keys (`{{ 'badge.title' | t }}`, `[title]="'badge.x' | t"`, `[tHtml]="'badge.y'"`). The index holds English, so
+ * the keys are replaced by the English text of the page's own `.en.json` before the headings are read.
+ */
+export function resolveKeys(template, tree) {
+  if (!tree) return template;
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  return template
+    .replace(/\{\{\s*'([\w.-]+)'\s*\|\s*t\s*\}\}/g, (m, k) => lookupKey(tree, k) ?? m)
+    .replace(/\[title\]="'([\w.-]+)'\s*\|\s*t"/g, (m, k) => (lookupKey(tree, k) !== undefined ? `title="${esc(lookupKey(tree, k))}"` : m))
+    .replace(/<(h[1-3])\b([^>]*?)\s\[tHtml\]="'([\w.-]+)'"([^>]*)><\/\1>/g, (m, tag, a, k, b) => (lookupKey(tree, k) !== undefined ? `<${tag}${a}${b}>${lookupKey(tree, k)}</${tag}>` : m));
+}
+
 export function buildSearchIndex(base = appDir) {
   const routes = readRoutes(readFileSync(join(base, 'app.routes.ts'), 'utf8'));
   const entries = [];
   for (const r of routes) {
     const file = join(base, 'pages', `${r.file}.ts`);
     if (!existsSync(file)) continue;
-    for (const h of extractHeadings(extractTemplate(readFileSync(file, 'utf8')))) entries.push({ l: r.link, h: h.h, a: h.a, t: h.t });
+    const enFile = join(base, 'pages', `${r.file}.en.json`);
+    const tree = existsSync(enFile) ? JSON.parse(readFileSync(enFile, 'utf8')) : null;
+    for (const h of extractHeadings(resolveKeys(extractTemplate(readFileSync(file, 'utf8')), tree))) entries.push({ l: r.link, h: h.h, a: h.a, t: h.t });
   }
   return entries;
 }

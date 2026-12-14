@@ -368,3 +368,19 @@ describe('TngCommentEditor', () => {
     expect(document.querySelector('script[src], img[src=x]')).toBeNull();
   });
 });
+
+@Component({
+  imports: [TngCommentEditor],
+  template: `<tng-comment-editor><label tngCommentControls class="extra"><input type="checkbox" /> Internal</label></tng-comment-editor>`,
+})
+class SlotHost {}
+
+describe('TngCommentEditor controls slot', () => {
+  it('projects tngCommentControls into the footer, before the buttons', () => {
+    TestBed.configureTestingModule({ imports: [SlotHost] });
+    const f = TestBed.createComponent(SlotHost);
+    f.detectChanges();
+    const actions = f.nativeElement.querySelector('.tng-ce__foot .tng-ce__actions') as HTMLElement;
+    expect(actions.firstElementChild?.classList.contains('extra')).toBe(true);
+  });
+});

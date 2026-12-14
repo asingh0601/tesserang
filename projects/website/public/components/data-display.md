@@ -8,10 +8,6 @@
 - Classes: `TngTimeline`, `TngOrganizationChart`, `TngMeterGroup`, `TngDataView`, `TngTreeTable`
 - Import from: `tesserang`, `tesserang/diagrams`
 
-## Overview
-
-Components for showing structured data: events along a line, a hierarchy as boxes and connectors, parts of a whole, a collection as list or cards, and a tree with columns.
-
 ## When to use
 
 Use timeline, org chart, data view when you need this: timelines, organisation charts, meters, list or grid views and tree tables.
@@ -59,7 +55,7 @@ export class Example {
 
 ## More examples
 
-### Alternating vertical timeline
+### data-display.timeline.alternate
 
 ```html
 <tng-timeline [value]="events" align="alternate" />
@@ -70,7 +66,7 @@ events: TngTimelineEvent[] = [
 ];
 ```
 
-### Selectable, collapsible chart
+### data-display.org.selectable
 
 ```html
 <tng-organization-chart [value]="org" selectionMode="single" [(selection)]="picked" />
@@ -80,7 +76,7 @@ org: TngOrgNode[] = [
 ];
 ```
 
-### Toolbar, search, collapsed state and tree keys
+### data-display.org.tools
 
 ```html
 <tng-organization-chart
@@ -97,14 +93,14 @@ chart.collapseAll();
 chart.goToMatch(1);
 ```
 
-### Zoom, pan, fit to width and a list on phones
+### data-display.org.zoom
 
 ```html
 <tng-organization-chart [value]="org" showToolbar zoomable [layoutBelow]="480" />
 <!-- fitWidth scales the chart down to the available width; wheelZoom: 'ctrl' | 'always' | 'off' -->
 ```
 
-### Export as SVG or PNG
+### data-display.org.export.title
 
 ```html
 <button (click)="save(chart)">Download PNG</button>
@@ -117,7 +113,7 @@ async save(chart: TngOrganizationChart) {
 }
 ```
 
-### Segments with a legend
+### data-display.meter.segments
 
 ```html
 <tng-meter-group [value]="usage" [showPercent]="true" />
@@ -125,7 +121,7 @@ async save(chart: TngOrganizationChart) {
 usage: TngMeterItem[] = [{ label: 'Documents', value: 34 }, { label: 'Photos', value: 26 }];
 ```
 
-### List and grid with a paginator
+### data-display.dataView.listGrid
 
 ```html
 <tng-data-view [value]="products" [rows]="4" sortField="name">
@@ -349,12 +345,6 @@ A table whose rows form a tree: the first column carries the expand toggle and i
 
 ## Accessibility and keyboard
 
-- Every node is a `treeitem` that is also the focusable element, so a screen reader announces its name, level, position in the set, expanded and selected state when focus lands on it. There is a single tab stop (roving tabindex). The name comes from the node box; a collapsed node also announces how many nodes are hidden.
-- **Always:** Home and End (first and last visible node), `*` (expand the siblings), Enter or Space (select), Shift+Down and Shift+Up (expand and collapse), Escape (to the search box when `searchable`), F3 (next match).
-- **`keyNav="chart"` (default):** Up parent, Down first child (expands a collapsed node first), Left and Right siblings, `+` and `-` expand and collapse.
-- **`keyNav="tree"`:** Up and Down through the visible nodes in order, Right expands a collapsed node or enters the first child, Left collapses or goes to the parent.
-- **Zoomable:** `+`, `-` and `0` zoom (and no longer expand or collapse); Ctrl+wheel and a trackpad pinch zoom, two fingers pinch on touch, dragging the background pans with a mouse. The page keeps scrolling with the plain wheel unless `wheelZoom="always"`.
-- Add `resizableColumns` and every header gets a drag handle on its right edge. Double click the handle to fit the column to its widest content. With the keyboard, focus a header and press `Alt`+`Left` or `Alt`+`Right` (add `Shift` for a bigger step) or `Alt`+`Home` to auto-fit. Columns keep a minimum width (`minColumnWidth` or the column's `minWidth`), and a column with `resizable: false` stays fixed. `(columnResize)` reports the column and its new width.
 - TngOrganizationChart: Keyboard (`keyNav="chart"`, the default): Up goes to the parent, Down to the first child (a collapsed node is expanded first), Left and Right move between siblings; `keyNav="tree"` uses the standard tree keys instead (Up and Down through the visible nodes, Right expands or enters, Left collapses or leaves).
 - TngTreeTable: Supports single or multiple selection, sortable columns (sorting within each level) and full keyboard operation (arrows, Right and Left to expand and collapse, Home, End, Enter or Space to select).
 

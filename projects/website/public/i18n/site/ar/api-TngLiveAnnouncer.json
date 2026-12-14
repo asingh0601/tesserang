@@ -1,1 +1,1 @@
-{"inputs":{"message":"النص المراد الإعلان عنه. يُعلَن عن كل تغيير في قيمة غير فارغة.","politeness":"`polite` (الافتراضي) أو `assertive`.","announceInitial":"يعلن أيضًا القيمة التي تبدأ بها التوجيهة."}}
+{"inputs":{"tngAnnounce":"النص المراد الإعلان عنه. يُعلَن عن كل تغيير في قيمة غير فارغة.","tngAnnouncePoliteness":"`polite` (الافتراضي) أو `assertive`.","tngAnnounceInitial":"يعلن أيضًا القيمة التي تبدأ بها التوجيهة."}}

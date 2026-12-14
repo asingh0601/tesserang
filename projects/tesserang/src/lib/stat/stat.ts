@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 import { TngSparkline, TngSparklineType } from '../sparkline/sparkline';
+
+/** Colour meaning of a {@link TngStat}. */
+export type TngStatTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
 
 /**
  * A key figure with a label and an optional change, e.g. "+12%". It can also show a trend chip and a sparkline.
@@ -15,7 +19,16 @@ import { TngSparkline, TngSparklineType } from '../sparkline/sparkline';
   imports: [TngIcon, TngSparkline],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'tng-stat' },
+  host: {
+    class: 'tng-stat',
+    '[class.tng-stat--toned]': "tone() !== 'default'",
+    '[class.tng-stat--success]': "tone() === 'success'",
+    '[class.tng-stat--warning]': "tone() === 'warning'",
+    '[class.tng-stat--danger]': "tone() === 'danger'",
+    '[class.tng-stat--info]': "tone() === 'info'",
+    '[class.tng-stat--accented]': 'accentColor() !== null',
+    '[style.--tng-stat-accent]': 'accentColor()',
+  },
   template: `
     <p class="tng-stat__label">{{ label() }}</p>
     <p class="tng-stat__line">
@@ -36,6 +49,9 @@ import { TngSparkline, TngSparklineType } from '../sparkline/sparkline';
       <div class="tng-stat__spark">
         <tng-sparkline [data]="sparkline()" [type]="sparklineType()" [height]="sparklineHeight()" [label]="sparklineLabel()" />
       </div>
+    }
+    @if (note()) {
+      <p class="tng-stat__note">{{ note() }}</p>
     }
     <ng-content select="[tngStatSparkline]" />
   `,
@@ -61,6 +77,13 @@ import { TngSparkline, TngSparklineType } from '../sparkline/sparkline';
     .tng-stat__delta.is-up { color: var(--tng-success); background: color-mix(in srgb, var(--tng-success) 14%, transparent); }
     .tng-stat__delta.is-down { color: var(--tng-warning); background: color-mix(in srgb, var(--tng-warning) 16%, transparent); }
     .tng-stat__spark { margin-top: 0.6rem; }
+    .tng-stat__note { margin: 0.35rem 0 0; color: var(--tng-text-muted); font-size: 0.78rem; }
+    .tng-stat--success { --tng-stat-accent: var(--tng-success); }
+    .tng-stat--warning { --tng-stat-accent: var(--tng-warning); }
+    .tng-stat--danger { --tng-stat-accent: var(--tng-danger); }
+    .tng-stat--info { --tng-stat-accent: var(--tng-info, var(--tng-primary)); }
+    .tng-stat--toned, .tng-stat--accented { border-inline-start: 3px solid var(--tng-stat-accent); }
+    .tng-stat--toned .tng-stat__value, .tng-stat--accented .tng-stat__value { color: color-mix(in srgb, var(--tng-stat-accent) 75%, var(--tng-text)); }
     :root[data-tng-mode='dark'] .tng-stat__delta.is-up { color: color-mix(in srgb, var(--tng-success) 70%, white); }
     :root[data-tng-mode='dark'] .tng-stat__delta.is-down { color: color-mix(in srgb, var(--tng-warning) 70%, white); }
     @media (prefers-color-scheme: dark) {
@@ -97,11 +120,28 @@ export class TngStat {
   /** Screen reader word before a delta of zero. */
   readonly unchangedLabel = input('Unchanged');
 
+  /** Colour meaning of the card: default, success, warning, danger or info; it tints the left edge and the value. */
+  readonly tone = input<TngStatTone>('default');
+  /** A small line of text under the figures, for example "Updated 5 minutes ago"; empty (default) shows none. */
+  readonly note = input('');
+  /** Any CSS colour (for example #0d9488 or var(--brand)) for the left edge and the value; it wins over `tone`; empty (default) uses the tone. */
+  readonly accent = input('');
+
+  protected readonly accentColor = computed(() => this.accent().trim() || null);
+
+  private readonly i18n = inject(TngI18n);
+
   protected readonly deltaTrend = computed<'up' | 'down' | 'flat'>(() => {
     const d = this.delta();
     return d === null || d === undefined || Number.isNaN(d) || d === 0 ? 'flat' : d > 0 ? 'up' : 'down';
   });
-  protected readonly deltaWord = computed(() => (this.deltaTrend() === 'up' ? this.upLabel() : this.deltaTrend() === 'down' ? this.downLabel() : this.unchangedLabel()));
+  protected readonly deltaWord = computed(() =>
+    this.deltaTrend() === 'up'
+      ? tngText(this.i18n, 'tng.stat.upLabel', this.upLabel(), 'Up')
+      : this.deltaTrend() === 'down'
+        ? tngText(this.i18n, 'tng.stat.downLabel', this.downLabel(), 'Down')
+        : tngText(this.i18n, 'tng.stat.unchangedLabel', this.unchangedLabel(), 'Unchanged'),
+  );
   protected readonly deltaText = computed(() => {
     const d = this.delta();
     if (d === null || d === undefined || Number.isNaN(d)) return '';

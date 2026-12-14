@@ -27,6 +27,7 @@ import type { AbstractControl } from '@angular/forms';
 import { TngButton } from 'tesserang';
 import { tngAnnounceText } from 'tesserang';
 import { tngUid } from 'tesserang';
+import { TngI18n, tngText } from 'tesserang';
 import { TngAutosaveIndicator } from './autosave-indicator';
 import {
   TngSaveStatus,
@@ -360,7 +361,15 @@ export class TngFormWizard {
   readonly saveError = this._saveError.asReadonly();
 
   protected readonly titleId = tngUid('tng-wizard-title');
-  protected readonly msgs = computed<TngWizardMessages>(() => ({ ...DEFAULT_MESSAGES, ...this.messages() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly msgs = computed<TngWizardMessages>(() => {
+    const own = this.messages() ?? {};
+    const out = { ...DEFAULT_MESSAGES };
+    for (const k of Object.keys(DEFAULT_MESSAGES) as (keyof TngWizardMessages)[]) {
+      out[k] = tngText(this.i18n, 'tng.formWizard.messages.' + k, own[k], DEFAULT_MESSAGES[k]);
+    }
+    return out;
+  });
   protected readonly announcement = signal('');
   protected readonly pendingDraft = signal<TngWizardDraft | null>(null);
   private readonly tick = signal(0);

@@ -13,7 +13,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { tngUid } from 'tesserang';
+import { TngI18n, tngText, tngUid } from 'tesserang';
 import { TngNavItem, TngSidebar } from 'tesserang';
 
 /** One entry of the "On this page" outline. */
@@ -114,14 +114,14 @@ export function tngActiveHeading(tops: readonly { id: string; top: number }[], o
   styleUrl: './docs-layout.scss',
   host: { class: 'tng-docs' },
   template: `
-    <a class="tng-docs__skip" [attr.href]="'#' + uid + '-content'" (click)="skip($event)">{{ skipLabel() }}</a>
+    <a class="tng-docs__skip" [attr.href]="'#' + uid + '-content'" (click)="skip($event)">{{ txt().skipLabel }}</a>
 
     <div class="tng-docs__bar">
       <button #navBtn type="button" class="tng-docs__bar-btn tng-docs__bar-btn--nav" aria-haspopup="dialog" [attr.aria-expanded]="drawer() === 'nav'" (click)="openDrawer('nav', navBtn)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>{{ menuLabel() }}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>{{ txt().menuLabel }}
       </button>
       <button #outBtn type="button" class="tng-docs__bar-btn tng-docs__bar-btn--outline" aria-haspopup="dialog" [attr.aria-expanded]="drawer() === 'outline'" (click)="openDrawer('outline', outBtn)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M8 12h12M12 18h8" /></svg>{{ outlineTitle() }}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M8 12h12M12 18h8" /></svg>{{ txt().outlineTitle }}
       </button>
     </div>
 
@@ -136,15 +136,15 @@ export function tngActiveHeading(tops: readonly { id: string; top: number }[], o
         [class.is-open]="drawer() === 'nav'"
         [attr.role]="navIsDrawer() ? 'dialog' : null"
         [attr.aria-modal]="navIsDrawer() && drawer() === 'nav' ? 'true' : null"
-        [attr.aria-label]="navIsDrawer() ? menuLabel() : null"
+        [attr.aria-label]="navIsDrawer() ? txt().menuLabel : null"
         [attr.tabindex]="navIsDrawer() ? -1 : null"
         (keydown)="paneKey($event, 'nav')"
       >
-        <button type="button" class="tng-docs__close" [attr.aria-label]="closeLabel()" (click)="closeDrawer()">
+        <button type="button" class="tng-docs__close" [attr.aria-label]="txt().closeLabel" (click)="closeDrawer()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         @if (nav().length) {
-          <tng-sidebar [items]="nav()" [label]="navLabel()" />
+          <tng-sidebar [items]="nav()" [label]="txt().navLabel" />
         }
         <ng-content select="[tngNav]" />
       </aside>
@@ -158,10 +158,10 @@ export function tngActiveHeading(tops: readonly { id: string; top: number }[], o
           <main #content class="tng-docs__content" [attr.id]="uid + '-content'" tabindex="-1"><ng-container *ngTemplateOutlet="body" /></main>
         }
         @if (prev() || next()) {
-          <nav class="tng-docs__pager" [attr.aria-label]="pagerLabel()">
+          <nav class="tng-docs__pager" [attr.aria-label]="txt().pagerLabel">
             @if (prev(); as p) {
               <a class="tng-docs__page tng-docs__page--prev" [routerLink]="p.href" rel="prev">
-                <span class="tng-docs__page-dir">{{ prevLabel() }}</span>
+                <span class="tng-docs__page-dir">{{ txt().prevLabel }}</span>
                 <span class="tng-docs__page-title">{{ p.label }}</span>
                 @if (p.hint) {
                   <span class="tng-docs__page-hint">{{ p.hint }}</span>
@@ -172,7 +172,7 @@ export function tngActiveHeading(tops: readonly { id: string; top: number }[], o
             }
             @if (next(); as n) {
               <a class="tng-docs__page tng-docs__page--next" [routerLink]="n.href" rel="next">
-                <span class="tng-docs__page-dir">{{ nextLabel() }}</span>
+                <span class="tng-docs__page-dir">{{ txt().nextLabel }}</span>
                 <span class="tng-docs__page-title">{{ n.label }}</span>
                 @if (n.hint) {
                   <span class="tng-docs__page-hint">{{ n.hint }}</span>
@@ -190,16 +190,16 @@ export function tngActiveHeading(tops: readonly { id: string; top: number }[], o
         [class.is-empty]="!outline().length"
         [attr.role]="outlineIsDrawer() ? 'dialog' : null"
         [attr.aria-modal]="outlineIsDrawer() && drawer() === 'outline' ? 'true' : null"
-        [attr.aria-label]="outlineIsDrawer() ? outlineTitle() : null"
+        [attr.aria-label]="outlineIsDrawer() ? txt().outlineTitle : null"
         [attr.tabindex]="outlineIsDrawer() ? -1 : null"
         (keydown)="paneKey($event, 'outline')"
       >
-        <button type="button" class="tng-docs__close" [attr.aria-label]="closeLabel()" (click)="closeDrawer()">
+        <button type="button" class="tng-docs__close" [attr.aria-label]="txt().closeLabel" (click)="closeDrawer()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         @if (outline().length) {
           <nav class="tng-docs__toc" [attr.aria-labelledby]="uid + '-toc'">
-            <h2 class="tng-docs__toc-title" [attr.id]="uid + '-toc'">{{ outlineTitle() }}</h2>
+            <h2 class="tng-docs__toc-title" [attr.id]="uid + '-toc'">{{ txt().outlineTitle }}</h2>
             <ul>
               @for (o of outline(); track o.id) {
                 <li [class]="'tng-docs__toc-item tng-docs__toc-item--l' + o.level">
@@ -247,6 +247,22 @@ export class TngDocsLayout {
   /** Element that wraps the page: `main` or, when the app already has a main, `article`. */
   readonly landmark = input<'main' | 'article'>('main');
 
+  private readonly i18n = inject(TngI18n);
+
+  /** The texts shown, each from its input or the translation layer. */
+  protected readonly txt = computed(() => {
+    const i = this.i18n;
+    return {
+      navLabel: tngText(i, 'tng.docsLayout.navLabel', this.navLabel(), 'Documentation'),
+      outlineTitle: tngText(i, 'tng.docsLayout.outlineTitle', this.outlineTitle(), 'On this page'),
+      prevLabel: tngText(i, 'tng.docsLayout.prevLabel', this.prevLabel(), 'Previous'),
+      nextLabel: tngText(i, 'tng.docsLayout.nextLabel', this.nextLabel(), 'Next'),
+      pagerLabel: tngText(i, 'tng.docsLayout.pagerLabel', this.pagerLabel(), 'Pagination'),
+      skipLabel: tngText(i, 'tng.docsLayout.skipLabel', this.skipLabel(), 'Skip to content'),
+      menuLabel: tngText(i, 'tng.docsLayout.menuLabel', this.menuLabel(), 'Menu'),
+      closeLabel: tngText(i, 'tng.docsLayout.closeLabel', this.closeLabel(), 'Close'),
+    };
+  });
   private readonly contentRef = viewChild<ElementRef<HTMLElement>>('content');
   private readonly navPane = viewChild<ElementRef<HTMLElement>>('navPane');
   private readonly outPane = viewChild<ElementRef<HTMLElement>>('outPane');

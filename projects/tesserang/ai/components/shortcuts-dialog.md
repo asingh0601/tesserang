@@ -8,10 +8,6 @@
 - Classes: `TngShortcutsDialog`
 - Import from: `tesserang`
 
-## Overview
-
-A cheat sheet of keyboard shortcuts in a dialog. It opens on a key, never while you type in a field, lists shortcuts in groups, can be searched, and draws key caps for the platform you are on. This site has one too: press `?` anywhere on this page.
-
 ## When to use
 
 Use shortcuts dialog when you need this: a cheat sheet of keyboard shortcuts opened with a key, grouped and searchable.
@@ -60,7 +56,7 @@ export class Example {
 
 ## More examples
 
-### Your own list, opened with a key or a button
+### shortcuts-dialog.demos.basic.title
 
 ```html
 <button tng-button (click)="open.set(true)">Show shortcuts</button>
@@ -80,7 +76,7 @@ entries: TngShortcutEntry[] = [
 ];
 ```
 
-### Read the shortcuts registered with tngHotkey
+### shortcuts-dialog.demos.registry.title
 
 ```html
 <tng-shortcuts-dialog [(open)]="sheet" [fromRegistry]="true" />
@@ -94,7 +90,7 @@ hotkeys.register('mod+shift+e', () => this.export(), { description: 'Export the 
 // or on an element: <button tngHotkey="alt+t" description="Toggle the theme" group="View" (triggered)="toggle()">
 ```
 
-### Show the keys of another platform
+### shortcuts-dialog.demos.platform.title
 
 ```html
 <tng-shortcuts-dialog [(open)]="open" [shortcuts]="entries" platform="mac" />
@@ -141,11 +137,6 @@ A keyboard shortcut cheat sheet in a dialog. It opens when the user presses a ke
 
 ## Accessibility and keyboard
 
-- The trigger key (`?` by default) is ignored while an input, textarea, select or editable element has focus, while an IME is composing, and when another handler already used the key. Set `trigger` to `mod+/` or any combo, or to an empty string to open it by button only.
-- The dialog is a modal `role="dialog"` with a name: focus moves to the search box, `Tab` stays inside, `Escape` or the close button closes it and focus returns to where it was.
-- The search matches every word you type against the description, the group and the keys (try ctrl save). A polite status line says how many shortcuts are shown.
-- Keys are real `kbd` elements. `mod` is drawn as Cmd on Apple platforms and Ctrl elsewhere, and a sequence such as `g then h` shows its steps with the word between them. Text that is not a key (`Click`) is shown as written.
-- Every text (title, search label, empty text, group names, the word "then") is an input, so the dialog can be translated.
 - TngShortcutsDialog: A keyboard shortcut cheat sheet in a dialog.
 - TngShortcutsDialog: The dialog traps focus, closes on Escape and returns focus to where it was.
 

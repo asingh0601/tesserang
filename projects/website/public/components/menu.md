@@ -8,10 +8,6 @@
 - Classes: `TngMenu`
 - Import from: `tesserang`
 
-## Overview
-
-A list of actions with icons, separators, disabled items and nested sub menus. Inline in the page, as a dropdown from a button, or as a context menu. Arrow keys, Home, End, typing a letter, Right and Left for sub menus.
-
 ## When to use
 
 Use menu when you need this: dropdown menus with icons, separators and submenus.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Dropdown
+### menu.demos.dropdown
 
 ```html
 <button tng-button (click)="menu.toggle($event)">Actions</button>
@@ -72,14 +68,14 @@ items: TngMenuItem[] = [
 ];
 ```
 
-### Context menu
+### menu.demos.context
 
 ```html
 <div (contextmenu)="ctx.onContextMenu($event)">Right-click here</div>
 <tng-menu #ctx [popup]="true" [items]="items" />
 ```
 
-### Inline
+### menu.demos.inline
 
 ```html
 <tng-menu [items]="items" ariaLabel="Inline actions" />

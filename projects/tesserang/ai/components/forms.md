@@ -5,10 +5,6 @@
 - Docs page: https://tesserang.dev/forms
 - Category: Form
 
-## Overview
-
-Every value control works with template-driven forms, reactive forms and Angular's Signal Forms. Inside, the value is a signal, so the controls update under `OnPush` with no manual change detection.
-
 ## When to use
 
 Read this when wiring any TesseraNG control into a form: all value controls support `ngModel`, reactive forms and Signal Forms.

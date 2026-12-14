@@ -8,10 +8,6 @@
 - Classes: `TngCommentEditor`, `TngReactions`
 - Import from: `tesserang/editors`
 
-## Overview
-
-`tng-comment-editor` is a compose box for comments: it grows with the text, suggests people after the at sign, takes attachments (paste, drop or pick), formats with Markdown shortcuts and a safe preview, and sends with Ctrl or Cmd with Enter. `tng-reactions` is the emoji bar for a message.
-
 ## When to use
 
 Use comment editor and reactions when you need this: a comment box with mentions, attachments, and emoji reactions for a message.
@@ -59,7 +55,7 @@ export class Example {
 
 ## More examples
 
-### Mentions, attachments, preview and draft
+### comment-editor.editor.basic.title
 
 ```html
 <tng-comment-editor
@@ -84,7 +80,7 @@ export class Page {
 }
 ```
 
-### Under a comment thread
+### comment-editor.editor.thread.title
 
 ```html
 <tng-comment-thread [(comments)]="comments" [readonly]="true" [collapseAfter]="0" />
@@ -102,7 +98,7 @@ add(v: TngCommentSubmit) {
 }
 ```
 
-### Edit an existing comment
+### comment-editor.editor.edit.title
 
 ```html
 @if (editing()) {
@@ -116,7 +112,7 @@ add(v: TngCommentSubmit) {
 save(text: string) { this.comment = { ...this.comment, text, edited: true }; this.editing.set(false); }
 ```
 
-### Async send with an error
+### comment-editor.editor.async.title
 
 ```html
 <tng-comment-editor [submitHandler]="send" />
@@ -128,7 +124,7 @@ send = async (v: TngCommentSubmit) => {
 };
 ```
 
-### Toggle, picker and who reacted
+### comment-editor.reactions.toggle.title
 
 ```html
 <tng-reactions [(reactions)]="reactions" currentUserName="Priya Nair"
@@ -146,7 +142,7 @@ reactions = signal<TngReaction[]>([
 react = (emoji: string, add: boolean) => firstValueFrom(this.http.put('/api/reactions', { emoji, add }));
 ```
 
-### Read only
+### comment-editor.reactions.readOnly.title
 
 ```html
 <tng-reactions [reactions]="reactions" [readonly]="true" />
@@ -165,7 +161,7 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngCommentEditor } from 'tesserang/editors';`
 
-A comment compose box. It grows with the text, suggests people after `@` (it uses `tng-mention`), takes attachments by paste, drop or the file picker, offers bold, italic and code with Markdown syntax (also Ctrl or Cmd with B, I, E) and a safe preview, sends with Ctrl or Cmd with Enter and cancels with Escape. It can edit an existing comment (`editText`), keeps a draft per `draftKey`, enforces a character limit and shows a busy state. Put it under `tng-comment-thread` (set the thread to `readonly` and add what `submit` gives you to its comments).
+A comment compose box. It grows with the text, suggests people after `@` (it uses `tng-mention`), takes attachments by paste, drop or the file picker, offers bold, italic and code with Markdown syntax (also Ctrl or Cmd with B, I, E) and a safe preview, sends with Ctrl or Cmd with Enter and cancels with Escape. It can edit an existing comment (`editText`), keeps a draft per `draftKey`, enforces a character limit and shows a busy state. Put it under `tng-comment-thread` (set the thread to `readonly` and add what `submit` gives you to its comments). Put your own controls (a checkbox, a select) in the footer, before Cancel and Send, with the `tngCommentControls` attribute.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -284,11 +280,6 @@ An emoji reaction bar for a message: one chip per emoji with its count, a click 
 
 ## Accessibility and keyboard
 
-- The text box is a labelled combobox (mentions); the toolbar is a labelled toolbar; the preview toggle has `aria-pressed`.
-- Ctrl or Cmd with Enter sends, Escape cancels (it first closes an open suggestion list), Ctrl or Cmd with B, I and E format.
-- Character limit, draft restore, sending and file errors are announced through live regions; file errors use `role="alert"`.
-- Reaction chips are toggle buttons with `aria-pressed` and a full name ("thumbs up, 3, including you"). The picker is a grid: arrow keys, Home and End move, Enter or Space picks, Escape closes and focus returns to the add button.
-- Every text, including the live messages and file errors, is an input.
 - TngCommentEditor: It grows with the text, suggests people after `@` (it uses `tng-mention`), takes attachments by paste, drop or the file picker, offers bold, italic and code with Markdown syntax (also Ctrl or Cmd with B, I, E) and a safe preview, sends with Ctrl or Cmd with Enter and cancels with Escape.
 - TngReactions: An emoji reaction bar for a message: one chip per emoji with its count, a click toggles your own reaction (`aria-pressed`), a "who reacted" list, and a picker with a small built-in emoji set (no network, arrow keys move through the grid).
 - TngReactions: Changes are announced politely.

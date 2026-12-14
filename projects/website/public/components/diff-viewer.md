@@ -8,10 +8,6 @@
 - Classes: `TngDiffViewer`
 - Import from: `tesserang`
 
-## Overview
-
-Compare two texts side by side or inline, with line numbers, word level highlights inside changed lines and long unchanged regions folded away. The diff engine is exported too, so you can compute a diff without drawing it.
-
 ## When to use
 
 Use diff viewer when you need this: compare two texts side by side or inline.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Side by side
+### diff-viewer.demos.side
 
 ```html
 <tng-diff-viewer
@@ -79,7 +75,7 @@ export class Review {
 }
 ```
 
-### Compare what you type
+### diff-viewer.demos.live.title
 
 ```html
 <textarea [ngModel]="a()" (ngModelChange)="a.set($event)"></textarea>
@@ -94,7 +90,7 @@ b = signal('Delivery in 2 to 4 days.');
 mode = signal<'side-by-side' | 'inline'>('side-by-side');
 ```
 
-### The engine on its own
+### diff-viewer.demos.engine.title
 
 ```html
 import { tngDiffLines, tngDiffWords, tngDiffStats } from 'tesserang';
@@ -157,12 +153,6 @@ Compares two texts and shows the result side by side or inline, with line number
 | `showMoreText` | `string` | `'Show {n} more rows'` | Label of the button that draws more rows; `{n}` is replaced by the number of rows left. |
 | `tooLargeText` | `string` | `'The texts are longer than {max} lines, so they are not compared.'` | Message when a side has more than `maxLines` lines; `{max}` is replaced by the limit. |
 | `approximateText` | `string` | `'The texts differ a lot, so the changed region is shown as a whole replacement.'` | Message when the texts differ so much that the line matching is approximate. |
-
-## Accessibility and keyboard
-
-- Changes never rely on colour: added lines carry a `+` marker and removed lines a `-`; changed words are also underlined (added) or struck through (removed).
-- Each marker has an accessible name (`added` / `removed`, both inputs) and the summary is a live `status` region.
-- The scrollable area is focusable, so a keyboard user can scroll long lines with the arrow keys; the collapse buttons are ordinary buttons.
 
 ## Related
 

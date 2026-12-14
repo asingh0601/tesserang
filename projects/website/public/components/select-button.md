@@ -9,12 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A row of toggle buttons bound to one value, or to an array with multiple.
-
-Outputs: changed, optionClicked. Template: `#item` with the option as implicit and index.
-
 ## When to use
 
 Use select button when you need this: a segmented choice for a few options.
@@ -61,13 +55,13 @@ export class Example {
 
 ## More examples
 
-### Multiple
+### select-button.demos.multiple
 
 ```html
 <tng-select-button [(ngModel)]="days" [options]="dayOptions" [multiple]="true" />
 ```
 
-### Custom item and disabled option
+### select-button.demos.custom
 
 ```html
 <tng-select-button [(ngModel)]="plan" [options]="plans"

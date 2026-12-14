@@ -8,10 +8,6 @@
 - Classes: `TngContrastChecker`
 - Import from: `tesserang`
 
-## Overview
-
-Type or pick a text colour and a background colour and see the WCAG 2.x contrast ratio at once, with AA and AAA results for normal text, large text and user interface components, a live preview and the closest colours that would pass. Colours can be hex, `rgb()`, `hsl()` or CSS names.
-
 ## When to use
 
 Use contrast checker when you need this: check the WCAG contrast of a text and background colour pair and suggest fixes.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Checker with suggestions
+### contrast-checker.demos.basic.title
 
 ```html
 <tng-contrast-checker [(foreground)]="fg" [(background)]="bg" (changed)="seen.set($event)" />
@@ -73,14 +69,14 @@ seen = signal<TngContrastResult | null>(null);
 // TngContrastResult: { foreground, background, ratio, levels: { aaNormal, aaaNormal, aaLarge, aaaLarge, ui } }
 ```
 
-### Transparent colours are laid on a backdrop
+### contrast-checker.demos.alpha.title
 
 ```html
 <!-- the text is 55% transparent, the background 20% transparent, both are laid on #0f172a -->
 <tng-contrast-checker foreground="rgba(15, 23, 42, 0.55)" background="rgb(14 165 233 / 20%)" backdrop="#0f172a" />
 ```
 
-### Aim for AAA and translate the texts
+### contrast-checker.demos.labels.title
 
 ```html
 <tng-contrast-checker foreground="#6b7a90" background="#eef2f7" suggestLevel="aaa" [labels]="es" />
@@ -98,7 +94,7 @@ es = {
 };
 ```
 
-### The pure functions
+### contrast-checker.demos.functions.title
 
 ```html
 <!-- no component needed: the maths is exported as plain functions -->
@@ -153,15 +149,6 @@ Checks the WCAG 2.x contrast of a text and background colour: ratio, AA and AAA 
 | Method | Signature | Description |
 | --- | --- | --- |
 | `swap` | `(): void` | Swaps the text and background colours. |
-
-## Accessibility and keyboard
-
-- Every field has a visible label. A value that is not a colour sets `aria-invalid`, shows a message tied to the field with `aria-describedby`, and the results show a dash instead of a wrong number.
-- Results are a real table with row and column headers. Pass and fail are shown as words and icons, never by colour alone. The ratio and the verdict sit in a polite live region.
-- The ratio is cut, not rounded, to two decimals (4.499 shows as 4.49), so a pair never looks like it passes when it does not. A pass needs 4.5 for normal text AA, 7 for AAA, 3 for large text AA and for user interface components, 4.5 for large text AAA.
-- A suggestion keeps hue and saturation and moves only the lightness, in steps of a quarter point, to the nearest value that passes after rounding to 8-bit colour. Text colour and background are both tried, darker and lighter. Pressing a suggestion applies it.
-- A colour with alpha is composited: the background over the backdrop, then the text over that. The backdrop field appears when a colour is transparent.
-- The swap button, the native colour pickers and the suggestions are all buttons or inputs reachable with `Tab`. At phone width the fields stack and the swap button turns.
 
 ## Related
 

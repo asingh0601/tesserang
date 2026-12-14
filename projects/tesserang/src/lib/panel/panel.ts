@@ -8,6 +8,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { tngUid } from '../overlay/overlay';
+import { TngTextPipe } from '../i18n/i18n';
 
 /**
  * A titled section with an optional collapse toggle and room for header actions and a footer.
@@ -27,6 +28,7 @@ import { tngUid } from '../overlay/overlay';
  */
 @Component({
   selector: 'tng-panel',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './panel.scss',
@@ -43,7 +45,7 @@ import { tngUid } from '../overlay/overlay';
           class="tng-panel__toggle"
           [attr.aria-expanded]="!collapsed()"
           [attr.aria-controls]="uid + '-b'"
-          [attr.aria-label]="collapsed() ? expandLabel() : collapseLabel()"
+          [attr.aria-label]="collapsed() ? (expandLabel() | tngText: 'tng.panel.expandLabel' : 'Expand') : (collapseLabel() | tngText: 'tng.panel.collapseLabel' : 'Collapse')"
           (click)="toggle()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>

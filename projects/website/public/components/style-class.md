@@ -8,10 +8,6 @@
 - Classes: `TngStyleClass`
 - Import from: `tesserang`
 
-## Overview
-
-A declarative class toggle. On a click (or another event) a directive adds, removes or toggles CSS classes on a target element, with optional enter and leave classes and animation hooks. No component code needed.
-
 ## When to use
 
 Use style class when you need this: toggle or add a CSS class on another element from a click.
@@ -52,14 +48,14 @@ export class Example {}
 
 ## More examples
 
-### Toggle a class on the next element
+### style-class.demos.toggle.title
 
 ```html
 <button tng-button tngStyleClass selector="@next" toggleClass="highlight">Toggle highlight</button>
 <div class="box">This box gains and loses "highlight".</div>
 ```
 
-### Enter and leave with animation
+### style-class.demos.animation.title
 
 ```html
 <button tngStyleClass selector="@next"
@@ -74,14 +70,14 @@ export class Example {}
 .fade-out { animation: out 200ms ease-in forwards; }
 ```
 
-### Hide on outside click
+### style-class.demos.outside.title
 
 ```html
 <button tngStyleClass selector="@next" toggleClass="show" hideOnOutsideClick>Open panel</button>
 <div class="panel">Click anywhere outside to close.</div>
 ```
 
-### Other targets
+### style-class.demos.targets.title
 
 ```html
 <div class="box">
@@ -131,12 +127,6 @@ A small declarative class toggle. On an event (click by default) it toggles or a
 | `show` | `(): void` | Applies the show state to the target. |
 | `hide` | `(): void` | Applies the hide state to the target. |
 | `toggle` | `(): void` | Flips between shown and hidden. |
-
-## Accessibility and keyboard
-
-- The directive only changes classes. When the target shows or hides content, also set `aria-expanded` and `aria-controls` on the trigger yourself, or prefer a real disclosure component such as accordion.
-- Use a native `` as the trigger so Enter and Space work. A link or submit button used as trigger has its default action prevented.
-- Animation classes are skipped when `prefers-reduced-motion: reduce` is set.
 
 ## Gotchas
 

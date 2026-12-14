@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Hours, minutes and optional seconds, on a 12 or 24 hour clock. Type a time or use the spinner columns in a popup or inline. Works with `ngModel`, reactive forms and Signal Forms.
-
 ## When to use
 
 Use time picker when you need this: hours, minutes and optional seconds, 12 or 24 hour.
@@ -58,25 +54,25 @@ export class Example {
 
 ## More examples
 
-### Basic
+### time-picker.basic.title
 
 ```html
 <tng-time-picker [(ngModel)]="time" placeholder="Pick a time" />
 ```
 
-### 12 hour clock with seconds
+### time-picker.twelve.title
 
 ```html
 <tng-time-picker [(ngModel)]="time" [hourFormat]="12" showSeconds />
 ```
 
-### Inline
+### time-picker.inline.title
 
 ```html
 <tng-time-picker inline [hourFormat]="12" [(ngModel)]="time" />
 ```
 
-### Sizes and states
+### time-picker.states.title
 
 ```html
 <tng-time-picker size="small" />
@@ -156,14 +152,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-time-picker [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- The field is a combobox. Click it, press the arrow down key or use the clock button to open the spinner.
-- Each column is a `spinbutton`. Up and Down change it by its step, Page Up and Page Down by a bigger step, Home and End jump to the limits, digits type a value, `A` and `P` set AM and PM. Left and Right move between columns. Minutes wrap without changing the hour.
-- Enter and Escape close the popup and return focus to the field. Tab leaving the popup closes it.
-- Every text, including the column names and AM/PM, is an input so it can be translated.
-- For a date with a time use the datepicker with `showTime`; it uses the same spinner.
 
 ## Related
 

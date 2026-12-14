@@ -19,6 +19,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { tngUid } from '../overlay/overlay';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /** What a step template receives as `let-step`. */
 export interface TngCheckoutStepContext {
@@ -225,7 +226,15 @@ export class TngCheckoutStepper {
 
   protected readonly defs = contentChildren(TngCheckoutStep);
   protected readonly summaryDef = contentChild(TngCheckoutSummary);
-  protected readonly L = computed<TngCheckoutLabels>(() => ({ ...TNG_CHECKOUT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly L = computed<TngCheckoutLabels>(() => {
+    const user = this.labels();
+    const out = { ...TNG_CHECKOUT_LABELS, ...user };
+    for (const k of Object.keys(TNG_CHECKOUT_LABELS) as (keyof TngCheckoutLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.checkoutStepper.labels.' + k, user[k], TNG_CHECKOUT_LABELS[k]);
+    }
+    return out;
+  });
   protected readonly summaryOpen = signal(false);
   protected readonly announce = signal('');
   protected readonly visited = signal<ReadonlySet<string>>(new Set());

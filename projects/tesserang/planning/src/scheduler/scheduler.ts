@@ -35,6 +35,7 @@ import {
   TngSchedulerView,
   viewRange,
 } from './scheduler-utils';
+import { TngI18n, tngText } from 'tesserang';
 
 export type { TngSchedulerEvent, TngSchedulerEventChange, TngSchedulerSlot, TngSchedulerView } from './scheduler-utils';
 
@@ -63,18 +64,18 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
     '(document:pointerdown)': 'onDocDown($event)',
   },
   template: `
-    <div class="tng-sch__toolbar" role="group" [attr.aria-label]="ariaLabel()">
+    <div class="tng-sch__toolbar" role="group" [attr.aria-label]="tx().ariaLabel">
       <div class="tng-sch__nav">
-        <button type="button" class="tng-sch__btn tng-sch__btn--icon" [attr.aria-label]="previousLabel()" (click)="step(-1)">
+        <button type="button" class="tng-sch__btn tng-sch__btn--icon" [attr.aria-label]="tx().previous" (click)="step(-1)">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
-        <button type="button" class="tng-sch__btn tng-sch__btn--icon" [attr.aria-label]="nextLabel()" (click)="step(1)">
+        <button type="button" class="tng-sch__btn tng-sch__btn--icon" [attr.aria-label]="tx().next" (click)="step(1)">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
-        <button type="button" class="tng-sch__btn" (click)="goToday()">{{ todayLabel() }}</button>
+        <button type="button" class="tng-sch__btn" (click)="goToday()">{{ tx().today }}</button>
       </div>
       <div class="tng-sch__title" role="heading" aria-level="2">{{ title() }}</div>
-      <div class="tng-sch__views" role="group" [attr.aria-label]="viewsLabel()">
+      <div class="tng-sch__views" role="group" [attr.aria-label]="tx().views">
         @for (v of views(); track v) {
           <button type="button" class="tng-sch__btn tng-sch__btn--view" [attr.aria-pressed]="view() === v" (click)="setView(v)">{{ viewLabel(v) }}</button>
         }
@@ -138,7 +139,7 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                     aria-haspopup="dialog"
                     [style.grid-column]="m.col"
                     [style.grid-row]="m.row"
-                  >+{{ m.count }} {{ moreLabel() }}</button>
+                  >+{{ m.count }} {{ tx().more }}</button>
                 }
               </div>
             }
@@ -167,7 +168,7 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                 </ul>
               </section>
             } @empty {
-              <p class="tng-sch__empty">{{ emptyLabel() }}</p>
+              <p class="tng-sch__empty">{{ tx().empty }}</p>
             }
           </div>
         }
@@ -189,7 +190,7 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                 }
               </div>
               <div class="tng-sch__allday" role="row" [style.grid-template-rows]="allDay().rows">
-                <div class="tng-sch__adl" role="rowheader"><span>{{ allDayLabel() }}</span></div>
+                <div class="tng-sch__adl" role="rowheader"><span>{{ tx().allDay }}</span></div>
                 @for (d of tgDays(); track d.t) {
                   <div
                     class="tng-sch__adc"
@@ -197,7 +198,7 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
                     data-kind="allday"
                     [attr.data-t]="d.t"
                     [attr.tabindex]="tab('allday', d.t)"
-                    [attr.aria-label]="d.long + ', ' + allDayLabel()"
+                    [attr.aria-label]="d.long + ', ' + tx().allDay"
                     [class.is-sel]="inSel(d.t, 'allday')"
                     [style.grid-column]="d.i + 2"
                   ></div>
@@ -286,7 +287,7 @@ import { AgendaGroup, AllDayRow, CellRef, Drag, MonthCell, MonthMore, MonthWeek,
       >
         <div class="tng-sch__pop-head">
           <span class="tng-sch__pop-title">{{ p.label }}</span>
-          <button type="button" class="tng-sch__pop-close" [attr.aria-label]="closeLabel()" (click)="closePopover(true)">
+          <button type="button" class="tng-sch__pop-close" [attr.aria-label]="tx().close" (click)="closePopover(true)">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
           </button>
         </div>
@@ -374,10 +375,30 @@ export class TngScheduler {
   /** Emits the new start and end after an event was dragged, resized or moved by keyboard. */
   readonly eventChange = output<TngSchedulerEventChange>();
 
+  private readonly i18n = inject(TngI18n);
   private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly tx = computed(() => {
+    const i = this.i18n;
+    return {
+      ariaLabel: tngText(i, 'tng.scheduler.ariaLabel', this.ariaLabel(), 'Calendar'),
+      today: tngText(i, 'tng.scheduler.todayLabel', this.todayLabel(), 'Today'),
+      month: tngText(i, 'tng.scheduler.monthLabel', this.monthLabel(), 'Month'),
+      week: tngText(i, 'tng.scheduler.weekLabel', this.weekLabel(), 'Week'),
+      day: tngText(i, 'tng.scheduler.dayLabel', this.dayLabel(), 'Day'),
+      agenda: tngText(i, 'tng.scheduler.agendaLabel', this.agendaLabel(), 'Agenda'),
+      previous: tngText(i, 'tng.scheduler.previousLabel', this.previousLabel(), 'Previous'),
+      next: tngText(i, 'tng.scheduler.nextLabel', this.nextLabel(), 'Next'),
+      allDay: tngText(i, 'tng.scheduler.allDayLabel', this.allDayLabel(), 'All day'),
+      more: tngText(i, 'tng.scheduler.moreLabel', this.moreLabel(), 'more'),
+      empty: tngText(i, 'tng.scheduler.emptyLabel', this.emptyLabel(), 'No events in this period'),
+      views: tngText(i, 'tng.scheduler.viewsLabel', this.viewsLabel(), 'View'),
+      close: tngText(i, 'tng.scheduler.closeLabel', this.closeLabel(), 'Close'),
+    };
+  });
 
   protected readonly now = signal(new Date());
   protected readonly preview = signal<{ key: string; s: number; e: number } | null>(null);
@@ -418,7 +439,7 @@ export class TngScheduler {
   private readonly norm = computed(() => {
     const f = this.fmt();
     const rc = this.resourceColors();
-    const adl = this.allDayLabel();
+    const adl = this.tx().allDay;
     const out: NEv[] = [];
     for (const ev of this.events() ?? []) {
       const s = typeof ev?.start?.getTime === 'function' ? ev.start.getTime() : undefined;
@@ -467,7 +488,7 @@ export class TngScheduler {
     const dl = this.dayLong();
     const todayT = this.todayT();
     const month = this.cur().getMonth();
-    const more = this.moreLabel();
+    const more = this.tx().more;
     const weeks: MonthWeek[] = [];
     for (let w = 0; w < r.days / 7; w++) {
       const rowStart = addDays(r.start, w * 7);
@@ -679,13 +700,13 @@ export class TngScheduler {
   protected viewLabel(v: TngSchedulerView): string {
     switch (v) {
       case 'month':
-        return this.monthLabel();
+        return this.tx().month;
       case 'week':
-        return this.weekLabel();
+        return this.tx().week;
       case 'day':
-        return this.dayLabel();
+        return this.tx().day;
       default:
-        return this.agendaLabel();
+        return this.tx().agenda;
     }
   }
 

@@ -8,10 +8,6 @@
 - Classes: `TngSortableList`
 - Import from: `tesserang`
 
-## Overview
-
-A list you reorder by dragging with a mouse, finger or pen, or with the keyboard alone. Bind `[(items)]`, render each item with an `#item` template and listen to `(reordered)` for the from and to indexes. Every keyboard step is spoken through the live announcer.
-
 ## When to use
 
 Use sortable list when you need this: reorder items by drag and drop or by keyboard.
@@ -62,7 +58,7 @@ export class Example {
 
 ## More examples
 
-### With a drag handle and a template
+### sortable-list.handle.title
 
 ```html
 <tng-sortable-list [(items)]="tasks" [handle]="true" [itemKey]="byId" ariaLabel="Release checklist" (reordered)="log($event)">
@@ -87,7 +83,7 @@ log(r: TngSortableReorder<Task>) {
 }
 ```
 
-### No handle: the whole row drags (long press on touch)
+### sortable-list.plain.title
 
 ```html
 <tng-sortable-list [(items)]="fruit" ariaLabel="Favourite fruit, in order" />
@@ -98,7 +94,7 @@ fruit = signal(['Apricot', 'Blueberry', 'Cherry']);
 // items without an id are tracked by value; repeated values still work
 ```
 
-### Horizontal, and a pinned item that cannot be picked up
+### sortable-list.row.title
 
 ```html
 <tng-sortable-list [(items)]="steps" direction="horizontal" [itemKey]="byId" [itemDisabled]="isPinned" ariaLabel="Checkout steps">
@@ -110,7 +106,7 @@ fruit = signal(['Apricot', 'Blueberry', 'Cherry']);
 isPinned = (s: Step) => !!s.pinned; // cannot be picked up; others can move past it
 ```
 
-### Move up and down buttons for people who do not drag
+### sortable-list.buttons.title
 
 ```html
 <tng-sortable-list #list [(items)]="queue" [itemKey]="byId">
@@ -126,7 +122,7 @@ isPinned = (s: Step) => !!s.pinned; // cannot be picked up; others can move past
 // moveItem(from, to) updates [(items)], emits reordered and announces the new position
 ```
 
-### 5,000 items
+### sortable-list.big.title
 
 ```html
 <div style="--tng-sortable-max-height: 18rem">
@@ -192,13 +188,6 @@ A list you reorder by dragging with a mouse, finger or pen, or with the keyboard
 
 ## Accessibility and keyboard
 
-- One item (or one handle) is a tab stop; `Up` and `Down` (`Left` and `Right` in a horizontal list), `Home` and `End` move focus between items.
-- `Space` or `Enter` picks the focused item up. Then the arrow keys move it one place, `Home` and `End` jump to the ends, `Space` or `Enter` drops it, `Escape` or `Tab` puts it back. Your array changes only on drop.
-- Each step is announced through `TngLiveAnnouncer`, for example Dropped Write release notes, position 3 of 5. Every sentence can be replaced with `messages`, and `[announce]="false"` turns it off.
-- Mouse and pen start a drag after 4 px of movement. With a handle, touch drags from the handle at once; without one, press and hold for 240 ms so a swipe still scrolls the page.
-- Buttons, links and fields inside an item keep working. Mark anything else with `data-tng-no-drag`. A placeholder shows where the item will land.
-- Pointer drags are not the only way: provide buttons that call `moveItem` (third demo) when users cannot drag at all.
-- All colours are `--tng-*` tokens, so dark mode follows the theme. Set `--tng-sortable-max-height` to give the list its own scroll area.
 - TngSortableList: A list you reorder by dragging with a mouse, finger or pen, or with the keyboard.
 - TngSortableList: Keyboard: focus an item, Space or Enter picks it up, the arrow keys move it, Space or Enter drops it, Escape cancels; every step is spoken through `TngLiveAnnouncer`.
 

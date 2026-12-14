@@ -36,7 +36,7 @@ export interface TngOverlayConfig {
   matchWidth?: boolean;
   /** Gap between origin and panel in px. Default 4. */
   offset?: number;
-  /** Stacking order of the panel. Default 1200; use a higher value inside dialogs. */
+  /** Stacking order of the panel. Default is the `--tng-z-overlay` token (1200); inside a dialog or drawer it is lifted above `--tng-z-dialog`. */
   zIndex?: number;
 }
 
@@ -76,7 +76,11 @@ export class TngOverlayPanel {
     wrapper.className = 'tng-overlay-pane';
     // Inside a dialog or drawer (z-index 1300) the panel has to sit above the modal mask.
     const inModal = !!origin.closest('.tng-dialog__mask, .tng-drawer__mask');
-    const z = Math.max(this.cfg.zIndex ?? 1200, inModal ? 1400 : 0);
+    const token = (name: string, fallback: number): number => {
+      const n = parseInt(win.getComputedStyle(origin).getPropertyValue(name), 10);
+      return Number.isFinite(n) ? n : fallback;
+    };
+    const z = Math.max(this.cfg.zIndex ?? token('--tng-z-overlay', 1200), inModal ? token('--tng-z-dialog', 1300) + 100 : 0);
     wrapper.style.cssText = `position:fixed;z-index:${z};left:0;top:0;visibility:hidden;`;
     doc.body.appendChild(wrapper);
     this.wrapper = wrapper;

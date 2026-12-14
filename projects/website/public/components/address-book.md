@@ -8,10 +8,6 @@
 - Classes: `TngAddressBook`
 - Import from: `tesserang`
 
-## Overview
-
-Saved addresses as cards. Pick one, add, edit and delete through a dialog whose labels follow the country (State and ZIP code, Province and Postal code, County and Postcode), set a default, and get a warning when the same address is saved twice. Bind `[(addresses)]` and `[(selectedId)]`.
-
 ## When to use
 
 Use address book when you need this: pick, add, edit and delete saved addresses, with a default address.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Choose a delivery address
+### address-book.basic.title
 
 ```html
 <tng-address-book
@@ -78,7 +74,7 @@ saved = signal<TngSavedAddress[]>([
 chosen = signal<string | null>('home');
 ```
 
-### Address search in the form
+### address-book.lookup.title
 
 ```html
 <tng-address-book [(addresses)]="searchable" [provider]="provider" />
@@ -89,7 +85,7 @@ chosen = signal<string | null>('home');
 provider: TngAddressProvider = (query, signal) => fetchSuggestions(query, signal);
 ```
 
-### Empty state, your own countries and labels
+### address-book.empty.title
 
 ```html
 <tng-address-book
@@ -101,7 +97,7 @@ provider: TngAddressProvider = (query, signal) => fetchSuggestions(query, signal
 />
 ```
 
-### Read only and disabled
+### address-book.readonly.title
 
 ```html
 <tng-address-book [addresses]="saved()" [readonly]="true" [selectable]="false" ariaLabel="Billing addresses" />
@@ -158,13 +154,6 @@ A list of saved addresses shown as cards. Pick one with the radio buttons (`[(se
 | `makeDefault` | `(a: TngSavedAddress): void` | Makes an address the default. |
 | `askDelete` | `(a: TngSavedAddress): void` | Asks the user to confirm deleting an address. |
 | `select` | `(id: string): void` | Chooses an address. |
-
-## Accessibility and keyboard
-
-- Selecting uses real radio buttons in a radio group named by `ariaLabel`: Tab enters the group, the arrow keys move and select, and the whole card is the click target. With `selectable` off the list is a plain list.
-- Edit, Set as default and Delete are buttons whose spoken name includes the address label ("Edit Work"). The dialog traps focus, closes with Escape and returns focus to the button that opened it. After a delete focus moves to the Add button.
-- Errors are tied to their field with `aria-describedby`; on a failed save focus moves to the first wrong field and a live region says so. Adds, edits, deletes and default changes are announced.
-- Cards sit in a responsive grid and the form drops to one column on a phone; colours come from the theme tokens so dark mode follows.
 
 ## Related
 

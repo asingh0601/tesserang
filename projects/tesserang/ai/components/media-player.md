@@ -8,10 +8,6 @@
 - Classes: `TngMediaPlayer`
 - Import from: `tesserang/media`
 
-## Overview
-
-An audio and video player built on the native media element, with its own accessible controls: seek bar with buffered ranges, volume, speed, captions, chapters, a playlist, full screen, picture in picture and an optional waveform. Every demo below makes its own media in your browser, so the site ships no audio or video files.
-
 ## When to use
 
 Use media player when you need this: audio and video with captions, speed control and a waveform.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Audio with a waveform
+### media-player.demos.audio
 
 ```html
 <tng-media-player
@@ -78,7 +74,7 @@ export class Demo {
 // Instead of [waveform] you can pass precomputed peaks: [peaks]="peaks" (numbers from 0 to 1).
 ```
 
-### Video with captions and chapters
+### media-player.demos.video
 
 ```html
 <tng-media-player
@@ -100,7 +96,7 @@ chapters = [{ time: 0, title: 'Start' }, { time: 4, title: 'Captions' }];
 // the parser is public: const cues = tngParseVtt(await (await fetch(url)).text());
 ```
 
-### Playlist
+### media-player.demos.playlist
 
 ```html
 <tng-media-player
@@ -118,7 +114,7 @@ items: TngMediaItem[] = [
 current = signal(0);
 ```
 
-### Errors
+### media-player.demos.errors
 
 ```html
 <tng-media-player src="/media/does-not-exist.mp3" type="audio" (failed)="failure.set($event)" />
@@ -202,15 +198,6 @@ A custom audio and video player around the native media element: seek bar with b
 
 ## Accessibility and keyboard
 
-- Shortcuts work while focus is inside the player, and also while the pointer rests on it (except the vertical arrows, which keep scrolling the page). They are ignored while you type in a field.
-- `Space` or `K`: play or pause
-- `Left` and `Right`: seek 5 seconds, with `Shift` 30 seconds; `J` and `L` seek 10 seconds
-- `Home` and `End`: start and end; `0` to `9`: jump to that tenth of the length
-- `Up` and `Down`: volume (when focused); `M`: mute
-- `F`: full screen (video); `C`: captions on or off
-- `<` and `>`: slower and faster; `Shift`+`N` and `Shift`+`P`: next and previous item
-- In a menu: arrows, `Home`, `End`, `Enter`, `Esc` (focus returns to the button)
-- **Video controls** hide after a moment of stillness while playing and always show while a control has keyboard focus or a menu is open.
 - TngMediaPlayer: Keyboard shortcuts work while focus is inside the player or the pointer rests on it: Space or K play and pause, arrows seek 5 s (Shift: 30 s), J and L seek 10 s, Home and End, digits 0 to 9 jump to tenths, Up and Down change the volume (focus only), M mute, F full screen, C captions, Shift+N and Shift+P next and previous, less-than and greater-than change the speed.
 
 ## Related

@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TngButton } from 'tesserang';
+import { TngButton, TngI18n, tngText } from 'tesserang';
 import { TngInputOtp, TngInputOtpChange } from 'tesserang';
 import { tngUid } from 'tesserang';
 
@@ -153,7 +153,15 @@ export class TngOtpVerify {
   /** Emits when the user asks for a new code. The cooldown restarts by itself. */
   readonly resend = output<void>();
 
-  protected readonly t = computed<TngOtpLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngOtpLabels>(() => {
+    const user = this.labels();
+    const out = { ...DEFAULT_LABELS } as Record<string, string>;
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngOtpLabels)[]) {
+      out[k] = tngText(this.i18n, `tng.otpVerify.labels.${k}`, user[k], DEFAULT_LABELS[k]);
+    }
+    return out as unknown as TngOtpLabels;
+  });
   /** Code length kept between 4 and 8. */
   protected readonly len = computed(() => Math.min(8, Math.max(4, Math.round(this.length()) || 6)));
   /** Whole seconds left before the next resend. */

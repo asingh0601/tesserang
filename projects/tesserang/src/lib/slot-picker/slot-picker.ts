@@ -15,6 +15,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import {
   TngSlot,
   TngSlotGenerator,
@@ -29,6 +30,9 @@ import {
   tngSlotIso,
   tngSlotLocalZone,
   tngSlotMonthGrid,
+  tngSlotHour,
+  tngSlotNaive,
+  tngSlotNaiveToMs,
   tngSlotNormalize,
   tngSlotParseKey,
   tngSlotToMs,
@@ -56,13 +60,13 @@ export interface TngSlotDisabledSlot {
 
 /** What `slotSelect` emits. */
 export interface TngSlotSelection {
-  /** Start of the chosen slot as an ISO string (UTC). */
+  /** Start of the chosen slot as an ISO string (UTC), or `yyyy-mm-ddTHH:mm` in `naive` mode. */
   start: string;
-  /** End of the chosen slot as an ISO string (UTC). */
+  /** End of the chosen slot, in the same form as `start`. */
   end: string;
   /** Places left, when the slot had a capacity. */
   capacity?: number;
-  /** The time zone the user was looking at. */
+  /** The time zone the user was looking at; empty in `naive` mode. */
   timeZone: string;
 }
 
@@ -88,9 +92,14 @@ export interface TngSlotCell {
   end: string;
   selected: boolean;
   aria: string;
+  /** True for the first slot of the morning or afternoon group. */
+  groupStart: 'am' | 'pm' | null;
 }
 
 let uid = 0;
+
+const DEFAULT_SPOTS = (n: number): string => `${n} left`;
+const DEFAULT_DAY_ANNOUNCE = (d: string, n: number): string => `${d}: ${n} ${n === 1 ? 'time' : 'times'} available`;
 
 /**
  * A booking time picker: choose a day (week strip or month calendar), then a free slot. Slots come from an array or from a
@@ -114,10 +123,10 @@ let uid = 0;
     '[class.tng-slots--month]': 'view() === "month"',
   },
   template: `
-    @if (showTimeZone()) {
+    @if (showTimeZone() && !naive()) {
       <div class="tng-slots__zone">
         @if (zoneChoices().length > 1) {
-          <label class="tng-slots__zone-label" [for]="id + '-tz'">{{ zoneLabel() }}</label>
+          <label class="tng-slots__zone-label" [for]="id + '-tz'">{{ txt().zoneLabel }}</label>
           <select class="tng-slots__select" [id]="id + '-tz'" [disabled]="isDisabled()" (change)="setZone($any($event.target).value)">
             @for (z of zoneChoices(); track z) {
               <option [value]="z" [selected]="z === tz()">{{ z }}</option>
@@ -125,18 +134,18 @@ let uid = 0;
           </select>
           <span>({{ zoneShort() }})</span>
         } @else {
-          <span class="tng-slots__zone-label">{{ zoneLabel() }} <strong>{{ tz() }}</strong> ({{ zoneShort() }})</span>
+          <span class="tng-slots__zone-label">{{ txt().zoneLabel }} <strong>{{ tz() }}</strong> ({{ zoneShort() }})</span>
         }
       </div>
     }
     <div class="tng-slots__layout">
-      <section class="tng-slots__days" [attr.aria-label]="ariaLabel()">
+      <section class="tng-slots__days" [attr.aria-label]="txt().ariaLabel">
         <div class="tng-slots__nav">
-          <button type="button" class="tng-slots__navbtn" [disabled]="isDisabled()" [attr.aria-label]="prevLabel()" (click)="shift(-1)">
+          <button type="button" class="tng-slots__navbtn" [disabled]="isDisabled()" [attr.aria-label]="txt().prevLabel" (click)="shift(-1)">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
           <h3 class="tng-slots__title" aria-live="polite">{{ title() }}</h3>
-          <button type="button" class="tng-slots__navbtn" [disabled]="isDisabled()" [attr.aria-label]="nextLabel()" (click)="shift(1)">
+          <button type="button" class="tng-slots__navbtn" [disabled]="isDisabled()" [attr.aria-label]="txt().nextLabel" (click)="shift(1)">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
         </div>
@@ -147,7 +156,7 @@ let uid = 0;
             }
           </div>
         }
-        <div class="tng-slots__grid" role="group" [attr.aria-label]="daysLabel()" (keydown)="onDayKey($event)">
+        <div class="tng-slots__grid" role="group" [attr.aria-label]="txt().daysLabel" (keydown)="onDayKey($event)">
           @for (d of days(); track d.key) {
             <button
               type="button"
@@ -171,7 +180,11 @@ let uid = 0;
                 <span class="tng-slots__dow">{{ d.weekday }}</span>
               }
               <span class="tng-slots__num">{{ d.num }}</span>
-              <span class="tng-slots__dot" [class.tng-slots__dot--on]="d.count > 0" aria-hidden="true"></span>
+              @if (showDayCount() && d.count > 0) {
+                <span class="tng-slots__count" aria-hidden="true">{{ d.count }}</span>
+              } @else {
+                <span class="tng-slots__dot" [class.tng-slots__dot--on]="d.count > 0" aria-hidden="true"></span>
+              }
             </button>
           }
         </div>
@@ -180,12 +193,15 @@ let uid = 0;
       <section class="tng-slots__times" [attr.aria-labelledby]="id + '-day'">
         <h4 class="tng-slots__daytitle" [id]="id + '-day'">{{ dayTitle() }}</h4>
         @if (dayInfo()?.disabled) {
-          <p class="tng-slots__empty" role="status">{{ dayInfo()!.reason || dayDisabledText() }}</p>
+          <p class="tng-slots__empty" role="status">{{ dayInfo()!.reason || txt().dayDisabledText }}</p>
         } @else if (slotCells().length === 0) {
-          <p class="tng-slots__empty" role="status">{{ emptyText() }}</p>
+          <p class="tng-slots__empty" role="status">{{ txt().emptyText }}</p>
         } @else {
-          <div class="tng-slots__list" role="listbox" [attr.aria-label]="slotsLabel()" (keydown)="onSlotKey($event)">
+          <div class="tng-slots__list" role="listbox" [attr.aria-label]="txt().slotsLabel" (keydown)="onSlotKey($event)">
             @for (s of slotCells(); track s.item.startMs) {
+              @if (s.groupStart) {
+                <span class="tng-slots__group" role="presentation" aria-hidden="true">{{ s.groupStart === 'am' ? txt().amLabel : txt().pmLabel }}</span>
+              }
               <button
                 type="button"
                 role="option"
@@ -203,9 +219,9 @@ let uid = 0;
               >
                 <span class="tng-slots__time">{{ s.label }}@if (showEnd()) {<span class="tng-slots__end"> – {{ s.end }}</span>}</span>
                 @if (s.item.capacity != null && s.item.capacity <= 0) {
-                  <span class="tng-slots__cap">{{ fullText() }}</span>
+                  <span class="tng-slots__cap">{{ txt().fullText }}</span>
                 } @else if (s.item.available && s.item.capacity != null) {
-                  <span class="tng-slots__cap">{{ spotsText()(s.item.capacity) }}</span>
+                  <span class="tng-slots__cap">{{ spots(s.item.capacity) }}</span>
                 }
               </button>
             }
@@ -221,8 +237,21 @@ export class TngSlotPicker implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly defaultLocale = inject(LOCALE_ID);
 
-  /** The chosen slot start as an ISO string (UTC), or null. Two-way bindable. */
+  /** The chosen slot start as an ISO string (UTC), or `yyyy-mm-ddTHH:mm` with no offset when `naive` is on; null when none. Two-way bindable. */
   readonly value = model<string | null>(null);
+  /**
+   * Works in plain local clock time with no time zone (default `false`): slots, `value` and `slotSelect` use `yyyy-mm-ddTHH:mm`
+   * with no offset, a Date counts as its local clock time, and the zone line is hidden.
+   */
+  readonly naive = input(false, { transform: booleanAttribute });
+  /** Shows the number of free times on each day button instead of the dot (default `false`). */
+  readonly showDayCount = input(false, { transform: booleanAttribute });
+  /** Splits the times of a day into a morning and an afternoon group (default `false`). */
+  readonly groupByPeriod = input(false, { transform: booleanAttribute });
+  /** Heading of the morning group. */
+  readonly amLabel = input('Morning');
+  /** Heading of the afternoon group. */
+  readonly pmLabel = input('Afternoon');
   /** The slots to offer, when you list them yourself (each `start` and `end` as ISO string, Date or milliseconds). */
   readonly slots = input<readonly TngSlot[]>([]);
   /** Generates the slots from working hours, duration, buffer, step, breaks and exclusions instead of `slots`. */
@@ -276,16 +305,53 @@ export class TngSlotPicker implements ControlValueAccessor {
   /** Label of a slot that has no places left. */
   readonly fullText = input('Full');
   /** Describes a slot's remaining places, for example "3 left". */
-  readonly spotsText = input<(places: number) => string>((n) => `${n} left`);
+  readonly spotsText = input<(places: number) => string>(DEFAULT_SPOTS);
   /** Words added to a slot's accessible name when it cannot be chosen. */
   readonly unavailableText = input('unavailable');
   /** Spoken and used as a day button's name when it has slots; receives the date text and the number of times. */
-  readonly dayAnnounce = input<(date: string, count: number) => string>((d, n) => `${d}: ${n} ${n === 1 ? 'time' : 'times'} available`);
+  readonly dayAnnounce = input<(date: string, count: number) => string>(DEFAULT_DAY_ANNOUNCE);
 
   /** Emits the chosen slot (start, end, capacity, time zone) when the user picks one. */
   readonly slotSelect = output<TngSlotSelection>();
   /** Emits the day (`yyyy-mm-dd` in the displayed zone) when the user picks one. */
   readonly daySelect = output<string>();
+
+  private readonly i18n = inject(TngI18n);
+
+  /** The texts shown, each from its input or the translation layer. */
+  protected readonly txt = computed(() => {
+    const i = this.i18n;
+    return {
+      ariaLabel: tngText(i, 'tng.slotPicker.ariaLabel', this.ariaLabel(), 'Choose a day'),
+      zoneLabel: tngText(i, 'tng.slotPicker.zoneLabel', this.zoneLabel(), 'Times shown in'),
+      prevLabel: tngText(i, 'tng.slotPicker.prevLabel', this.prevLabel(), 'Previous'),
+      nextLabel: tngText(i, 'tng.slotPicker.nextLabel', this.nextLabel(), 'Next'),
+      slotsLabel: tngText(i, 'tng.slotPicker.slotsLabel', this.slotsLabel(), 'Available times'),
+      daysLabel: tngText(i, 'tng.slotPicker.daysLabel', this.daysLabel(), 'Days'),
+      emptyText: tngText(i, 'tng.slotPicker.emptyText', this.emptyText(), 'No times available on this day.'),
+      dayDisabledText: tngText(i, 'tng.slotPicker.dayDisabledText', this.dayDisabledText(), 'This day is not available.'),
+      amLabel: tngText(i, 'tng.slotPicker.amLabel', this.amLabel(), 'Morning'),
+      pmLabel: tngText(i, 'tng.slotPicker.pmLabel', this.pmLabel(), 'Afternoon'),
+      fullText: tngText(i, 'tng.slotPicker.fullText', this.fullText(), 'Full'),
+      unavailableText: tngText(i, 'tng.slotPicker.unavailableText', this.unavailableText(), 'unavailable'),
+    };
+  });
+
+  /** Remaining places of a slot: the app's own function, else the built-in text. */
+  protected spots(n: number): string {
+    const fn = this.spotsText();
+    return fn !== DEFAULT_SPOTS ? fn(n) : this.i18n.tr('tng.slotPicker.spotsText', '{n} left', { n });
+  }
+
+  /** Name of a day with slots: the app's own function, else the built-in text. */
+  protected announceDay(date: string, count: number): string {
+    const fn = this.dayAnnounce();
+    if (fn !== DEFAULT_DAY_ANNOUNCE) return fn(date, count);
+    return count === 1
+      ? this.i18n.tr('tng.slotPicker.dayAnnounceOne', '{date}: {n} time available', { date, n: count })
+      : this.i18n.tr('tng.slotPicker.dayAnnounceMany', '{date}: {n} times available', { date, n: count });
+  }
+
 
   protected readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
@@ -299,22 +365,36 @@ export class TngSlotPicker implements ControlValueAccessor {
   protected readonly announcement = signal('');
 
   protected readonly loc = computed(() => this.locale() || this.defaultLocale || 'en');
-  protected readonly tz = computed(() => (tngSlotIsValidZone(this.timeZone()) ? this.timeZone() : tngSlotLocalZone()));
+  protected readonly tz = computed(() => (this.naive() ? 'UTC' : tngSlotIsValidZone(this.timeZone()) ? this.timeZone() : tngSlotLocalZone()));
   private readonly hour12 = computed(() => (this.hourFormat() === 12 ? true : this.hourFormat() === 24 ? false : null));
   protected readonly zoneChoices = computed(() => {
     const list = this.timeZoneOptions().filter((z) => tngSlotIsValidZone(z));
     return list.includes(this.tz()) || list.length < 2 ? list : [this.tz(), ...list];
   });
   private readonly nowMs = computed(() => {
-    const n = tngSlotToMs(this.now());
-    return Number.isFinite(n) ? n : Date.now();
+    const n = this.ms(this.now());
+    if (Number.isFinite(n)) return n;
+    return this.naive() ? Date.now() - new Date().getTimezoneOffset() * 60_000 : Date.now();
   });
   private readonly todayKey = computed(() => tngSlotDayKey(this.nowMs(), this.tz()));
-  private readonly valueMs = computed(() => tngSlotToMs(this.value()));
+  private readonly valueMs = computed(() => this.ms(this.value()));
+
+  /** An input time as milliseconds: an instant normally, a clock time read as UTC in `naive` mode. */
+  private ms(v: string | number | Date | null | undefined): number {
+    return this.naive() ? tngSlotNaiveToMs(v) : tngSlotToMs(v);
+  }
+
+  /** A time written for the model: an ISO string (UTC) normally, `yyyy-mm-ddTHH:mm` in `naive` mode. */
+  private out(ms: number): string {
+    return this.naive() ? tngSlotNaive(ms) : new Date(ms).toISOString();
+  }
 
   private toKey(v: string | Date | null): string | null {
     if (v == null) return null;
-    if (v instanceof Date) return Number.isFinite(v.getTime()) ? tngSlotDayKey(v.getTime(), this.tz()) : null;
+    if (v instanceof Date) {
+      if (!Number.isFinite(v.getTime())) return null;
+      return this.naive() ? tngSlotDayKey(tngSlotNaiveToMs(v), 'UTC') : tngSlotDayKey(v.getTime(), this.tz());
+    }
     return tngSlotParseKey(v) ? v : null;
   }
 
@@ -331,10 +411,16 @@ export class TngSlotPicker implements ControlValueAccessor {
   /** All slots after generation, disabling and the past filter. */
   private readonly items = computed<TngSlotItem[]>(() => {
     const gen = this.generator();
-    let list = gen ? tngSlotGenerate(gen, this.tz()) : tngSlotNormalize(this.slots());
+    const naive = this.naive();
+    let list = gen
+      ? tngSlotGenerate(
+          naive ? { ...gen, timeZone: undefined, exclusions: gen.exclusions?.map((e) => ({ ...e, start: this.ms(e.start), end: this.ms(e.end) })) } : gen,
+          this.tz(),
+        )
+      : tngSlotNormalize(naive ? this.slots().map((s) => ({ ...s, start: this.ms(s.start), end: this.ms(s.end) })) : this.slots());
     const off = new Map<number, string>();
     for (const d of this.disabledSlots()) {
-      const ms = tngSlotToMs(d.start);
+      const ms = this.ms(d.start);
       if (Number.isFinite(ms)) off.set(ms, d.reason ?? '');
     }
     if (this.disablePast()) {
@@ -382,7 +468,7 @@ export class TngSlotPicker implements ControlValueAccessor {
       const count = (map.get(key) ?? []).filter((s) => s.available).length;
       const disabled = reason !== null;
       const text = this.fmtKey(key, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-      const aria = disabled ? `${text}, ${reason || this.dayDisabledText()}` : count ? this.dayAnnounce()(text, count) : `${text}, ${this.emptyText()}`;
+      const aria = disabled ? `${text}, ${reason || this.txt().dayDisabledText}` : count ? this.announceDay(text, count) : `${text}, ${this.txt().emptyText}`;
       return {
         key,
         num: tngSlotParseKey(key)!.d,
@@ -436,14 +522,19 @@ export class TngSlotPicker implements ControlValueAccessor {
     const seen = new Map<string, number>();
     labels.forEach((l) => seen.set(l, (seen.get(l) ?? 0) + 1));
     const v = this.valueMs();
+    const group = this.groupByPeriod();
+    let last: 'am' | 'pm' | null = null;
     return list.map((item, i) => {
+      const period: 'am' | 'pm' = tngSlotHour(item.startMs, this.tz()) < 12 ? 'am' : 'pm';
+      const groupStart = group && period !== last ? period : null;
+      last = period;
       // The hour that repeats when clocks go back would give two identical labels: add the zone to tell them apart.
       const ambiguous = (seen.get(labels[i]) ?? 0) > 1;
       const label = ambiguous ? tngSlotFormatTime(item.startMs, this.tz(), this.loc(), hour12, true) : labels[i];
       const end = tngSlotFormatTime(item.endMs, this.tz(), this.loc(), hour12);
-      const full = item.capacity != null && item.capacity <= 0 ? this.fullText() : '';
-      const note = !item.available ? [this.unavailableText(), item.reason || full].filter(Boolean).join(': ') : '';
-      return { item, label, end, selected: item.startMs === v, aria: note ? `${label}, ${note}` : label };
+      const full = item.capacity != null && item.capacity <= 0 ? this.txt().fullText : '';
+      const note = !item.available ? [this.txt().unavailableText, item.reason || full].filter(Boolean).join(': ') : '';
+      return { item, label, end, selected: item.startMs === v, aria: note ? `${label}, ${note}` : label, groupStart };
     });
   });
 
@@ -488,16 +579,16 @@ export class TngSlotPicker implements ControlValueAccessor {
     this.focusSlot.set(null);
     this.daySelect.emit(d.key);
     const text = this.fmtKey(d.key, { weekday: 'long', month: 'long', day: 'numeric' });
-    this.announcement.set(d.count ? this.dayAnnounce()(text, d.count) : `${text}: ${this.emptyText()}`);
+    this.announcement.set(d.count ? this.announceDay(text, d.count) : `${text}: ${this.txt().emptyText}`);
   }
 
   protected pickSlot(s: TngSlotCell): void {
     this.onTouched();
     if (!s.item.available || this.isDisabled()) return;
-    const iso = new Date(s.item.startMs).toISOString();
+    const iso = this.out(s.item.startMs);
     this.value.set(iso);
     this.onChange(iso);
-    this.slotSelect.emit({ start: iso, end: new Date(s.item.endMs).toISOString(), capacity: s.item.capacity, timeZone: this.tz() });
+    this.slotSelect.emit({ start: iso, end: this.out(s.item.endMs), capacity: s.item.capacity, timeZone: this.naive() ? '' : this.tz() });
   }
 
   protected onDayKey(e: KeyboardEvent): void {
@@ -544,7 +635,9 @@ export class TngSlotPicker implements ControlValueAccessor {
   }
 
   writeValue(v: unknown): void {
-    this.value.set(typeof v === 'string' || typeof v === 'number' || v instanceof Date ? tngSlotIso(v) : null);
+    const ok = typeof v === 'string' || typeof v === 'number' || v instanceof Date;
+    const ms = ok ? this.ms(v as string | number | Date) : NaN;
+    this.value.set(!Number.isFinite(ms) ? null : this.naive() ? tngSlotNaive(ms) : tngSlotIso(v as string | number | Date));
     this.pickedDay.set(null);
   }
   registerOnChange(fn: (v: string | null) => void): void {

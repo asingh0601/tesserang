@@ -9,10 +9,6 @@
 - Import from: `tesserang/messaging`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Write a text message and see what it will cost in segments before anything is sent. The composer detects GSM-7 and Unicode, counts segments, highlights merge fields, warns about common compliance and spam problems and shows a phone-style preview. It is UI only: it never sends a message and makes no network calls. The form value is the template text.
-
 ## When to use
 
 Use sMS composer when you need this: write a text message with segment counting, encoding warnings and merge fields.
@@ -64,7 +60,7 @@ export class Example {
 
 ## More examples
 
-### Merge fields with minimum and maximum segments
+### sms-builder.demos.merge.title
 
 ```html
 <tng-sms-builder label="Reminder" [mergeFields]="fields" [(ngModel)]="text" />
@@ -77,7 +73,7 @@ fields: TngSmsMergeField[] = [
 ];
 ```
 
-### Opt-out text, sender prefix, links and spam hints
+### sms-builder.demos.compliance.title
 
 ```html
 <tng-sms-builder
@@ -97,7 +93,7 @@ spam = ['free', 'winner', 'urgent'];
 options = signal<Partial<TngSmsOptions>>({});
 ```
 
-### Unicode and the fix-it buttons
+### sms-builder.demos.unicode.title
 
 ```html
 <tng-sms-builder label="Message" [(ngModel)]="text" />
@@ -107,7 +103,7 @@ options = signal<Partial<TngSmsOptions>>({});
 text = signal('"See you at 7" - it is going to be great (with curly quotes and an emoji)');
 ```
 
-### Cost estimate
+### sms-builder.demos.cost.title
 
 ```html
 <tng-sms-builder
@@ -125,7 +121,7 @@ text = signal('"See you at 7" - it is going to be great (with curly quotes and a
 recipients = 2500;
 ```
 
-### tngSmsAnalyze
+### sms-builder.demos.pure.title
 
 ```html
 import { tngSmsAnalyze } from 'tesserang/messaging';
@@ -220,14 +216,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-sms-builder [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- The text area is a real `textarea` with a visible label; the highlight is a hidden mirror behind it.
-- The insert menu is a button with `aria-haspopup="menu"`: Enter, Space or the Down arrow opens it, the arrows, Home and End move, Enter inserts at the caret, Escape closes and returns focus to the button.
-- A polite live region announces changes of segment count and encoding, throttled so typing is not read out letter by letter.
-- Over-limit and warning messages are tied to the text area with `aria-describedby`; the invalid state sets `aria-invalid`.
-- Pasted text is normalised (line endings, control and zero-width characters) and the control says how many characters it removed.
 
 ## Related
 

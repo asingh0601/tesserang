@@ -8,10 +8,6 @@
 - Classes: `TngSparkline`, `TngGauge`
 - Import from: `tesserang`
 
-## Overview
-
-Tiny trend charts and dial gauges drawn as plain SVG. Both read as one image or one meter to assistive technology, with an automatic text description, and neither needs a chart library.
-
 ## When to use
 
 Use sparkline and gauge when you need this: tiny trend lines and dial gauges drawn as SVG.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Line, area, bar and win/loss
+### sparkline.sparkline.types
 
 ```html
 <tng-sparkline [data]="visits" />
@@ -75,7 +71,7 @@ export class Demo {
 }
 ```
 
-### Tone, smooth curve and markers
+### sparkline.sparkline.tone
 
 ```html
 <tng-sparkline [data]="visits" type="area" tone="auto" [smooth]="true" [showLast]="true" />
@@ -96,7 +92,7 @@ export class Demo {
 }
 ```
 
-### In a table cell
+### sparkline.sparkline.table
 
 ```html
 <table>
@@ -126,7 +122,7 @@ export class Demo {
 }
 ```
 
-### Tooltip and keyboard
+### sparkline.sparkline.tooltip
 
 ```html
 <tng-sparkline
@@ -150,7 +146,7 @@ export class Demo {
 }
 ```
 
-### Empty, single, gaps and constant data
+### sparkline.sparkline.edge
 
 ```html
 <tng-sparkline [data]="[]" />
@@ -173,7 +169,7 @@ export class Demo {
 }
 ```
 
-### Arc, circle and meter
+### sparkline.gauge.arc
 
 ```html
 <tng-gauge [value]="load()" label="CPU load" unit="%" [thresholds]="bands" />
@@ -196,7 +192,7 @@ export class Demo {
 }
 ```
 
-### Ticks, custom range and format
+### sparkline.gauge.ticks
 
 ```html
 <tng-gauge [value]="62" [min]="0" [max]="120" unit="km/h" label="Speed" [showTicks]="true" [tickCount]="5" [size]="200" />
@@ -276,6 +272,8 @@ A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) o
 | `thresholds` | `readonly TngGaugeThreshold[]` | `[]` | Colour bands: the first band whose `upTo` is at or above the value colours the fill. Without bands the theme colour is used. |
 | `label` | `string` | `''` | Caption under the value, also the accessible name. |
 | `unit` | `string` | `''` | Unit printed after the value, for example `%` or `km/h`. |
+| `centerText` | `string` | `''` | Text printed in the centre instead of the value and unit, for example "Good"; empty (default) prints the value. |
+| `subLabel` | `string` | `''` | A second, smaller line under the caption, for example "of 4 GB"; empty (default) shows none. |
 | `format` | `(value: number) => string` | `defaultFormat` | Formats the printed value. |
 | `size` | `number` | `160` | Width of the gauge in pixels. |
 | `thickness` | `number` | `12` | Stroke width of the dial in pixels. |
@@ -285,10 +283,6 @@ A dial gauge drawn as SVG: a semi-circle (`arc`), a 270 degree dial (`circle`) o
 
 ## Accessibility and keyboard
 
-- A sparkline is `role="img"` with an automatic summary such as "Trend of 12 values, from 4 to 19, up 375%". Set `label` to replace it or `describe` to translate it.
-- With `interactive` the chart becomes a focusable group: arrow keys move between points, Home and End jump, Escape clears, and each value is announced through a polite live region.
-- Colour is never the only signal: the tooltip and the summary give the numbers, and a gauge always prints its value.
-- A gauge is `role="meter"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext`. The fill animation is skipped when the user prefers reduced motion.
 - TngSparkline: Set `interactive` to let keyboard users step through the points with the arrow keys.
 
 ## Related

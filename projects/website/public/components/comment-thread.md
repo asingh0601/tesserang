@@ -8,10 +8,6 @@
 - Classes: `TngCommentThread`
 - Import from: `tesserang`
 
-## Overview
-
-Nested comments with a composer, replies, edit and delete for your own comments, relative times and collapsing of long lists. Text is rendered as plain text: markup in a comment is shown as typed.
-
 ## When to use
 
 Use comment thread when you need this: nested comments with replies, edit and delete.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Thread for the signed-in user
+### comment-thread.demos.basic
 
 ```html
 <tng-comment-thread
@@ -107,6 +103,9 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 | `placeholder` | `string` | `'Write a comment...'` | Placeholder of the new comment field. |
 | `replyPlaceholder` | `string` | `'Write a reply...'` | Placeholder of the reply field. |
 | `postLabel` | `string` | `'Post'` | Label of the button that sends a comment or reply. |
+| `submitHandler` | `((draft: TngCommentDraft) => Promise<unknown> \| unknown)` | `null` | Saves a new comment or reply on your server. The comment is added only after the promise resolves (a `false` result cancels it, a comment object replaces it); a rejection keeps the text and shows `errorLabel`. Without it comments are added at once. |
+| `sendingLabel` | `string` | `'Sending...'` | Label of the Post button while `submitHandler` runs. |
+| `errorLabel` | `string` | `'Could not send. Your comment was kept.'` | Error shown when `submitHandler` rejects. |
 | `replyLabel` | `string` | `'Reply'` | Label of the Reply button. |
 | `editLabel` | `string` | `'Edit'` | Label of the Edit button. |
 | `deleteLabel` | `string` | `'Delete'` | Label of the Delete button. |
@@ -132,12 +131,7 @@ A nested comment thread with a composer, replies, edit and delete for the curren
 | `(commentEdited)` | `TngComment` | Emits the updated comment after an edit was saved. |
 | `(commentDeleted)` | `TngComment` | Emits the removed comment (with its replies) after a delete was confirmed. |
 | `(replied)` | `TngCommentReply` | Emits the parent id and the new reply after a reply was added. |
-
-## Accessibility and keyboard
-
-- The thread is a labelled section with nested lists; every button names the comment it acts on.
-- Opening Reply or Edit moves focus into the field; cancelling or saving returns it to the button. Escape cancels, Ctrl or Cmd with Enter sends.
-- Every text, including the Show more label, is an input so you can translate it.
+| `(submitFailed)` | `unknown` | Emits when `submitHandler` rejected; the text is kept. |
 
 ## Related
 

@@ -8,10 +8,6 @@
 - Classes: `TngIcon`
 - Import from: `tesserang`
 
-## Overview
-
-One list of icons, used one way. Install the optional package tesserang-icons and every icon works by its plain name in the tng-icon component: a name the TesseraNG pack has uses the TesseraNG icon, and any other name is looked up in Lucide, Tabler, Heroicons, Bootstrap Icons, Material, Phosphor and the other sets. Write the prefix first (lucide:home) to choose a set. Nothing to register per set.
-
 ## When to use
 
 Use icons when you need this: the optional tesserang-icons package: the TesseraNG pack plus Lucide, Tabler, Heroicons, Bootstrap, Material, Phosphor and more, all used by plain name, e.g. tng-icon name="home".
@@ -56,7 +52,7 @@ export class Example {}
 
 ## More examples
 
-### Names from the pack and from other sets
+### icons.names.demo
 
 ```html
 <tng-icon name="search" size="1.6rem" label="search" />   <!-- TesseraNG pack -->
@@ -73,7 +69,7 @@ import { provideTesseraIcons } from 'tesserang-icons';
 export const appConfig = { providers: [provideTesserang(), provideTesseraIcons()] };
 ```
 
-### Size, colour and label
+### icons.size.demo
 
 ```html
 <tng-icon name="bell" size="1rem" />
@@ -82,7 +78,7 @@ export const appConfig = { providers: [provideTesserang(), provideTesseraIcons()
 <tng-icon name="bell" size="2rem" label="Notifications" />  <!-- an image for screen readers -->
 ```
 
-### The tng-i class
+### icons.classes.demo
 
 ```html
 <!-- add node_modules/tesserang-icons/icons.css to the styles in angular.json (ng add --icons does) -->
@@ -106,11 +102,8 @@ An icon drawn as SVG in the current text colour. `name` is an icon of the built-
 | --- | --- | --- | --- |
 | `name` | `string` |  | Name of the icon: `search` for the built-in pack, `prefix:name` for another registered set, or an icon font class. |
 | `size` | `string \| number` |  | Width and height: a CSS length (`1.5rem`) or a number of pixels. Default is 1.15rem. |
+| `block` | `boolean` | `false` | Shows the icon as a block centred in its container (large state icons); it stays inline by default. |
 | `label` | `string` |  | Accessible name. Without it the icon is decorative and hidden from screen readers; with it the icon is an image with this name. |
-
-## Accessibility and keyboard
-
-- Icons take the text colour and any size. Without `label` an icon is decorative and hidden from screen readers.
 
 ---
 

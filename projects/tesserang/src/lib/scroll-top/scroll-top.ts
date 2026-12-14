@@ -10,6 +10,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { TngIcon } from '../shell/icon';
+import { TngTextPipe } from '../i18n/i18n';
 
 /**
  * A round button that appears after the page scrolls down and returns it to the top. Place it once, anywhere.
@@ -21,7 +22,7 @@ import { TngIcon } from '../shell/icon';
  */
 @Component({
   selector: 'tng-scroll-top',
-  imports: [TngIcon],
+  imports: [TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './scroll-top.scss',
@@ -32,7 +33,7 @@ import { TngIcon } from '../shell/icon';
         type="button"
         class="tng-scroll-top"
         [class.tng-scroll-top--start]="position() === 'start'"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="ariaLabel() | tngText: 'tng.scrollTop.ariaLabel' : 'Scroll to top'"
         (click)="toTop()"
       >
         <tng-icon name="arrow-up" />

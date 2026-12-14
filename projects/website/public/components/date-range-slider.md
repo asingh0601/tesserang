@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A two-handle slider for a range of numbers, dates or times of day. It works with `ngModel`, reactive forms and `[(value)]`, shows a tooltip while dragging, and every handle is a proper slider for keyboard and screen reader users.
-
 ## When to use
 
 Use range slider when you need this: pick a number or date range by dragging two handles.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Numbers with a histogram
+### date-range-slider.numbers.title
 
 ```html
 <tng-date-range-slider [(value)]="price" [min]="0" [max]="500" [step]="10"
@@ -69,7 +65,7 @@ histogram = [2, 5, 9, 14, 22, 31, 38, 33, 27, 21, 15, 12, 8, 6, 4, 3, 2, 1, 1, 1
 euro = (v: number | Date | string) => `€${v}`;
 ```
 
-### Dates (step in days)
+### date-range-slider.dates.title
 
 ```html
 <tng-date-range-slider type="date" [(value)]="stay" min="2027-03-01" max="2027-03-31"
@@ -82,7 +78,7 @@ euro = (v: number | Date | string) => `€${v}`;
 stay = signal<[Date | string, Date | string] | null>(['2027-03-08', '2027-03-14']);
 ```
 
-### Time of day, pushable handles
+### date-range-slider.time.title
 
 ```html
 <tng-date-range-slider type="time" [(value)]="hours" min="06:00" max="22:00"
@@ -93,7 +89,7 @@ stay = signal<[Date | string, Date | string] | null>(['2027-03-08', '2027-03-14'
 hours = signal<[string, string] | null>(['09:00', '17:30']);   // HH:mm, step is in minutes
 ```
 
-### Forms, disabled and invalid
+### date-range-slider.forms.title
 
 ```html
 <tng-date-range-slider [(ngModel)]="model" [min]="0" [max]="100" ariaLabel="Score" />
@@ -105,7 +101,7 @@ hours = signal<[string, string] | null>(['09:00', '17:30']);   // HH:mm, step is
 model: [number, number] | null = [30, 70];
 ```
 
-### Right to left
+### date-range-slider.rtl.title
 
 ```html
 <div dir="rtl">
@@ -170,10 +166,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- Each handle is `role="slider"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`; `aria-valuetext` is the formatted value ("Mar 15, 2027", "09:30"). The limits of a handle account for `minGap`.
-- Arrow keys step, PageUp and PageDown step ten times (`pageSteps`), Home and End jump to the ends. In right-to-left layouts the left and right arrows swap; Up and Down always increase and decrease.
-- Dragging uses pointer capture, so it keeps working outside the track and on touch screens. Clicking the track moves the nearest handle.
-- Dates are counted in local calendar days, so a daylight-saving change never shifts a step. A `type="date"` slider emits `Date`s at local midnight, a `type="time"` slider emits `HH:mm` strings.
 - TngDateRangeSlider: Keyboard on each handle: arrows step, PageUp and PageDown step by ten, Home and End jump to the ends.
 
 ## Related

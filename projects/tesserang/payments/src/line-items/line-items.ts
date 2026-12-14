@@ -19,7 +19,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import { tngCurrencyDecimals } from 'tesserang';
-import { tngUid } from 'tesserang';
+import { tngUid, TngI18n, tngText } from 'tesserang';
 import {
   TngDiscountType,
   TngLineItem,
@@ -169,7 +169,7 @@ function fill(text: string, vars: Record<string, string | number>): string {
   host: { class: 'tng-li', '[class.tng-li--readonly]': 'isReadonly()', '[class.tng-disabled]': 'isDisabled()' },
   template: `
     <div class="tng-li__scroll">
-      <table class="tng-li__table" [attr.aria-label]="ariaLabel() || null">
+      <table class="tng-li__table" [attr.aria-label]="tableLabel() || null">
         <thead>
           <tr>
             <th scope="col" class="tng-li__h-desc">{{ L().description }}</th>
@@ -495,8 +495,27 @@ export class TngLineItems implements ControlValueAccessor, Validator {
   /** Emits the totals (minor units) whenever an item, the discount or the shipping changes. */
   readonly totalsChange = output<TngLineTotalsResult>();
 
-  protected readonly L = computed<TngLineItemsLabels>(() => ({ ...TNG_LINE_ITEMS_LABELS, ...this.labels() }));
-  protected readonly M = computed<TngLineItemsMessages>(() => ({ ...TNG_LINE_ITEMS_MESSAGES, ...this.messages() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly L = computed<TngLineItemsLabels>(() => {
+    const user = this.labels();
+    const out = { ...TNG_LINE_ITEMS_LABELS } as Record<string, string>;
+    for (const k of Object.keys(TNG_LINE_ITEMS_LABELS) as (keyof TngLineItemsLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.lineItems.labels.' + k, user[k], TNG_LINE_ITEMS_LABELS[k]);
+    }
+    return out as unknown as TngLineItemsLabels;
+  });
+  protected readonly M = computed<TngLineItemsMessages>(() => {
+    const user = this.messages();
+    const out = { ...TNG_LINE_ITEMS_MESSAGES } as Record<string, string>;
+    for (const k of Object.keys(TNG_LINE_ITEMS_MESSAGES) as (keyof TngLineItemsMessages)[]) {
+      out[k] = tngText(this.i18n, 'tng.lineItems.messages.' + k, user[k], TNG_LINE_ITEMS_MESSAGES[k]);
+    }
+    return out as unknown as TngLineItemsMessages;
+  });
+  protected readonly tableLabel = computed(() => {
+    const v = this.ariaLabel();
+    return v == null ? '' : tngText(this.i18n, 'tng.lineItems.ariaLabel', v, 'Line items');
+  });
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly isReadonly = computed(() => this.readonly());

@@ -1,1 +1,1 @@
-{"inputs":{"message":"O texto a anunciar. Cada alteração para um valor não vazio é anunciada.","politeness":"`polite` (padrão) ou `assertive`.","announceInitial":"Anuncia também o valor com que a diretiva começa."}}
+{"inputs":{"tngAnnounce":"O texto a anunciar. Cada alteração para um valor não vazio é anunciada.","tngAnnouncePoliteness":"`polite` (padrão) ou `assertive`.","tngAnnounceInitial":"Anuncia também o valor com que a diretiva começa."}}

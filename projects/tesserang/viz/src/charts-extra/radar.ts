@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, numberAttribute, output, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngClampTip, tngFitText, tngObserveSize, tngTextWidth, tngVizFormat, TNG_VIZ_PALETTE } from '../viz/viz-utils';
 import { tngNiceScale, tngRadarLabels, tngRadarPoint, tngRadarRing, tngRadarSummary, TngRadarSeries } from './chart-math';
 
@@ -127,7 +128,7 @@ function markPath(shape: number, x: number, y: number, s: number): string {
         <caption>{{ summary() }}</caption>
         <thead>
           <tr>
-            <th scope="col">{{ axisHeader() }}</th>
+            <th scope="col">{{ axisHeaderText() }}</th>
             @for (s of seriesList(); track $index) {
               <th scope="col">{{ s.name }}</th>
             }
@@ -146,7 +147,7 @@ function markPath(shape: number, x: number, y: number, s: number): string {
       </table></div>
       <span class="tng-radar__live" aria-live="polite">{{ live() }}</span>
     } @else {
-      <p class="tng-radar__empty">{{ emptyText() }}</p>
+      <p class="tng-radar__empty">{{ emptyTextText() }}</p>
     }
     @if (tip(); as p) {
       <div class="tng-radar__tip" [class.tng-radar__tip--below]="p.below" [style.left.px]="p.left" [style.top.px]="p.y">
@@ -195,6 +196,9 @@ export class TngRadar {
   /** Fires when the legend hides or shows a series, with its index and whether it is now visible. */
   readonly visibilityChange = output<{ index: number; visible: boolean }>();
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly axisHeaderText = computed(() => tngText(this.i18n, 'tng.radar.axisHeader', this.axisHeader(), 'Axis'));
+  protected readonly emptyTextText = computed(() => tngText(this.i18n, 'tng.radar.emptyText', this.emptyText(), 'No data to show.'));
   protected readonly width = signal(520);
   protected readonly highlight = signal<number | null>(null);
   private readonly off = signal<ReadonlySet<number>>(new Set());

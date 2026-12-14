@@ -20,6 +20,7 @@ import {
 } from '@angular/core';
 import { tngFocusables, tngLockScroll, tngModalIsTop, tngModalPop, tngModalPush, tngReducedMotion, tngTrapTab, tngUnlockScroll } from '../dialog/modal-utils';
 import { tngEscapeClaimed, tngUid } from '../overlay/overlay';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 
 /** Why a bottom sheet closed itself: Escape, a click on the backdrop, a drag or flick down, or the handle. */
 export type TngSheetDismissReason = 'escape' | 'backdrop' | 'drag' | 'handle';
@@ -98,6 +99,7 @@ interface Drag {
  */
 @Component({
   selector: 'tng-bottom-sheet',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './bottom-sheet.scss',
@@ -127,7 +129,7 @@ interface Drag {
         role="dialog"
         tabindex="-1"
         [attr.aria-modal]="modal() ? 'true' : null"
-        [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-label]="(ariaLabel() | tngText: 'tng.bottomSheet.ariaLabel' : 'Bottom sheet') || null"
         [attr.aria-hidden]="rendered() ? null : 'true'"
         (keydown)="onKeydown($event)"
       >
@@ -143,7 +145,7 @@ interface Drag {
               #handle
               type="button"
               class="tng-sheet__handle"
-              [attr.aria-label]="handleLabel()"
+              [attr.aria-label]="handleLabel() | tngText: 'tng.bottomSheet.handleLabel' : 'Resize sheet'"
               [attr.aria-describedby]="hintId"
               (click)="onHandleClick($event)"
               (keydown)="onHandleKey($event)"
@@ -158,12 +160,13 @@ interface Drag {
         </div>
       </div>
     </div>
-    <span class="tng-sheet__sr" [id]="hintId">{{ handleHint() }}</span>
+    <span class="tng-sheet__sr" [id]="hintId">{{ handleHint() | tngText: 'tng.bottomSheet.handleHint' : 'Press Up or Down to change the height. Down on the lowest height closes the sheet.' }}</span>
     <span class="tng-sheet__sr" role="status" aria-live="polite">{{ announcement() }}</span>
   `,
 })
 export class TngBottomSheet implements OnDestroy {
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /** Whether the sheet is open. */
@@ -294,7 +297,7 @@ export class TngBottomSheet implements OnDestroy {
     this.shown.set(false);
     this.releaseModal();
     if (!wasRendered) return;
-    this.say(this.closedText());
+    this.say(tngText(this.i18n, 'tng.bottomSheet.closedText', this.closedText(), 'Sheet closed'));
     const wait = tngReducedMotion(this.doc) ? 0 : 280;
     this.timer = setTimeout(() => {
       this.timer = null;
@@ -363,7 +366,11 @@ export class TngBottomSheet implements OnDestroy {
   private setIndex(i: number): void {
     const clamped = Math.min(this.snaps().length - 1, Math.max(0, i));
     if (clamped !== this.snapIndex()) this.snapIndex.set(clamped);
-    this.say(this.snapText().replace('{percent}', String(this.snaps()[clamped])).replace('{index}', String(clamped + 1)).replace('{count}', String(this.snaps().length)));
+    this.say(this.snapMessage(this.snaps()[clamped], clamped + 1, this.snaps().length));
+  }
+
+  private snapMessage(percent: number, index: number, count: number): string {
+    return tngText(this.i18n, 'tng.bottomSheet.snapText', this.snapText(), 'Sheet height {percent} percent, step {index} of {count}', { percent, index, count });
   }
 
   private say(text: string): void {
@@ -391,7 +398,7 @@ export class TngBottomSheet implements OnDestroy {
         e.preventDefault();
         if (this.index() > 0) this.setIndex(this.index() - 1);
         else if (this.dismissible()) this.dismiss('handle');
-        else this.say(this.snapText().replace('{percent}', String(this.snaps()[0])).replace('{index}', '1').replace('{count}', String(last + 1)));
+        else this.say(this.snapMessage(this.snaps()[0], 1, last + 1));
         break;
       case 'Home':
         e.preventDefault();

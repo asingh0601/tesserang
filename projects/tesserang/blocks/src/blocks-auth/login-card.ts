@@ -16,7 +16,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TngButton } from 'tesserang';
+import { TngButton, TngI18n, tngText } from 'tesserang';
 import { TngCheckbox } from 'tesserang';
 import { TngInputText } from 'tesserang';
 import { tngUid } from 'tesserang';
@@ -255,7 +255,7 @@ const DEFAULT_FIELDS: Record<TngLoginMode, TngLoginField[]> = {
                       <circle cx="8" cy="8" r="2.2" />
                     }
                   </svg>
-                  <span>{{ r.rule.label }}</span>
+                  <span>{{ ruleLabel(r.rule) }}</span>
                   <span class="tng-login__sr">({{ r.met ? t().ruleMet : t().ruleNotMet }})</span>
                 </li>
               }
@@ -387,7 +387,15 @@ export class TngLoginCard {
   private readonly touched = signal<ReadonlySet<string>>(new Set());
   private readonly attempted = signal(false);
 
-  protected readonly t = computed<TngLoginLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngLoginLabels>(() => {
+    const user = this.labels();
+    const out = { ...DEFAULT_LABELS } as Record<string, string>;
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngLoginLabels)[]) {
+      out[k] = tngText(this.i18n, `tng.loginCard.labels.${k}`, user[k], DEFAULT_LABELS[k]);
+    }
+    return out as unknown as TngLoginLabels;
+  });
   protected readonly newPassword = computed(() => this.mode() === 'signup' || this.mode() === 'reset');
   protected readonly activeFields = computed<TngLoginField[]>(() => {
     const explicit = this.fields();
@@ -485,6 +493,17 @@ export class TngLoginCard {
 
   protected id(f: string): string {
     return `${this.uid}-${f}`;
+  }
+
+  /** The built-in rules of `tngPasswordRules()` are translated; a rule with its own text is shown as it is. */
+  protected ruleLabel(rule: TngPasswordRule): string {
+    const english: Record<string, string> = { lower: 'A lower case letter', upper: 'An upper case letter', digit: 'A number', symbol: 'A symbol' };
+    if (rule.id === 'minLength') {
+      const m = /^At least (\d+) characters$/.exec(rule.label);
+      return m ? tngText(this.i18n, 'tng.loginCard.rules.minLength', undefined, 'At least {n} characters', { n: m[1] }) : rule.label;
+    }
+    const fallback = english[rule.id];
+    return fallback && rule.label === fallback ? tngText(this.i18n, `tng.loginCard.rules.${rule.id}`, undefined, fallback) : rule.label;
   }
 
   protected has(f: TngLoginField): boolean {

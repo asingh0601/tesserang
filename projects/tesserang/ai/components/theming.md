@@ -1,13 +1,11 @@
 # Theme designer
 
-> Change the tokens and watch the whole site follow. Copy the result into your own styles.
-
 - Docs page: https://tesserang.dev/theming
 - Category: Guides
 
 ## Overview
 
-Change the tokens and watch the whole site follow. Copy the result into your own styles.
+`` {{ 'theming.export.characters' | t: { count: exported().length } }}
 
 ## What it is
 

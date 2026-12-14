@@ -16,7 +16,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { tngFullDate, tngRelativeTime, TngTimeValue } from 'tesserang';
+import { tngFullDate, tngRelativeTime, TngI18n, tngText, TngTimeValue } from 'tesserang';
 import { tngParseMarkdown, tngRenderMarkdown } from '../markdown-editor/markdown-parser';
 import { tngUid } from 'tesserang';
 import {
@@ -112,7 +112,7 @@ export class TngChangelogMarkdown {
   styleUrl: './changelog.scss',
   host: { class: 'tng-cl' },
   template: `
-    <section class="tng-cl__root" [attr.aria-label]="label()">
+    <section class="tng-cl__root" [attr.aria-label]="txt().label">
       @if (searchable() || filterable()) {
         <div class="tng-cl__tools">
           @if (searchable()) {
@@ -121,14 +121,14 @@ export class TngChangelogMarkdown {
               type="search"
               autocomplete="off"
               [value]="query()"
-              [attr.aria-label]="searchLabel()"
-              [placeholder]="searchPlaceholder()"
+              [attr.aria-label]="txt().searchLabel"
+              [placeholder]="txt().searchPlaceholder"
               (input)="query.set($any($event.target).value)"
               (keydown.escape)="query.set('')"
             />
           }
           @if (filterable()) {
-            <div class="tng-cl__chips" role="group" [attr.aria-label]="filterLabel()">
+            <div class="tng-cl__chips" role="group" [attr.aria-label]="txt().filterLabel">
               @for (t of types; track t) {
                 @if (typeCounts()[t]) {
                   <button
@@ -144,7 +144,7 @@ export class TngChangelogMarkdown {
                 }
               }
               @if (active().size || query()) {
-                <button type="button" class="tng-cl__clear" (click)="clear()">{{ clearLabel() }}</button>
+                <button type="button" class="tng-cl__clear" (click)="clear()">{{ txt().clearLabel }}</button>
               }
             </div>
           }
@@ -153,11 +153,11 @@ export class TngChangelogMarkdown {
       <p class="tng-cl__sr" role="status" aria-live="polite">{{ status() }}</p>
 
       @if (!entries().length) {
-        <p class="tng-cl__empty">{{ emptyLabel() }}</p>
+        <p class="tng-cl__empty">{{ txt().emptyLabel }}</p>
       } @else if (!releases().length) {
         <div class="tng-cl__empty">
-          <p>{{ noMatchLabel() }}</p>
-          <button type="button" class="tng-cl__clear" (click)="clear()">{{ clearLabel() }}</button>
+          <p>{{ txt().noMatchLabel }}</p>
+          <button type="button" class="tng-cl__clear" (click)="clear()">{{ txt().clearLabel }}</button>
         </div>
       } @else {
         <ol class="tng-cl__list">
@@ -175,26 +175,26 @@ export class TngChangelogMarkdown {
                 </h3>
                 <span class="tng-cl__badges">
                   @if (r.isNew) {
-                    <span class="tng-cl__badge is-new">{{ newLabel() }}</span>
+                    <span class="tng-cl__badge is-new">{{ txt().newLabel }}</span>
                   }
                   @if (r.entry.breaking) {
-                    <span class="tng-cl__badge is-breaking">{{ breakingLabel() }}</span>
+                    <span class="tng-cl__badge is-breaking">{{ txt().breakingLabel }}</span>
                   }
                   @if (r.pre) {
-                    <span class="tng-cl__badge">{{ preReleaseLabel() }}</span>
+                    <span class="tng-cl__badge">{{ txt().preReleaseLabel }}</span>
                   }
                 </span>
                 @if (r.iso) {
                   <time class="tng-cl__date" [attr.datetime]="r.iso" [attr.title]="r.full">{{ dateText(r) }}</time>
                 }
-                <button type="button" class="tng-cl__copy" [attr.aria-label]="copyLinkLabel() + ': ' + r.entry.version" (click)="copy(r)">{{ copyLinkLabel() }}</button>
+                <button type="button" class="tng-cl__copy" [attr.aria-label]="txt().copyLinkLabel + ': ' + r.entry.version" (click)="copy(r)">{{ txt().copyLinkLabel }}</button>
               </div>
               @if (!isOpen(r)) {
                 <p class="tng-cl__summary">{{ r.summary }}</p>
               } @else {
                 <div class="tng-cl__body" [id]="uid + '-' + r.key">
                   @if (breakingText(r); as b) {
-                    <p class="tng-cl__breaking"><strong>{{ breakingLabel() }}</strong> @if (markdown()) {<span [tngChangelogMd]="b"></span>} @else { {{ b }} }</p>
+                    <p class="tng-cl__breaking"><strong>{{ txt().breakingLabel }}</strong> @if (markdown()) {<span [tngChangelogMd]="b"></span>} @else { {{ b }} }</p>
                   }
                   @for (g of r.groups; track g.type) {
                     <section class="tng-cl__group is-{{ g.type }}">
@@ -216,7 +216,7 @@ export class TngChangelogMarkdown {
                       </ul>
                     </section>
                   } @empty {
-                    <p class="tng-cl__nochanges">{{ noChangesLabel() }}</p>
+                    <p class="tng-cl__nochanges">{{ txt().noChangesLabel }}</p>
                   }
                 </div>
               }
@@ -281,6 +281,44 @@ export class TngChangelog {
 
   /** Emits the URL after a release link was copied. */
   readonly linkCopied = output<string>();
+
+  private readonly i18n = inject(TngI18n);
+
+  /** The texts shown, each from its input or the translation layer. */
+  protected readonly txt = computed(() => {
+    const i = this.i18n;
+    return {
+      label: tngText(i, 'tng.changelog.label', this.label(), 'Release notes'),
+      searchLabel: tngText(i, 'tng.changelog.searchLabel', this.searchLabel(), 'Search releases'),
+      searchPlaceholder: tngText(i, 'tng.changelog.searchPlaceholder', this.searchPlaceholder(), 'Search versions and changes'),
+      filterLabel: tngText(i, 'tng.changelog.filterLabel', this.filterLabel(), 'Filter by change type'),
+      clearLabel: tngText(i, 'tng.changelog.clearLabel', this.clearLabel(), 'Clear filters'),
+      newLabel: tngText(i, 'tng.changelog.newLabel', this.newLabel(), 'NEW'),
+      breakingLabel: tngText(i, 'tng.changelog.breakingLabel', this.breakingLabel(), 'Breaking'),
+      preReleaseLabel: tngText(i, 'tng.changelog.preReleaseLabel', this.preReleaseLabel(), 'Pre-release'),
+      copyLinkLabel: tngText(i, 'tng.changelog.copyLinkLabel', this.copyLinkLabel(), 'Copy link'),
+      linkCopiedLabel: tngText(i, 'tng.changelog.linkCopiedLabel', this.linkCopiedLabel(), 'Link copied'),
+      copyFailedLabel: tngText(i, 'tng.changelog.copyFailedLabel', this.copyFailedLabel(), 'Could not copy the link'),
+      emptyLabel: tngText(i, 'tng.changelog.emptyLabel', this.emptyLabel(), 'No releases yet.'),
+      noMatchLabel: tngText(i, 'tng.changelog.noMatchLabel', this.noMatchLabel(), 'No releases match your search.'),
+      noChangesLabel: tngText(i, 'tng.changelog.noChangesLabel', this.noChangesLabel(), 'No changes listed.'),
+      matchCountLabel: tngText(i, 'tng.changelog.matchCountLabel', this.matchCountLabel(), '{count} releases shown'),
+    };
+  });
+  /** Names of the change types: the app's own, else the translation, else English. */
+  protected readonly typeTexts = computed<Record<TngChangelogType, string>>(() => {
+    const i = this.i18n;
+    const own = this.typeLabels();
+    const D = DEFAULT_TYPE_LABELS;
+    return {
+      added: tngText(i, 'tng.changelog.typeLabels.added', own.added, D.added),
+      changed: tngText(i, 'tng.changelog.typeLabels.changed', own.changed, D.changed),
+      deprecated: tngText(i, 'tng.changelog.typeLabels.deprecated', own.deprecated, D.deprecated),
+      removed: tngText(i, 'tng.changelog.typeLabels.removed', own.removed, D.removed),
+      fixed: tngText(i, 'tng.changelog.typeLabels.fixed', own.fixed, D.fixed),
+      security: tngText(i, 'tng.changelog.typeLabels.security', own.security, D.security),
+    };
+  });
 
   protected readonly types = TNG_CHANGELOG_TYPES;
   protected readonly uid = tngUid('tng-cl');
@@ -348,7 +386,7 @@ export class TngChangelog {
 
   protected readonly status = computed(() => {
     if (this.copied()) return this.copied();
-    return this.query() || this.active().size ? this.matchCountLabel().replace('{count}', String(this.releases().length)) : '';
+    return this.query() || this.active().size ? this.txt().matchCountLabel.replace('{count}', String(this.releases().length)) : '';
   });
 
   constructor() {
@@ -366,7 +404,7 @@ export class TngChangelog {
 
   /** The name of a change type (the default English word or the one from `typeLabels`). */
   protected typeLabel(t: TngChangelogType): string {
-    return this.typeLabels()[t] ?? DEFAULT_TYPE_LABELS[t];
+    return this.typeTexts()[t];
   }
 
   protected glyph(t: TngChangelogType): string {
@@ -420,10 +458,10 @@ export class TngChangelog {
     const url = (loc ? loc.href.split('#')[0] : '') + '#' + r.id;
     try {
       await this.doc.defaultView!.navigator.clipboard.writeText(url);
-      this.copied.set(this.linkCopiedLabel());
+      this.copied.set(this.txt().linkCopiedLabel);
       this.linkCopied.emit(url);
     } catch {
-      this.copied.set(this.copyFailedLabel());
+      this.copied.set(this.txt().copyFailedLabel);
     }
     setTimeout(() => this.copied.set(''), 3000);
   }

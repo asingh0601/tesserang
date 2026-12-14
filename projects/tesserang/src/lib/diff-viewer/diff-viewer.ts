@@ -14,6 +14,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { tngDiffLinesDetailed, tngDiffStats, tngDiffWords, tngSplitLines, TngDiffType } from './diff-algorithm';
 
 export * from './diff-algorithm';
@@ -79,10 +80,10 @@ function similar(a: string, b: string, parts: { type: TngDiffType; text: string 
     <div class="tng-diff" [class.tng-diff--inline]="effectiveMode() === 'inline'" [class.tng-diff--nonumbers]="!lineNumbers()">
       @if (summary(); as s) {
         <div class="tng-diff__summary" role="status">
-          <span class="tng-diff__stat tng-diff__stat--add">+{{ s.added }} {{ addedText() }}</span>
-          <span class="tng-diff__stat tng-diff__stat--del">&minus;{{ s.removed }} {{ removedText() }}</span>
+          <span class="tng-diff__stat tng-diff__stat--add">+{{ s.added }} {{ tx().addedText }}</span>
+          <span class="tng-diff__stat tng-diff__stat--del">&minus;{{ s.removed }} {{ tx().removedText }}</span>
           @if (hasChanges()) {
-            <span class="tng-diff__stat">{{ s.unchanged }} {{ unchangedText() }}</span>
+            <span class="tng-diff__stat">{{ s.unchanged }} {{ tx().unchangedText }}</span>
           }
         </div>
       }
@@ -91,20 +92,20 @@ function similar(a: string, b: string, parts: { type: TngDiffType; text: string 
       }
       @if (!tooLarge()) {
         @if (!hasChanges()) {
-          <div class="tng-diff__empty" role="status">{{ identicalText() }}</div>
+          <div class="tng-diff__empty" role="status">{{ tx().identicalText }}</div>
         }
-        <div class="tng-diff__scroll" role="group" [attr.aria-label]="ariaLabel()" tabindex="0">
+        <div class="tng-diff__scroll" role="group" [attr.aria-label]="tx().ariaLabel" tabindex="0">
           <div class="tng-diff__grid">
             @if (effectiveMode() === 'side-by-side') {
               <div class="tng-diff__head">
-                <span class="tng-diff__head-cell tng-diff__head-cell--l">{{ originalLabel() }}</span>
-                <span class="tng-diff__head-cell tng-diff__head-cell--r">{{ modifiedLabel() }}</span>
+                <span class="tng-diff__head-cell tng-diff__head-cell--l">{{ tx().originalLabel }}</span>
+                <span class="tng-diff__head-cell tng-diff__head-cell--r">{{ tx().modifiedLabel }}</span>
               </div>
             }
             @for (it of visible(); track $index) {
               @if (it.t === 'gap') {
                 <div class="tng-diff__gap">
-                  <button type="button" class="tng-diff__gap-btn" (click)="expand(it.key)">{{ fill(showLinesText(), it.count) }}</button>
+                  <button type="button" class="tng-diff__gap-btn" (click)="expand(it.key)">{{ fill(tx().showLinesText, it.count) }}</button>
                 </div>
               } @else if (effectiveMode() === 'side-by-side') {
                 <div class="tng-diff__row">
@@ -113,7 +114,7 @@ function similar(a: string, b: string, parts: { type: TngDiffType; text: string 
                     class="tng-diff__mark"
                     [class.tng-diff__mark--del]="it.kind === 'change' && it.l"
                     [attr.role]="it.kind === 'change' && it.l ? 'img' : null"
-                    [attr.aria-label]="it.kind === 'change' && it.l ? removedLabel() : null"
+                    [attr.aria-label]="it.kind === 'change' && it.l ? tx().removedLabel : null"
                     >{{ it.kind === 'change' && it.l ? '-' : '' }}</span
                   >
                   <span class="tng-diff__text tng-diff__text--l" [class.tng-diff__text--del]="it.kind === 'change' && it.l" [class.tng-diff__text--blank]="!it.l"
@@ -124,7 +125,7 @@ function similar(a: string, b: string, parts: { type: TngDiffType; text: string 
                     class="tng-diff__mark"
                     [class.tng-diff__mark--add]="it.kind === 'change' && it.r"
                     [attr.role]="it.kind === 'change' && it.r ? 'img' : null"
-                    [attr.aria-label]="it.kind === 'change' && it.r ? addedLabel() : null"
+                    [attr.aria-label]="it.kind === 'change' && it.r ? tx().addedLabel : null"
                     >{{ it.kind === 'change' && it.r ? '+' : '' }}</span
                   >
                   <span class="tng-diff__text tng-diff__text--r" [class.tng-diff__text--add]="it.kind === 'change' && it.r" [class.tng-diff__text--blank]="!it.r"
@@ -140,7 +141,7 @@ function similar(a: string, b: string, parts: { type: TngDiffType; text: string 
                     [class.tng-diff__mark--del]="it.kind === 'change' && !it.r"
                     [class.tng-diff__mark--add]="it.kind === 'change' && !it.l"
                     [attr.role]="it.kind === 'change' ? 'img' : null"
-                    [attr.aria-label]="it.kind === 'change' ? (it.l ? removedLabel() : addedLabel()) : null"
+                    [attr.aria-label]="it.kind === 'change' ? (it.l ? tx().removedLabel : tx().addedLabel) : null"
                     >{{ it.kind === 'change' ? (it.l ? '-' : '+') : '' }}</span
                   >
                   <span class="tng-diff__text" [class.tng-diff__text--del]="it.kind === 'change' && !it.r" [class.tng-diff__text--add]="it.kind === 'change' && !it.l"
@@ -153,7 +154,7 @@ function similar(a: string, b: string, parts: { type: TngDiffType; text: string 
         </div>
         @if (hiddenRows() > 0) {
           <div class="tng-diff__more">
-            <button type="button" class="tng-diff__gap-btn" (click)="showMore()">{{ fill(showMoreText(), hiddenRows()) }}</button>
+            <button type="button" class="tng-diff__gap-btn" (click)="showMore()">{{ fill(tx().showMoreText, hiddenRows()) }}</button>
           </div>
         }
       }
@@ -210,6 +211,27 @@ export class TngDiffViewer {
   readonly tooLargeText = input('The texts are longer than {max} lines, so they are not compared.');
   /** Message when the texts differ so much that the line matching is approximate. */
   readonly approximateText = input('The texts differ a lot, so the changed region is shown as a whole replacement.');
+
+  private readonly i18n = inject(TngI18n);
+  /** The texts shown, each resolved through the translation layer (the input wins when the app set one). */
+  protected readonly tx = computed(() => {
+    const t = (key: string, value: string, fallback: string): string => tngText(this.i18n, `tng.diffViewer.${key}`, value, fallback);
+    return {
+      ariaLabel: t('ariaLabel', this.ariaLabel(), 'Differences'),
+      originalLabel: t('originalLabel', this.originalLabel(), 'Original'),
+      modifiedLabel: t('modifiedLabel', this.modifiedLabel(), 'Modified'),
+      addedLabel: t('addedLabel', this.addedLabel(), 'added'),
+      removedLabel: t('removedLabel', this.removedLabel(), 'removed'),
+      addedText: t('addedText', this.addedText(), 'added'),
+      removedText: t('removedText', this.removedText(), 'removed'),
+      unchangedText: t('unchangedText', this.unchangedText(), 'unchanged'),
+      identicalText: t('identicalText', this.identicalText(), 'No differences.'),
+      showLinesText: t('showLinesText', this.showLinesText(), 'Show {n} lines'),
+      showMoreText: t('showMoreText', this.showMoreText(), 'Show {n} more rows'),
+      tooLargeText: t('tooLargeText', this.tooLargeText(), 'The texts are longer than {max} lines, so they are not compared.'),
+      approximateText: t('approximateText', this.approximateText(), 'The texts differ a lot, so the changed region is shown as a whole replacement.'),
+    };
+  });
 
   private readonly narrow = signal(false);
   private readonly expanded = signal<ReadonlySet<number>>(new Set());
@@ -277,8 +299,8 @@ export class TngDiffViewer {
     return s.added + s.removed > 0;
   });
   protected readonly notice = computed(() => {
-    if (this.tooLarge()) return this.tooLargeText().replace('{max}', String(this.maxLines()));
-    return this.result().approximate ? this.approximateText() : '';
+    if (this.tooLarge()) return this.tx().tooLargeText.replace('{max}', String(this.maxLines()));
+    return this.result().approximate ? this.tx().approximateText : '';
   });
 
   private readonly items = computed<Item[]>(() => {

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, ViewEncapsulation } from '@angular/core';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 import { TngIcon } from './icon';
 import { TngPopup } from './popup';
 
@@ -28,13 +29,13 @@ export interface TngNotification {
  */
 @Component({
   selector: 'tng-notification-bell',
-  imports: [TngIcon, TngPopup],
+  imports: [TngIcon, TngPopup, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-bell' },
   template: `
     <tng-popup #p (openChange)="$event && opened.emit()">
-      <button trigger type="button" class="tng-iconbtn" aria-haspopup="true" [attr.aria-expanded]="p.open()" [attr.aria-label]="label() + (unread() ? ' (' + unread() + ')' : '')">
+      <button trigger type="button" class="tng-iconbtn" aria-haspopup="true" [attr.aria-expanded]="p.open()" [attr.aria-label]="labelText() + (unread() ? ' (' + unread() + ')' : '')">
         <tng-icon name="bell" />
         @if (unread() > 0) {
           <span class="tng-bell__badge">{{ unread() > 99 ? '99+' : unread() }}</span>
@@ -42,9 +43,9 @@ export interface TngNotification {
       </button>
       <div class="tng-bell__panel">
         <div class="tng-bell__head">
-          <strong>{{ label() }}</strong>
+          <strong>{{ labelText() }}</strong>
           @if (unread() > 0) {
-            <button type="button" class="tng-bell__link" (click)="markAllRead.emit()">{{ markAllLabel() }}</button>
+            <button type="button" class="tng-bell__link" (click)="markAllRead.emit()">{{ markAllLabel() | tngText: 'tng.notificationBell.markAllLabel' : 'Mark all as read' }}</button>
           }
         </div>
         @if (items().length) {
@@ -67,7 +68,7 @@ export interface TngNotification {
             }
           </ul>
         } @else {
-          <p class="tng-bell__empty">{{ emptyLabel() }}</p>
+          <p class="tng-bell__empty">{{ emptyLabel() | tngText: 'tng.notificationBell.emptyLabel' : 'You have no notifications' }}</p>
         }
       </div>
     </tng-popup>
@@ -192,5 +193,7 @@ export class TngNotificationBell {
   /** Emits when the notification popup opens. */
   readonly opened = output<void>();
 
-  protected readonly unread = computed(() => this.count() ?? this.items().filter((n) => !n.read).length);
+  private readonly i18n = inject(TngI18n);
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.notificationBell.label', this.label(), 'Notifications'));
+  protected readonly unread =computed(() => this.count() ?? this.items().filter((n) => !n.read).length);
 }

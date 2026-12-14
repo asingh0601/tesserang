@@ -20,6 +20,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { TngDialog } from '../dialog/dialog';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 import {
   TNG_HOTKEY_SEQUENCE_WINDOW,
   TngHotkeyStep,
@@ -327,11 +328,11 @@ export class TngHotkey {
   selector: 'tng-hotkey-cheatsheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [TngDialog],
+  imports: [TngDialog, TngTextPipe],
   styleUrl: './hotkey-cheatsheet.scss',
   host: { class: 'tng-hotkey-cheatsheet' },
   template: `
-    <tng-dialog [(visible)]="visible" [header]="header()" [closeLabel]="closeLabel()" width="34rem" dismissableMask>
+    <tng-dialog [(visible)]="visible" [header]="header() | tngText: 'tng.hotkeyCheatsheet.header' : 'Keyboard shortcuts'" [closeLabel]="closeLabel() | tngText: 'tng.hotkeyCheatsheet.closeLabel' : 'Close'" width="34rem" dismissableMask>
       @if (groups().length) {
         @for (g of groups(); track g.name) {
           <section class="tng-hotkeys__group">
@@ -343,7 +344,7 @@ export class TngHotkey {
                   <span class="tng-hotkeys__keys">
                     @for (step of s.keys; track $index) {
                       @if ($index > 0) {
-                        <span class="tng-hotkeys__then">{{ thenLabel() }}</span>
+                        <span class="tng-hotkeys__then">{{ thenLabel() | tngText: 'tng.hotkeyCheatsheet.thenLabel' : 'then' }}</span>
                       }
                       <span class="tng-hotkeys__combo">
                         @for (k of step; track $index) {
@@ -358,13 +359,14 @@ export class TngHotkey {
           </section>
         }
       } @else {
-        <p class="tng-hotkeys__empty">{{ emptyText() }}</p>
+        <p class="tng-hotkeys__empty">{{ emptyText() | tngText: 'tng.hotkeyCheatsheet.emptyText' : 'No keyboard shortcuts are registered on this page.' }}</p>
       }
     </tng-dialog>
   `,
 })
 export class TngHotkeyCheatsheet {
   private readonly service = inject(TngHotkeyService);
+  private readonly i18n = inject(TngI18n);
 
   /** Whether the cheat sheet is open. Two-way bindable. */
   readonly visible = model(false);
@@ -389,7 +391,7 @@ export class TngHotkeyCheatsheet {
   readonly triggered = output<KeyboardEvent>();
 
   protected readonly groups = computed(() => {
-    const fallback = this.defaultGroup();
+    const fallback = tngText(this.i18n, 'tng.hotkeyCheatsheet.defaultGroup', this.defaultGroup(), 'General');
     const map = new Map<string, TngShortcut[]>();
     for (const s of this.service.shortcuts()) {
       if (!s.description) continue;
@@ -404,8 +406,8 @@ export class TngHotkeyCheatsheet {
   constructor() {
     effect((onCleanup) => {
       const trigger = this.trigger();
-      const description = this.triggerDescription();
-      const group = this.triggerGroup();
+      const description = tngText(this.i18n, 'tng.hotkeyCheatsheet.triggerDescription', this.triggerDescription(), 'Show keyboard shortcuts');
+      const group = tngText(this.i18n, 'tng.hotkeyCheatsheet.triggerGroup', this.triggerGroup(), 'Help');
       if (!trigger) return;
       const off = untracked(() =>
         this.service.register(

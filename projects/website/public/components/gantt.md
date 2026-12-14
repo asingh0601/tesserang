@@ -8,10 +8,6 @@
 - Classes: `TngGantt`
 - Import from: `tesserang/planning`
 
-## Overview
-
-A task tree and a day, week or month timeline with progress, milestones, dependency arrows and a today line. Drag a bar to move it, drag its ends to resize it, or use the arrow keys on a focused bar.
-
 ## When to use
 
 Use gantt chart when you need this: drag to plan: dependencies, progress, milestones and three zoom scales.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Project plan
+### gantt.demos.basic.title
 
 ```html
 <tng-gantt [(tasks)]="tasks" (taskChange)="onChange($event)" height="26rem" />

@@ -8,10 +8,6 @@
 - Classes: `TngKanban`
 - Import from: `tesserang`
 
-## Overview
-
-Columns of cards you move with the mouse, a finger or a pen, or with the keyboard alone. Bind `[(columns)]` and render a card with a `#card` template; the board updates your array and emits `cardMoved`.
-
 ## When to use
 
 Use kanban board when you need this: columns of cards you drag between lists.
@@ -64,7 +60,7 @@ export class Example {
 
 ## More examples
 
-### Board with a card template
+### kanban.basic.title
 
 ```html
 <tng-kanban [(columns)]="board" [cardId]="byId" (cardMoved)="log($event)">
@@ -100,7 +96,7 @@ export class Board {
 }
 ```
 
-### Custom column header and accent colours
+### kanban.header.title
 
 ```html
 <tng-kanban [(columns)]="coloured" [cardId]="byId">
@@ -121,7 +117,7 @@ coloured = signal<TngKanbanColumn<Task>[]>([
 ]);
 ```
 
-### Disabled
+### kanban.disabled.title
 
 ```html
 <tng-kanban [columns]="frozen" [cardId]="byId" [disabled]="true" ariaLabel="Read-only board">
@@ -154,6 +150,11 @@ A kanban board: columns of cards you move with the pointer (mouse, touch, pen) o
 | `cardRoleDescription` | `string` | `'draggable card'` | Role description announced for a card by screen readers. |
 | `instructions` | `string` | `'Press Space or Enter to pick up this card, then use the arrow keys to move it and Space or Enter to drop it. Escape cancels.'` | Keyboard instructions read for every card. |
 | `messages` | `Partial<TngKanbanMessages>` | `{}` | Replaces any of the texts spoken by the live region (for translation). |
+| `canDrop` | `((card: T, from: TngKanbanColumn<T>, to: TngKanbanColumn<T>) => boolean)` | `null` | Decides whether a card may go from one column to another (default `null`: any column); a column it refuses cannot be dropped on. |
+| `beforeMove` | `((move: TngKanbanMove<T>) => boolean \| Promise<boolean>)` | `null` | Asks before a move is applied (default `null`); return or resolve `false` to keep the card where it was. `cardMoved` fires only after `true`. |
+| `enterAction` | `'pickup' \| 'open'` | `'pickup'` | What Enter does on a card that is not picked up: `pickup` (default) or `open`, which emits `cardOpened` and leaves picking up to Space. |
+| `collapseLabel` | `string` | `'Collapse column'` | Text of the button that collapses a column. |
+| `expandLabel` | `string` | `'Expand column'` | Text of the button that expands a collapsed column. |
 | `longPress` | `number` | `240` | Milliseconds a touch must be held before a card is picked up. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
@@ -168,6 +169,8 @@ A kanban board: columns of cards you move with the pointer (mouse, touch, pen) o
 | --- | --- | --- |
 | `(cardMoved)` | `TngKanbanMove<T>` | Emits after a card was dropped in another column or position. |
 | `(cardAdd)` | `TngKanbanColumn<T>` | Emits the column when its add-card button is pressed. |
+| `(cardOpened)` | `T` | Emits the card when Enter is pressed on it and `enterAction` is `open`. |
+| `(columnToggle)` | `{ column: TngKanbanColumn<T>; collapsed: boolean }` | Emits the column and its new state when the user collapses or expands it. |
 
 **Template slots** (`<ng-template #name let-item>` as a content child)
 
@@ -178,12 +181,6 @@ A kanban board: columns of cards you move with the pointer (mouse, touch, pen) o
 
 ## Accessibility and keyboard
 
-- Only one card is a tab stop at a time (roving tabindex): Tab enters the board, the arrow keys move focus between cards (Up and Down inside a column, Left and Right to the neighbouring column).
-- Space or Enter picks a card up. Then Left and Right change column, Up and Down reorder, Space or Enter drops it, Escape or Tab cancels and returns it. The model changes only on drop.
-- A live region announces every step, for example Moved Fix login to In progress, position 2 of 4, and says when a column goes over its limit. Every text is an input, and `messages` replaces the spoken sentences.
-- Mouse and pen start a drag after 4 px of movement. On touch, press and hold a card for a moment to lift it; a quick swipe scrolls the board instead. The board scrolls by itself when you hold a card near an edge.
-- Buttons, links and form fields inside a card keep working and do not start a drag; add `data-tng-no-drag` to any other element that must not.
-- Below 40rem of board width the columns stack. Every colour comes from the `--tng-*` tokens, so dark mode follows the theme.
 - TngKanban: A kanban board: columns of cards you move with the pointer (mouse, touch, pen) or the keyboard.
 - TngKanban: Keyboard: Tab to a card, Space or Enter picks it up, Left and Right change column, Up and Down reorder, Space or Enter drops, Escape cancels.
 - TngKanban: Without a picked-up card the arrow keys move focus between cards.

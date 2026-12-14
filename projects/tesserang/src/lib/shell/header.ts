@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, ViewEncapsulation } from '@angular/core';
 import { TngAppShell } from './app-shell';
 import { TngIcon } from './icon';
+import { TngTextPipe } from '../i18n/i18n';
 
 /**
  * The top bar. Put the brand in `[start]`, the search in the middle and the tools in `[end]`:
@@ -13,13 +14,13 @@ import { TngIcon } from './icon';
  */
 @Component({
   selector: 'tng-header',
-  imports: [TngIcon],
+  imports: [TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-header' },
   template: `
     @if (shell) {
-      <button type="button" class="tng-iconbtn tng-header__burger" [attr.aria-label]="menuLabel()" (click)="shell.toggleMenu()">
+      <button type="button" class="tng-iconbtn tng-header__burger" [attr.aria-label]="menuLabel() | tngText: 'tng.header.menuLabel' : 'Menu'" (click)="shell.toggleMenu()">
         <tng-icon name="menu" />
       </button>
     }

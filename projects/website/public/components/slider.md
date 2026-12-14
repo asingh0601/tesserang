@@ -9,12 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Value pickers that work with `ngModel` and reactive forms. All of them are keyboard operable and expose their value to assistive technology (`role="slider"` or `aria-pressed`).
-
-The model is a `number` (slider, rating, knob), a `[number, number]` for a range slider and a `boolean` for the toggle button.
-
 ## When to use
 
 Use slider, rating, knob, toggle when you need this: range sliders, star ratings, a circular knob and pressable toggle buttons.
@@ -58,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Slider
+### slider.demos.slider.title
 
 ```html
 <tng-slider [(ngModel)]="volume" ariaLabel="Volume" [fluid]="true" />
@@ -67,7 +61,7 @@ export class Example {
 <tng-slider [(ngModel)]="level" [vertical]="true" />
 ```
 
-### Rating
+### slider.demos.rating.title
 
 ```html
 <tng-rating [(ngModel)]="stars" />
@@ -75,14 +69,14 @@ export class Example {
 <tng-rating [ngModel]="4" [readonly]="true" />
 ```
 
-### Knob
+### slider.demos.knob.title
 
 ```html
 <tng-knob [(ngModel)]="level" />
 <tng-knob [(ngModel)]="temp" [min]="-20" [max]="40" [size]="120" valueTemplate="{value}°C" />
 ```
 
-### Toggle button
+### slider.demos.toggle.title
 
 ```html
 <tng-toggle-button [(ngModel)]="on" onLabel="Subscribed" offLabel="Subscribe" onIcon="check" offIcon="bell" />

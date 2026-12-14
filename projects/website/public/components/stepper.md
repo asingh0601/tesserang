@@ -8,12 +8,6 @@
 - Classes: `TngStepper`
 - Import from: `tesserang`
 
-## Overview
-
-A step by step flow. Steps are children; the active one shows its content.
-
-Stepper methods: next(), prev(). Output: changed.
-
 ## When to use
 
 Use stepper when you need this: guide people through a sequence, horizontal or vertical.
@@ -62,7 +56,7 @@ export class Example {
 
 ## More examples
 
-### Horizontal
+### stepper.horizontal
 
 ```html
 <tng-stepper #s [(value)]="step">
@@ -84,7 +78,7 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngStepper } from 'tesserang';`
 
-A step by step flow. Steps are `<tng-step value label>` children; the active one shows its content. `next()` and `prev()` move through the steps, for example from buttons inside a step.
+A step by step flow. Steps are `<tng-step value label>` children; the active one shows its content. `next()` and `prev()` move through the steps, for example from buttons inside a step. Only the active step's content exists in the DOM: the content of inactive steps is destroyed when you leave a step and created again when you come back, so keep form state in your own model, not in the step's elements.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 

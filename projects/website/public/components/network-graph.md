@@ -8,10 +8,6 @@
 - Classes: `TngNetworkGraph`
 - Import from: `tesserang/viz`
 
-## Overview
-
-Nodes and links laid out by a force simulation, or by the `x` and `y` you give. Groups get a colour and a shape, links can be directed and weighted, and the graph pans, zooms, drags, selects and searches. Small graphs are drawn as SVG, large ones on a canvas, with the same inputs.
-
 ## When to use
 
 Use network graph when you need this: a force laid out graph of nodes and links with zoom, drag and selection.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Teams, groups and directed links
+### network-graph.demos.basic.title
 
 ```html
 <tng-network-graph
@@ -94,7 +90,7 @@ export class Team {
 }
 ```
 
-### Static layout with your own positions and link labels
+### network-graph.demos.static.title
 
 ```html
 <tng-network-graph [nodes]="servers" [links]="traffic" layout="static"
@@ -115,7 +111,7 @@ traffic: TngGraphLink[] = [
 // Link labels appear when you zoom in.
 ```
 
-### Two thousand nodes on a canvas
+### network-graph.demos.big.title
 
 ```html
 <tng-network-graph
@@ -134,7 +130,7 @@ big = signal(generate(2000, 3000));
 layoutDone = signal(false);
 ```
 
-### Several selections, pinned nodes and the methods
+### network-graph.demos.methods.title
 
 ```html
 <tng-network-graph #g [nodes]="people" [links]="mentoring"
@@ -220,12 +216,6 @@ A network of nodes and links laid out by a force simulation (or by the x and y y
 
 ## Accessibility and keyboard
 
-- The graph is one tab stop. Arrow keys walk along links to the connected node that lies in that direction; Page Up, Page Down, Home and End visit every node, so unconnected nodes are reachable too. Enter or Space selects, `+` and `-` zoom, `0` fits the view, `P` pins or unpins, Alt with the arrows pans, Escape clears the selection.
-- Every move is announced in a live region, for example Ada, group Engineering, 3 connections: Bo, Cy, Di. A table that lists each node, its group and the nodes it links to (and from, for directed links) is always in the page for screen readers; `tableVisible` shows it on screen.
-- Colour is never the only cue: each group also has its own shape, shown in the legend, and selected, searched and focused nodes get outlines.
-- The wheel only zooms with Ctrl (or a trackpad pinch), so the page keeps scrolling; `wheelZoom="always"` changes that. On touch one finger drags a node or the background and two fingers pinch, so a tall graph can trap a swipe: keep it shorter than the screen.
-- With `prefers-reduced-motion` (or `[animate]="false"`) the layout is settled at once instead of animating. Colours come from the `--tng-*` tokens and the visualisation palette, so dark mode follows the theme.
-- Every text is replaceable through the `texts` input.
 - TngNetworkGraph: Keyboard: arrows walk along links, Enter selects, + and - zoom, 0 fits.
 - TngNetworkGraph: A hidden table lists every node with its neighbours for screen readers.
 

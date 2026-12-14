@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, signal, ViewEncapsulation } from '@angular/core';
-import { tngUid } from 'tesserang';
+import { TngTextPipe, tngUid } from 'tesserang';
 import { TngEmailMergeTag } from './email-model';
 
 /**
@@ -12,6 +12,7 @@ import { TngEmailMergeTag } from './email-model';
  */
 @Component({
   selector: 'tng-email-merge-menu',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -27,8 +28,8 @@ import { TngEmailMergeTag } from './email-model';
       aria-haspopup="menu"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="open() ? uid : null"
-      [attr.aria-label]="label()"
-      [title]="label()"
+      [attr.aria-label]="label() | tngText: 'tng.emailMergeMenu.label' : 'Insert merge tag'"
+      [title]="label() | tngText: 'tng.emailMergeMenu.label' : 'Insert merge tag'"
       [disabled]="disabled()"
       (mousedown)="$event.preventDefault()"
       (click)="toggle()"
@@ -36,7 +37,7 @@ import { TngEmailMergeTag } from './email-model';
       <span aria-hidden="true">{{ glyph }}</span>
     </button>
     @if (open()) {
-      <div class="tng-eb-merge__menu" role="menu" [id]="uid" [attr.aria-label]="label()">
+      <div class="tng-eb-merge__menu" role="menu" [id]="uid" [attr.aria-label]="label() | tngText: 'tng.emailMergeMenu.label' : 'Insert merge tag'">
         @for (t of tags(); track t.value; let i = $index) {
           <button
             type="button"
@@ -52,7 +53,7 @@ import { TngEmailMergeTag } from './email-model';
             <code>{{ t.value }}</code>
           </button>
         } @empty {
-          <div class="tng-eb-merge__empty" role="none">{{ emptyLabel() }}</div>
+          <div class="tng-eb-merge__empty" role="none">{{ emptyLabel() | tngText: 'tng.emailMergeMenu.emptyLabel' : 'No merge tags available' }}</div>
         }
       </div>
     }

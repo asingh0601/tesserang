@@ -8,10 +8,6 @@
 - Classes: `TngInfiniteScroll`
 - Import from: `tesserang`
 
-## Overview
-
-`tngInfiniteScroll` emits `loadMore` when the end of a scroll container is within `threshold` pixels. Bind `loading` while your request runs and `disabled` when everything is loaded. It watches a 1px sentinel with an `IntersectionObserver` and uses scroll events where that is missing.
-
 ## When to use
 
 Use infinite scroll when you need this: load more rows when the user nears the end of a list.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### A scroll container with a fake async loader
+### infinite-scroll.list.title
 
 ```html
 <div class="scroller" tabindex="0" role="region" aria-label="Orders"
@@ -83,7 +79,7 @@ async loadOrders() {
 // .scroller { height: 16rem; overflow-y: auto; }   (the container must have a fixed height)
 ```
 
-### direction up keeps the scroll position
+### infinite-scroll.chat.title
 
 ```html
 <div #chat class="scroller" tabindex="0" role="log" aria-label="Conversation"
@@ -104,7 +100,7 @@ async loadOlder() {
 afterNextRender(() => { const el = this.chat().nativeElement; el.scrollTop = el.scrollHeight; });
 ```
 
-### target window
+### infinite-scroll.window.title
 
 ```html
 <div class="feed" tngInfiniteScroll target="window" [threshold]="150"
@@ -152,13 +148,6 @@ Emits `loadMore` when the user scrolls within `threshold` px of the end of a scr
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(loadMore)` | `void` | Emits when the end is near and nothing is loading. |
-
-## Accessibility and keyboard
-
-- A scroll container must be reachable with the keyboard: give it `tabindex="0"`, a role and a name (as in the demos) so `Tab` focuses it and `↑` `↓` `PgUp` `PgDn` `Home` `End` scroll it and trigger loading.
-- Say what is happening: a visible "Loading more" line (the spinner is decorative) and a final "All loaded" line. A polite live region reports the count.
-- Endless lists are hard to leave and to find things in. Offer a search or a "load more" button next to it for keyboard and screen reader users when the list is long; the button can call the same loader.
-- The sentinel is hidden from assistive technology (`aria-hidden`).
 
 ## Gotchas
 

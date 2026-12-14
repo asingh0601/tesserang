@@ -16,6 +16,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
+import { TngI18n, tngText } from 'tesserang';
 import {
   tngPreviewBaseMime,
   tngPreviewDecode,
@@ -270,7 +271,15 @@ export class TngFilePreview {
   /** Emits when the file cannot be shown, with the reason. */
   readonly failed = output<TngFilePreviewError>();
 
-  protected readonly text = computed(() => ({ ...tngPreviewDefaultLabels, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly text = computed<TngFilePreviewLabels>(() => {
+    const user = this.labels();
+    const out = { ...tngPreviewDefaultLabels } as Record<string, string>;
+    for (const k of Object.keys(tngPreviewDefaultLabels) as (keyof TngFilePreviewLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.filePreview.labels.' + k, user[k], tngPreviewDefaultLabels[k]);
+    }
+    return out as unknown as TngFilePreviewLabels;
+  });
   protected readonly status = signal<Status>('idle');
   protected readonly kind = signal<TngPreviewKind>('unsupported');
   protected readonly resolvedName = signal('');

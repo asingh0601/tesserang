@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TngIcon } from './icon';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 export interface TngSearchItem {
   label: string;
@@ -24,6 +25,10 @@ export interface TngSearchItem {
   keywords?: string;
   /** Small tag shown at the end of the row. */
   badge?: string;
+  /** Heading the result is listed under; consecutive results with the same group share one heading. */
+  group?: string;
+  /** The result is shown but cannot be chosen (default false). */
+  disabled?: boolean;
   data?: unknown;
 }
 
@@ -60,15 +65,15 @@ export interface TngSearchItem {
         aria-autocomplete="list"
         [attr.aria-controls]="listId"
         [attr.aria-activedescendant]="showList() ? listId + '-' + active() : null"
-        [attr.aria-label]="label()"
-        [placeholder]="placeholder()"
+        [attr.aria-label]="labelText()"
+        [placeholder]="placeholderText()"
         [value]="query()"
         (input)="onInput($event)"
         (focus)="focused.set(true)"
         (keydown)="onKey($event)"
       />
       @if (query()) {
-        <button type="button" class="tng-search__clear" [attr.aria-label]="clearLabel()" (click)="clear()">
+        <button type="button" class="tng-search__clear" [attr.aria-label]="clearText()" (click)="clear()">
           <tng-icon name="x" />
         </button>
       }
@@ -76,8 +81,11 @@ export interface TngSearchItem {
     @if (showList()) {
       <ul class="tng-search__list" role="listbox" [id]="listId">
         @for (r of results(); track r.label + (r.link ?? ''); let i = $index) {
-          <li role="option" [id]="listId + '-' + i" [attr.aria-selected]="i === active()">
-            <button type="button" class="tng-search__row" [class.is-active]="i === active()" (mousedown)="$event.preventDefault()" (click)="choose(r)" (mouseenter)="active.set(i)">
+          @if (r.group && r.group !== results()[i - 1]?.group) {
+            <li class="tng-search__group" role="presentation">{{ r.group }}</li>
+          }
+          <li role="option" [id]="listId + '-' + i" [attr.aria-selected]="i === active()" [attr.aria-disabled]="r.disabled || null">
+            <button type="button" class="tng-search__row" [class.is-active]="i === active()" [class.is-disabled]="r.disabled" [attr.tabindex]="r.disabled ? -1 : null" (mousedown)="$event.preventDefault()" (click)="choose(r)" (mouseenter)="onHover(i, r)">
               @if (r.icon) {
                 <tng-icon [name]="r.icon" />
               }
@@ -93,7 +101,7 @@ export interface TngSearchItem {
             </button>
           </li>
         } @empty {
-          <li class="tng-search__empty">{{ emptyLabel() }}</li>
+          <li class="tng-search__empty">{{ emptyText() }}</li>
         }
       </ul>
     }
@@ -178,6 +186,18 @@ export interface TngSearchItem {
     }
     .tng-search__row.is-active {
       background: color-mix(in srgb, var(--tng-primary) 12%, transparent);
+    }
+    .tng-search__row.is-disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .tng-search__group {
+      padding: 0.45rem 0.65rem 0.2rem;
+      color: var(--tng-text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
     .tng-search__text {
       display: flex;
@@ -282,6 +302,11 @@ export class TngSearch {
   /** Emits the item when the user picks a result. */
   readonly selected = output<TngSearchItem>();
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly placeholderText = computed(() => tngText(this.i18n, 'tng.search.placeholder', this.placeholder(), 'Search'));
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.search.label', this.label(), 'Search'));
+  protected readonly clearText = computed(() => tngText(this.i18n, 'tng.search.clearLabel', this.clearLabel(), 'Clear search'));
+  protected readonly emptyText = computed(() => tngText(this.i18n, 'tng.search.emptyLabel', this.emptyLabel(), 'No results'));
   protected readonly listId = `tng-search-list-${TngSearch.nextId++}`;
   protected readonly focused = signal(false);
   protected readonly active = signal(0);
@@ -307,17 +332,32 @@ export class TngSearch {
   protected onInput(e: Event): void {
     const v = (e.target as HTMLInputElement).value;
     this.query.set(v);
-    this.active.set(0);
+    this.active.set(Math.max(0, this.results().findIndex((r) => !r.disabled)));
+  }
+
+  protected onHover(i: number, item: TngSearchItem): void {
+    if (!item.disabled) this.active.set(i);
+  }
+
+  /** Next row that is not disabled, moving by `dir` and wrapping; stays put when every row is disabled. */
+  private stepActive(from: number, dir: 1 | -1): number {
+    const list = this.results();
+    const n = list.length;
+    for (let k = 1; k <= n; k++) {
+      const i = (((from + dir * k) % n) + n) % n;
+      if (!list[i].disabled) return i;
+    }
+    return from;
   }
 
   protected onKey(e: KeyboardEvent): void {
     const n = this.results().length;
     if (e.key === 'ArrowDown' && n) {
       e.preventDefault();
-      this.active.update((i) => (i + 1) % n);
+      this.active.update((i) => this.stepActive(i, 1));
     } else if (e.key === 'ArrowUp' && n) {
       e.preventDefault();
-      this.active.update((i) => (i - 1 + n) % n);
+      this.active.update((i) => this.stepActive(i, -1));
     } else if (e.key === 'Enter' && this.showList() && n) {
       e.preventDefault();
       // the list can shrink under the highlight (new server results), so fall back to the first row
@@ -347,6 +387,7 @@ export class TngSearch {
   }
 
   protected choose(item: TngSearchItem): void {
+    if (item.disabled) return;
     this.selected.emit(item);
     if (this.navigate() && item.link && this.router) void this.router.navigateByUrl(item.link);
     this.focused.set(false);

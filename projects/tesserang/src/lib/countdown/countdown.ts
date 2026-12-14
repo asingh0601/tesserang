@@ -28,6 +28,7 @@ import {
   splitRemaining,
   unitsInFormat,
 } from './countdown-math';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /** Payload of the `tick` output. */
 export interface TngCountdownTick {
@@ -117,6 +118,7 @@ const optNumber = (v: unknown): number | null => (v === null || v === undefined 
 export class TngCountdown {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
 
   /** The moment to count down to: a Date, an ISO string or epoch milliseconds. */
   readonly target = input<Date | string | number | null>(null);
@@ -324,7 +326,7 @@ export class TngCountdown {
     const raw = running ? this.endAt - now : this.pausedMs;
     if (running && raw <= 0 && !this.finishedSent) {
       this.finishedSent = true;
-      this.announcement.set(this.finishedAnnouncement());
+      this.announcement.set(tngText(this.i18n, 'tng.countdown.finishedAnnouncement', this.finishedAnnouncement(), 'Countdown finished'));
       this.finished.emit();
     }
     const hidden = this.browser && this.doc.hidden;
@@ -369,6 +371,6 @@ export class TngCountdown {
     this.lastAnnounced = sec;
     const n = sec / 60;
     const time = `${n} ${pluralLabel('minutes', n, this.labels(), this.locale())}`;
-    this.announcement.set(this.remainingLabel().replace('{time}', time));
+    this.announcement.set(tngText(this.i18n, 'tng.countdown.remainingLabel', this.remainingLabel(), '{time} remaining', { time }));
   }
 }

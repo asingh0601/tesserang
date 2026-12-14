@@ -5,7 +5,7 @@
 .tng-drawer__mask {
   position: fixed;
   inset: 0;
-  z-index: 1300;
+  z-index: var(--tng-z-drawer, 1300);
   pointer-events: none;
   font-family: var(--tng-font);
   font-size: var(--tng-font-size);

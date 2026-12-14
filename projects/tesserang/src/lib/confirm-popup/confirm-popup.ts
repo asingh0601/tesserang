@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   OnDestroy,
@@ -14,6 +15,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { TngButton, TngButtonVariant } from '../button/button';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 
 export interface TngConfirmPopupOptions {
@@ -52,11 +54,11 @@ export interface TngConfirmPopupOptions {
           <div class="tng-confirm-popup__actions">
             @if (!r.hideReject) {
               <button type="button" tng-button size="sm" variant="outline" (click)="answer(false)">
-                {{ r.rejectLabel ?? rejectLabel() }}
+                {{ r.rejectLabel ?? tx().reject }}
               </button>
             }
             <button type="button" tng-button size="sm" class="tng-confirm-popup__accept" [variant]="r.acceptVariant ?? 'solid'" (click)="answer(true)">
-              {{ r.acceptLabel ?? acceptLabel() }}
+              {{ r.acceptLabel ?? tx().accept }}
             </button>
           </div>
         </div>
@@ -74,6 +76,12 @@ export class TngConfirmPopup implements OnDestroy {
   readonly acceptLabel = input('Yes');
   /** Text of the reject button. */
   readonly rejectLabel = input('No');
+
+  private readonly i18n = inject(TngI18n);
+  protected readonly tx = computed(() => ({
+    accept: tngText(this.i18n, 'tng.confirmPopup.acceptLabel', this.acceptLabel(), 'Yes'),
+    reject: tngText(this.i18n, 'tng.confirmPopup.rejectLabel', this.rejectLabel(), 'No'),
+  }));
 
   protected readonly id = tngUid('tng-confirm-popup');
   protected readonly req = signal<TngConfirmPopupOptions | null>(null);

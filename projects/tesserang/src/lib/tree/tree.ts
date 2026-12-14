@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TngIcon } from '../shell/icon';
+import { TngTextPipe } from '../i18n/i18n';
 
 export interface TngTreeNode<T = unknown> {
   label: string;
@@ -54,7 +55,7 @@ interface Row {
  */
 @Component({
   selector: 'tng-tree',
-  imports: [NgTemplateOutlet, TngIcon],
+  imports: [NgTemplateOutlet, TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './tree.scss',
@@ -117,7 +118,7 @@ interface Row {
           }
         </div>
       } @empty {
-        <div class="tng-tree__empty">{{ emptyMessage() }}</div>
+        <div class="tng-tree__empty">{{ emptyMessage() | tngText: 'tng.tree.emptyMessage' : 'No items' }}</div>
       }
     </div>
   `,

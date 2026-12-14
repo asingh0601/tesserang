@@ -9,10 +9,6 @@
 - Import from: `tesserang/chart`
 - Requires: `npm install @angx/ngx-chart-kit chart.js`
 
-## Overview
-
-Seven chart types built on `@angx/ngx-chart-kit`: bar, horizontal bar, line, area, pie, doughnut and radar. Colours, text and grid come from the TesseraNG tokens, so a chart follows the brand colour and light or dark mode. Every chart also renders a hidden data table for screen readers.
-
 ## When to use
 
 Use `tng-chart` for bar, line, area, pie, doughnut and radar charts that follow the theme and include a screen reader table.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Bar
+### chart.demos.bar
 
 ```html
 <tng-chart title="Revenue by month" [data]="revenue" height="280" />
@@ -69,13 +65,13 @@ revenue = {
 };
 ```
 
-### Horizontal bar
+### chart.demos.hbar
 
 ```html
 <tng-chart type="hbar" title="Top regions" [data]="regions" [legend]="false" />
 ```
 
-### Stacked bar
+### chart.demos.stacked
 
 ```html
 <tng-chart title="Orders by channel" [data]="channels" [stacked]="true" />
@@ -89,19 +85,19 @@ channels = {
 };
 ```
 
-### Line
+### chart.demos.line
 
 ```html
 <tng-chart type="line" title="Visitors" [data]="traffic" />
 ```
 
-### Area
+### chart.demos.area
 
 ```html
 <tng-chart type="area" title="Signups" [data]="signups" />
 ```
 
-### Pie
+### chart.demos.pie
 
 ```html
 <tng-chart type="pie" title="Plans" [data]="plans" />
@@ -109,7 +105,7 @@ channels = {
 plans = { labels: ['Free', 'Team', 'Business'], series: [{ label: 'Accounts', data: [520, 310, 140] }] };
 ```
 
-### Doughnut
+### chart.demos.doughnut
 
 ```html
 <tng-chart type="doughnut" title="Traffic sources" [data]="sources" />

@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Three ways to choose from a list. All of them work with `ngModel` and reactive forms, open a panel attached to the page body (so a scrolling card never clips it) and are fully keyboard operable.
-
 ## When to use
 
 Use `tng-select` for one choice from a list that is too long for radio buttons, `tng-multi-select` for several, `tng-autocomplete` when options come from a search.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Select
+### select.demos.select.title
 
 ```html
 <tng-select
@@ -70,7 +66,7 @@ export class Example {
 <tng-select [options]="cities" optionLabel="name" optionValue="code" [filter]="true" [(ngModel)]="code" />
 ```
 
-### Grouped and custom options
+### select.demos.grouped.title
 
 ```html
 <tng-select [options]="groups" [group]="true" optionLabel="name" [(ngModel)]="grouped" />
@@ -80,7 +76,7 @@ export class Example {
 </tng-select>
 ```
 
-### Multi-select
+### select.demos.multi.title
 
 ```html
 <tng-multi-select
@@ -91,7 +87,7 @@ export class Example {
   [maxChips]="3" />
 ```
 
-### 100,000 options
+### select.large.title
 
 ```html
 <tng-select [options]="options" optionLabel="name" optionValue="id" virtualScroll [filter]="true" [(ngModel)]="id" />
@@ -103,7 +99,7 @@ options = Array.from({ length: 100_000 }, (_, i) => ({ id: i + 1, name: 'Item ' 
 // itemSize (default 36) must match the real row height; use scrollHeight to change how tall the list is.
 ```
 
-### Search a pretend server
+### select.server.title
 
 ```html
 <tng-select
@@ -118,7 +114,7 @@ search(text: string) {
 }
 ```
 
-### Autocomplete
+### select.demos.autocomplete.title
 
 ```html
 <tng-autocomplete
@@ -174,6 +170,11 @@ A dropdown that picks one value. Options are plain values or objects; `optionLab
 | `itemSize` | `number` | `36` | Height of one option row in pixels while `virtualScroll` is on. |
 | `filterLocal` | `boolean` | `true` | Filters the options by the search text (default). Turn off to filter on your side from `filterChange`, for example on a server. |
 | `size` | `'small' \| 'large'` |  | Visual size of the control: small, large, or medium when unset. |
+| `loading` | `boolean` | `false` | Shows a spinner and marks the control busy while options load (default false). |
+| `loadingMessage` | `string` | `'Loading...'` | Text shown in the empty list while `loading` is on. |
+| `editable` | `boolean` | `false` | Lets the user type a custom value that is not in the list (default false). |
+| `checkmark` | `boolean` | `true` | Shows a check mark on the selected option (default true). |
+| `ariaLabelledBy` | `string` |  | Id of the element that labels the control, for `aria-labelledby`. |
 
 **Outputs**
 
@@ -271,7 +272,7 @@ A text box that suggests values as you type. The component does not filter: on e
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `suggestions` | `readonly unknown[]` |  | The suggestions to list, set in response to the search output. |
+| `suggestions` | `readonly T[]` |  | The suggestions to list, set in response to the search output. |
 | `field` | `string` |  | Field to show for object suggestions (dotted path allowed). |
 | `placeholder` | `string` |  | Hint text shown while the field is empty. |
 | `minLength` | `number` | `1` | Minimum number of typed characters before a search is emitted. |
@@ -279,6 +280,10 @@ A text box that suggests values as you type. The component does not filter: on e
 | `dropdown` | `boolean` | `false` | Show a button that lists every suggestion. |
 | `forceSelection` | `boolean` | `false` | Clears the text on blur unless a suggestion was picked. |
 | `loading` | `boolean` | `false` | Shows a spinner while suggestions are being fetched. |
+| `group` | `boolean` | `false` | Suggestions are groups: `{ label, items: [...] }` (default false). |
+| `optionGroupLabel` | `string` | `'label'` | Property of a group that holds its label (default label). |
+| `optionGroupChildren` | `string` | `'items'` | Property of a group that holds its suggestions (default items). |
+| `optionDisabled` | `string` |  | Property of a suggestion object that marks it as disabled (cannot be picked). |
 | `emptyMessage` | `string` | `'No results found'` | Text shown when there is nothing to list. |
 | `disabled` | `boolean` | `false` | Disables the control so the user cannot interact with it. |
 | `invalid` | `boolean` | `false` | Marks the control as invalid and shows the error styling. |
@@ -292,7 +297,7 @@ A text box that suggests values as you type. The component does not filter: on e
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(search)` | `TngAutocompleteSearch` | Asks for suggestions for a query. An empty query comes from the dropdown button. |
-| `(selected)` | `unknown` | Emits the suggestion when the user picks one. |
+| `(selected)` | `T` | Emits the suggestion when the user picks one. |
 | `(cleared)` | `void` | Emits when the user clears the text. |
 
 **Template slots** (`<ng-template #name let-item>` as a content child)
@@ -316,10 +321,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-select [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- With `virtualScroll` the select and multi-select draw only the options in view (a fixed row height, `itemSize`, 36px by default), so a list of 100,000 options opens instantly. Arrow keys, Home, End and type-ahead work over the whole list, and each rendered option carries `aria-setsize` and `aria-posinset` so screen readers still hear "option 5,000 of 100,000".
 
 ## Gotchas
 

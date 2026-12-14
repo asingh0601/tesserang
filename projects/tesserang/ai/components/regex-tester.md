@@ -8,10 +8,6 @@
 - Classes: `TngRegexTester`
 - Import from: `tesserang`
 
-## Overview
-
-Type a pattern and some sample text. Matches are highlighted in place, every capture group (numbered and named) is listed with its position, and a replacement preview shows what `$1` or `$` would produce. Matching runs in a Worker with a time limit, so a pattern that backtracks without end is stopped instead of freezing the page.
-
 ## When to use
 
 Use regex tester when you need this: try a regular expression on sample text with highlighted matches and groups.
@@ -69,13 +65,13 @@ export class Example {
 
 ## More examples
 
-### A catastrophic pattern is stopped
+### regex-tester.demos.evil
 
 ```html
 <tng-regex-tester pattern="(a+)+$" flags="" [text]="evilText" [timeoutMs]="700" [showReplace]="false" />
 ```
 
-### Without the replacement field, fewer listed matches
+### regex-tester.demos.small
 
 ```html
 <tng-regex-tester pattern="\\b\\w{5,}\\b" flags="g" [text]="prose" [showReplace]="false" [maxListed]="4" />
@@ -118,12 +114,6 @@ Try a regular expression on sample text with highlighted matches and groups.
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(ran)` | `TngRegexReport` | Emits after every run with the status and the number of matches. |
-
-## Accessibility and keyboard
-
-- The pattern, sample text and replacement are labelled inputs; an invalid pattern sets `aria-invalid` and its message is a live alert. The match count is announced politely.
-- Flags are toggle buttons with `aria-pressed` and a text description. The highlight layer is hidden from assistive technology; the textarea itself is what they read.
-- Highlights use two colours and a number badge in the list, so they never rely on colour alone. Dark mode follows the theme.
 
 ## Related
 

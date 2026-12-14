@@ -8,10 +8,6 @@
 - Classes: `TngWindow`
 - Import from: `tesserang`
 
-## Overview
-
-A floating, non-modal window: drag it by the title bar, resize it from any edge or corner, minimise it to a chip, maximise it, and stack several of them. The page behind stays usable. On a phone it opens maximised.
-
 ## When to use
 
 Use window when you need this: a draggable, resizable window with minimise and maximise.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Two windows that stack
+### window.stack.title
 
 ```html
 <button tng-button (click)="notes.set(true); inspector.set(true)">Open two windows</button>
@@ -87,7 +83,7 @@ export class Workspace {
 }
 ```
 
-### Position and size as models
+### window.model.title
 
 ```html
 <tng-window
@@ -110,7 +106,7 @@ pos = signal<TngWindowPoint | null>(null); // null: placed by cascade on open
 size = signal<TngWindowSize>({ width: 380, height: 260 });
 ```
 
-### Fixed window with a header slot
+### window.fixed.title
 
 ```html
 <tng-window header="Export" [(open)]="fixed" [resizable]="false" [minimizable]="false" [maximizable]="false">
@@ -187,14 +183,6 @@ A floating, non-modal window. Bind `[(open)]`, give it a `header`, and project t
 | `unmaximise` | `(): void` | Returns a maximised window to its previous position and size. |
 | `toggleMaximise` | `(): void` | Maximises, or restores when it already is maximised. |
 | `close` | `(): void` | Closes the window. |
-
-## Accessibility and keyboard
-
-- The window is `role="dialog"` with `aria-modal="false"` and is named by `ariaLabel` or its header.
-- Focus moves into the window when it opens (the first control, not the title bar buttons) and returns to the element that opened it when it closes.
-- `Alt` + arrow keys move the window; `Alt` + `Shift` + arrow keys resize it from the bottom right corner (`keyboardStep` pixels at a time).
-- `Esc` closes the window that has focus when `closeOnEscape` is set; other windows stay open. Every button label is an input.
-- **Inside the viewport.** Dragging, resizing and keyboard moves stop at the screen edges, and a browser resize pulls the window back in. The maths are exported as `tngWindowMove`, `tngWindowResize`, `tngWindowClamp` and `tngWindowKeyboard`.
 
 ## Related
 

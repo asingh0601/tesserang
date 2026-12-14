@@ -16,6 +16,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 
 /** Which side of a {@link TngCompareSplit} is collapsed: the first pane, the second pane, or none. */
 export type TngCompareCollapsed = 'start' | 'end' | null;
@@ -59,6 +60,7 @@ let uid = 0;
   selector: 'tng-compare-split',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [TngTextPipe],
   styleUrl: './compare-split.scss',
   host: {
     '[class]': '"tng-cmp tng-cmp--" + effectiveOrientation() + (stacked() ? " tng-cmp--stacked" : "") + (dragging() ? " tng-cmp--dragging" : "")',
@@ -66,7 +68,7 @@ let uid = 0;
     '[style.grid-template-rows]': 'rowsTemplate()',
   },
   template: `
-    <div class="tng-cmp__pane tng-cmp__pane--start" role="region" [id]="id + '-a'" [attr.aria-label]="startLabel()" [attr.aria-hidden]="collapsed() === 'start' ? 'true' : null" [attr.inert]="collapsed() === 'start' ? '' : null">
+    <div class="tng-cmp__pane tng-cmp__pane--start" role="region" [id]="id + '-a'" [attr.aria-label]="startLabel() | tngText: 'tng.compareSplit.startLabel' : 'First pane'" [attr.aria-hidden]="collapsed() === 'start' ? 'true' : null" [attr.inert]="collapsed() === 'start' ? '' : null">
       <ng-content select="[tngCompareStart]" />
     </div>
     <div
@@ -74,7 +76,7 @@ let uid = 0;
       role="separator"
       tabindex="0"
       [attr.aria-orientation]="effectiveOrientation() === 'horizontal' ? 'vertical' : 'horizontal'"
-      [attr.aria-label]="separatorLabel()"
+      [attr.aria-label]="separatorLabel() | tngText: 'tng.compareSplit.separatorLabel' : 'Resize panes'"
       [attr.aria-valuenow]="valueNow()"
       [attr.aria-valuemin]="collapsed() ? 0 : minLimit()"
       [attr.aria-valuemax]="collapsed() ? 100 : 100 - minLimit()"
@@ -90,7 +92,7 @@ let uid = 0;
     >
       <span class="tng-cmp__grip" aria-hidden="true"></span>
     </div>
-    <div class="tng-cmp__pane tng-cmp__pane--end" role="region" [id]="id + '-b'" [attr.aria-label]="endLabel()" [attr.aria-hidden]="collapsed() === 'end' ? 'true' : null" [attr.inert]="collapsed() === 'end' ? '' : null">
+    <div class="tng-cmp__pane tng-cmp__pane--end" role="region" [id]="id + '-b'" [attr.aria-label]="endLabel() | tngText: 'tng.compareSplit.endLabel' : 'Second pane'" [attr.aria-hidden]="collapsed() === 'end' ? 'true' : null" [attr.inert]="collapsed() === 'end' ? '' : null">
       <ng-content select="[tngCompareEnd]" />
     </div>
   `,
@@ -150,8 +152,12 @@ export class TngCompareSplit {
     return tngCompareClampPosition(this.position(), this.minLimit());
   });
   protected readonly valueNow = computed(() => Math.round(this.effective()));
+  private readonly i18n = inject(TngI18n);
   protected readonly valueText = computed(() =>
-    this.valueTextTemplate().replace('{start}', String(Math.round(this.effective()))).replace('{end}', String(Math.round(100 - this.effective()))),
+    tngText(this.i18n, 'tng.compareSplit.valueTextTemplate', this.valueTextTemplate(), '{start}% and {end}%', {
+      start: Math.round(this.effective()),
+      end: Math.round(100 - this.effective()),
+    }),
   );
   private readonly track = computed(() => `minmax(0, ${this.effective()}fr) var(--tng-cmp-divider, 10px) minmax(0, ${100 - this.effective()}fr)`);
   protected readonly columnsTemplate = computed(() => (this.effectiveOrientation() === 'horizontal' ? this.track() : null));

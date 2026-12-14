@@ -253,9 +253,12 @@ export const SELECTOR_CLASSES: Record<string, string> = {
   "tngLightboxTrigger": "TngLightboxTrigger",
   "tngPageBreak": "TngPageBreak",
   "tngPayMount": "TngInstantCheckout",
+  "tngPhoneFlag": "TngPhoneFlag",
   "tngRipple": "TngRipple",
   "tngRowDetail": "TngGridRowDetail",
   "tngStyleClass": "TngStyleClass",
+  "tngTabLabel": "TngTabLabel",
+  "tngTable": "TngTable",
   "tngTextarea": "TngTextarea",
   "tngTooltip": "TngTooltip"
 };
@@ -968,6 +971,7 @@ export const ENTRY_OF: Record<string, string> = {
  "TngKpiReorder": "tesserang/viz",
  "tngKpiStep": "tesserang/viz",
  "TngKpiTexts": "tesserang/viz",
+ "TngKpiTone": "tesserang/viz",
  "tngKpiUniqueIds": "tesserang/viz",
  "TngKpiValueStyle": "tesserang/viz",
  "TngLatLng": "tesserang/geo",
@@ -1363,6 +1367,7 @@ export const ENTRY_OF: Record<string, string> = {
  "tngStyleAt": "tesserang/editors",
  "TngStyleProp": "tesserang/editors",
  "tngSurfaceText": "tesserang/editors",
+ "TngTable": "tesserang/data",
  "tngTableAddColumn": "tesserang/editors",
  "tngTableAddRow": "tesserang/editors",
  "tngTableDelete": "tesserang/editors",

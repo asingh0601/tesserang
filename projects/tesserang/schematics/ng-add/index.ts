@@ -152,7 +152,7 @@ export function ngAdd(options: Schema): Rule {
     const rules: Rule[] = [addStyles(projectName, [...(font ? [FONT_STYLE_ENTRY] : []), STYLE_ENTRY, ...(icons ? [ICONS_STYLE_ENTRY] : [])]), addProvider(projectName, providerArgument({ brand, mode, font, i18n }))];
     if (font) rules.push(addDependency(FONT_PACKAGE, '^5.0.0', { type: DependencyType.Default }));
     if (icons) {
-      rules.push(addDependency(ICONS_PACKAGE, '^1.0.0', { type: DependencyType.Default }));
+      rules.push(addDependency(ICONS_PACKAGE, '^22.0.0', { type: DependencyType.Default }));
       rules.push(addIconsProvider(projectName));
       rules.push(addAssets(projectName, ICONS_ASSET));
     }

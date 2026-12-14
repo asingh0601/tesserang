@@ -8,10 +8,6 @@
 - Classes: `TngWhatsNew`
 - Import from: `tesserang`
 
-## Overview
-
-A changelog popup. It lists release notes, remembers which ones the visitor has seen and puts an unseen count on its trigger button. Demos save under their own `docs-demo-*` keys.
-
 ## When to use
 
 Use what's new when you need this: a changelog popup that shows only unseen entries.
@@ -63,7 +59,7 @@ export class Example {
 <tng-whats-new [entries]="entries" [onlyUnseen]="true" triggerLabel="New for you" />
 ```
 
-### Dialog mode
+### whats-new.dialog.demo
 
 ```html
 <button (click)="open.set(true)">Release notes</button>
@@ -119,13 +115,6 @@ A changelog popup. Lists release notes, remembers which ones the visitor has see
 | --- | --- | --- |
 | `markAllRead` | `(): void` | Marks every entry as seen and emits `seen` with the newly marked ids. |
 | `resetSeen` | `(): void` | Forgets what was seen, so every entry counts as unseen again. |
-
-## Accessibility and keyboard
-
-- The trigger is a button with `aria-haspopup="dialog"` and `aria-expanded`; its name includes the unseen count ("What's new, 2 unread"), the visible badge is hidden from assistive technology.
-- The list is a named, focusable scroll region so keyboard users can scroll it with the arrow keys; unseen entries carry a visually hidden "Unread".
-- `Escape` closes the popover or dialog and focus returns to the trigger (or whatever opened the dialog). The dialog traps focus.
-- On narrow screens the trigger shows only the bell and badge, and the popover fits the viewport width.
 
 ## Related
 

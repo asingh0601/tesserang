@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-An amount field that follows the locale while you type: grouping and decimal separators, the currency symbol where the locale puts it, and the number of decimals of the currency (yen 0, dollars 2, Kuwaiti dinars 3). All arithmetic uses decimal digits and integer minor units, so there is no floating point error. It works with `ngModel`, reactive forms and Signal Forms.
-
 ## When to use
 
 Use currency input when you need this: an amount with a currency symbol, grouping and locale rules.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### ngModel with min, max and arrow keys
+### currency-input.demos.basic.title
 
 ```html
 <tng-currency-input
@@ -78,7 +74,7 @@ export class Checkout {
 }
 ```
 
-### Locales and currencies
+### currency-input.demos.locales.title
 
 ```html
 <tng-currency-input [ngModel]="amount" currency="EUR" locale="de-DE" />  <!-- 1.234.567,89 € -->
@@ -88,7 +84,7 @@ export class Checkout {
 <tng-currency-input [ngModel]="amount" currency="USD" currencyDisplay="code" />
 ```
 
-### Currency selector and minor units (reactive form)
+### currency-input.demos.reactive.title
 
 ```html
 <tng-currency-input
@@ -105,7 +101,7 @@ currency = signal('USD');
 // total.errors -> { min: { min: 100, actual: 50 } }
 ```
 
-### Negative amounts, validation and helpers
+### currency-input.demos.negative.title
 
 ```html
 <tng-currency-input [formControl]="balance" currency="EUR" locale="de-DE" [allowNegative]="true" />
@@ -116,7 +112,7 @@ tngParseCurrency('1.234,56 €', { currency: 'EUR', locale: 'de-DE' });        /
 tngToMinorUnits(12.345, 2);                                                  // 1235n (half away from zero)
 ```
 
-### States and sizes
+### currency-input.demos.states.title
 
 ```html
 <tng-currency-input [ngModel]="amount" tngSize="small" />
@@ -186,11 +182,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-currency-input [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- A text box with a decimal keypad on phones. `↑` `↓` step by `step`; `Shift` with an arrow, `PgUp` and `PgDn` step ten times as much; `Enter` or leaving the field applies min, max and pads the decimals.
-- The symbol is decorative; the currency code is attached to the field as a description, and the optional selector is a native select with its own label (`currencyLabel`). Give the field a visible label or `ariaLabel`.
 
 ## Related
 

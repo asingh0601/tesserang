@@ -22,7 +22,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngIcon } from 'tesserang';
+import { TngIcon, TngI18n, tngText } from 'tesserang';
 import { TngPopup } from 'tesserang';
 import { TngPageEvent, TngPaginator } from 'tesserang';
 import {
@@ -143,7 +143,7 @@ function compare(a: unknown, b: unknown): number {
   styleUrl: './data-grid.scss',
   host: { class: 'tng-grid-host' },
   template: `
-    <div class="tng-grid" [class.tng-grid--compact]="density() === 'compact'" [class.tng-grid--striped]="striped()" [class.tng-grid--hover]="hover()" [class.tng-grid--virtual]="virtual()">
+    <div class="tng-grid" [class.tng-grid--compact]="density() === 'compact'" [class.tng-grid--striped]="striped()" [class.tng-grid--hover]="hover()" [class.tng-grid--virtual]="virtual()" [class.tng-grid--stacked]="stacked()">
       @if (showToolbar()) {
         <div class="tng-grid__toolbar">
           @if (globalSearch()) {
@@ -382,6 +382,7 @@ function compare(a: unknown, b: unknown): number {
                       [class]="cellClass(c)"
                       [class.is-editable]="!!c.editor"
                       [class.is-editing]="isEditing(row, c)"
+                      [attr.data-label]="stacked() ? c.header : null"
                       [attr.data-ri]="editableGrid() ? it.ri : null"
                       [attr.data-f]="editableGrid() ? c.field : null"
                       [attr.tabindex]="cellTab(it.ri, c)"
@@ -479,6 +480,7 @@ function compare(a: unknown, b: unknown): number {
 })
 export class TngDataGrid<T extends object = any> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
 
   // ---- data ----
@@ -498,6 +500,8 @@ export class TngDataGrid<T extends object = any> {
   readonly striped = input(false, { transform: booleanAttribute });
   /** Highlights the row under the pointer. */
   readonly hover = input(true, { transform: booleanAttribute });
+  /** Width in pixels below which each row shows as a card with the column header as a label per cell; 0 (default) keeps the table layout. Ignored with `virtual`. */
+  readonly stackBelow = input(0, { transform: numberAttribute });
   /** Max height of the table area (a CSS length). Makes the header stick while rows scroll. */
   readonly height = input<string>();
   /** Shows a loading overlay on the table. */
@@ -597,9 +601,20 @@ export class TngDataGrid<T extends object = any> {
   protected readonly frozen = signal(false);
   private readonly scrollTop = signal(0);
   private readonly viewport = signal(400);
+  private readonly hostWidth = signal(0);
+  /** True when the grid is narrower than `stackBelow`, so rows show as cards. */
+  protected readonly stacked = computed(() => this.stackBelow() > 0 && !this.virtual() && !this.pivotModel() && this.hostWidth() > 0 && this.hostWidth() < this.stackBelow());
   private lazyTimer: ReturnType<typeof setTimeout> | null = null;
 
-  protected readonly text = computed<TngGridLabels>(() => ({ ...TNG_GRID_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly text = computed<TngGridLabels>(() => {
+    const user = this.labels();
+    const out = { ...TNG_GRID_LABELS } as Record<string, string>;
+    for (const k of Object.keys(TNG_GRID_LABELS) as (keyof TngGridLabels)[]) {
+      out[k] = tngText(this.i18n, `tng.dataGrid.labels.${k}`, user[k], TNG_GRID_LABELS[k]);
+    }
+    return out as unknown as TngGridLabels;
+  });
   protected readonly selectable = computed(() => this.selectionMode() !== 'none');
   protected readonly showToolbar = computed(() => this.globalSearch() || this.columnChooser() || this.exportable() || this.selection().length > 0 || this.activeFilterCount() > 0 || this.toolbar());
   protected readonly paginate = computed(() => this.paginator() && !this.virtual());
@@ -799,7 +814,7 @@ export class TngDataGrid<T extends object = any> {
     const label = (f: string) => colDef(f)?.header ?? f;
     const show = (f: string, v: unknown) => {
       const c = colDef(f);
-      if (empty(v)) return '(empty)';
+      if (empty(v)) return tngText(this.i18n, 'tng.dataGrid.emptyValue', undefined, '(empty)');
       if (c?.type === 'boolean') return v ? this.text().yes : this.text().no;
       if (c?.type === 'date') {
         const d = v instanceof Date ? v : new Date(v as string);
@@ -858,7 +873,7 @@ export class TngDataGrid<T extends object = any> {
   protected readonly selectedText = computed(() => this.text().selected.replace('{n}', String(this.selection().length)));
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.lazyTimer && clearTimeout(this.lazyTimer));
+    this.destroyRef.onDestroy(() => this.lazyTimer && clearTimeout(this.lazyTimer));
     effect(() => {
       const key = this.stateKey();
       if (key) untracked(() => this.loadState(key));
@@ -866,6 +881,14 @@ export class TngDataGrid<T extends object = any> {
     afterNextRender(() => {
       if (this.lazy()) this.emitLazy();
       this.measure();
+    });
+    afterNextRender(() => {
+      const el = this.host.nativeElement;
+      this.hostWidth.set(el.clientWidth);
+      if (typeof ResizeObserver === 'undefined') return;
+      const ro = new ResizeObserver(() => this.hostWidth.set(el.clientWidth));
+      ro.observe(el);
+      this.destroyRef.onDestroy(() => ro.disconnect());
     });
   }
 
@@ -887,7 +910,7 @@ export class TngDataGrid<T extends object = any> {
       const d = v instanceof Date ? v : new Date(v as string);
       return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString();
     }
-    if (c.type === 'boolean') return v ? 'Yes' : 'No';
+    if (c.type === 'boolean') return v ? tngText(this.i18n, 'tng.dataGrid.labels.yes', undefined, 'Yes') : tngText(this.i18n, 'tng.dataGrid.labels.no', undefined, 'No');
     return String(v);
   }
 

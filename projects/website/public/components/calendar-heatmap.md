@@ -8,10 +8,6 @@
 - Classes: `TngCalendarHeatmap`
 - Import from: `tesserang/viz`
 
-## Overview
-
-A year, or any range of up to ten years, of daily values as week columns and weekday rows, like a contribution graph. Pick the colour levels by quantiles or thresholds, tell days without data from days with zero, choose the first weekday and the locale, and select a day with the mouse or the keyboard.
-
 ## When to use
 
 Use calendar heatmap when you need this: a year of daily values as a grid of coloured squares.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### The last 12 months
+### calendar-heatmap.basic.title
 
 ```html
 <tng-calendar-heatmap [data]="commits" [(selected)]="day"
@@ -86,7 +82,7 @@ export class Activity {
 }
 ```
 
-### Monday first, German names and your own colour levels
+### calendar-heatmap.levels.title
 
 ```html
 <tng-calendar-heatmap [data]="commits" [weekStart]="1" locale="de-DE"
@@ -100,7 +96,7 @@ export class Activity {
 euro = (v: number) => v.toLocaleString('de-DE');
 ```
 
-### Several years with a year selector
+### calendar-heatmap.years.title
 
 ```html
 <tng-calendar-heatmap [data]="long" [showYearSelect]="true" [(year)]="year" />
@@ -114,7 +110,7 @@ euro = (v: number) => v.toLocaleString('de-DE');
 year = signal<number | null>(null);
 ```
 
-### Days without data and days with zero
+### calendar-heatmap.missing.title
 
 ```html
 <tng-calendar-heatmap [data]="sparse" start="2026-09-01" end="2026-12-12"
@@ -126,7 +122,7 @@ year = signal<number | null>(null);
 // A day that is not listed has no data (an empty dotted outline) unless missingAsZero is true.
 ```
 
-### Custom colours and tooltip
+### calendar-heatmap.colors.title
 
 ```html
 <tng-calendar-heatmap [data]="commits" [colors]="greens" [tooltip]="tip" />
@@ -185,13 +181,6 @@ A calendar of daily values in the style of a contribution graph: one column per 
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(dayClick)` | `TngCalHeatDay` | Fires when a day is clicked or chosen with Enter or Space. |
-
-## Accessibility and keyboard
-
-- The calendar is a grid with one tab stop (the newest day, or the day you last used). Left and Right move a week, Up and Down a day, Page Up and Page Down a month, Home and End to the first and last day of the week, Ctrl with Home or End to the first or last day of the range. Enter or Space selects a day, Escape clears the selection.
-- Every day has a full spoken date and value (Sunday, March 10, 2024: 12, or no data), and a table of monthly totals with the busiest day is available to screen readers. Selecting a day is announced.
-- The levels differ in lightness as well as in colour, and in dark mode higher levels get lighter, so they stay readable without colour vision. A day without data is an empty dotted outline, not another shade. The legend swatches carry the value ranges as a tooltip.
-- The weekday names stay in place while the weeks scroll sideways, and the scroll starts at the newest day. Colours come from `--tng-*` tokens, so dark mode follows the theme. Every text is replaceable through the `texts` input.
 
 ## Related
 

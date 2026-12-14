@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, numberAttribute, output, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngCalendarGrid, tngClampTip, tngDateKey, tngObserveSize, tngParseDate, tngVizFormat } from './viz-utils';
 
 /** One value of a calendar heatmap. */
@@ -141,7 +142,7 @@ const stepColor = (i: number, n: number): string => {
         </div>
       }
     } @else {
-      <p class="tng-heatmap__empty">{{ emptyText() }}</p>
+      <p class="tng-heatmap__empty">{{ emptyMsg() }}</p>
     }
     @if (tip(); as p) {
       <div class="tng-heatmap__tip" [class.tng-heatmap__tip--below]="p.below" [style.left.px]="p.left" [style.top.px]="p.y">{{ p.text }}</div>
@@ -150,6 +151,7 @@ const stepColor = (i: number, n: number): string => {
 })
 export class TngHeatmap {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
 
   /** The values: rows of numbers (null or NaN leaves a cell empty) for `matrix`, or `{ date, value }` items for `calendar`. */
   readonly data = input<(number | null)[][] | TngHeatmapDay[]>([]);
@@ -196,6 +198,7 @@ export class TngHeatmap {
   /** Fires when a cell is clicked or activated with Enter or Space. */
   readonly cellClick = output<TngHeatmapCell>();
 
+  protected readonly emptyMsg = computed(() => tngText(this.i18n, 'tng.heatmap.emptyText', this.emptyText(), 'No data to show.'));
   protected readonly width = signal(640);
   protected readonly tip = signal<{ left: number; y: number; text: string; below: boolean } | null>(null);
   private readonly activeKey = signal<string | null>(null);
@@ -251,7 +254,7 @@ export class TngHeatmap {
     const gap = this.gap();
     const pal = this.palette();
     const fmt = this.format();
-    const none = this.noDataText();
+    const none = tngText(this.i18n, 'tng.heatmap.noDataText', this.noDataText(), 'no data');
     const cells: Cell[] = [];
     const axisX: Axis[] = [];
     const axisY: Axis[] = [];
@@ -315,7 +318,7 @@ export class TngHeatmap {
       for (let c = 0; c < colsN; c++) {
         const raw = m[r][c];
         const v = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
-        const name = [rl[r] || `Row ${r + 1}`, cl[c] || `column ${c + 1}`].join(', ');
+        const name = [rl[r] || tngText(this.i18n, 'tng.heatmap.rowName', undefined, 'Row {n}', { n: r + 1 }), cl[c] || tngText(this.i18n, 'tng.heatmap.columnName', undefined, 'column {n}', { n: c + 1 })].join(', ');
         make(r, c, labelW + c * (cw + gap), topH + r * (ch + gap), cw, ch, v, rl[r] ?? '', cl[c] ?? '', null, name, this.showValues() && cw >= 28 && ch >= 18);
       }
     }

@@ -10,6 +10,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TngTextPipe } from '../i18n/i18n';
 
 export type TngToastSeverity = 'info' | 'success' | 'warn' | 'error';
 export type TngToastPosition =
@@ -127,12 +128,13 @@ const ICONS: Record<TngToastSeverity, string> = {
  */
 @Component({
   selector: 'tng-toast',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './toast.scss',
   host: { class: 'tng-toast-host' },
   template: `
-    <div class="tng-toast-stack" [class]="'tng-toast-stack tng-toast-stack--' + position()" role="region" [attr.aria-label]="label()">
+    <div class="tng-toast-stack" [class]="'tng-toast-stack tng-toast-stack--' + position()" role="region" [attr.aria-label]="label() | tngText: 'tng.toastHost.label' : 'Notifications'">
       @for (m of items(); track m.id) {
         <div
           class="tng-toast"
@@ -155,7 +157,7 @@ const ICONS: Record<TngToastSeverity, string> = {
             }
           </div>
           @if (m.closable !== false) {
-            <button type="button" class="tng-toast__close" [attr.aria-label]="closeLabel()" (click)="service.remove(m.id)">
+            <button type="button" class="tng-toast__close" [attr.aria-label]="closeLabel() | tngText: 'tng.toastHost.closeLabel' : 'Dismiss'" (click)="service.remove(m.id)">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           }

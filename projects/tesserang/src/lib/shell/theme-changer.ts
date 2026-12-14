@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngTheme } from '../theme/theme.service';
 import { TngIcon } from './icon';
 import { TngPopup } from './popup';
@@ -38,13 +39,13 @@ export const TNG_DEFAULT_THEMES: TngThemeChoice[] = [
   host: { class: 'tng-themechanger' },
   template: `
     <tng-popup #p>
-      <button trigger type="button" class="tng-iconbtn" aria-haspopup="true" [attr.aria-expanded]="p.open()" [attr.aria-label]="label()" [title]="label()">
+      <button trigger type="button" class="tng-iconbtn" aria-haspopup="true" [attr.aria-expanded]="p.open()" [attr.aria-label]="labelText()" [title]="labelText()">
         <tng-icon name="palette" />
       </button>
       <div class="tng-themechanger__panel">
-        <p class="tng-themechanger__title">{{ label() }}</p>
-        <div class="tng-themechanger__grid" role="radiogroup" [attr.aria-label]="label()">
-          @for (t of themes(); track t.name) {
+        <p class="tng-themechanger__title">{{ labelText() }}</p>
+        <div class="tng-themechanger__grid" role="radiogroup" [attr.aria-label]="labelText()">
+          @for (t of choices(); track t.name) {
             <button
               type="button"
               class="tng-themechanger__swatch"
@@ -101,11 +102,19 @@ export const TNG_DEFAULT_THEMES: TngThemeChoice[] = [
 })
 export class TngThemeChanger {
   protected readonly theme = inject(TngTheme);
+  private readonly i18n = inject(TngI18n);
 
   /** Theme colors the user can choose from. */
   readonly themes = input<TngThemeChoice[]>(TNG_DEFAULT_THEMES);
   /** Accessible name of the theme control. */
   readonly label = input('Theme colour');
+
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.themeChanger.label', this.label(), 'Theme colour'));
+  /** The themes with the built-in names translated (themes passed by the app are shown as given). */
+  protected readonly choices = computed<TngThemeChoice[]>(() => {
+    const list = this.themes();
+    return list === TNG_DEFAULT_THEMES ? list.map((t) => ({ ...t, name: tngText(this.i18n, 'tng.themeChanger.themes.' + t.name.toLowerCase(), undefined, t.name) })) : list;
+  });
 
   protected isCurrent(t: TngThemeChoice): boolean {
     return (this.theme.brand() ?? this.themes()[0]?.color)?.toLowerCase() === t.color.toLowerCase();

@@ -27,7 +27,7 @@ import { tngFromIsoDay } from '../filter-builder/filter-utils';
 import { TngInputNumber } from 'tesserang';
 import { TngInputText } from 'tesserang';
 import { TngMultiSelect } from 'tesserang';
-import { tngUid } from 'tesserang';
+import { tngUid, TngI18n, tngText } from 'tesserang';
 import { TngPassword } from 'tesserang';
 import { TngRadioButton } from 'tesserang';
 import { TngRating } from 'tesserang';
@@ -135,16 +135,16 @@ const NATIVE_READONLY: readonly TngFormFieldType[] = ['text', 'textarea', 'email
       </div>
 
       @if (attempted() && !valid()) {
-        <p class="tng-fb__summary" role="alert">{{ invalidMessage() }}</p>
+        <p class="tng-fb__summary" role="alert">{{ invalidText() }}</p>
       }
 
       @if (showActions()) {
         <div class="tng-fb__actions">
           @if (showSubmit()) {
-            <button tng-button type="submit" [disabled]="disabled() || readonly()">{{ submitLabel() }}</button>
+            <button tng-button type="submit" [disabled]="disabled() || readonly()">{{ submitText() }}</button>
           }
           @if (showReset()) {
-            <button tng-button type="button" variant="outline" [disabled]="disabled() || readonly()" (click)="reset()">{{ resetLabel() }}</button>
+            <button tng-button type="button" variant="outline" [disabled]="disabled() || readonly()" (click)="reset()">{{ resetText() }}</button>
           }
         </div>
       }
@@ -253,7 +253,7 @@ const NATIVE_READONLY: readonly TngFormFieldType[] = ['text', 'textarea', 'email
 
       <ng-template #reqTpl let-f>
         @if (f.required) {
-          <span class="tng-fb__req" aria-hidden="true">*</span><span class="tng-fb__sr"> ({{ requiredLabel() }})</span>
+          <span class="tng-fb__req" aria-hidden="true">*</span><span class="tng-fb__sr"> ({{ requiredText() }})</span>
         }
       </ng-template>
     </form>
@@ -311,7 +311,19 @@ export class TngFormBuilder {
 
   protected readonly fieldList = computed(() => tngFormFields(this.schema()));
   protected readonly nodes = computed<Node[]>(() => (this.schema()?.fields ?? []).map((n) => (tngIsFormSection(n) ? { section: n } : { field: n })));
-  private readonly mergedMessages = computed(() => ({ ...TNG_FORM_DEFAULT_MESSAGES, ...(this.messages() ?? {}) }));
+  private readonly i18n = inject(TngI18n);
+  private readonly mergedMessages = computed(() => {
+    const own = (this.messages() ?? {}) as Partial<TngFormMessages>;
+    const out: Record<string, string> = { ...own } as Record<string, string>;
+    for (const k of Object.keys(TNG_FORM_DEFAULT_MESSAGES) as (keyof TngFormMessages)[]) {
+      out[k] = tngText(this.i18n, 'tng.formBuilder.messages.' + k, own[k], TNG_FORM_DEFAULT_MESSAGES[k]);
+    }
+    return out as unknown as TngFormMessages;
+  });
+  protected readonly submitText = computed(() => tngText(this.i18n, 'tng.formBuilder.submitLabel', this.submitLabel(), 'Submit'));
+  protected readonly resetText = computed(() => tngText(this.i18n, 'tng.formBuilder.resetLabel', this.resetLabel(), 'Reset'));
+  protected readonly invalidText = computed(() => tngText(this.i18n, 'tng.formBuilder.invalidMessage', this.invalidMessage(), 'Please correct the highlighted fields.'));
+  protected readonly requiredText = computed(() => tngText(this.i18n, 'tng.formBuilder.requiredLabel', this.requiredLabel(), 'required'));
   private readonly visibleNames = computed(() => {
     this.tick();
     return tngVisibleFieldNames(this.schema(), this.form().getRawValue());

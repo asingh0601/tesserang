@@ -8,10 +8,6 @@
 - Classes: `TngChangelog`
 - Import from: `tesserang/editors`
 
-## Overview
-
-A release notes timeline: newest version first (semver, pre-releases handled), changes grouped by type with an icon and a text label, filter chips, search, collapsed older releases, links to a version, absolute and relative dates, and a NEW badge since the last version a user saw.
-
 ## When to use
 
 Use changelog when you need this: a release notes timeline with versions, change types and filters.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Release notes with filters, search and NEW badges
+### changelog.main.title
 
 ```html
 <tng-changelog [entries]="entries" lastSeen="2.2.0" [collapseAfter]="2" [markdown]="true" />
@@ -78,7 +74,7 @@ entries: TngChangelogEntry[] = [
 ];
 ```
 
-### Plain text only, no tools
+### changelog.plain.title
 
 ```html
 <tng-changelog [entries]="entries" [searchable]="false" [filterable]="false" dateMode="absolute" />
@@ -88,7 +84,7 @@ entries: TngChangelogEntry[] = [
 // markdown is off by default: tags and links in text stay visible as typed.
 ```
 
-### Empty and no-match states
+### changelog.empty.title
 
 ```html
 <tng-changelog [entries]="[]" emptyLabel="Nothing has shipped yet. Check back soon." />
@@ -98,7 +94,7 @@ entries: TngChangelogEntry[] = [
 // With entries but no match for a search, a "No releases match your search." state with a Clear filters button shows.
 ```
 
-### Sorting helper with odd versions
+### changelog.sort.title
 
 ```html
 <p>{{ sorted }}</p>
@@ -156,12 +152,6 @@ A release notes timeline. Entries are sorted newest first by semver, grouped by 
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(linkCopied)` | `string` | Emits the URL after a release link was copied. |
-
-## Accessibility and keyboard
-
-- Releases are an ordered list; each heading holds a button with `aria-expanded` that opens or closes it. Filter chips are toggle buttons with `aria-pressed`.
-- Change types always have a text label next to the icon, so colour is never the only signal. Result counts and copy results are announced politely.
-- Search: type to filter, Escape clears. Every text is an input.
 
 ## Related
 

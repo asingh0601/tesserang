@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
+import { TngTextPipe } from '../i18n/i18n';
 import { optionDisabledOf, optionLabelOf, optionValueOf, resolveField, valuesEqual } from '../common/list-utils';
 
 export interface TngCascadeSelectChange {
@@ -50,6 +51,7 @@ interface Cell {
  */
 @Component({
   selector: 'tng-cascade-select',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../common/list.scss',
@@ -86,7 +88,7 @@ interface Cell {
       {{ selectedLabel() || placeholder() || ' ' }}
     </span>
     @if (showClear() && selectedLabel() && !isDisabled()) {
-      <button type="button" class="tng-select__clear" tabindex="-1" [attr.aria-label]="clearLabel()" (click)="onClear($event)">
+      <button type="button" class="tng-select__clear" tabindex="-1" [attr.aria-label]="clearLabel() | tngText: 'tng.cascadeSelect.clearLabel' : 'Clear'" (click)="onClear($event)">
         <svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
       </button>
     }

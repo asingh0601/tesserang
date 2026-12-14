@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngControlSize } from '../input-text/input-text';
+import { TngTextPipe } from '../i18n/i18n';
 
 export interface TngInputNumberChange {
   originalEvent: Event | null;
@@ -43,6 +44,7 @@ function optNumber(v: unknown): number | undefined {
  */
 @Component({
   selector: 'tng-input-number',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './input-number.scss',
@@ -59,13 +61,13 @@ function optNumber(v: unknown): number | undefined {
   },
   template: `
     @if (showButtons() && buttonLayout() === 'horizontal') {
-      <button type="button" class="tng-input-number__btn tng-input-number__btn--dec" tabindex="-1" [attr.aria-label]="decrementLabel()"
+      <button type="button" class="tng-input-number__btn tng-input-number__btn--dec" tabindex="-1" [attr.aria-label]="decrementLabel() | tngText: 'tng.inputNumber.decrementLabel' : 'Decrease'"
         [disabled]="isDisabled() || readonly()" (mousedown)="$event.preventDefault()" (click)="spin(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
       </button>
     }
     @if (showButtons() && buttonLayout() === 'vertical') {
-      <button type="button" class="tng-input-number__btn tng-input-number__btn--inc" tabindex="-1" [attr.aria-label]="incrementLabel()"
+      <button type="button" class="tng-input-number__btn tng-input-number__btn--inc" tabindex="-1" [attr.aria-label]="incrementLabel() | tngText: 'tng.inputNumber.incrementLabel' : 'Increase'"
         [disabled]="isDisabled() || readonly()" (mousedown)="$event.preventDefault()" (click)="spin(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
       </button>
@@ -98,24 +100,24 @@ function optNumber(v: unknown): number | undefined {
     />
     @if (showButtons() && buttonLayout() === 'stacked') {
       <span class="tng-input-number__group">
-        <button type="button" class="tng-input-number__btn tng-input-number__btn--inc" tabindex="-1" [attr.aria-label]="incrementLabel()"
+        <button type="button" class="tng-input-number__btn tng-input-number__btn--inc" tabindex="-1" [attr.aria-label]="incrementLabel() | tngText: 'tng.inputNumber.incrementLabel' : 'Increase'"
           [disabled]="isDisabled() || readonly()" (mousedown)="$event.preventDefault()" (click)="spin(1)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
         </button>
-        <button type="button" class="tng-input-number__btn tng-input-number__btn--dec" tabindex="-1" [attr.aria-label]="decrementLabel()"
+        <button type="button" class="tng-input-number__btn tng-input-number__btn--dec" tabindex="-1" [attr.aria-label]="decrementLabel() | tngText: 'tng.inputNumber.decrementLabel' : 'Decrease'"
           [disabled]="isDisabled() || readonly()" (mousedown)="$event.preventDefault()" (click)="spin(-1)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
         </button>
       </span>
     }
     @if (showButtons() && buttonLayout() === 'horizontal') {
-      <button type="button" class="tng-input-number__btn tng-input-number__btn--inc" tabindex="-1" [attr.aria-label]="incrementLabel()"
+      <button type="button" class="tng-input-number__btn tng-input-number__btn--inc" tabindex="-1" [attr.aria-label]="incrementLabel() | tngText: 'tng.inputNumber.incrementLabel' : 'Increase'"
         [disabled]="isDisabled() || readonly()" (mousedown)="$event.preventDefault()" (click)="spin(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
       </button>
     }
     @if (showButtons() && buttonLayout() === 'vertical') {
-      <button type="button" class="tng-input-number__btn tng-input-number__btn--dec" tabindex="-1" [attr.aria-label]="decrementLabel()"
+      <button type="button" class="tng-input-number__btn tng-input-number__btn--dec" tabindex="-1" [attr.aria-label]="decrementLabel() | tngText: 'tng.inputNumber.decrementLabel' : 'Decrease'"
         [disabled]="isDisabled() || readonly()" (mousedown)="$event.preventDefault()" (click)="spin(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
       </button>

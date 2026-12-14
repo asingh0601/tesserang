@@ -32,6 +32,7 @@ import {
   TngKanbanMessages,
   TngKanbanMove,
 } from './kanban-logic';
+import { TngI18n, TngTextPipe } from '../i18n/i18n';
 
 export * from './kanban-logic';
 
@@ -94,7 +95,7 @@ let uid = 0;
   selector: 'tng-kanban',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   host: {
     class: 'tng-kanban',
     '[class.tng-kanban--dragging]': 'active()?.mode === "pointer"',
@@ -106,7 +107,7 @@ let uid = 0;
     '(touchmove)': 'onTouchMove($event)',
   },
   template: `
-    <div #board class="tng-kanban__board" role="group" [attr.aria-label]="ariaLabel()">
+    <div #board class="tng-kanban__board" role="group" [attr.aria-label]="ariaLabel() | tngText: 'tng.kanban.ariaLabel' : 'Kanban board'">
       @for (col of view(); track col.key) {
         <div
           class="tng-kanban__col"
@@ -115,6 +116,10 @@ let uid = 0;
           [attr.data-tng-col]="col.key"
           [class.tng-kanban__col--target]="col.target"
           [class.tng-kanban__col--over]="col.over"
+          [class.tng-kanban__col--disabled]="col.locked"
+          [class.tng-kanban__col--collapsed]="col.collapsed"
+          [class.tng-kanban__col--blocked]="col.blocked"
+          [attr.aria-disabled]="col.locked || null"
           [style.--tng-kanban-accent]="col.column.color || null"
         >
           <div class="tng-kanban__head">
@@ -125,17 +130,31 @@ let uid = 0;
             } @else {
               <h3 class="tng-kanban__title" [id]="id + '-t-' + col.key">{{ col.column.title }}</h3>
             }
-            <span class="tng-kanban__count" [class.tng-kanban__count--over]="col.over" [class.tng-kanban__count--full]="col.full">
-              {{ col.count }}@if (col.column.limit != null) {<span> / {{ col.column.limit }}</span>}
-            </span>
+            @if (!columnHeaderTemplate()) {
+              <span class="tng-kanban__count" [class.tng-kanban__count--over]="col.over" [class.tng-kanban__count--full]="col.full">
+                {{ col.count }}@if (col.column.limit != null) {<span> / {{ col.column.limit }}</span>}
+              </span>
+            }
+            @if (col.column.collapsible) {
+              <button
+                type="button"
+                class="tng-kanban__toggle"
+                [attr.aria-expanded]="!col.collapsed"
+                [attr.aria-controls]="id + '-l-' + col.key"
+                (click)="toggleColumn(col.column)"
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <span class="tng-kanban__sr">{{ (col.collapsed ? expandLabel() : collapseLabel()) | tngText: (col.collapsed ? 'tng.kanban.expandLabel' : 'tng.kanban.collapseLabel') : (col.collapsed ? 'Expand column' : 'Collapse column') }} ({{ col.column.title }})</span>
+              </button>
+            }
           </div>
           @if (col.over) {
             <p class="tng-kanban__warn" role="note">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.8l6.6 11.6H1.4L8 1.8zM8 6.2v3.4M8 11.2v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              {{ limitWarning() }}
+              {{ limitWarning() | tngText: 'tng.kanban.limitWarning' : 'Over the work-in-progress limit' }}
             </p>
           }
-          <ul class="tng-kanban__list" role="list" [attr.aria-labelledby]="id + '-t-' + col.key" data-tng-list>
+          <ul class="tng-kanban__list" role="list" [attr.aria-labelledby]="id + '-t-' + col.key" [id]="id + '-l-' + col.key" [hidden]="col.collapsed" data-tng-list>
             @for (it of col.items; track it.key) {
               @if (it.kind === 'ph') {
                 <li class="tng-kanban__ph" aria-hidden="true" data-tng-ph [style.height.px]="phHeight()"></li>
@@ -146,8 +165,8 @@ let uid = 0;
                     role="group"
                     [class.tng-kanban__card--grabbed]="it.grabbed"
                     [attr.data-tng-key]="it.key"
-                    [attr.tabindex]="disabled() ? null : it.key === roving() ? 0 : -1"
-                    [attr.aria-roledescription]="disabled() ? null : cardRoleDescription()"
+                    [attr.tabindex]="disabled() || col.locked ? null : it.key === roving() ? 0 : -1"
+                    [attr.aria-roledescription]="disabled() ? null : (cardRoleDescription() | tngText: 'tng.kanban.cardRoleDescription' : 'draggable card')"
                     [attr.aria-labelledby]="id + '-c-' + it.key"
                     [attr.aria-describedby]="disabled() ? null : id + '-help'"
                     [attr.aria-disabled]="disabled() || null"
@@ -168,13 +187,13 @@ let uid = 0;
               }
             }
           </ul>
-          @if (col.items.length === 0) {
-            <p class="tng-kanban__empty">{{ emptyText() }}</p>
+          @if (col.items.length === 0 && !col.collapsed) {
+            <p class="tng-kanban__empty">{{ emptyText() | tngText: 'tng.kanban.emptyText' : 'No cards' }}</p>
           }
-          @if (showAdd() && !disabled()) {
+          @if (showAdd() && !disabled() && !col.locked && !col.collapsed) {
             <button type="button" class="tng-kanban__add" (click)="cardAdd.emit(col.column)">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
-              <span>{{ addLabel() }}</span>
+              <span>{{ addLabel() | tngText: 'tng.kanban.addLabel' : 'Add card' }}</span>
               <span class="tng-kanban__sr"> ({{ col.column.title }})</span>
             </button>
           }
@@ -194,7 +213,7 @@ let uid = 0;
         </div>
       </div>
     }
-    <span class="tng-kanban__sr" [id]="id + '-help'">{{ instructions() }}</span>
+    <span class="tng-kanban__sr" [id]="id + '-help'">{{ instructions() | tngText: 'tng.kanban.instructions' : 'Press Space or Enter to pick up this card, then use the arrow keys to move it and Space or Enter to drop it. Escape cancels.' }}</span>
     <div class="tng-kanban__sr" role="status" aria-live="assertive" aria-atomic="true">{{ announcement() }}</div>
   `,
   styleUrl: './kanban.scss',
@@ -224,6 +243,16 @@ export class TngKanban<T = any> {
   readonly instructions = input('Press Space or Enter to pick up this card, then use the arrow keys to move it and Space or Enter to drop it. Escape cancels.');
   /** Replaces any of the texts spoken by the live region (for translation). */
   readonly messages = input<Partial<TngKanbanMessages>>({});
+  /** Decides whether a card may go from one column to another (default `null`: any column); a column it refuses cannot be dropped on. */
+  readonly canDrop = input<((card: T, from: TngKanbanColumn<T>, to: TngKanbanColumn<T>) => boolean) | null>(null);
+  /** Asks before a move is applied (default `null`); return or resolve `false` to keep the card where it was. `cardMoved` fires only after `true`. */
+  readonly beforeMove = input<((move: TngKanbanMove<T>) => boolean | Promise<boolean>) | null>(null);
+  /** What Enter does on a card that is not picked up: `pickup` (default) or `open`, which emits `cardOpened` and leaves picking up to Space. */
+  readonly enterAction = input<'pickup' | 'open'>('pickup');
+  /** Text of the button that collapses a column. */
+  readonly collapseLabel = input('Collapse column');
+  /** Text of the button that expands a collapsed column. */
+  readonly expandLabel = input('Expand column');
   /** Milliseconds a touch must be held before a card is picked up. */
   readonly longPress = input(240, { transform: numberAttribute });
   /** Template of a card; context: `$implicit` (card), `column`, `index`. */
@@ -234,17 +263,23 @@ export class TngKanban<T = any> {
   readonly cardMoved = output<TngKanbanMove<T>>();
   /** Emits the column when its add-card button is pressed. */
   readonly cardAdd = output<TngKanbanColumn<T>>();
+  /** Emits the card when Enter is pressed on it and `enterAction` is `open`. */
+  readonly cardOpened = output<T>();
+  /** Emits the column and its new state when the user collapses or expands it. */
+  readonly columnToggle = output<{ column: TngKanbanColumn<T>; collapsed: boolean }>();
 
   protected readonly id = `tng-kanban-${++uid}`;
   protected readonly active = signal<TngKanbanActive | null>(null);
   protected readonly ghost = signal<{ x: number; y: number; w: number; card: any; column: TngKanbanColumn<T>; index: number } | null>(null);
   protected readonly activeKey = signal<string | null>(null);
   protected readonly announcement = signal('');
+  private readonly collapsedState = signal<Record<string, boolean>>({});
   protected readonly phHeight = computed(() => this.active()?.height ?? 40);
   protected readonly label = computed(() => this.cardLabel());
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly i18n = inject(TngI18n);
   private readonly board = viewChild<ElementRef<HTMLElement>>('board');
   private pending: Pending | null = null;
   private pointerId = -1;
@@ -296,6 +331,9 @@ export class TngKanban<T = any> {
       return {
         key,
         column,
+        locked: !!column.disabled,
+        collapsed: this.isCollapsed(column),
+        blocked: !!a && !this.allowed(a, key),
         items,
         target,
         count: cards.length,
@@ -315,12 +353,32 @@ export class TngKanban<T = any> {
     return null;
   });
 
+  private isCollapsed(column: TngKanbanColumn<T>): boolean {
+    return !!column.collapsible && (this.collapsedState()[String(column.id)] ?? !!column.collapsed);
+  }
+
+  protected toggleColumn(column: TngKanbanColumn<T>): void {
+    const collapsed = !this.isCollapsed(column);
+    this.collapsedState.update((s) => ({ ...s, [String(column.id)]: collapsed }));
+    this.columnToggle.emit({ column, collapsed });
+  }
+
+  /** Whether the card being moved may land in the column: not locked, not collapsed and accepted by `canDrop`. */
+  private allowed(a: TngKanbanActive, colKey: string): boolean {
+    if (colKey === a.fromCol) return true;
+    const to = this.columnOf(colKey);
+    const from = this.columnOf(a.fromCol);
+    if (!to || !from || to.disabled || this.isCollapsed(to)) return false;
+    return this.canDrop()?.(a.card, from, to) !== false;
+  }
+
   // ---- pointer ----------------------------------------------------------------------------------------------
 
   protected onPointerDown(e: PointerEvent, key: string, col: string): void {
     if (this.disabled() || this.active() || this.pending || !e.isPrimary) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if ((e.target as HTMLElement).closest(NO_DRAG)) return;
+    if (this.columnOf(col)?.disabled) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     this.pending = {
       pointerId: e.pointerId,
@@ -442,7 +500,7 @@ export class TngKanban<T = any> {
     const a = this.active();
     if (!a || a.mode !== 'pointer') return;
     const hit = this.locate(this.px, this.py);
-    if (hit && (hit.col !== a.col || hit.index !== a.index)) this.active.set({ ...a, ...hit });
+    if (hit && this.allowed(a, hit.col) && (hit.col !== a.col || hit.index !== a.index)) this.active.set({ ...a, ...hit });
   }
 
   /** Scrolls the board, the column or the page while the pointer rests near an edge. */
@@ -502,7 +560,19 @@ export class TngKanban<T = any> {
   // ---- finishing a move -------------------------------------------------------------------------------------
 
   private msg(): TngKanbanMessages {
-    return { ...DEFAULT_KANBAN_MESSAGES, ...this.messages() };
+    const u = this.messages();
+    const tr = this.i18n;
+    return {
+      ...DEFAULT_KANBAN_MESSAGES,
+      pickedUp: (t, c, p, n) =>
+        tr.tr('tng.kanban.messages.pickedUp', 'Picked up {title}, position {position} of {total} in {column}. Use the arrow keys to move it, Space to drop, Escape to cancel.', { title: t, column: c, position: p, total: n }),
+      moved: (t, c, p, n) => tr.tr('tng.kanban.messages.moved', 'Moved {title} to {column}, position {position} of {total}', { title: t, column: c, position: p, total: n }),
+      dropped: (t, c, p, n) => tr.tr('tng.kanban.messages.dropped', 'Dropped {title} in {column}, position {position} of {total}', { title: t, column: c, position: p, total: n }),
+      cancelled: (t, c, p, n) =>
+        tr.tr('tng.kanban.messages.cancelled', 'Move cancelled. {title} is back in {column}, position {position} of {total}', { title: t, column: c, position: p, total: n }),
+      overLimit: (c, l) => tr.tr('tng.kanban.messages.overLimit', '{column} is over its limit of {limit}', { column: c, limit: l }),
+      ...u,
+    };
   }
 
   private say(text: string): void {
@@ -528,22 +598,58 @@ export class TngKanban<T = any> {
     const title = this.cardLabel()(a.card);
     if (commit) {
       const r = relocate(this.columns(), this.cardId(), a.key, a.col, a.index);
-      if (r.move) {
-        this.columns.set(r.columns);
-        this.cardMoved.emit(r.move);
-      }
-      const at = findCard(this.columns(), this.cardId(), a.key);
-      const col = at ? this.columns()[at.col] : undefined;
-      if (col && at) {
-        let text = m.dropped(title, col.title, at.index + 1, col.cards.length);
-        if (col.limit != null && col.cards.length > col.limit) text += `. ${m.overLimit(col.title, col.limit)}`;
-        this.say(text);
+      const guard = this.beforeMove();
+      if (r.move && guard) {
+        this.guarded(a, r.move, guard);
+      } else {
+        if (r.move) {
+          this.columns.set(r.columns);
+          this.cardMoved.emit(r.move);
+        }
+        this.announceDrop(a, title);
       }
     } else {
       const col = this.columnOf(a.fromCol);
       if (col) this.say(m.cancelled(title, col.title, a.fromIndex + 1, col.cards.length));
     }
     if (a.mode === 'keyboard') this.focusKey(a.key);
+  }
+
+  private announceDrop(a: TngKanbanActive, title: string): void {
+    const m = this.msg();
+    const at = findCard(this.columns(), this.cardId(), a.key);
+    const col = at ? this.columns()[at.col] : undefined;
+    if (col && at) {
+      let text = m.dropped(title, col.title, at.index + 1, col.cards.length);
+      if (col.limit != null && col.cards.length > col.limit) text += `. ${m.overLimit(col.title, col.limit)}`;
+      this.say(text);
+    }
+  }
+
+  /** Applies a move only when the async guard says yes; the card stays in place while it waits. */
+  private guarded(a: TngKanbanActive, move: TngKanbanMove<T>, guard: (move: TngKanbanMove<T>) => boolean | Promise<boolean>): void {
+    const title = this.cardLabel()(a.card);
+    const done = (ok: boolean) => {
+      if (ok) {
+        const r = relocate(this.columns(), this.cardId(), a.key, a.col, a.index);
+        if (r.move) {
+          this.columns.set(r.columns);
+          this.cardMoved.emit(r.move);
+        }
+        this.announceDrop(a, title);
+      } else {
+        const col = this.columnOf(a.fromCol);
+        if (col) this.say(this.msg().cancelled(title, col.title, a.fromIndex + 1, col.cards.length));
+      }
+    };
+    let result: boolean | Promise<boolean>;
+    try {
+      result = guard(move);
+    } catch {
+      result = false;
+    }
+    if (typeof result === 'boolean') done(result);
+    else Promise.resolve(result).then((ok) => done(ok === true), () => done(false));
   }
 
   // ---- keyboard ---------------------------------------------------------------------------------------------
@@ -553,10 +659,15 @@ export class TngKanban<T = any> {
     const a = this.active();
     if (!a) {
       switch (e.key) {
-        case ' ':
         case 'Enter':
+        case ' ':
           e.preventDefault();
-          this.grab(key, colKey);
+          if (e.key === 'Enter' && this.enterAction() === 'open') {
+            const at = findCard(this.columns(), this.cardId(), key);
+            if (at) this.cardOpened.emit(this.columns()[at.col].cards[at.index]);
+          } else {
+            this.grab(key, colKey);
+          }
           break;
         case 'ArrowUp':
         case 'ArrowDown':
@@ -603,7 +714,7 @@ export class TngKanban<T = any> {
   private grab(key: string, colKey: string): void {
     const cols = this.columns();
     const at = findCard(cols, this.cardId(), key);
-    if (!at) return;
+    if (!at || cols[at.col].disabled) return;
     const column = cols[at.col];
     const card = column.cards[at.index];
     this.active.set({ key, card, fromCol: colKey, fromIndex: at.index, col: colKey, index: at.index, mode: 'keyboard', height: 0 });
@@ -619,7 +730,9 @@ export class TngKanban<T = any> {
   private stepColumn(a: TngKanbanActive, dir: number, rtl: boolean): void {
     const cols = this.columns();
     const from = cols.findIndex((c) => String(c.id) === a.col);
-    const to = from + (rtl ? -dir : dir);
+    const step = rtl ? -dir : dir;
+    let to = from + step;
+    while (to >= 0 && to < cols.length && !this.allowed(a, String(cols[to].id))) to += step;
     if (to < 0 || to >= cols.length) return;
     const dest = cols[to];
     this.preview({ ...a, col: String(dest.id), index: Math.min(a.index, this.othersIn(dest, a.key)) });

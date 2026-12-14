@@ -8,10 +8,6 @@
 - Classes: `TngSkeleton`, `TngProgressBar`
 - Import from: `tesserang`
 
-## Overview
-
-Placeholders and progress indicators for loading states.
-
 ## When to use
 
 Use skeleton, progress when you need this: loading placeholders and progress bars.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Card placeholder
+### skeleton.skeleton.card
 
 ```html
 <tng-skeleton shape="circle" size="3rem" />
@@ -60,7 +56,7 @@ export class Example {}
 <tng-skeleton width="90%" height="0.75rem" />
 ```
 
-### Determinate
+### skeleton.progress.determinate
 
 ```html
 <tng-progress-bar [value]="35" [showValue]="true" height="1.25rem" />
@@ -68,7 +64,7 @@ export class Example {}
 <tng-progress-bar [value]="20" severity="danger" />
 ```
 
-### Indeterminate
+### skeleton.progress.indeterminate
 
 ```html
 <tng-progress-bar [indeterminate]="true" />

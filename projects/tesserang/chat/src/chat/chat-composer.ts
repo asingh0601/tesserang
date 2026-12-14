@@ -21,6 +21,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, TngTextPipe, tngText } from 'tesserang';
 import { TngChatAttachmentIssue, tngChatFileSize, tngChatFilterFiles } from './chat-logic';
 
 let nextId = 0;
@@ -49,6 +50,7 @@ export interface TngChatSend {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './chat-composer.scss',
+  imports: [TngTextPipe],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngChatComposer), multi: true }],
   host: {
     class: 'tng-composer',
@@ -63,7 +65,7 @@ export interface TngChatSend {
   },
   template: `
     @if (files().length) {
-      <ul class="tng-composer__files" [attr.aria-label]="filesLabel()">
+      <ul class="tng-composer__files" [attr.aria-label]="filesLabel() | tngText: 'tng.chatComposer.filesLabel' : 'Attachments'">
         @for (f of files(); track f) {
           <li class="tng-composer__file">
             @if (previewFor(f); as src) {
@@ -76,7 +78,7 @@ export interface TngChatSend {
               <span class="tng-composer__file-size">{{ size(f) }}</span>
             </span>
             @if (!isDisabled() && !readonly()) {
-              <button type="button" class="tng-composer__remove" [attr.aria-label]="removeLabel() + ' ' + f.name" (click)="remove(f)">
+              <button type="button" class="tng-composer__remove" [attr.aria-label]="(removeLabel() | tngText: 'tng.chatComposer.removeLabel' : 'Remove') + ' ' + f.name" (click)="remove(f)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             }
@@ -94,10 +96,10 @@ export interface TngChatSend {
         [id]="inputId"
         [rows]="rows()"
         [value]="value()"
-        [placeholder]="placeholder()"
+        [placeholder]="placeholder() | tngText: 'tng.chatComposer.placeholder' : 'Message the assistant…'"
         [disabled]="isDisabled()"
         [readOnly]="readonly()"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="ariaLabel() | tngText: 'tng.chatComposer.ariaLabel' : 'Message'"
         [attr.aria-invalid]="overLimit() ? 'true' : null"
         [attr.aria-describedby]="describedBy()"
         enterkeyhint="send"
@@ -110,7 +112,7 @@ export interface TngChatSend {
       ></textarea>
       <div class="tng-composer__bar">
         @if (attachments() && !isDisabled() && !readonly()) {
-          <button type="button" class="tng-composer__btn" [attr.aria-label]="attachLabel()" [title]="attachLabel()" (click)="picker.click()">
+          <button type="button" class="tng-composer__btn" [attr.aria-label]="attachLabel() | tngText: 'tng.chatComposer.attachLabel' : 'Attach files'" [title]="attachLabel() | tngText: 'tng.chatComposer.attachLabel' : 'Attach files'" (click)="picker.click()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6" /></svg>
           </button>
           <input #picker type="file" class="tng-composer__picker" tabindex="-1" aria-hidden="true" [accept]="accept()" [multiple]="maxFiles() !== 1" (change)="onPick($event)" />
@@ -122,21 +124,21 @@ export interface TngChatSend {
           </span>
         }
         @if (busy()) {
-          <button type="button" class="tng-composer__send tng-composer__send--stop" [attr.aria-label]="stopLabel()" [title]="stopLabel()" [disabled]="isDisabled()" (click)="stop.emit()">
+          <button type="button" class="tng-composer__send tng-composer__send--stop" [attr.aria-label]="stopLabel() | tngText: 'tng.chatComposer.stopLabel' : 'Stop generating'" [title]="stopLabel() | tngText: 'tng.chatComposer.stopLabel' : 'Stop generating'" [disabled]="isDisabled()" (click)="stop.emit()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg>
           </button>
         } @else {
-          <button type="button" class="tng-composer__send" [attr.aria-label]="sendLabel()" [title]="sendLabel()" [disabled]="!canSend()" (click)="submit()">
+          <button type="button" class="tng-composer__send" [attr.aria-label]="sendLabel() | tngText: 'tng.chatComposer.sendLabel' : 'Send message'" [title]="sendLabel() | tngText: 'tng.chatComposer.sendLabel' : 'Send message'" [disabled]="!canSend()" (click)="submit()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
           </button>
         }
       </div>
     </div>
     @if (overLimit()) {
-      <span class="tng-composer__sr" role="status">{{ overLimitLabel() }}</span>
+      <span class="tng-composer__sr" role="status">{{ overLimitLabel() | tngText: 'tng.chatComposer.overLimitLabel' : 'The message is too long.' }}</span>
     }
     @if (dragging()) {
-      <div class="tng-composer__drop" aria-hidden="true">{{ dropLabel() }}</div>
+      <div class="tng-composer__drop" aria-hidden="true">{{ dropLabel() | tngText: 'tng.chatComposer.dropLabel' : 'Drop files to attach' }}</div>
     }
     @if (hint()) {
       <p class="tng-composer__hint" [id]="id + '-h'">{{ hint() }}</p>
@@ -144,6 +146,7 @@ export interface TngChatSend {
   `,
 })
 export class TngChatComposer implements ControlValueAccessor {
+  private readonly i18n = inject(TngI18n);
   private readonly ta = viewChild<ElementRef<HTMLTextAreaElement>>('ta');
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly previews = new Map<File, string>();
@@ -296,11 +299,15 @@ export class TngChatComposer implements ControlValueAccessor {
   private issueText(i: TngChatAttachmentIssue): string {
     switch (i.reason) {
       case 'type':
-        return this.typeErrorText().replace('{0}', i.file.name);
+        return tngText(this.i18n, 'tng.chatComposer.typeErrorText', this.typeErrorText(), '{0} is not an accepted file type.').replace('{0}', i.file.name);
       case 'size':
-        return this.sizeErrorText().replace('{0}', i.file.name).replace('{1}', tngChatFileSize(this.maxFileSize()));
+        return tngText(this.i18n, 'tng.chatComposer.sizeErrorText', this.sizeErrorText(), '{0} is larger than {1}.')
+          .replace('{0}', i.file.name)
+          .replace('{1}', tngChatFileSize(this.maxFileSize()));
       default:
-        return this.countErrorText().replace('{0}', i.file.name).replace('{1}', String(this.maxFiles()));
+        return tngText(this.i18n, 'tng.chatComposer.countErrorText', this.countErrorText(), '{0} was not added: at most {1} files.')
+          .replace('{0}', i.file.name)
+          .replace('{1}', String(this.maxFiles()));
     }
   }
 

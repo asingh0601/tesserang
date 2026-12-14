@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   createEnvironmentInjector,
   DestroyRef,
   effect,
@@ -15,6 +16,7 @@ import {
   ViewEncapsulation,
   type Provider,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { CaptchaProvider, NgxEasyCaptchaService, provideNgxEasyCaptcha, type ICaptchaError } from '@angx/ngx-easy-captcha';
 
 /** Which service issues the token. */
@@ -51,10 +53,10 @@ let nextId = 0;
     } @else {
       <p class="tng-captcha__note">
         <span class="tng-captcha__dot" aria-hidden="true"></span>
-        {{ token() ? verifiedLabel() : protectedLabel() }}
+        {{ token() ? tx().verified : tx().protected }}
       </p>
     }
-    <span class="tng-captcha__status" role="status" aria-live="polite">{{ token() ? verifiedLabel() : '' }}</span>
+    <span class="tng-captcha__status" role="status" aria-live="polite">{{ token() ? tx().verified : '' }}</span>
   `,
   styles: `
     .tng-captcha { display: block; min-height: 1.5rem; font-family: var(--tng-font); }
@@ -83,6 +85,12 @@ export class TngCaptcha {
   readonly verifiedLabel = input('Verified');
   /** reCAPTCHA only: the notice shown in place of a widget. */
   readonly protectedLabel = input('Protected by reCAPTCHA');
+
+  private readonly i18n = inject(TngI18n);
+  protected readonly tx = computed(() => ({
+    verified: tngText(this.i18n, 'tng.captcha.verifiedLabel', this.verifiedLabel(), 'Verified'),
+    protected: tngText(this.i18n, 'tng.captcha.protectedLabel', this.protectedLabel(), 'Protected by reCAPTCHA'),
+  }));
 
   protected readonly targetId = `tng-captcha-${++nextId}`;
   private readonly browser = signal(false);

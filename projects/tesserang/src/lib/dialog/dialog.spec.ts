@@ -214,6 +214,11 @@ describe('modal-utils', () => {
       [draggable]="draggable()"
       [position]="position()"
       [width]="width()"
+      [showHeader]="showHeader()"
+      [contentStyle]="contentStyle()"
+      [panelClass]="panelClass()"
+      [resizable]="resizable()"
+      [breakpoints]="bps()"
       closeLabel="Dismiss"
       (opened)="log.push('opened')"
       (closed)="log.push('closed')"
@@ -240,6 +245,11 @@ class Host {
   draggable = signal(false);
   position = signal<'center' | 'top' | 'bottom'>('center');
   width = signal('30rem');
+  showHeader = signal(true);
+  contentStyle = signal<Record<string, string> | null>(null);
+  panelClass = signal('');
+  resizable = signal(false);
+  bps = signal<Record<string, string> | null>(null);
   log: string[] = [];
 }
 
@@ -275,6 +285,63 @@ describe('TngDialog', () => {
     const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     return { fx, host, flush, open, q, esc };
   }
+
+  it('showHeader=false hides the header and labels the dialog by its header text', async () => {
+    const { open, q, host, flush } = await render();
+    host.showHeader.set(false);
+    await open();
+    expect(q('.tng-dialog__header')).toBeNull();
+    expect(q('.tng-dialog')!.getAttribute('aria-label')).toBe('Title');
+    expect(q('.tng-dialog')!.hasAttribute('aria-labelledby')).toBe(false);
+    await flush();
+  });
+
+  it('contentStyle and panelClass are applied', async () => {
+    const { open, q, host, flush } = await render();
+    host.contentStyle.set({ 'max-height': '120px' });
+    host.panelClass.set('mine other');
+    await open();
+    await flush();
+    expect(q('.tng-dialog__body')!.style.maxHeight).toBe('120px');
+    expect(q('.tng-dialog')!.classList.contains('mine')).toBe(true);
+    expect(q('.tng-dialog')!.classList.contains('tng-dialog')).toBe(true);
+  });
+
+  it('resizable shows a handle that resizes with the arrow keys', async () => {
+    const { open, q, host, flush } = await render();
+    await open();
+    expect(q('.tng-dialog__resize')).toBeNull();
+    host.show.set(false);
+    await flush();
+    host.resizable.set(true);
+    await open();
+    const h = q('.tng-dialog__resize')!;
+    h.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    await flush();
+    expect(q('.tng-dialog')!.style.width).toMatch(/px$/);
+  });
+
+  it('breakpoints change the width and 100vw goes full-screen', async () => {
+    const { open, q, host, flush } = await render();
+    Object.defineProperty(window, 'innerWidth', { value: 500, configurable: true });
+    host.bps.set({ '960px': '75vw', '640px': '100vw' });
+    await open();
+    await flush();
+    expect(q('.tng-dialog')!.style.width).toBe('100vw');
+    expect(q('.tng-dialog__mask')!.classList.contains('tng-dialog__mask--full')).toBe(true);
+    host.show.set(false);
+    await flush();
+    Object.defineProperty(window, 'innerWidth', { value: 800, configurable: true });
+    await open();
+    await flush();
+    expect(q('.tng-dialog')!.style.width).toBe('75vw');
+    host.show.set(false);
+    await flush();
+    Object.defineProperty(window, 'innerWidth', { value: 1024, configurable: true });
+    await open();
+    await flush();
+    expect(q('.tng-dialog')!.style.width).toBe('30rem');
+  });
 
   it('renders nothing while closed', async () => {
     const { q } = await render();

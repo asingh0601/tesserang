@@ -8,10 +8,6 @@
 - Classes: `TngSpreadsheet`
 - Import from: `tesserang/data`
 
-## Overview
-
-An editable grid with a formula engine of its own. Cells hold raw values (text that starts with `=` is a formula), the grid keeps 10,000 rows by 50 columns smooth by rendering only what is on screen, and everything works from the keyboard, the mouse and touch.
-
 ## When to use
 
 Use spreadsheet when you need this: cells with ranges, copy and paste, fill handle and formulas.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### A budget with formulas
+### spreadsheet.budget.title
 
 ```html
 <tng-spreadsheet
@@ -93,7 +89,7 @@ readonly styles = signal<Record<string, TngSheetStyle>>({
 });
 ```
 
-### 10,000 rows by 50 columns
+### spreadsheet.big.title
 
 ```html
 <tng-spreadsheet
@@ -114,7 +110,7 @@ for (let r = 0; r < 10000; r++) {
 readonly data = signal(rows);
 ```
 
-### Styles, number formats and column widths
+### spreadsheet.styles.title
 
 ```html
 <tng-spreadsheet
@@ -136,7 +132,7 @@ readonly styles = signal<Record<string, TngSheetStyle>>({
 readonly widths = signal([170, 110, 120]);   // pixels by column index
 ```
 
-### Read only
+### spreadsheet.readOnly.title
 
 ```html
 <tng-spreadsheet [data]="data" [readOnly]="true" height="14rem" />
@@ -150,7 +146,7 @@ readonly data: TngSheetValue[][] = [
 ];
 ```
 
-### The helpers work without the component
+### spreadsheet.helpers.title
 
 ```html
 <!-- no component needed -->
@@ -235,14 +231,6 @@ Import: `import { TngSpreadsheet } from 'tesserang/data';`
 
 ## Accessibility and keyboard
 
-- Roles `grid`, `row`, `columnheader`, `rowheader` and `gridcell` with `aria-rowcount`, `aria-colcount`, `aria-rowindex`, `aria-colindex` and `aria-selected`. Only the active cell is in the tab order; `Tab` from outside lands on it. The active cell is always rendered, even when scrolled out of view, so focus is never lost.
-- A polite live region announces the active cell with its value ("C1, 3") and the size of a multi cell selection.
-- `↑` `↓` `←` `→` move, with `Shift` they extend the range, with `Ctrl` they jump to the edge of a block of data. `Home`, `End`, `Ctrl`+`Home`, `Ctrl`+`End`, `PageUp`, `PageDown`. `Ctrl`+`A` selects all.
-- Typing replaces the content of the cell and starts editing. `Enter` or `F2` edits the existing content. While editing, `Enter` commits and moves down, `Tab` commits and moves right (with `Shift` the other way), `Esc` cancels. When editing started by typing the arrow keys commit and move; after `F2` they move the caret. Inside a multi cell selection `Enter` and `Tab` walk through the selection. `Tab` on the first or last column leaves the grid.
-- `Delete` or `Backspace` clears. `Ctrl`+`Z` undoes, `Ctrl`+`Y` or `Ctrl`+`Shift`+`Z` redoes (history is bounded by `maxHistory`). `Ctrl`+`B` and `Ctrl`+`I` toggle bold and italic.
-- Mouse: click, `Shift`+click to extend, `Ctrl`+click to add a range, drag to select (the grid scrolls at the edge), double click to edit, click a header to select the column or row, the corner selects all. Resizing a column is pointer only; call `setColumnWidth()` or bind `columnWidths` for another way.
-- Touch: the grid scrolls with a swipe in both directions with the headers kept in place; a tap selects. All texts (toolbar names, "empty", "selected") come from the `labels` input.
-- Frozen rows and columns, the headers and the row numbers are split into several sticky panes, so a screen reader may report a row in more than one piece.
 - TngSpreadsheet: Cells can be selected with the mouse, the keyboard or the headers, edited in place or in the formula bar, copied and pasted as tab separated text, filled by dragging the handle, and every change can be undone.
 
 ## Related

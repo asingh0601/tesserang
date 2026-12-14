@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 import { TngSegmented, TngSegmentOption } from '../segmented/segmented';
 
@@ -59,7 +60,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'tng-pricing-table',
-  imports: [TngIcon, TngSegmented],
+  imports: [TngIcon, TngSegmented, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-pricing' },
@@ -67,7 +68,7 @@ let nextId = 0;
   template: `
     @if (!hideToggle()) {
       <div class="tng-pricing__bar">
-        <tng-segmented [options]="options()" [value]="billing()" [label]="billingLabel()" (valueChange)="setBilling($event)" />
+        <tng-segmented [options]="options()" [value]="billing()" [label]="billingLabel() | tngText: 'tng.pricingTable.billingLabel' : 'Billing period'" (valueChange)="setBilling($event)" />
         <span class="tng-pricing__saving" role="status">
           @if (billing() === 'yearly' && savingNote()) {
             <span class="tng-pricing__pill">{{ savingNote() }}</span>
@@ -87,17 +88,17 @@ let nextId = 0;
           }
           <p class="tng-pricing__price">
             @if (amount(p) === 0) {
-              <span class="tng-pricing__amount">{{ freeLabel() }}</span>
+              <span class="tng-pricing__amount">{{ freeLabel() | tngText: 'tng.pricingTable.freeLabel' : 'Free' }}</span>
             } @else {
               <span class="tng-pricing__amount">{{ format(p) }}</span>
-              <span class="tng-pricing__period">{{ billing() === 'yearly' ? perYearLabel() : perMonthLabel() }}</span>
+              <span class="tng-pricing__period">{{ billing() === 'yearly' ? (perYearLabel() | tngText: 'tng.pricingTable.perYearLabel' : '/ year') : (perMonthLabel() | tngText: 'tng.pricingTable.perMonthLabel' : '/ month') }}</span>
             }
           </p>
           <ul class="tng-pricing__features">
             @for (f of p.features ?? []; track $index) {
               <li class="tng-pricing__feature" [class.is-off]="!f.included">
                 <tng-icon class="tng-pricing__mark" [name]="f.included ? 'check' : 'x'" />
-                <span class="tng-pricing__sr">{{ f.included ? includedLabel() : notIncludedLabel() }}:</span>
+                <span class="tng-pricing__sr">{{ f.included ? (includedLabel() | tngText: 'tng.pricingTable.includedLabel' : 'Included') : (notIncludedLabel() | tngText: 'tng.pricingTable.notIncludedLabel' : 'Not included') }}:</span>
                 <span class="tng-pricing__ftext">{{ f.text }}</span>
                 @if (f.hint) {
                   <span class="tng-pricing__hint" tabindex="0" role="note" [attr.aria-label]="f.hint" [attr.title]="f.hint">?</span>
@@ -144,10 +145,11 @@ export class TngPricingTable {
   /** Emits the plan and the billing period when a call to action is pressed. */
   readonly planSelected = output<TngPlanSelection>();
 
+  private readonly i18n = inject(TngI18n);
   protected readonly uid = `tng-pricing-${++nextId}`;
   protected readonly options = computed<TngSegmentOption<TngBillingPeriod>[]>(() => [
-    { label: this.monthlyLabel(), value: 'monthly' },
-    { label: this.yearlyLabel(), value: 'yearly' },
+    { label: tngText(this.i18n, 'tng.pricingTable.monthlyLabel', this.monthlyLabel(), 'Monthly'), value: 'monthly' },
+    { label: tngText(this.i18n, 'tng.pricingTable.yearlyLabel', this.yearlyLabel(), 'Yearly'), value: 'yearly' },
   ]);
 
   protected setBilling(v: TngBillingPeriod | undefined): void {

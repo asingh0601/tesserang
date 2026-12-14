@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Type values that turn into removable chips. Enter, Tab or a comma creates a chip, a pasted list is split and de-duplicated, and every chip can be checked as an email address, against a pattern or by your own function. It works with `ngModel`, reactive forms and Signal Forms; the model is a `string[]`.
-
 ## When to use
 
 Use tag and email input when you need this: type values that turn into removable, validated chips.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Email recipients with ngModel
+### tag-input.demos.email.title
 
 ```html
 <tng-tag-input
@@ -79,7 +75,7 @@ export class Compose {
 }
 ```
 
-### Reactive form with pattern, custom rule and suggestions
+### tag-input.demos.reactive.title
 
 ```html
 <tng-tag-input
@@ -98,7 +94,7 @@ notReserved = (t: string) => (['admin', 'root'].includes(t) ? 'This name is rese
 allSkills = ['typescript', 'angular', 'accessibility', 'testing'];
 ```
 
-### Validation with tngTagsValidator
+### tag-input.demos.validator.title
 
 ```html
 <tng-tag-input [formControl]="team" type="email" fluid />
@@ -108,7 +104,7 @@ team = new FormControl<string[]>([], { nonNullable: true, validators: [tngTagsVa
 // team.errors -> { tngTags: { invalid: ['oops'] } }
 ```
 
-### States and sizes
+### tag-input.demos.states.title
 
 ```html
 <tng-tag-input [ngModel]="tags" tngSize="small" />
@@ -186,9 +182,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- Chips are a list and each chip is focusable. `Backspace` or `←` in the empty box moves to the last chip; `←` `→` `Home` `End` move between chips and back to the box; `Delete` or `Backspace` on a chip removes it. Each chip also has a remove button.
-- An invalid chip has `aria-invalid` and `aria-describedby` pointing at its reason. Adding, removing and refusals are announced through a polite live region; all texts (`messages`, `addedLabel`, `removedLabel`, `removeLabel`) are inputs you can translate.
-- With `suggestions` the box is a combobox (`aria-expanded`, `aria-controls`, `aria-activedescendant`); `↓` `↑` choose, `Enter` or `Tab` accept, `Esc` closes.
 - TngTagInput: Values can be checked as email addresses, against a pattern or with your own function; invalid chips are marked in the danger colour with their reason announced to screen readers.
 
 ## Related

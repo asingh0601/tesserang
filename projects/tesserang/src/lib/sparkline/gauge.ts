@@ -66,9 +66,16 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
       }
     </svg>
     <div class="tng-gauge__readout" [style.font-size.px]="size() * 0.2" aria-hidden="true">
-      <span class="tng-gauge__value">{{ format()(clamped()) }}@if (unit()) {<small class="tng-gauge__unit">{{ unit() }}</small>}</span>
+      @if (centerText()) {
+        <span class="tng-gauge__value tng-gauge__value--text">{{ centerText() }}</span>
+      } @else {
+        <span class="tng-gauge__value">{{ format()(clamped()) }}@if (unit()) {<small class="tng-gauge__unit">{{ unit() }}</small>}</span>
+      }
       @if (label()) {
         <span class="tng-gauge__label">{{ label() }}</span>
+      }
+      @if (subLabel()) {
+        <span class="tng-gauge__label tng-gauge__sub-label">{{ subLabel() }}</span>
       }
     </div>
   `,
@@ -88,6 +95,10 @@ export class TngGauge {
   readonly label = input('');
   /** Unit printed after the value, for example `%` or `km/h`. */
   readonly unit = input('');
+  /** Text printed in the centre instead of the value and unit, for example "Good"; empty (default) prints the value. */
+  readonly centerText = input('');
+  /** A second, smaller line under the caption, for example "of 4 GB"; empty (default) shows none. */
+  readonly subLabel = input('');
   /** Formats the printed value. */
   readonly format = input<(value: number) => string>(defaultFormat);
   /** Width of the gauge in pixels. */
@@ -126,7 +137,7 @@ export class TngGauge {
     return (t.find((b) => v <= b.upTo) ?? t[t.length - 1]).color;
   });
 
-  protected readonly text = computed(() => `${this.format()(this.clamped())}${this.unit() ? ' ' + this.unit() : ''}${this.label() ? ', ' + this.label() : ''}`);
+  protected readonly text = computed(() => `${this.format()(this.clamped())}${this.unit() ? ' ' + this.unit() : ''}${this.label() ? ', ' + this.label() : ''}${this.subLabel() ? ', ' + this.subLabel() : ''}`);
 
   protected readonly geo = computed(() => {
     const S = Math.max(40, this.size());

@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A compact minus, number, plus control for quantities. Hold a button to repeat with acceleration, type a number (it is clamped when you leave the field) or use the keyboard. It works with `ngModel`, reactive forms and Signal Forms.
-
 ## When to use
 
 Use quantity stepper when you need this: a compact minus, number, plus control with limits and long press repeat.
@@ -56,13 +52,13 @@ export class Example {
 
 ## More examples
 
-### Decimal steps
+### quantity-stepper.demos.decimal
 
 ```html
 <tng-quantity-stepper [(ngModel)]="kg" [min]="0" [max]="5" [step]="0.1" [pageStep]="1" ariaLabel="Weight in kilograms" />
 ```
 
-### Sizes, read-only, disabled and negative values
+### quantity-stepper.demos.variants
 
 ```html
 <tng-quantity-stepper tngSize="small" [ngModel]="2" ariaLabel="Small" />
@@ -73,7 +69,7 @@ export class Example {
 <tng-quantity-stepper [(ngModel)]="adjust" [min]="-20" [max]="20" ariaLabel="Stock adjustment" />
 ```
 
-### Empty allowed
+### quantity-stepper.demos.empty
 
 ```html
 <tng-quantity-stepper [(ngModel)]="opt" [allowEmpty]="true" placeholder="none" ariaLabel="Optional quantity" />
@@ -139,15 +135,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-quantity-stepper [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- The number field is a `spinbutton` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. The two buttons are named by `decrementLabel` and `incrementLabel`, and a live region speaks the new value.
-- Up and Down step, Page Up and Page Down take a large step (ten steps, or `pageStep`), Home and End jump to the limits, Enter applies typed text. Space and Enter on a button step once.
-- Typed text is clamped to the limits when you leave the field. An empty field returns to the minimum, unless `allowEmpty` is set.
-- A button at its limit is marked `aria-disabled` but keeps focus, so a keyboard user is not thrown out of the control.
-- Holding a button repeats after `holdDelay` and speeds up; it stops on pointer up, pointer leave, cancel, blur and at the limit.
-- The buttons are 44 px wide and tall (also the small size on touch screens). Colours come from the `--tng-*` tokens, so dark mode follows the theme.
 
 ## Related
 

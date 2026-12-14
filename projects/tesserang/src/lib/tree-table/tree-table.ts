@@ -16,6 +16,7 @@ import {
   TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 export interface TngTreeTableNode<T = Record<string, any>> {
   data: T;
@@ -141,7 +142,7 @@ interface Row {
                   @if (first) {
                     <span class="tng-treetable__indent" [style.padding-left.rem]="r.level * 1.4">
                       @if (r.hasChildren) {
-                        <button type="button" class="tng-treetable__toggle" tabindex="-1" [attr.aria-label]="(r.expanded ? collapseLabel() : expandLabel())" (click)="toggle(r.node); $event.stopPropagation()">
+                        <button type="button" class="tng-treetable__toggle" tabindex="-1" [attr.aria-label]="(r.expanded ? collapseText() : expandText())" (click)="toggle(r.node); $event.stopPropagation()">
                           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [class.is-open]="r.expanded"><path d="M9 6l6 6-6 6" /></svg>
                         </button>
                       } @else {
@@ -158,7 +159,7 @@ interface Row {
               }
             </tr>
           } @empty {
-            <tr><td class="tng-treetable__empty" [attr.colspan]="columns().length">{{ emptyMessage() }}</td></tr>
+            <tr><td class="tng-treetable__empty" [attr.colspan]="columns().length">{{ emptyText() }}</td></tr>
           }
         </tbody>
       </table>
@@ -202,6 +203,10 @@ interface Row {
 })
 export class TngTreeTable {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
+  protected readonly emptyText = computed(() => tngText(this.i18n, 'tng.treeTable.emptyMessage', this.emptyMessage(), 'No records'));
+  protected readonly expandText = computed(() => tngText(this.i18n, 'tng.treeTable.expandLabel', this.expandLabel(), 'Expand'));
+  protected readonly collapseText = computed(() => tngText(this.i18n, 'tng.treeTable.collapseLabel', this.collapseLabel(), 'Collapse'));
 
   /** The root nodes of the tree table. */
   readonly value = input<TngTreeTableNode[], TngTreeTableNode[] | null | undefined>([], { transform: (v) => v ?? [] });
@@ -407,7 +412,7 @@ export class TngTreeTable {
   }
 
   private announce(c: TngTreeTableColumn, width: number): void {
-    this.announcement.set(this.resizeLabel().replace('{column}', c.header).replace('{width}', String(width)));
+    this.announcement.set(tngText(this.i18n, 'tng.treeTable.resizeLabel', this.resizeLabel(), '{column} width {width} pixels', { column: c.header, width }));
   }
 
   protected ariaSort(c: TngTreeTableColumn): string {

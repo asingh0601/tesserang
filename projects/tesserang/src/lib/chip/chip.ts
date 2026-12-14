@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output, ViewEncapsulation } from '@angular/core';
 import { TngIcon } from '../shell/icon';
+import { TngTextPipe } from '../i18n/i18n';
 
 /**
  * A compact pill for a value, filter or tag. Can show an icon or a small image, and can be removable
@@ -12,7 +13,7 @@ import { TngIcon } from '../shell/icon';
  */
 @Component({
   selector: 'tng-chip',
-  imports: [TngIcon],
+  imports: [TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -31,7 +32,7 @@ import { TngIcon } from '../shell/icon';
     }
     <span class="tng-chip__label">{{ label() }}<ng-content /></span>
     @if (removable()) {
-      <button type="button" class="tng-chip__remove" tabindex="-1" [disabled]="disabled()" [attr.aria-label]="removeLabel() + (label() ? ' ' + label() : '')" (click)="remove($event)">
+      <button type="button" class="tng-chip__remove" tabindex="-1" [disabled]="disabled()" [attr.aria-label]="(removeLabel() | tngText: 'tng.chip.removeLabel' : 'Remove') + (label() ? ' ' + label() : '')" (click)="remove($event)">
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     }

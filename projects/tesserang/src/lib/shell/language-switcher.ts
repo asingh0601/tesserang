@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
-import { TngI18n, TngLanguage } from '../i18n/i18n';
+import { TngI18n, TngLanguage, TngTextPipe } from '../i18n/i18n';
 import { TngIcon } from './icon';
 import { TngPopup } from './popup';
 
@@ -20,17 +20,17 @@ const STORAGE_KEY = 'tng-language';
  */
 @Component({
   selector: 'tng-language-switcher',
-  imports: [TngIcon, TngPopup],
+  imports: [TngIcon, TngPopup, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-langswitch' },
   template: `
     <tng-popup #p>
-      <button trigger type="button" class="tng-iconbtn" aria-haspopup="listbox" [attr.aria-expanded]="p.open()" [attr.aria-label]="label()">
+      <button trigger type="button" class="tng-iconbtn" aria-haspopup="listbox" [attr.aria-expanded]="p.open()" [attr.aria-label]="label() | tngText: 'tng.languageSwitcher.label' : 'Language'">
         <tng-icon name="globe" />
         <span>{{ currentShort() }}</span>
       </button>
-      <ul class="tng-menu" role="listbox" [attr.aria-label]="label()">
+      <ul class="tng-menu" role="listbox" [attr.aria-label]="label() | tngText: 'tng.languageSwitcher.label' : 'Language'">
         @for (l of list(); track l.key) {
           <li role="option" [attr.aria-selected]="l.key === current()">
             <button type="button" class="tng-menu__item" [class.is-selected]="l.key === current()" (click)="choose(l.key); p.close()">

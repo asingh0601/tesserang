@@ -20,6 +20,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { tngEscapeClaimed, tngUid } from '../overlay/overlay';
 import { tngReducedMotion, tngTrapTab } from '../dialog/modal-utils';
 
@@ -200,13 +201,13 @@ export function tngTourCutoutPath(width: number, height: number, hole: TngTourRe
             </ol>
             <div class="tng-tour__actions">
               @if (!isLast()) {
-                <button type="button" class="tng-tour__btn tng-tour__btn--text" (click)="skip()">{{ skipLabel() }}</button>
+                <button type="button" class="tng-tour__btn tng-tour__btn--text" (click)="skip()">{{ skipText() }}</button>
               }
               @if (!isFirst()) {
-                <button type="button" class="tng-tour__btn" (click)="back()">{{ backLabel() }}</button>
+                <button type="button" class="tng-tour__btn" (click)="back()">{{ backText() }}</button>
               }
               <button type="button" class="tng-tour__btn tng-tour__btn--primary" (click)="next()">
-                {{ s.nextLabel ?? (isLast() ? doneLabel() : nextLabel()) }}
+                {{ s.nextLabel ?? (isLast() ? doneText() : nextText()) }}
               </button>
             </div>
           </div>
@@ -268,8 +269,15 @@ export class TngTour implements OnDestroy {
   protected readonly isFirst = computed(() => this.idx() === 0);
   protected readonly isLast = computed(() => this.idx() >= this.list().length - 1);
   protected readonly dots = computed(() => Array.from({ length: this.list().length }, (_, i) => i));
+  private readonly i18n = inject(TngI18n);
+  protected readonly nextText = computed(() => tngText(this.i18n, 'tng.tour.nextLabel', this.nextLabel(), 'Next'));
+  protected readonly backText = computed(() => tngText(this.i18n, 'tng.tour.backLabel', this.backLabel(), 'Back'));
+  protected readonly skipText = computed(() => tngText(this.i18n, 'tng.tour.skipLabel', this.skipLabel(), 'Skip'));
+  protected readonly doneText = computed(() => tngText(this.i18n, 'tng.tour.doneLabel', this.doneLabel(), 'Done'));
   protected readonly stepText = computed(() =>
-    this.stepLabel().replace('{n}', String(this.idx() + 1)).replace('{total}', String(this.list().length)),
+    tngText(this.i18n, 'tng.tour.stepLabel', this.stepLabel(), 'Step {n} of {total}')
+      .replace('{n}', String(this.idx() + 1))
+      .replace('{total}', String(this.list().length)),
   );
   protected readonly announcement = computed(() => {
     const s = this.current();

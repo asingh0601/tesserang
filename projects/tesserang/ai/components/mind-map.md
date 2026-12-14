@@ -8,10 +8,6 @@
 - Classes: `TngMindMap`
 - Import from: `tesserang/viz`
 
-## Overview
-
-A branching map of ideas around a centre. Expand and collapse branches, pan and zoom, and edit in place with the keyboard or the mouse: rename, add, delete, drag a node onto another to move it, undo and redo.
-
 ## When to use
 
 Use mind map when you need this: a branching map of ideas you can expand, collapse and edit.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Editable map, balanced around the centre
+### mind-map.demos.edit.title
 
 ```html
 <tng-mind-map [(root)]="plan" [height]="480" (nodeSelect)="selected.set($event.text)" />
@@ -135,12 +131,6 @@ A mind map: a branching tree of ideas drawn around a central idea. Branches expa
 
 ## Accessibility and keyboard
 
-- The map is an ARIA `tree`; each idea is a `treeitem` with level, position, size, `aria-expanded` and `aria-selected`. One node is in the tab order.
-- Every change (add, rename, remove, move, expand, collapse, undo, redo) is announced in a polite live region; all texts can be replaced with `[labels]`.
-- Touch: one finger pans (nodes cannot be dragged on touch; use the keys or a mouse to move them). The map is fitted to its box on load and when the box is resized, so it fills a 390 px screen.
-- **Arrow keys** walk the tree: Up and Down between siblings; the key that points away from the centre opens a collapsed node and then enters its children; the other one collapses, then goes to the parent. Home selects the centre.
-- **F2** or double click renames; Enter saves, Escape cancels. **Tab** adds a child, **Enter** adds a sibling (a child on the centre), **Delete** removes a branch (never the centre).
-- **Escape** moves focus to the toolbar, so keyboard users can leave the map forward: Tab is used for adding children while editing is on. Shift+Tab leaves backward.
 - TngMindMap: Branches expand and collapse, the map pans and zooms (drag, wheel, buttons), and ideas are edited in place: F2 or double click renames, Tab adds a child, Enter adds a sibling, Delete removes, dragging a node onto another moves it, Ctrl+arrows move it from the keyboard.
 - TngMindMap: It follows the ARIA tree pattern: arrow keys walk the tree and the changes are announced.
 

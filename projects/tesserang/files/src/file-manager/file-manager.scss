@@ -619,6 +619,59 @@
     color: var(--tng-text-muted);
     font-size: 0.8125rem;
   }
+  &__extras {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+  }
+  &__chip {
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tng-primary) 14%, transparent);
+    color: var(--tng-text);
+    font-size: 0.75rem;
+    &.is-error {
+      background: color-mix(in srgb, var(--tng-danger) 20%, transparent);
+    }
+  }
+  &__switch {
+    position: relative;
+    flex: none;
+    width: 2rem;
+    height: 1.1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tng-border-strong);
+    cursor: pointer;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0.15rem;
+      left: 0.15rem;
+      width: 0.8rem;
+      height: 0.8rem;
+      border-radius: 50%;
+      background: var(--tng-surface);
+      transition: transform var(--tng-transition);
+    }
+    &[aria-checked='true'] {
+      background: var(--tng-primary);
+      &::after {
+        transform: translateX(0.9rem);
+      }
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
   &__badge {
     margin-left: auto;
     padding: 0 0.5rem;

@@ -8,10 +8,6 @@
 - Classes: `TngSkipLinks`
 - Import from: `tesserang`
 
-## Overview
-
-Links that stay out of sight until a keyboard user tabs to them, then jump straight to the main content, the navigation or the search box. This site uses them: reload the page, press `Tab` once and they slide in at the top left.
-
 ## When to use
 
 Use skip links when you need this: links that appear on focus and jump past repeated page content.
@@ -60,7 +56,7 @@ export class Example {}
 
 ## More examples
 
-### Try it on a small page
+### skip-links.try.title
 
 ```html
 <tng-skip-links [links]="links" (skipped)="log($event)" />
@@ -80,7 +76,7 @@ links: TngSkipLink[] = [
 ];
 ```
 
-### Ready-made sets for the app shell and the docs layout
+### skip-links.presets.title
 
 ```html
 <!-- app shell -->
@@ -131,12 +127,6 @@ Links that are hidden until a keyboard user tabs to them, then jump straight to 
 
 ## Accessibility and keyboard
 
-- Put the component first in the page, before the header, so it is the first stop of `Tab`. It is a `nav` with a name and a list of real links.
-- `Enter` on a link moves focus to its target and scrolls it into view. A target that cannot take focus (a heading, a region) gets `tabindex="-1"` until it loses focus again, so the tab order is not changed.
-- The click is handled instead of following the `#hash`, which is what makes it work with a `` and with the router.
-- A target is an element id (`main-content`) or a CSS selector (`.tng-docs__content`, `tng-search input`); the id is tried first.
-- `skipped` tells you which link was used and whether its target was found, for analytics or a fallback.
-- The links are hidden by moving them off screen, never with `display:none`, so they stay reachable. Dark mode and reduced motion follow the theme.
 - TngSkipLinks: Links that are hidden until a keyboard user tabs to them, then jump straight to a part of the page (main content, navigation, search).
 
 ## Related

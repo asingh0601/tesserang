@@ -9,12 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A country picker with flag and calling code, a searchable list of about 240 countries, and a national number box that groups digits as you type. The value is the number in E.164 form (`+14155552671`) or an object. It works with `ngModel`, reactive forms and Signal Forms.
-
-**Validation is a plausibility check, not verification.** It compares the number of digits with the usual range for the country. It does not know which numbers are assigned, whether a line is active, or whether it is mobile or fixed, and the length table is rounded. To confirm ownership, send a code by SMS or a call. The library does not include or import libphonenumber; use that (or a lookup service) on your server if you need carrier-grade checks.
-
 ## When to use
 
 Use phone input when you need this: a phone number with a country picker, formatting and validation.
@@ -56,7 +50,7 @@ export class Example {}
 
 ## More examples
 
-### ngModel, E.164 value, preferred countries
+### phone-input.demos.basic
 
 ```html
 <tng-phone-input
@@ -77,7 +71,7 @@ export class Contact {
 }
 ```
 
-### Reactive form with object value and validation
+### phone-input.demos.reactive
 
 ```html
 <form [formGroup]="profile" (ngSubmit)="save()">
@@ -93,7 +87,7 @@ profile = new FormGroup({
 // value: { e164: '+447911123456', country: 'GB', callingCode: '44', nationalNumber: '7911123456', valid: true }
 ```
 
-### tngParsePhone playground
+### phone-input.demos.parse
 
 ```html
 import { tngParsePhone } from 'tesserang';
@@ -106,7 +100,7 @@ tngParsePhone('07911 123456', 'GB').e164; // '+447911123456'
 tngParsePhone('415 555', 'US').reason;     // 'tooShort'
 ```
 
-### States, sizes and text codes
+### phone-input.demos.states
 
 ```html
 <tng-phone-input tngSize="small" country="IN" />
@@ -137,7 +131,9 @@ A phone number field with a searchable country picker and a national number box 
 | `preferredCountries` | `readonly string[]` | `[]` | ISO2 codes shown first in the picker, in this order. |
 | `valueType` | `'e164' \| 'object'` | `'e164'` | What the model holds: the E.164 string, or an object with the parts. |
 | `autoDetect` | `boolean` | `false` | Picks the country from the browser language (`navigator.language`) when none is set. Does nothing during server rendering. |
-| `showFlags` | `boolean` | `true` | Draws flag emoji; when false the ISO code is shown as text (some systems draw flag emoji as letters). |
+| `showFlags` | `boolean` | `true` | Shows a flag beside each country. Emoji is used where the system can draw it, otherwise the ISO code in a small chip; when false the ISO code is shown as plain text. |
+| `flagUrl` | `((iso2: string) => string)` |  | Returns the image address of a country flag from its ISO2 code (for example `iso => '/flags/' + iso + '.svg'`); replaces the emoji. |
+| `showDialCode` | `boolean` | `true` | Shows the dial code (+1) in the country button; false gives a compact button. |
 | `placeholder` | `string` |  | Hint text of the number box; the default is an example in the country's national format. |
 | `countryLabel` | `string` | `'Country'` | Accessible name of the country button (the current country is appended) and of the country list. |
 | `searchLabel` | `string` | `'Search countries'` | Placeholder and accessible name of the search box in the country list. |
@@ -158,6 +154,15 @@ A phone number field with a searchable country picker and a national number box 
 | --- | --- | --- | --- |
 | `[(country)]` | `string` | `null` | ISO2 code of the selected country (two-way). Picking a country or pasting a `+` number updates it. |
 
+**Outputs**
+
+| Name | Payload | Description |
+| --- | --- | --- |
+| `(opened)` | `void` | Fires when the country list opens. |
+| `(closed)` | `void` | Fires when the country list closes. |
+| `(changed)` | `TngPhoneValue \| string \| null` | Fires with the same value the model receives (the E.164 string or the object, `null` while empty). |
+| `(blurred)` | `void` | Fires only when focus really leaves the control, including its country list. |
+
 **Methods** (call through a template reference or `viewChild`)
 
 | Method | Signature | Description |
@@ -175,12 +180,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-phone-input [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- The country button announces the country and code and opens a list with a search box (a combobox over a listbox). `↓` opens it from the button; `↓` `↑` `PgUp` `PgDn` choose, `Enter` picks, `Esc` closes and returns focus to the button. Search matches name, ISO code or calling code.
-- Flags are emoji and hidden from assistive technology; the name and calling code are always in text. Some systems draw flag emoji as two letters; switch them off with `showFlags`.
-- Once the field has been left, an implausible length turns the border red, sets `aria-invalid` and is announced in a live region. All texts (`countryLabel`, `searchLabel`, `emptyMessage`, `messages`) are inputs.
 
 ## Related
 

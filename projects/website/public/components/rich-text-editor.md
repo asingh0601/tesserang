@@ -9,10 +9,6 @@
 - Import from: `tesserang/editors`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A WYSIWYG editor whose value is an HTML string. Whatever is typed, pasted, dropped, loaded or edited in the source tab goes through an allow-list sanitiser, so the value is safe to store and to render. It works with `ngModel`, reactive forms and Signal Forms (`[formField]`), has a collapsing toolbar, tables, task lists, links, images (with your own upload), clean paste from Word and Google Docs, an HTML source tab and a character limit.
-
 ## When to use
 
 Use rich text editor when you need this: a WYSIWYG editor with tables, images, links and clean paste.
@@ -53,7 +49,7 @@ export class Example {}
 
 ## More examples
 
-### Basic, with ngModel
+### rich-text-editor.demos.basic.title
 
 ```html
 <tng-rich-text-editor
@@ -77,7 +73,7 @@ export class Article {
 }
 ```
 
-### Reactive form with required and a limit
+### rich-text-editor.demos.form.title
 
 ```html
 <tng-rich-text-editor
@@ -92,7 +88,7 @@ export class Article {
 body = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 ```
 
-### Images through your own upload
+### rich-text-editor.demos.images.title
 
 ```html
 <tng-rich-text-editor
@@ -117,7 +113,7 @@ upload: TngRteImageHandler = async (file) => {
 // Without a handler, set allowDataImages to embed small images as data: URLs instead.
 ```
 
-### Custom toolbar
+### rich-text-editor.demos.toolbar.title
 
 ```html
 <tng-rich-text-editor
@@ -137,7 +133,7 @@ simpleToolbar: TngRteItem[] = ['bold', 'italic', 'underline', '|', 'bulletList',
 // bulletList numberedList taskList outdent indent quote code codeBlock link image table rule clear
 ```
 
-### Markdown shortcuts and paste options
+### rich-text-editor.demos.markdown.title
 
 ```html
 <tng-rich-text-editor
@@ -151,7 +147,7 @@ simpleToolbar: TngRteItem[] = ['bold', 'italic', 'underline', '|', 'bulletList',
 notes = signal('');
 ```
 
-### Read only
+### rich-text-editor.demos.readonly.title
 
 ```html
 <tng-rich-text-editor [ngModel]="article" [readonly]="true" [showSource]="false" />
@@ -161,7 +157,7 @@ notes = signal('');
 article = '<h2>Quarterly update</h2><p>Read only.</p>';
 ```
 
-### Disabled and invalid
+### rich-text-editor.demos.states.title
 
 ```html
 <tng-rich-text-editor [ngModel]="text" [disabled]="true" />
@@ -235,17 +231,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-rich-text-editor [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- `Ctrl`/`Cmd` + `B` bold, `I` italic, `U` underline, `Shift`+`X` strikethrough, `K` link, `Z` undo, `Y` or `Shift`+`Z` redo, `Shift`+`V` paste as plain text.
-- The toolbar is one tab stop with a roving tabindex: arrow keys, `Home` and `End` move inside it, `Esc` returns to the text, and `Alt`+`F10` jumps from the text to the toolbar.
-- On a menu button `Enter`, `Space` or `Down` opens the menu; arrows, `Home` and `End` move, `Esc` closes and returns to the button.
-- `Tab` in a list indents, `Shift`+`Tab` outdents; in a table it moves between cells (and adds a row after the last one). Elsewhere `Tab` leaves the editor, so it is never a keyboard trap.
-- `Enter` on an empty list item or empty quote line steps out; `Backspace` at the start of a heading, code block or item turns it back into a paragraph.
-- The surface is `role="textbox"` with `aria-multiline`, `aria-readonly` and `aria-invalid`; the counter is its description. Tool buttons have names and `aria-pressed` for toggles; menus use `role="menu"` with radio items.
-- The link and image dialogs are labelled, validate with an `aria-invalid` field and a `role="alert"` message, close with `Esc` and return the focus to the button that opened them.
-- Uploading, a reached character limit and image errors are announced in a polite live region. All texts come from the `labels` input.
 
 ## Related
 

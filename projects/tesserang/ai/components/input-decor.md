@@ -8,10 +8,6 @@
 - Classes: `TngFloatLabel`, `TngIconField`, `TngInputGroup`
 - Import from: `tesserang`
 
-## Overview
-
-Wrappers that decorate a text box.
-
 ## When to use
 
 Use input adornments when you need this: floating labels, icons inside fields and joined input groups.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Variants
+### input-decor.floatLabel.variants
 
 ```html
 <tng-float-label>
@@ -63,7 +59,7 @@ export class Example {}
 <tng-float-label variant="on">...</tng-float-label>
 ```
 
-### Start and end icons
+### input-decor.iconField.startEnd
 
 ```html
 <tng-icon-field>
@@ -76,7 +72,7 @@ export class Example {}
 </tng-icon-field>
 ```
 
-### Addons and buttons
+### input-decor.inputGroup.addons
 
 ```html
 <tng-input-group>

@@ -21,7 +21,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngFocusTrap } from 'tesserang';
+import { TngFocusTrap, TngI18n, tngText } from 'tesserang';
 import { TngMediaPlayer } from '../media-player/media-player';
 import {
   tngLightboxClamp,
@@ -250,7 +250,15 @@ export class TngLightbox {
   protected readonly dlgEl = viewChild<ElementRef<HTMLElement>>('dlg');
   protected readonly stripEl = viewChild<ElementRef<HTMLElement>>('strip');
 
-  protected readonly text = computed(() => ({ ...tngLightboxDefaultLabels, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly text = computed<TngLightboxLabels>(() => {
+    const user = this.labels();
+    const out = { ...tngLightboxDefaultLabels } as Record<string, string>;
+    for (const k of Object.keys(tngLightboxDefaultLabels) as (keyof TngLightboxLabels)[]) {
+      out[k] = tngText(this.i18n, `tng.lightbox.labels.${k}`, user[k], tngLightboxDefaultLabels[k]);
+    }
+    return out as unknown as TngLightboxLabels;
+  });
   protected readonly count = computed(() => this.items().length);
   /** Whether the viewer is on screen: open and with something to show. */
   protected readonly visible = computed(() => this.open() && this.count() > 0);

@@ -8,10 +8,6 @@
 - Classes: `TngPoll`
 - Import from: `tesserang`
 
-## Overview
-
-A poll with single or multiple choice. After voting it shows result bars with counts and percentages that always add up to 100. It can show results before the vote, allow a changed vote, count down to a closing time, and list voters by name.
-
 ## When to use
 
 Use poll when you need this: a poll with single or multiple choice, results bars and a closing time.
@@ -59,7 +55,7 @@ export class Example {
 
 ## More examples
 
-### Single choice with a saving error
+### poll.demos.single
 
 ```html
 <tng-poll
@@ -79,7 +75,7 @@ myVote = signal<string[]>([]);               // ids you already voted for (load 
 save = (choices: string[]) => this.api.vote(choices); // reject = vote is undone and an error shows
 ```
 
-### Multiple choice, up to 2, results visible first
+### poll.demos.multi
 
 ```html
 <tng-poll question="Which topics should the next workshop cover?"
@@ -91,7 +87,7 @@ save = (choices: string[]) => this.api.vote(choices); // reject = vote is undone
 // showResultsBeforeVote: results appear above the form
 ```
 
-### Closing time and a closed poll
+### poll.demos.close
 
 ```html
 <tng-poll question="Pick the lunch spot" [options]="lunch" [closesAt]="closesAt" [allowChange]="true" />
@@ -103,7 +99,7 @@ closesAt = new Date(Date.now() + 2 * 60_000);   // Date, epoch ms or ISO string
 yesterday = new Date(Date.now() - 86_400_000);  // closed: results only
 ```
 
-### Named voters
+### poll.demos.named
 
 ```html
 <tng-poll question="Who takes the on-call shift?" [anonymous]="false"
@@ -117,7 +113,7 @@ options = signal<TngPollOption[]>([
 // Your own vote adds currentUserName to voters; names beyond maxVoterNames show as "+N more".
 ```
 
-### Rounding and edge cases
+### poll.demos.edge
 
 ```html
 <tng-poll question="Three-way tie" [options]="tie" [showResultsBeforeVote]="true" [myVote]="['x']" />
@@ -188,13 +184,6 @@ A poll with single or multiple choice. The voter picks, votes, and then sees res
 | --- | --- | --- |
 | `(voted)` | `TngPollVote` | Emits the picked ids after a vote was applied (and saved, when a handler is set). |
 | `(voteFailed)` | `unknown` | Emits the error when the vote handler fails and the vote was rolled back. |
-
-## Accessibility and keyboard
-
-- A single choice poll is a group of native radio buttons (arrow keys move and select), a multiple choice poll a group of checkboxes (Space toggles). Tab reaches the Vote button.
-- Every result is real text (label, count, percent, "Your vote"); the bars are decoration. The saved, failed and closed states are announced politely.
-- The countdown has `role="timer"`, so it is not announced every second.
-- All texts are inputs.
 
 ## Related
 

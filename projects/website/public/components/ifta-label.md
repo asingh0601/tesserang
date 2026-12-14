@@ -8,10 +8,6 @@
 - Classes: `TngIftaLabel`
 - Import from: `tesserang`
 
-## Overview
-
-"In field top alignment": the label always sits small inside the top of the field box and the value sits below it. Unlike the float label there is no animation, so an empty field and a filled one look the same.
-
 ## When to use
 
 Use ifta label when you need this: a label that sits inside the top of the field.
@@ -59,7 +55,7 @@ export class Example {
 
 ## More examples
 
-### Text input
+### ifta-label.text
 
 ```html
 <tng-ifta-label label="Email address">
@@ -82,7 +78,7 @@ export class Page {
 }
 ```
 
-### Other controls
+### ifta-label.other
 
 ```html
 <tng-ifta-label label="Country">
@@ -121,7 +117,7 @@ export class Page {
 }
 ```
 
-### Projected label
+### ifta-label.projected
 
 ```html
 <tng-ifta-label>
@@ -149,10 +145,6 @@ A label that always sits small inside the top of the field box, with the control
 
 ## Accessibility and keyboard
 
-- The label is a real ``. For native controls it gets `for` and the control gets an id when it has none, so clicking the label focuses the field.
-- For custom controls (`tng-select`, `tng-datepicker`) the control also gets `aria-labelledby` pointing at the label.
-- With several controls inside, set `for` to the id of the one to label.
-- The label turns to the primary colour while the control has focus, and to the danger colour when it is invalid.
 - TngIftaLabel: Wrap one control; the label is wired to it with `for`/`id`, or with `aria-labelledby` when the control is a custom element such as `tng-select`.
 
 ## Related

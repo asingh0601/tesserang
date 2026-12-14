@@ -8,10 +8,6 @@
 - Classes: `TngBadge`, `TngDivider`
 - Import from: `tesserang`
 
-## Overview
-
-A count or status mark, and a line between content.
-
 ## When to use
 
 Use badge and divider when you need this: counts, status dots and section dividers.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Severities and sizes
+### badge.badge.severities
 
 ```html
 <tng-badge value="2" />
@@ -63,7 +59,7 @@ export class Example {}
 <tng-badge [dot]="true" severity="success" />
 ```
 
-### Overlay on a button
+### badge.badge.overlay
 
 ```html
 <span style="position: relative; display: inline-block">
@@ -72,7 +68,7 @@ export class Example {}
 </span>
 ```
 
-### Horizontal
+### badge.divider.horizontal
 
 ```html
 <tng-divider />
@@ -80,7 +76,7 @@ export class Example {}
 <tng-divider align="start" type="dashed">Start</tng-divider>
 ```
 
-### Vertical
+### badge.divider.vertical
 
 ```html
 <span>One</span>

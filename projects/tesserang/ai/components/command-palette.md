@@ -8,10 +8,6 @@
 - Classes: `TngCommandPalette`
 - Import from: `tesserang`
 
-## Overview
-
-A modal list of commands. The default shortcut is `Ctrl`+`K` (`⌘`+`K` on Apple devices); this site already uses that key for its own search, so the demos below use `Ctrl`+`J` and `Ctrl`+`Shift`+`P`. Type to filter, use the arrow keys to move and Enter to run.
-
 ## When to use
 
 Use command palette when you need this: a Ctrl+K style searchable list of commands.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Grouped commands with shortcut hints
+### command-palette.demos.grouped.title
 
 ```html
 <button tng-button (click)="open.set(true)">Open command palette</button>
@@ -75,7 +71,7 @@ open = signal(false);
 onRun(command: TngCommand) { /* run command.id */ }
 ```
 
-### Recent commands and another shortcut
+### command-palette.demos.recent.title
 
 ```html
 <tng-command-palette
@@ -88,7 +84,7 @@ recent = signal<string[]>(JSON.parse(localStorage.getItem('recent') ?? '[]'));
 // save: effect(() => localStorage.setItem('recent', JSON.stringify(this.recent())));
 ```
 
-### No global shortcut (button only), empty state
+### command-palette.demos.plain.title
 
 ```html
 <tng-command-palette [(open)]="open" [commands]="commands" shortcut="" emptyText="Nothing here." />
@@ -118,6 +114,7 @@ A modal command palette in the style of Ctrl+K: a search box above a grouped lis
 | `placeholder` | `string` | `'Type a command or search…'` | Placeholder of the search box. |
 | `label` | `string` | `'Command palette'` | Accessible name of the palette and its list. |
 | `emptyText` | `string` | `'No matching commands'` | Text shown when nothing matches. |
+| `filter` | `boolean` | `true` | Filter `commands` by the search text here (default true). Turn off when the server already filtered them: listen to `query` and pass the results as `commands`. |
 | `recentLabel` | `string` | `'Recent'` | Heading of the recent commands section. |
 | `resultsText` | `string` | `'{n} commands available'` | Announced to screen readers after filtering; `{n}` is replaced by the number of commands. |
 | `maxRecent` | `number` | `0` | How many recently run commands to list above the rest while the search box is empty. 0 turns recents off. |
@@ -145,11 +142,6 @@ A modal command palette in the style of Ctrl+K: a search box above a grouped lis
 
 ## Accessibility and keyboard
 
-- The search box is a `combobox` that controls a `listbox`; the highlighted row is announced through `aria-activedescendant`, and the number of results is announced in a polite live region.
-- `↑` `↓` move (wrapping), `Home` and `End` jump to the first and last, `Enter` runs, `Esc` closes. Typing always goes to the search box. Tab stays inside the palette.
-- The page behind cannot scroll while it is open, and focus returns to whatever had it before.
-- All visible text (`placeholder`, `emptyText`, `recentLabel`, `resultsText`, `label`) is an input so you can translate it.
-- Disabled commands stay visible, dimmed. The keyboard skips them and Enter cannot run them.
 - TngCommandPalette: Keyboard: ArrowUp and ArrowDown (wrapping), Home, End, Enter runs, Escape closes.
 - TngCommandPalette: Focus is trapped while open and returns to the element that had it before.
 

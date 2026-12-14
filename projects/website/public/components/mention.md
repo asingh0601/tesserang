@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A text area that suggests names after an `@` or another trigger typed at the start of a word. The value is the plain text. The list sits at the caret, filters as you type and works with the keyboard.
-
 ## When to use
 
 Use mention when you need this: a text area that suggests names after an @ or other trigger.
@@ -59,7 +55,7 @@ export class Example {
 
 ## More examples
 
-### Two triggers: @ people and # tags, custom row
+### mention.demos.triggers
 
 ```html
 <tng-mention #multi [(ngModel)]="note" [triggers]="triggers"
@@ -77,7 +73,7 @@ export class Example {
 <!-- multi.mentions() -> [{ trigger, label, item, start, end }] -->
 ```
 
-### Fetching suggestions: searchChange
+### mention.demos.async
 
 ```html
 <tng-mention [(ngModel)]="text" [suggestions]="results()" [filter]="false"
@@ -108,7 +104,7 @@ export class Demo {
 }
 ```
 
-### States
+### mention.demos.states
 
 ```html
 <tng-mention invalid />
@@ -180,10 +176,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- The text area is a combobox and the list a listbox; the highlighted option is announced through `aria-activedescendant`, and a polite status says how many suggestions there are.
-- Arrow Up and Arrow Down move (wrapping), Enter or Tab insert, Escape closes and keeps the list closed for that word.
-- A trigger only counts at the start of a word, so an e-mail address such as `name@example.com` does not open the list.
-- The list is placed at the caret by measuring a hidden copy of the text area. For very long text (past 20,000 characters before the caret) it sits at the lower left of the field instead.
 - TngMention: Keys: ArrowUp and ArrowDown move, Enter or Tab insert, Escape closes.
 
 ## Related

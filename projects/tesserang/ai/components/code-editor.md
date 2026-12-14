@@ -9,10 +9,6 @@
 - Import from: `tesserang/editors`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A light editor with line numbers, a current-line highlight, indent and outdent with Tab, auto-closing brackets, undo and redo, and built-in highlighting for JSON, HTML, CSS, JavaScript, TypeScript, SQL and Markdown. No dependency; it follows the `--tng-*` tokens, dark mode included.
-
 ## When to use
 
 Use code editor when you need this: a light code editor with line numbers and syntax highlighting, no external dependency.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Pick a language
+### code-editor.pick.title
 
 ```html
 <tng-code-editor [(value)]="source" [language]="lang" height="17rem" ariaLabel="Source code" (caretChange)="caret.set($event)" />
@@ -76,13 +72,13 @@ export class Snippet {
 }
 ```
 
-### Read-only
+### code-editor.readOnly.title
 
 ```html
 <tng-code-editor [value]="query" language="sql" [readOnly]="true" height="12rem" ariaLabel="Query (read-only)" />
 ```
 
-### Inside a reactive form
+### code-editor.form.title
 
 ```html
 <tng-code-editor [formControl]="json" language="json" height="11rem" ariaLabel="Configuration" />
@@ -92,13 +88,13 @@ export class Snippet {
 json = new FormControl('{ "retries": 3 }', { nonNullable: true });
 ```
 
-### Ten thousand lines
+### code-editor.big.title
 
 ```html
 <tng-code-editor [value]="big" language="ts" height="18rem" ariaLabel="Large file" />
 ```
 
-### Autocomplete
+### code-editor.complete.title
 
 ```html
 <tng-code-editor
@@ -190,14 +186,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- The editor is a labelled textarea (`ariaLabel`) described by a hint. The gutter and the highlight layer are hidden from assistive technology.
-- **Tab inserts an indent, so it would trap keyboard users: press Escape, then Tab, to move focus on.** This is announced once. In read-only mode Tab always moves focus.
-- Shift+Tab outdents. With several lines selected, Tab and Shift+Tab indent and outdent every selected line.
-- Ctrl or Cmd with Z undoes, with Y or Shift+Z redoes. Quick typing is one undo step. Mobile undo gestures are routed to the same history.
-- Enter keeps the current indent and adds one level after an opening bracket. Typing `(` `[` `{` `"` `'` or a backtick adds the closing character, typing the closer steps over it, Backspace between a pair removes both, and a selection is wrapped.
-- Colours have at least 4.5:1 contrast against the background in both light and dark.
-- Accessibility: the text area becomes a `combobox` (`aria-expanded`, `aria-controls`, `aria-activedescendant`), the list is a `listbox` of `option`s, and a polite live region announces how many suggestions there are. Escape closes the list first; the next Escape then Tab leaves the editor as before. The list does not animate with reduced motion and is kept inside the editor, also on a phone.
-- The text you type lives in a real `textarea` whose own text is transparent; the coloured text is drawn behind it, line by line, and moved with its scroll position. That keeps what native controls do best: the caret, selection, drag and drop, spell and IME composition, mobile keyboards, accessibility names and form integration. A `contenteditable` would need all of that rebuilt. The price is that lines do not wrap and every line has the same fixed height (`lineHeight`), which is also what lets the editor draw only the visible lines.
 - TngCodeEditor: A light code editor: a native textarea (caret, selection, IME and touch keyboards come for free) with a highlighted layer drawn behind its transparent text.
 - TngCodeEditor: Keyboard: Tab and Shift+Tab indent and outdent, Escape then Tab leaves the editor (so keyboard users are never trapped), Ctrl or Cmd with Z, Y or Shift+Z undo and redo, Enter keeps the indent, brackets and quotes close themselves.
 - TngCodeEditor: Arrow keys choose, Enter or Tab accept, Escape closes, Ctrl+Space opens it by hand.

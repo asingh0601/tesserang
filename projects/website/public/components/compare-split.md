@@ -8,10 +8,6 @@
 - Classes: `TngCompareSplit`
 - Import from: `tesserang`
 
-## Overview
-
-Two panes of any content with a draggable divider, built for comparing: before and after text, two tables, two images, two code listings. Project the panes with `tngCompareStart` and `tngCompareEnd` and bind `[(position)]`.
-
 ## When to use
 
 Use compare split when you need this: show two pieces of content side by side with a draggable divider.
@@ -60,7 +56,7 @@ export class Example {
 
 ## More examples
 
-### Before and after text
+### compare-split.demos.text
 
 ```html
 <tng-compare-split [(position)]="pos" startLabel="Original" endLabel="Edited" style="height: 15rem">
@@ -81,7 +77,7 @@ export class Diff {
 }
 ```
 
-### Top and bottom, with the collapsed side bound
+### compare-split.demos.vertical
 
 ```html
 <tng-compare-split orientation="vertical" [(collapsed)]="collapsed" [position]="35" style="height: 16rem">
@@ -94,7 +90,7 @@ export class Diff {
 collapsed = signal<TngCompareCollapsed>(null); // 'start' | 'end' | null
 ```
 
-### Two panels with a minimum size and a remembered position
+### compare-split.demos.store
 
 ```html
 <tng-compare-split [minSize]="25" storageKey="my-compare" startLabel="Revision 1" endLabel="Revision 2" style="height: 11rem">
@@ -103,7 +99,7 @@ collapsed = signal<TngCompareCollapsed>(null); // 'start' | 'end' | null
 </tng-compare-split>
 ```
 
-### Stacks on narrow containers
+### compare-split.demos.stack
 
 ```html
 <tng-compare-split [stackBelow]="520" style="height: 14rem">
@@ -159,11 +155,6 @@ Two panes of arbitrary content (text diffs, tables, images, code) with a draggab
 
 ## Accessibility and keyboard
 
-- The divider is a focusable `separator` with `aria-valuenow`, a minimum, a maximum and a spoken value (`valueTextTemplate`). The two panes are labelled regions.
-- Arrow keys move it by `keyStep` percent (Left and Right side by side, Up and Down when stacked vertically, mirrored in right-to-left pages), Home and End go to the limits, Enter collapses the smaller side or restores it.
-- A collapsed pane is inert and hidden from assistive technology; the divider stays so it can be dragged back out.
-- The divider uses `touch-action: none`, so a finger drag moves it without scrolling the page, and it grows on coarse pointers.
-- Every label is an input. Colours come from the theme tokens, so dark mode follows.
 - TngCompareSplit: Bind `[(position)]` (percent of the first pane), drag the divider, or focus it and use the arrow keys, Home and End.
 
 ## Related

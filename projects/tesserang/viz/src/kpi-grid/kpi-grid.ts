@@ -19,7 +19,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { nearestRect } from 'tesserang';
+import { nearestRect, TngI18n, tngText } from 'tesserang';
 import { TngSparkline } from 'tesserang';
 import { tngObserveSize } from '../viz/viz-utils';
 import {
@@ -205,6 +205,9 @@ let uid = 0;
                 <span class="tng-kpi__sr">{{ deltaSpeech(c, d) }}</span>
               </p>
             }
+            @if (c.item.note) {
+              <p class="tng-kpi__note">{{ c.item.note }}</p>
+            }
             @if (c.spark.length > 1) {
               <div class="tng-kpi__spark" aria-hidden="true">
                 <tng-sparkline [data]="c.spark" type="area" [height]="34" [stroke]="c.stroke" [fill]="c.stroke" [tooltip]="false" />
@@ -215,7 +218,7 @@ let uid = 0;
       </div>
     </ng-template>
 
-    <ul class="tng-kpi-grid__grid" role="list" #grid [attr.aria-label]="ariaLabel()" [attr.data-cols]="cols() ? '' : null" [style.--tng-kpi-cols]="cols() || null">
+    <ul class="tng-kpi-grid__grid" role="list" #grid [attr.aria-label]="ariaLabelText()" [attr.data-cols]="cols() ? '' : null" [style.--tng-kpi-cols]="cols() || null">
       @for (c of cards(); track c.id) {
         <li class="tng-kpi-grid__slot" [attr.data-kpi-id]="c.id" [style.order]="orderOf(c.id)" [class.is-dragging]="active()?.id === c.id">
           <div
@@ -224,6 +227,13 @@ let uid = 0;
             [attr.data-kpi-card]="c.id"
             [class.is-grabbed]="active()?.id === c.id"
             [class.is-reorderable]="canReorder()"
+            [class.is-toned]="!!c.item.tone && c.item.tone !== 'default'"
+            [class.is-success]="c.item.tone === 'success'"
+            [class.is-warning]="c.item.tone === 'warning'"
+            [class.is-danger]="c.item.tone === 'danger'"
+            [class.is-info]="c.item.tone === 'info'"
+            [class.is-accented]="!!c.item.accent"
+            [style.--tng-kpi-accent]="c.item.accent || null"
             [attr.tabindex]="canReorder() ? (c.id === rovingId() ? 0 : -1) : null"
             [attr.aria-roledescription]="canReorder() ? t().cardRole : null"
             [attr.aria-labelledby]="cardTemplate() ? null : id + '-t-' + c.n"
@@ -311,7 +321,16 @@ export class TngKpiGrid {
   readonly retry = output<TngKpiItem>();
 
   protected readonly id = `tng-kpi-grid-${++uid}`;
-  protected readonly t = computed<TngKpiTexts>(() => ({ ...DEFAULT_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngKpiTexts>(() => {
+    const user = this.texts();
+    const out = { ...DEFAULT_TEXTS } as Record<string, string>;
+    for (const k of Object.keys(DEFAULT_TEXTS) as (keyof TngKpiTexts)[]) {
+      out[k] = tngText(this.i18n, 'tng.kpiGrid.texts.' + k, user[k], DEFAULT_TEXTS[k]);
+    }
+    return out as unknown as TngKpiTexts;
+  });
+  protected readonly ariaLabelText = computed(() => tngText(this.i18n, 'tng.kpiGrid.ariaLabel', this.ariaLabel(), 'Key performance indicators'));
   protected readonly active = signal<KpiActive | null>(null);
   protected readonly ghost = signal<{ x: number; y: number; w: number; h: number; card: KpiCard } | null>(null);
   protected readonly focusId = signal<string | null>(null);
@@ -403,7 +422,7 @@ export class TngKpiGrid {
   }
 
   private say(kind: keyof TngKpiMessages, id: string, position: number): void {
-    const tpl = this.messages()[kind] ?? TNG_KPI_MESSAGES[kind];
+    const tpl = tngText(this.i18n, 'tng.kpiGrid.messages.' + kind, this.messages()[kind], TNG_KPI_MESSAGES[kind]);
     const card = this.cards().find((c) => c.id === id);
     this.announcement.set(tngKpiFill(tpl, { title: card?.item.title ?? '', position: position + 1, total: this.cards().length }));
   }

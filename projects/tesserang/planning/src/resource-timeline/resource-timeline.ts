@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { TngI18n, tngText } from 'tesserang';
 import {
   afterNextRender,
   booleanAttribute,
@@ -157,6 +158,23 @@ interface Pending {
 const HEAD = 56;
 let uid = 0;
 
+const DEFAULT_ZOOM_TEXTS: Record<TngRtZoom, string> = { hour: 'Hour', day: 'Day', week: 'Week' };
+const DEFAULT_INSTRUCTIONS =
+  'Move between bookings with the arrow keys. Press Enter to pick one up, then arrows move it, Shift with Left or Right resizes the end, Control and Shift with Left or Right resizes the start, Enter drops it and Escape cancels. Delete removes it.';
+const DEFAULT_SUMMARY = (r: number, b: number, range: string): string => `${r} resources, ${b} bookings, ${range}.`;
+const DEFAULT_BOOKING_LABEL = (t: string, r: string, range: string): string => `${t || 'Booking'}, ${r}, ${range}`;
+const DEFAULT_INVALID_TEXTS: Record<TngRtInvalidReason, string> = {
+  overlap: 'Overlaps another booking',
+  range: 'Outside the timeline',
+  locked: 'This booking is locked',
+  'resource-disabled': 'This resource is not available',
+  'unknown-resource': 'Unknown resource',
+  'zero-length': 'A booking needs a length',
+};
+const DEFAULT_PICKED_UP = (n: string): string => `${n} picked up`;
+const DEFAULT_DROPPED = (n: string, w: string): string => `${n} moved to ${w}`;
+const DEFAULT_DELETED = (n: string): string => `${n} deleted`;
+
 /**
  * A resource timeline (a booking board): rows are rooms, people or machines, columns are time at hour, day or week zoom.
  * Bookings are bars you drag between resources and times, resize by their edges, or create by dragging on empty space; overlaps
@@ -196,12 +214,12 @@ let uid = 0;
   template: `
     @if (showToolbar()) {
       <div class="tng-rt__toolbar">
-        <div class="tng-rt__zoom" role="group" [attr.aria-label]="zoomLabel()">
+        <div class="tng-rt__zoom" role="group" [attr.aria-label]="txZoom()">
           @for (z of zooms; track z) {
-            <button type="button" class="tng-rt__btn" [attr.aria-pressed]="zoom() === z" (click)="setZoom(z)">{{ zoomTexts()[z] }}</button>
+            <button type="button" class="tng-rt__btn" [attr.aria-pressed]="zoom() === z" (click)="setZoom(z)">{{ txZoomTexts()[z] }}</button>
           }
         </div>
-        <button type="button" class="tng-rt__btn tng-rt__btn--solo" (click)="scrollToNow()">{{ todayLabel() }}</button>
+        <button type="button" class="tng-rt__btn tng-rt__btn--solo" (click)="scrollToNow()">{{ txToday() }}</button>
       </div>
     }
     <div class="tng-rt__frame">
@@ -210,7 +228,7 @@ let uid = 0;
         class="tng-rt__scroll"
         role="grid"
         [attr.tabindex]="rovingRendered() ? -1 : 0"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="txAria()"
         [attr.aria-describedby]="id + '-help'"
         [attr.aria-rowcount]="rows().length + 1"
         aria-colcount="2"
@@ -219,8 +237,8 @@ let uid = 0;
       >
         <div class="tng-rt__inner" [style.--tng-rt-w]="gutter() + plotW() + 'px'" [style.--tng-rt-body-h]="totalH() + 'px'">
           <div class="tng-rt__head" role="row" aria-rowindex="1">
-            <div class="tng-rt__corner" role="columnheader">{{ resourceHeading() }}</div>
-            <div class="tng-rt__htrack" role="columnheader" [attr.aria-label]="timeHeading()" [style.width.px]="plotW()">
+            <div class="tng-rt__corner" role="columnheader">{{ txResources() }}</div>
+            <div class="tng-rt__htrack" role="columnheader" [attr.aria-label]="txTime()" [style.width.px]="plotW()">
               @for (c of head().top; track c.start) {
                 <div class="tng-rt__hcell tng-rt__hcell--top" aria-hidden="true" [style.left.px]="xOf(c.start)" [style.width.px]="xOf(c.end) - xOf(c.start)">
                   <span [style.paddingLeft.px]="shiftOf(xOf(c.start), xOf(c.end) - xOf(c.start), 90)">{{ c.label }}</span>
@@ -321,7 +339,7 @@ let uid = 0;
               }
             }
             @if (!rows().length) {
-              <p class="tng-rt__empty">{{ emptyText() }}</p>
+              <p class="tng-rt__empty">{{ txEmpty() }}</p>
             }
           </div>
         </div>
@@ -330,12 +348,12 @@ let uid = 0;
         <div class="tng-rt__msg" role="alert">{{ invalidMessage() }}</div>
       }
     </div>
-    <p class="tng-rt__sr" [id]="id + '-help'">{{ summary() }} {{ instructions() }}</p>
+    <p class="tng-rt__sr" [id]="id + '-help'">{{ summary() }} {{ txInstructions() }}</p>
     <div class="tng-rt__sr" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
     @if (textAlternative()) {
       <table class="tng-rt__alt">
         <caption>{{ summary() }}</caption>
-        <thead><tr><th scope="col">{{ resourceHeading() }}</th><th scope="col">{{ altBooking() }}</th><th scope="col">{{ altStart() }}</th><th scope="col">{{ altEnd() }}</th></tr></thead>
+        <thead><tr><th scope="col">{{ txResources() }}</th><th scope="col">{{ txAltBooking() }}</th><th scope="col">{{ txAltStart() }}</th><th scope="col">{{ txAltEnd() }}</th></tr></thead>
         <tbody>
           @for (a of altRows(); track a.key) {
             <tr><th scope="row">{{ a.resource }}</th><td>{{ a.title }}</td><td>{{ a.start }}</td><td>{{ a.end }}</td></tr>
@@ -346,6 +364,7 @@ let uid = 0;
   `,
 })
 export class TngResourceTimeline {
+  private readonly i18n = inject(TngI18n);
   protected readonly id = `tng-rt-${++uid}`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -418,34 +437,25 @@ export class TngResourceTimeline {
   /** Accessible name of the zoom button group. */
   readonly zoomLabel = input('Zoom');
   /** Texts of the three zoom buttons. */
-  readonly zoomTexts = input<Record<TngRtZoom, string>>({ hour: 'Hour', day: 'Day', week: 'Week' });
+  readonly zoomTexts = input<Record<TngRtZoom, string>>(DEFAULT_ZOOM_TEXTS);
   /** Text of the button that scrolls to the current time. */
   readonly todayLabel = input('Today');
   /** Shown when there are no resources. */
   readonly emptyText = input('No resources to show.');
   /** Keyboard help read with the grid. */
-  readonly instructions = input(
-    'Move between bookings with the arrow keys. Press Enter to pick one up, then arrows move it, Shift with Left or Right resizes the end, Control and Shift with Left or Right resizes the start, Enter drops it and Escape cancels. Delete removes it.',
-  );
+  readonly instructions = input(DEFAULT_INSTRUCTIONS);
   /** Describes the grid for screen readers; receives the number of resources and bookings and the range text. */
-  readonly summaryText = input<(resources: number, bookings: number, range: string) => string>((r, b, range) => `${r} resources, ${b} bookings, ${range}.`);
+  readonly summaryText = input<(resources: number, bookings: number, range: string) => string>(DEFAULT_SUMMARY);
   /** Names a booking for screen readers; receives the title, the resource name and the time range. */
-  readonly bookingLabel = input<(title: string, resource: string, range: string) => string>((t, r, range) => `${t || 'Booking'}, ${r}, ${range}`);
+  readonly bookingLabel = input<(title: string, resource: string, range: string) => string>(DEFAULT_BOOKING_LABEL);
   /** Why a drop is refused, by reason. */
-  readonly invalidTexts = input<Record<TngRtInvalidReason, string>>({
-    overlap: 'Overlaps another booking',
-    range: 'Outside the timeline',
-    locked: 'This booking is locked',
-    'resource-disabled': 'This resource is not available',
-    'unknown-resource': 'Unknown resource',
-    'zero-length': 'A booking needs a length',
-  });
+  readonly invalidTexts = input<Record<TngRtInvalidReason, string>>(DEFAULT_INVALID_TEXTS);
   /** Spoken when a booking is picked up; receives the booking name. */
-  readonly pickedUpText = input<(name: string) => string>((n) => `${n} picked up`);
+  readonly pickedUpText = input<(name: string) => string>(DEFAULT_PICKED_UP);
   /** Spoken when a booking is dropped; receives the name and the new position. */
-  readonly droppedText = input<(name: string, where: string) => string>((n, w) => `${n} moved to ${w}`);
+  readonly droppedText = input<(name: string, where: string) => string>(DEFAULT_DROPPED);
   /** Spoken when a booking is deleted; receives the booking name. */
-  readonly deletedText = input<(name: string) => string>((n) => `${n} deleted`);
+  readonly deletedText = input<(name: string) => string>(DEFAULT_DELETED);
   /** Spoken when a move is cancelled. */
   readonly cancelledText = input('Cancelled');
   /** Header of the booking column of the text alternative table. */
@@ -454,6 +464,54 @@ export class TngResourceTimeline {
   readonly altStart = input('Start');
   /** Header of the end column of the text alternative table. */
   readonly altEnd = input('End');
+
+  protected readonly txAria = computed(() => tngText(this.i18n, 'tng.resourceTimeline.ariaLabel', this.ariaLabel(), 'Resource timeline'));
+  protected readonly txResources = computed(() => tngText(this.i18n, 'tng.resourceTimeline.resourceHeading', this.resourceHeading(), 'Resources'));
+  protected readonly txTime = computed(() => tngText(this.i18n, 'tng.resourceTimeline.timeHeading', this.timeHeading(), 'Time'));
+  protected readonly txZoom = computed(() => tngText(this.i18n, 'tng.resourceTimeline.zoomLabel', this.zoomLabel(), 'Zoom'));
+  protected readonly txToday = computed(() => tngText(this.i18n, 'tng.resourceTimeline.todayLabel', this.todayLabel(), 'Today'));
+  protected readonly txEmpty = computed(() => tngText(this.i18n, 'tng.resourceTimeline.emptyText', this.emptyText(), 'No resources to show.'));
+  protected readonly txInstructions = computed(() => tngText(this.i18n, 'tng.resourceTimeline.instructions', this.instructions(), DEFAULT_INSTRUCTIONS));
+  protected readonly txCancelled = computed(() => tngText(this.i18n, 'tng.resourceTimeline.cancelledText', this.cancelledText(), 'Cancelled'));
+  protected readonly txAltBooking = computed(() => tngText(this.i18n, 'tng.resourceTimeline.altBooking', this.altBooking(), 'Booking'));
+  protected readonly txAltStart = computed(() => tngText(this.i18n, 'tng.resourceTimeline.altStart', this.altStart(), 'Start'));
+  protected readonly txAltEnd = computed(() => tngText(this.i18n, 'tng.resourceTimeline.altEnd', this.altEnd(), 'End'));
+  protected readonly txZoomTexts = computed<Record<TngRtZoom, string>>(() => {
+    const own = this.zoomTexts();
+    const out = { ...DEFAULT_ZOOM_TEXTS };
+    for (const k of Object.keys(DEFAULT_ZOOM_TEXTS) as TngRtZoom[]) out[k] = tngText(this.i18n, 'tng.resourceTimeline.zoomTexts.' + k, own?.[k], DEFAULT_ZOOM_TEXTS[k]);
+    return out;
+  });
+  protected readonly txInvalid = computed<Record<TngRtInvalidReason, string>>(() => {
+    const own = this.invalidTexts();
+    const out = { ...DEFAULT_INVALID_TEXTS };
+    for (const k of Object.keys(DEFAULT_INVALID_TEXTS) as TngRtInvalidReason[]) out[k] = tngText(this.i18n, 'tng.resourceTimeline.invalidTexts.' + k, own?.[k], DEFAULT_INVALID_TEXTS[k]);
+    return out;
+  });
+  protected readonly txSummary = computed(() => {
+    const fn = this.summaryText();
+    return fn !== DEFAULT_SUMMARY
+      ? fn
+      : (r: number, b: number, range: string) => this.i18n.tr('tng.resourceTimeline.summaryText', '{resources} resources, {bookings} bookings, {range}.', { resources: r, bookings: b, range });
+  });
+  protected readonly txBookingLabel = computed(() => {
+    const fn = this.bookingLabel();
+    return fn !== DEFAULT_BOOKING_LABEL
+      ? fn
+      : (t: string, r: string, range: string) => this.i18n.tr('tng.resourceTimeline.bookingLabel', '{title}, {resource}, {range}', { title: t || this.i18n.tr('tng.resourceTimeline.altBooking', 'Booking'), resource: r, range });
+  });
+  protected readonly txPickedUp = computed(() => {
+    const fn = this.pickedUpText();
+    return fn !== DEFAULT_PICKED_UP ? fn : (n: string) => this.i18n.tr('tng.resourceTimeline.pickedUpText', '{name} picked up', { name: n });
+  });
+  protected readonly txDropped = computed(() => {
+    const fn = this.droppedText();
+    return fn !== DEFAULT_DROPPED ? fn : (n: string, w: string) => this.i18n.tr('tng.resourceTimeline.droppedText', '{name} moved to {where}', { name: n, where: w });
+  });
+  protected readonly txDeleted = computed(() => {
+    const fn = this.deletedText();
+    return fn !== DEFAULT_DELETED ? fn : (n: string) => this.i18n.tr('tng.resourceTimeline.deletedText', '{name} deleted', { name: n });
+  });
 
   /** Emits when a booking is clicked or tapped, or selected with the keyboard. */
   readonly bookingClick = output<TngRtBooking>();
@@ -600,7 +658,7 @@ export class TngResourceTimeline {
           dragging: !!o && o.key === it.key,
           grabbed: !!o && o.mode === 'keyboard' && o.key === it.key,
           editable,
-          aria: this.bookingLabel()(it.b.title ?? '', row.resource!.name, this.rangeText(it.s, it.e)),
+          aria: this.txBookingLabel()(it.b.title ?? '', row.resource!.name, this.rangeText(it.s, it.e)),
           resource: row.resource!,
         });
       }
@@ -630,7 +688,7 @@ export class TngResourceTimeline {
     return k != null && this.viewRows().some((r) => r.bars.some((b) => b.key === k));
   });
 
-  protected readonly summary = computed(() => this.summaryText()(this.resources().length, this.bookings().length, this.rangeText(this.start(), this.end(), true)));
+  protected readonly summary = computed(() => this.txSummary()(this.resources().length, this.bookings().length, this.rangeText(this.start(), this.end(), true)));
   protected readonly altRows = computed(() => {
     const out: { key: string; resource: string; title: string; start: string; end: string }[] = [];
     for (const row of this.rows()) {
@@ -948,13 +1006,13 @@ export class TngResourceTimeline {
     if (!resized) this.bookingMove.emit(change);
     else this.bookingResize.emit(change);
     const name = it.b.title || String(it.b.id);
-    this.announcement.set(this.droppedText()(name, `${res.name}, ${this.rangeText(o.cand.start, o.cand.end)}`));
+    this.announcement.set(this.txDropped()(name, `${res.name}, ${this.rangeText(o.cand.start, o.cand.end)}`));
   }
 
   private refuse(o: Op): void {
     const reason = o.v.reason ?? 'overlap';
     const res = this.resMap().get(o.cand.resource) ?? this.resMap().get(o.origin.resource);
-    const text = this.invalidTexts()[reason];
+    const text = this.txInvalid()[reason];
     this.flash(text);
     this.announcement.set(text);
     if (!res) return;
@@ -1154,13 +1212,13 @@ export class TngResourceTimeline {
   private grab(it: Item): void {
     const origin = this.span(it);
     this.op.set({ kind: 'move', key: it.key, origin, cand: origin, v: this.validate(origin, it.key), downMs: 0, mode: 'keyboard' });
-    this.announcement.set(this.pickedUpText()(it.b.title || String(it.b.id)));
+    this.announcement.set(this.txPickedUp()(it.b.title || String(it.b.id)));
   }
 
   private cancelGrab(silent = false): void {
     if (this.op()?.mode !== 'keyboard') return;
     this.op.set(null);
-    if (!silent) this.announcement.set(this.cancelledText());
+    if (!silent) this.announcement.set(this.txCancelled());
   }
 
   private grabbedKey(e: KeyboardEvent, o: Op): void {
@@ -1212,8 +1270,8 @@ export class TngResourceTimeline {
     this.op.set({ ...o, cand, v });
     this.reveal(cand.resource, cand.start, cand.end);
     const res = this.resMap().get(cand.resource);
-    this.announcement.set(`${res?.name ?? ''}, ${this.rangeText(cand.start, cand.end)}${v.ok ? '' : '. ' + this.invalidTexts()[v.reason!]}`);
-    if (!v.ok) this.flash(this.invalidTexts()[v.reason!]);
+    this.announcement.set(`${res?.name ?? ''}, ${this.rangeText(cand.start, cand.end)}${v.ok ? '' : '. ' + this.txInvalid()[v.reason!]}`);
+    if (!v.ok) this.flash(this.txInvalid()[v.reason!]);
   }
 
   private remove(it: Item): void {
@@ -1223,7 +1281,7 @@ export class TngResourceTimeline {
     const next = list[i + 1]?.key ?? list[i - 1]?.key ?? null;
     this.bookings.set(this.bookings().filter((b) => b !== it.b));
     this.bookingDelete.emit(it.b);
-    this.announcement.set(this.deletedText()(it.b.title || String(it.b.id)));
+    this.announcement.set(this.txDeleted()(it.b.title || String(it.b.id)));
     this.focusKey.set(next);
     if (next) this.focusBooking(next);
   }

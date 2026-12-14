@@ -8,10 +8,6 @@
 - Classes: `TngPrintReport`
 - Import from: `tesserang`
 
-## Overview
-
-A paged document layout for printing. It previews the report on a sheet of paper with estimated page boundaries, and `print()` prints only the report: header and footer repeat on every page, page numbers go in the margin, table headers repeat, and dark mode is switched to light.
-
 ## When to use
 
 Use print report when you need this: a paged layout with headers, footers and page breaks for printing.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Report with header, footer, breaks and watermark
+### print-report.report.title
 
 ```html
 <button tng-button (click)="report.print()">Print</button>
@@ -76,7 +72,7 @@ report = viewChild.required(TngPrintReport);
 // print() hides the rest of the page, opens the print dialog and restores the page afterwards.
 ```
 
-### Letter landscape with a top-right page number
+### print-report.letter.title
 
 ```html
 <tng-print-report #r pageSize="Letter" orientation="landscape" margin="1in"
@@ -94,7 +90,7 @@ report = viewChild.required(TngPrintReport);
 // positions: top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
 ```
 
-### A5 table spanning several pages
+### print-report.table.title
 
 ```html
 <tng-print-report pageSize="A5" [margin]="12" [repeatTableHeader]="repeat()">
@@ -116,7 +112,7 @@ repeat = signal(true);
 rows = Array.from({ length: 70 }, (_, i) => ({ id: 'INV-' + (3000 + i), /* ... */ }));
 ```
 
-### Custom watermark, page numbers off, plain preview
+### print-report.plain.title
 
 ```html
 <tng-print-report pageSize="A4" [watermark]="mark()" [preview]="preview()" [pageNumbers]="numbers()"

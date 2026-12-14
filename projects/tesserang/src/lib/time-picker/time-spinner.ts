@@ -10,6 +10,7 @@ import {
   numberAttribute,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { tngSecondsToTime, tngTimeToSeconds, TngTimeParts } from './time-utils';
 
 type Kind = 'h' | 'm' | 's' | 'p';
@@ -40,7 +41,7 @@ function cycle(v: number, dir: 1 | -1, step: number, mod: number, extra = 0): nu
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './time-picker.scss',
-  host: { class: 'tng-time', role: 'group', '[attr.aria-label]': 'groupLabel()', '[class.tng-disabled]': 'disabled()' },
+  host: { class: 'tng-time', role: 'group', '[attr.aria-label]': 'groupText()', '[class.tng-disabled]': 'disabled()' },
   template: `
     @for (k of kinds(); track k) {
       @if (k === 'm' || k === 's') {
@@ -52,7 +53,7 @@ function cycle(v: number, dir: 1 | -1, step: number, mod: number, extra = 0): nu
           class="tng-time__btn"
           tabindex="-1"
           [disabled]="disabled()"
-          [attr.aria-label]="incrementLabel() + ' ' + label(k)"
+          [attr.aria-label]="incrementText() + ' ' + label(k)"
           (click)="bump(k, 1)"
         >
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10l4.5-4.5L12.5 10" /></svg>
@@ -77,7 +78,7 @@ function cycle(v: number, dir: 1 | -1, step: number, mod: number, extra = 0): nu
           class="tng-time__btn"
           tabindex="-1"
           [disabled]="disabled()"
-          [attr.aria-label]="decrementLabel() + ' ' + label(k)"
+          [attr.aria-label]="decrementText() + ' ' + label(k)"
           (click)="bump(k, -1)"
         >
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" /></svg>
@@ -126,6 +127,11 @@ export class TngTimeSpinner {
   /** Accessible prefix of the down buttons. */
   readonly decrementLabel = input('Decrease');
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly groupText = computed(() => tngText(this.i18n, 'tng.timeSpinner.groupLabel', this.groupLabel(), 'Time'));
+  protected readonly incrementText = computed(() => tngText(this.i18n, 'tng.timeSpinner.incrementLabel', this.incrementLabel(), 'Increase'));
+  protected readonly decrementText = computed(() => tngText(this.i18n, 'tng.timeSpinner.decrementLabel', this.decrementLabel(), 'Decrease'));
+
   protected buf = '';
   private bufKind: Kind | null = null;
 
@@ -137,7 +143,13 @@ export class TngTimeSpinner {
   });
 
   protected label(k: Kind): string {
-    return k === 'h' ? this.hourLabel() : k === 'm' ? this.minuteLabel() : k === 's' ? this.secondLabel() : this.meridiemLabel();
+    return k === 'h'
+      ? tngText(this.i18n, 'tng.timeSpinner.hourLabel', this.hourLabel(), 'Hours')
+      : k === 'm'
+        ? tngText(this.i18n, 'tng.timeSpinner.minuteLabel', this.minuteLabel(), 'Minutes')
+        : k === 's'
+          ? tngText(this.i18n, 'tng.timeSpinner.secondLabel', this.secondLabel(), 'Seconds')
+          : tngText(this.i18n, 'tng.timeSpinner.meridiemLabel', this.meridiemLabel(), 'AM or PM');
   }
 
   protected min(k: Kind): number {
@@ -152,7 +164,7 @@ export class TngTimeSpinner {
     return k === 'm' ? t.m : k === 's' ? t.s : t.h >= 12 ? 1 : 0;
   }
   protected text(k: Kind): string {
-    if (k === 'p') return this.time().h >= 12 ? this.pmLabel() : this.amLabel();
+    if (k === 'p') return this.time().h >= 12 ? tngText(this.i18n, 'tng.timeSpinner.pmLabel', this.pmLabel(), 'PM') : tngText(this.i18n, 'tng.timeSpinner.amLabel', this.amLabel(), 'AM');
     return String(this.now(k)).padStart(2, '0');
   }
 

@@ -15,6 +15,7 @@ import {
   inject,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n } from '../i18n/i18n';
 
 export interface TngSliderChange {
   originalEvent: Event | null;
@@ -58,7 +59,7 @@ export interface TngSliderChange {
           [attr.aria-valuenow]="h.value"
           [attr.aria-orientation]="vertical() ? 'vertical' : 'horizontal'"
           [attr.aria-disabled]="isDisabled() || null"
-          [attr.aria-label]="ariaLabel() ? (range() ? ariaLabel() + (h.index === 0 ? ' minimum' : ' maximum') : ariaLabel()) : null"
+          [attr.aria-label]="handleLabel(h.index)"
           (keydown)="onKey($event, h.index)"
           (pointerdown)="onHandleDown($event, h.index)"
           (focus)="active.set(h.index)"
@@ -96,6 +97,18 @@ export class TngSlider implements ControlValueAccessor {
   readonly sliding = output<TngSliderChange>();
   /** Fires when a change is committed (pointer released, key pressed). */
   readonly changed = output<TngSliderChange>();
+
+  private readonly i18n = inject(TngI18n);
+
+  /** The accessible name of a handle: the name of the slider, with minimum or maximum added on a range. */
+  protected handleLabel(index: number): string | null {
+    const name = this.ariaLabel();
+    if (!name) return null;
+    if (!this.range()) return name;
+    return index === 0
+      ? this.i18n.tr('tng.slider.minimum', '{label} minimum', { label: name })
+      : this.i18n.tr('tng.slider.maximum', '{label} maximum', { label: name });
+  }
 
   protected readonly model = signal<number | [number, number]>(0);
   protected readonly active = signal(-1);

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, numberAttribute, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /**
  * A before / after comparison: drag the handle (or use the arrow keys) to reveal more of either image.
@@ -14,13 +15,13 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-compare', '[class.tng-compare--vertical]': 'orientation() === "vertical"' },
   template: `
-    <img class="tng-compare__img" [src]="after()" [alt]="afterAlt()" draggable="false" />
-    <img class="tng-compare__img tng-compare__before" [src]="before()" [alt]="beforeAlt()" draggable="false" [style.clip-path]="clip()" />
+    <img class="tng-compare__img" [src]="after()" [alt]="afterAltText()" draggable="false" />
+    <img class="tng-compare__img tng-compare__before" [src]="before()" [alt]="beforeAltText()" draggable="false" [style.clip-path]="clip()" />
     <div
       class="tng-compare__handle"
       role="slider"
       tabindex="0"
-      [attr.aria-label]="label()"
+      [attr.aria-label]="labelText()"
       aria-valuemin="0"
       aria-valuemax="100"
       [attr.aria-valuenow]="rounded()"
@@ -78,6 +79,11 @@ export class TngImageCompare {
   readonly position = model(50);
   /** Percentage the handle moves per arrow key press. */
   readonly step = input(2, { transform: numberAttribute });
+
+  private readonly i18n = inject(TngI18n);
+  protected readonly beforeAltText = computed(() => tngText(this.i18n, 'tng.imageCompare.beforeAlt', this.beforeAlt(), 'Before'));
+  protected readonly afterAltText = computed(() => tngText(this.i18n, 'tng.imageCompare.afterAlt', this.afterAlt(), 'After'));
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.imageCompare.label', this.label(), 'Comparison position'));
 
   protected readonly active = signal(false);
   /** The position kept inside 0 to 100; a bound NaN or out of range value cannot break the layout. */

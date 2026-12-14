@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { TngDialog } from '../dialog/dialog';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { tngSafeUrl } from '../menu/safe-url';
 import { TngPopover } from '../popover/popover';
 import { TngIcon } from '../shell/icon';
@@ -80,16 +81,16 @@ const SEVERITY: Record<TngWhatsNewTag, 'primary' | 'success' | 'warn'> = { new: 
         (click)="toggle()"
       >
         <tng-icon name="bell" />
-        <span class="tng-whatsnew__trigger-label">{{ triggerLabel() }}</span>
+        <span class="tng-whatsnew__trigger-label">{{ triggerText() }}</span>
         @if (unseenCount() > 0) {
           <span class="tng-whatsnew__badge" aria-hidden="true">{{ unseenCount() > 9 ? '9+' : unseenCount() }}</span>
         }
       </button>
-      <tng-popover #pop placement="bottom-end" width="min(26rem, calc(100vw - 2rem))" [ariaLabel]="title()" (shown)="open.set(true)" (hidden)="onClosed()">
+      <tng-popover #pop placement="bottom-end" width="min(26rem, calc(100vw - 2rem))" [ariaLabel]="titleText()" (shown)="open.set(true)" (hidden)="onClosed()">
         <ng-container *ngTemplateOutlet="panel; context: { showTitle: true }" />
       </tng-popover>
     } @else {
-      <tng-dialog [(visible)]="open" [header]="title()" [closeLabel]="closeLabel()" width="34rem" (closed)="onClosed()">
+      <tng-dialog [(visible)]="open" [header]="titleText()" [closeLabel]="closeText()" width="34rem" (closed)="onClosed()">
         <ng-container *ngTemplateOutlet="panel; context: { showTitle: false }" />
       </tng-dialog>
     }
@@ -98,14 +99,14 @@ const SEVERITY: Record<TngWhatsNewTag, 'primary' | 'success' | 'warn'> = { new: 
       <div class="tng-whatsnew">
         <div class="tng-whatsnew__head">
           @if (showTitle) {
-            <div class="tng-whatsnew__title">{{ title() }}</div>
+            <div class="tng-whatsnew__title">{{ titleText() }}</div>
           }
-          <button type="button" class="tng-whatsnew__mark" [disabled]="unseenCount() === 0" (click)="markAllRead()">{{ markAllLabel() }}</button>
+          <button type="button" class="tng-whatsnew__mark" [disabled]="unseenCount() === 0" (click)="markAllRead()">{{ markAllText() }}</button>
         </div>
         @if (visible().length === 0) {
-          <p class="tng-whatsnew__empty">{{ emptyLabel() }}</p>
+          <p class="tng-whatsnew__empty">{{ emptyText() }}</p>
         } @else {
-          <ul class="tng-whatsnew__list" tabindex="0" [attr.aria-label]="title()">
+          <ul class="tng-whatsnew__list" tabindex="0" [attr.aria-label]="titleText()">
             @for (e of visible(); track e.id) {
               <li class="tng-whatsnew__item" [class.is-unseen]="!isSeen(e.id)">
                 <div class="tng-whatsnew__meta">
@@ -116,7 +117,7 @@ const SEVERITY: Record<TngWhatsNewTag, 'primary' | 'success' | 'warn'> = { new: 
                   <time class="tng-whatsnew__date" [attr.datetime]="iso(e.date)">{{ formatDate(e.date) }}</time>
                   @if (!isSeen(e.id)) {
                     <span class="tng-whatsnew__dot" aria-hidden="true"></span>
-                    <span class="tng-whatsnew__sr">{{ unreadLabel() }}</span>
+                    <span class="tng-whatsnew__sr">{{ unreadText() }}</span>
                   }
                 </div>
                 <h3 class="tng-whatsnew__item-title">{{ e.title }}</h3>
@@ -125,7 +126,7 @@ const SEVERITY: Record<TngWhatsNewTag, 'primary' | 'success' | 'warn'> = { new: 
                   <img class="tng-whatsnew__img" loading="lazy" [src]="src" [alt]="e.imageAlt || ''" />
                 }
                 @if (safe(e.link); as href) {
-                  <a class="tng-whatsnew__link" [href]="href">{{ linkLabel() }}<span class="tng-whatsnew__sr">: {{ e.title }}</span></a>
+                  <a class="tng-whatsnew__link" [href]="href">{{ linkText() }}<span class="tng-whatsnew__sr">: {{ e.title }}</span></a>
                 }
               </li>
             }
@@ -138,6 +139,7 @@ const SEVERITY: Record<TngWhatsNewTag, 'primary' | 'success' | 'warn'> = { new: 
 export class TngWhatsNew {
   private readonly doc = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly i18n = inject(TngI18n);
   private readonly pop = viewChild<TngPopover>('pop');
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
 
@@ -184,6 +186,14 @@ export class TngWhatsNew {
   private readonly loaded = signal(false);
   private autoOpened = false;
 
+  protected readonly titleText = computed(() => tngText(this.i18n, 'tng.whatsNew.title', this.title(), "What's new"));
+  protected readonly triggerText = computed(() => tngText(this.i18n, 'tng.whatsNew.triggerLabel', this.triggerLabel(), "What's new"));
+  protected readonly markAllText = computed(() => tngText(this.i18n, 'tng.whatsNew.markAllLabel', this.markAllLabel(), 'Mark all as read'));
+  protected readonly emptyText = computed(() => tngText(this.i18n, 'tng.whatsNew.emptyLabel', this.emptyLabel(), "You're all caught up."));
+  protected readonly linkText = computed(() => tngText(this.i18n, 'tng.whatsNew.linkLabel', this.linkLabel(), 'Learn more'));
+  protected readonly unreadText = computed(() => tngText(this.i18n, 'tng.whatsNew.unreadLabel', this.unreadLabel(), 'Unread'));
+  protected readonly closeText = computed(() => tngText(this.i18n, 'tng.whatsNew.closeLabel', this.closeLabel(), 'Close'));
+
   /** Number of entries not seen yet. Zero until the saved state has been read in the browser. */
   readonly unseenCount = computed(() => (this.loaded() ? (this.entries() ?? []).filter((e) => !this.seenIds().has(e.id)).length : 0));
   protected readonly visible = computed(() => {
@@ -192,7 +202,7 @@ export class TngWhatsNew {
   });
   protected readonly triggerAria = computed(() => {
     const n = this.unseenCount();
-    return n > 0 ? `${this.triggerLabel()}, ${this.unseenText().replace('{count}', String(n))}` : this.triggerLabel();
+    return n > 0 ? `${this.triggerText()}, ${tngText(this.i18n, 'tng.whatsNew.unseenText', this.unseenText(), '{count} unread', { count: n })}` : this.triggerText();
   });
 
   constructor() {
@@ -264,7 +274,9 @@ export class TngWhatsNew {
     return SEVERITY[t] ?? 'primary';
   }
   protected tagLabel(t: TngWhatsNewTag): string {
-    return this.tagLabels()[t] ?? t;
+    const own = this.tagLabels()?.[t];
+    const defaults: Record<TngWhatsNewTag, string> = { new: 'New', improved: 'Improved', fixed: 'Fixed' };
+    return own === undefined ? t : tngText(this.i18n, `tng.whatsNew.tagLabels.${t}`, own, defaults[t]);
   }
   protected safe(u: string | undefined): string | null {
     return tngSafeUrl(u);

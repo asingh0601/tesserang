@@ -4,6 +4,9 @@ export type TngKpiValueStyle = 'number' | 'currency' | 'percent';
 /** Whether a rise or a fall of a KPI is good news; `neutral` never colours the change. */
 export type TngKpiGoodWhen = 'up' | 'down' | 'neutral';
 
+/** Colour meaning of a KPI card. */
+export type TngKpiTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
+
 /** One KPI card of {@link TngKpiGrid}. */
 export interface TngKpiItem {
   /** Stable unique id; used by the `order` model. Falls back to the title (duplicates get a suffix). */
@@ -34,6 +37,12 @@ export interface TngKpiItem {
   loading?: boolean;
   /** Shows this message (and a retry button) instead of the figures. */
   error?: string;
+  /** Colour meaning of the card: default, success, warning, danger or info; it tints the left edge and the value. */
+  tone?: TngKpiTone;
+  /** A small line of text under the figures, for example `Updated 5 minutes ago`. */
+  note?: string;
+  /** Any CSS colour for the left edge and the value; it wins over `tone`. */
+  accent?: string;
 }
 
 /** Result of {@link tngKpiDelta}. */

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
 import { TngMode, TngTheme } from '../theme/theme.service';
 import { TngIcon } from './icon';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /**
  * Light, dark or system. `variant="segmented"` shows all three; `variant="button"` is one
@@ -19,11 +20,11 @@ import { TngIcon } from './icon';
   host: { class: 'tng-modeswitch' },
   template: `
     @if (variant() === 'button') {
-      <button type="button" class="tng-iconbtn" [attr.aria-label]="label() + ': ' + theme.mode()" (click)="cycle()">
+      <button type="button" class="tng-iconbtn" [attr.aria-label]="text() + ': ' + theme.mode()" (click)="cycle()">
         <tng-icon [name]="icon(theme.mode())" />
       </button>
     } @else {
-      <div class="tng-modeswitch__group" role="radiogroup" [attr.aria-label]="label()">
+      <div class="tng-modeswitch__group" role="radiogroup" [attr.aria-label]="text()">
         @for (m of modes; track m) {
           <button
             type="button"
@@ -79,6 +80,7 @@ import { TngIcon } from './icon';
 })
 export class TngColorModeSwitch {
   protected readonly theme = inject(TngTheme);
+  private readonly i18n = inject(TngI18n);
   protected readonly modes: TngMode[] = ['light', 'system', 'dark'];
 
   /** Look of the switch: segmented buttons (default) or a single cycling button. */
@@ -93,10 +95,11 @@ export class TngColorModeSwitch {
   readonly darkLabel = input('Dark');
 
   protected readonly texts = computed<Record<TngMode, string>>(() => ({
-    light: this.lightLabel(),
-    system: this.systemLabel(),
-    dark: this.darkLabel(),
+    light: tngText(this.i18n, 'tng.colorModeSwitch.lightLabel', this.lightLabel(), 'Light'),
+    system: tngText(this.i18n, 'tng.colorModeSwitch.systemLabel', this.systemLabel(), 'System'),
+    dark: tngText(this.i18n, 'tng.colorModeSwitch.darkLabel', this.darkLabel(), 'Dark'),
   }));
+  protected readonly text = computed(() => tngText(this.i18n, 'tng.colorModeSwitch.label', this.label(), 'Appearance'));
 
   protected icon(m: TngMode): string {
     return m === 'light' ? 'sun' : m === 'dark' ? 'moon' : 'monitor';

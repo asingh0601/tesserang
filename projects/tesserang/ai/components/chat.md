@@ -9,10 +9,6 @@
 - Import from: `tesserang/chat`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Six parts that build an assistant chat: a message thread, a prompt composer with attachments, a streaming Markdown message, a typing indicator, suggested prompts and source citations. They are independent, so use the whole set or only the part you need.
-
 ## When to use
 
 Use chat and AI messages when you need this: message thread, prompt composer with attachments, streaming Markdown message, typing indicator, suggested prompts and source citations.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### A full conversation with a streaming assistant
+### chat.full.title
 
 ```html
 <tng-chat-thread [messages]="messages()" [busy]="busy() && !streaming()" (retry)="retry($event)" (regenerate)="regenerate()" />
@@ -104,7 +100,7 @@ export class Chat {
 }
 ```
 
-### Composer: attachments, limits and states
+### chat.composer.title
 
 ```html
 <tng-chat-composer
@@ -130,7 +126,7 @@ onSend({ text, files }: TngChatSend) {
 }
 ```
 
-### AI message: streaming, thinking, code and sources
+### chat.ai.title
 
 ```html
 <!-- content: a string, a Signal<string> or an AsyncIterable<string> -->
@@ -155,14 +151,14 @@ sources: TngCitation[] = [
 // "[1]" in the text becomes a button that focuses the first source
 ```
 
-### Typing indicator
+### chat.typing.title
 
 ```html
 <tng-typing-indicator />
 <tng-typing-indicator label="Maya is writing" [showLabel]="true" />
 ```
 
-### Prompt suggestions
+### chat.suggest.title
 
 ```html
 <tng-prompt-suggestions [items]="prompts" (pick)="composer.value.set($event.prompt)" />
@@ -176,14 +172,14 @@ cards: TngPromptSuggestion[] = [
 ];
 ```
 
-### Citations: chips and list
+### chat.cite.title
 
 ```html
 <tng-citations [items]="sources" (pick)="open($event.citation)" />
 <tng-citations [items]="sources" variant="list" label="References" />
 ```
 
-### Roles, error state and 5,000 messages
+### chat.thread.title
 
 ```html
 <tng-chat-thread [messages]="messages()" style="height: 26rem" (retry)="resend($event)">
@@ -460,12 +456,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- The thread is a scrollable `role="log"` region you can focus and scroll with the arrow keys. It does not announce itself; one separate polite live region reads a short summary (author and the first 200 characters) when a reply is complete, never chunk by chunk while it streams.
-- Messages are articles named by author and time; day dividers are separators. The jump to latest button, retry buttons and message actions are real buttons in the tab order.
-- The composer: Enter sends and Shift+Enter inserts a line (set `sendOn="mod-enter"` for the opposite). Enter pressed to confirm an IME candidate never sends. Over the character limit the counter turns red, the box is marked invalid and a status message is spoken. Refused files show an alert with the reason.
-- Suggestions are one tab stop; arrow keys, Home and End move between them, Enter or Space picks. Citation chips are links (http and https only) or buttons; the snippet popover opens on hover and focus and closes with Escape, and an inline marker such as [1] moves focus to its chip.
-- The typing indicator is a status with screen-reader text and no motion when the visitor prefers reduced motion; the streaming cursor stops blinking too.
-- Message Markdown is built as DOM nodes, never `innerHTML`: raw HTML stays visible as text and link addresses pass the same protocol allowlist as the Markdown editor.
 - TngChatThread: Screen readers hear one short announcement when a reply is complete, not every chunk.
 - TngTypingIndicator: The animation stops when the visitor prefers reduced motion; a screen reader hears `label` instead of the dots.
 - TngPromptSuggestions: One suggestion is a tab stop; the arrow keys, Home and End move between them and Enter or Space picks one.

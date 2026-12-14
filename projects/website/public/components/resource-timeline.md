@@ -8,10 +8,6 @@
 - Classes: `TngResourceTimeline`
 - Import from: `tesserang/planning`
 
-## Overview
-
-Rooms, people or machines as rows and time across. Bookings are bars you drag to another time or resource, resize by their edges or create by dragging on empty space. Overlaps are refused with clear feedback, and only the rows and bars in view are rendered, so hundreds of resources stay quick.
-
 ## When to use
 
 Use resource timeline when you need this: rooms or staff as rows and time across, with bookings you drag and resize.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Rooms by hour, grouped by floor
+### resource-timeline.demos.rooms
 
 ```html
 <tng-resource-timeline [resources]="rooms" [(bookings)]="bookings" zoom="hour" [rangeDays]="5"
@@ -85,7 +81,7 @@ create(slot: TngRtSlot) {
 }
 ```
 
-### Staff by day with overlapping, locked and custom bars
+### resource-timeline.demos.staff
 
 ```html
 <tng-resource-timeline [resources]="staff" [(bookings)]="bookings" zoom="day" [rangeDays]="45" [allowOverlap]="true">
@@ -99,7 +95,7 @@ create(slot: TngRtSlot) {
 { id: 'p3', resourceId: 2, start: d(0), end: d(3), title: 'On leave', locked: true, color: '#64748b' }
 ```
 
-### 200 resources, 5,000 bookings
+### resource-timeline.demos.big
 
 ```html
 <tng-resource-timeline [resources]="resources" [(bookings)]="bookings" zoom="day" [rangeDays]="90" />
@@ -111,7 +107,7 @@ create(slot: TngRtSlot) {
 resources = Array.from({ length: 200 }, (_, i) => ({ id: i, name: 'Machine ' + (i + 1), group: 'Line ' + (Math.floor(i / 25) + 1) }));
 ```
 
-### Read only
+### resource-timeline.demos.readonly
 
 ```html
 <tng-resource-timeline [resources]="rooms" [bookings]="bookings()" [readonly]="true" [showToolbar]="false" />
@@ -156,16 +152,16 @@ A resource timeline (a booking board): rows are rooms, people or machines, colum
 | `resourceHeading` | `string` | `'Resources'` | Heading of the resource column. |
 | `timeHeading` | `string` | `'Time'` | Accessible name of the time header. |
 | `zoomLabel` | `string` | `'Zoom'` | Accessible name of the zoom button group. |
-| `zoomTexts` | `Record<TngRtZoom, string>` | `{ hour: 'Hour', day: 'Day', week: 'Week' }` | Texts of the three zoom buttons. |
+| `zoomTexts` | `Record<TngRtZoom, string>` | `DEFAULT_ZOOM_TEXTS` | Texts of the three zoom buttons. |
 | `todayLabel` | `string` | `'Today'` | Text of the button that scrolls to the current time. |
 | `emptyText` | `string` | `'No resources to show.'` | Shown when there are no resources. |
-| `instructions` | `string` | `'Move between bookings with the arrow keys. Press Enter to pick one up, then arrows move it, Shift with Left or Right resizes the end, Control and Shift with Left or Right resizes the start, Enter drops it and Escape cancels. Delete removes it.'` | Keyboard help read with the grid. |
-| `summaryText` | `(resources: number, bookings: number, range: string) => string` | `(r, b, range) => `${r} resources, ${b} bookings, ${range}.`` | Describes the grid for screen readers; receives the number of resources and bookings and the range text. |
-| `bookingLabel` | `(title: string, resource: string, range: string) => string` | `(t, r, range) => `${t \|\| 'Booking'}, ${r}, ${range}`` | Names a booking for screen readers; receives the title, the resource name and the time range. |
-| `invalidTexts` | `Record<TngRtInvalidReason, string>` | `{ overlap: 'Overlaps another booking', range: 'Outside the timeline', locked: 'This booking is locked', 'resource-disabled': 'This resource is not available', 'unknown-resource': 'Unknown resource', 'zero-length': 'A booking needs a length', }` | Why a drop is refused, by reason. |
-| `pickedUpText` | `(name: string) => string` | `(n) => `${n} picked up`` | Spoken when a booking is picked up; receives the booking name. |
-| `droppedText` | `(name: string, where: string) => string` | `(n, w) => `${n} moved to ${w}`` | Spoken when a booking is dropped; receives the name and the new position. |
-| `deletedText` | `(name: string) => string` | `(n) => `${n} deleted`` | Spoken when a booking is deleted; receives the booking name. |
+| `instructions` | `unknown` | `DEFAULT_INSTRUCTIONS` | Keyboard help read with the grid. |
+| `summaryText` | `(resources: number, bookings: number, range: string) => string` | `DEFAULT_SUMMARY` | Describes the grid for screen readers; receives the number of resources and bookings and the range text. |
+| `bookingLabel` | `(title: string, resource: string, range: string) => string` | `DEFAULT_BOOKING_LABEL` | Names a booking for screen readers; receives the title, the resource name and the time range. |
+| `invalidTexts` | `Record<TngRtInvalidReason, string>` | `DEFAULT_INVALID_TEXTS` | Why a drop is refused, by reason. |
+| `pickedUpText` | `(name: string) => string` | `DEFAULT_PICKED_UP` | Spoken when a booking is picked up; receives the booking name. |
+| `droppedText` | `(name: string, where: string) => string` | `DEFAULT_DROPPED` | Spoken when a booking is dropped; receives the name and the new position. |
+| `deletedText` | `(name: string) => string` | `DEFAULT_DELETED` | Spoken when a booking is deleted; receives the booking name. |
 | `cancelledText` | `string` | `'Cancelled'` | Spoken when a move is cancelled. |
 | `altBooking` | `string` | `'Booking'` | Header of the booking column of the text alternative table. |
 | `altStart` | `string` | `'Start'` | Header of the start column of the text alternative table. |
@@ -211,11 +207,6 @@ A resource timeline (a booking board): rows are rooms, people or machines, colum
 
 ## Accessibility and keyboard
 
-- The timeline is an ARIA grid: a header row, a row per resource (with the name as row header) and bars as buttons named with title, resource and time range. A description read with the grid gives the counts and the keys. Because rows outside the view are not in the DOM, `aria-rowcount` and `aria-rowindex` tell assistive technology where it is; turn on `textAlternative` for a hidden table of every booking (up to 500) when the data set is small.
-- Tab enters the grid and lands on one booking (roving tab stop). Left and Right go to the previous or next booking of that resource, Up and Down to the nearest booking of the row above or below, Home and End to the first or last. Enter or Space selects it and picks it up.
-- While picked up: Left and Right move it by one snap, Up and Down change resource, Shift with Left or Right moves the end, Control and Shift with Left or Right moves the start, Enter drops (a refused drop keeps it picked up so you can fix it), Escape cancels. Each step is announced. Delete removes the focused booking; F2 raises `bookingDblClick`.
-- Mouse and pen start a drag after 3 px. On touch, press and hold a bar or empty space briefly, then drag; a normal swipe scrolls. The view scrolls on its own when you hold a bar near an edge.
-- On a phone the resource column narrows to 96 px and stays fixed while the time header and bars scroll sideways. Dark mode follows the theme tokens.
 - TngResourceTimeline: Keyboard: Tab to a booking, arrows move between bookings, Enter picks it up, then arrows move it, Shift+arrows resize, Enter drops, Escape cancels, Delete removes.
 
 ## Related

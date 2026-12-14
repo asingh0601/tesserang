@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Form controls for typed values. All four work with ngModel and reactive forms.
-
 ## When to use
 
 Use advanced inputs when you need this: formatted number entry, input masks, one time codes and a strength meter.
@@ -56,14 +52,14 @@ export class Example {
 
 ## More examples
 
-### Basic and currency
+### input-number.number.basic
 
 ```html
 <tng-input-number [(ngModel)]="qty" [min]="0" [max]="100" />
 <tng-input-number [(ngModel)]="price" mode="currency" currency="USD" locale="en-US" />
 ```
 
-### Buttons
+### input-number.number.buttons
 
 ```html
 <tng-input-number [(ngModel)]="a" [showButtons]="true" [min]="0" [max]="20" />
@@ -71,20 +67,20 @@ export class Example {
 <tng-input-number [(ngModel)]="c" [showButtons]="true" buttonLayout="vertical" [min]="0" suffix=" kg" />
 ```
 
-### Phone and code
+### input-number.mask.demo
 
 ```html
 <tng-input-mask [(ngModel)]="phone" mask="(999) 999-9999" placeholder="(555) 123-4567" />
 <tng-input-mask [(ngModel)]="plate" mask="aaa-9999" [unmask]="true" />
 ```
 
-### Six digits
+### input-number.otp.demo
 
 ```html
 <tng-input-otp [(ngModel)]="otp" [length]="6" [integerOnly]="true" />
 ```
 
-### Toggle and strength meter
+### input-number.password.demo
 
 ```html
 <tng-password [(ngModel)]="pw" [toggleMask]="true" placeholder="Password" />

@@ -11,6 +11,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { TngDialog } from '../dialog/dialog';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngHotkeyService } from '../hotkey/hotkey';
 import { tngFormatStep, tngIsApplePlatform, tngIsModifierKey, tngMatchesStep, tngParseHotkey } from '../hotkey/hotkey-utils';
 import { TngInputText } from '../input-text/input-text';
@@ -94,9 +95,9 @@ function isTyping(el: EventTarget | null): boolean {
   styleUrl: './shortcuts-dialog.scss',
   host: { class: 'tng-shortcuts-host', '(document:keydown)': 'onDocumentKey($event)' },
   template: `
-    <tng-dialog [(visible)]="open" [header]="header()" [closeLabel]="closeLabel()" [width]="width()" [dismissableMask]="true">
+    <tng-dialog [(visible)]="open" [header]="tx().header" [closeLabel]="tx().closeLabel" [width]="width()" [dismissableMask]="true">
       <div class="tng-shortcuts">
-        <label class="tng-shortcuts__sr" [for]="id + '-q'">{{ searchLabel() }}</label>
+        <label class="tng-shortcuts__sr" [for]="id + '-q'">{{ tx().searchLabel }}</label>
         <input
           tngInputText
           fluid
@@ -105,7 +106,7 @@ function isTyping(el: EventTarget | null): boolean {
           spellcheck="false"
           class="tng-shortcuts__search"
           [id]="id + '-q'"
-          [placeholder]="searchPlaceholder()"
+          [placeholder]="tx().searchPlaceholder"
           [value]="query()"
           (input)="query.set($any($event.target).value)"
         />
@@ -120,7 +121,7 @@ function isTyping(el: EventTarget | null): boolean {
                   <span class="tng-shortcuts__keys">
                     @for (step of r.steps; track $index) {
                       @if ($index > 0) {
-                        <span class="tng-shortcuts__then">{{ thenLabel() }}</span>
+                        <span class="tng-shortcuts__then">{{ tx().thenLabel }}</span>
                       }
                       <span class="tng-shortcuts__combo">
                         @for (cap of step; track $index) {
@@ -134,7 +135,7 @@ function isTyping(el: EventTarget | null): boolean {
             </ul>
           </section>
         } @empty {
-          <p class="tng-shortcuts__empty">{{ query() ? emptyText() : noShortcutsText() }}</p>
+          <p class="tng-shortcuts__empty">{{ query() ? tx().emptyText : tx().noShortcutsText }}</p>
         }
       </div>
     </tng-dialog>
@@ -183,6 +184,26 @@ export class TngShortcutsDialog {
 
   protected readonly query = signal('');
 
+  private readonly i18n = inject(TngI18n);
+  /** The built-in texts, translated unless the app passed its own. */
+  protected readonly tx = computed(() => {
+    const T = (key: string, value: string, fallback: string, params?: Record<string, string | number>) =>
+      tngText(this.i18n, 'tng.shortcutsDialog.' + key, value, fallback, params);
+    return {
+      header: T('header', this.header(), 'Keyboard shortcuts'),
+      searchLabel: T('searchLabel', this.searchLabel(), 'Search shortcuts'),
+      searchPlaceholder: T('searchPlaceholder', this.searchPlaceholder(), 'Search shortcuts'),
+      emptyText: T('emptyText', this.emptyText(), 'No shortcuts match your search.'),
+      noShortcutsText: T('noShortcutsText', this.noShortcutsText(), 'No keyboard shortcuts are available on this page.'),
+      resultsText: T('resultsText', this.resultsText(), '{count} shortcuts shown'),
+      defaultGroup: T('defaultGroup', this.defaultGroup(), 'General'),
+      thenLabel: T('thenLabel', this.thenLabel(), 'then'),
+      triggerDescription: T('triggerDescription', this.triggerDescription(), 'Show keyboard shortcuts'),
+      triggerGroup: T('triggerGroup', this.triggerGroup(), 'Help'),
+      closeLabel: T('closeLabel', this.closeLabel(), 'Close'),
+    };
+  });
+
   private readonly apple = computed(() => {
     const p = this.platform();
     return p === 'mac' ? true : p === 'windows' ? false : tngIsApplePlatform();
@@ -190,7 +211,7 @@ export class TngShortcutsDialog {
 
   private readonly rows = computed<TngShortcutRow[]>(() => {
     const apple = this.apple();
-    const fallback = this.defaultGroup();
+    const fallback = this.tx().defaultGroup;
     const out: TngShortcutRow[] = [];
     const seen = new Set<string>();
     const add = (steps: string[][], description: string, group: string) => {
@@ -206,12 +227,12 @@ export class TngShortcutsDialog {
       for (const s of this.registry.shortcuts()) add(s.steps.map((st) => tngFormatStep(st, apple)), s.description, s.group);
     }
     const trigger = this.trigger();
-    if (trigger && this.showTrigger()) add(tngShortcutCaps(trigger, apple), this.triggerDescription(), this.triggerGroup());
+    if (trigger && this.showTrigger()) add(tngShortcutCaps(trigger, apple), this.tx().triggerDescription, this.tx().triggerGroup);
     return out;
   });
 
   protected readonly groups = computed(() => tngShortcutGroups(this.rows(), this.query()));
-  protected readonly status = computed(() => this.resultsText().replace('{count}', String(this.groups().reduce((n, g) => n + g.rows.length, 0))));
+  protected readonly status = computed(() => this.tx().resultsText.replace('{count}', String(this.groups().reduce((n, g) => n + g.rows.length, 0))));
 
   constructor() {
     // start every visit with an empty search

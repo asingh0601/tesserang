@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, numberAttribute, output, signal, untracked, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngObserveSize, tngTextWidth, tngVizFormat, TNG_VIZ_PALETTE } from '../viz/viz-utils';
 import {
   tngCandleSummary,
@@ -65,23 +66,23 @@ let candleUid = 0;
   template: `
     @if (bars().length) {
       @if (showControls()) {
-        <div class="tng-candlestick__bar" role="toolbar" [attr.aria-label]="toolbarLabel()">
-          <button type="button" class="tng-candlestick__btn" [attr.aria-label]="panLeftLabel()" [title]="panLeftLabel()" [disabled]="!canPanLeft()" (click)="pan(-0.5)">&#8249;</button>
-          <button type="button" class="tng-candlestick__btn" [attr.aria-label]="panRightLabel()" [title]="panRightLabel()" [disabled]="!canPanRight()" (click)="pan(0.5)">&#8250;</button>
-          <button type="button" class="tng-candlestick__btn" [attr.aria-label]="zoomInLabel()" [title]="zoomInLabel()" [disabled]="!canZoomIn()" (click)="zoom(0.6)">+</button>
-          <button type="button" class="tng-candlestick__btn" [attr.aria-label]="zoomOutLabel()" [title]="zoomOutLabel()" [disabled]="!canZoomOut()" (click)="zoom(1 / 0.6)">&#8722;</button>
-          <button type="button" class="tng-candlestick__btn tng-candlestick__btn--text" [disabled]="!zoomed()" (click)="reset()">{{ resetLabel() }}</button>
+        <div class="tng-candlestick__bar" role="toolbar" [attr.aria-label]="txToolbar()">
+          <button type="button" class="tng-candlestick__btn" [attr.aria-label]="txPanLeft()" [title]="txPanLeft()" [disabled]="!canPanLeft()" (click)="pan(-0.5)">&#8249;</button>
+          <button type="button" class="tng-candlestick__btn" [attr.aria-label]="txPanRight()" [title]="txPanRight()" [disabled]="!canPanRight()" (click)="pan(0.5)">&#8250;</button>
+          <button type="button" class="tng-candlestick__btn" [attr.aria-label]="txZoomIn()" [title]="txZoomIn()" [disabled]="!canZoomIn()" (click)="zoom(0.6)">+</button>
+          <button type="button" class="tng-candlestick__btn" [attr.aria-label]="txZoomOut()" [title]="txZoomOut()" [disabled]="!canZoomOut()" (click)="zoom(1 / 0.6)">&#8722;</button>
+          <button type="button" class="tng-candlestick__btn tng-candlestick__btn--text" [disabled]="!zoomed()" (click)="reset()">{{ txReset() }}</button>
         </div>
       }
       <div class="tng-candlestick__readout" aria-hidden="true">
         <b class="tng-candlestick__when">{{ readout().when }}</b>
-        <span class="tng-candlestick__item"><i>{{ openLabel() }}</i> {{ readout().open }}</span>
-        <span class="tng-candlestick__item"><i>{{ highLabel() }}</i> {{ readout().high }}</span>
-        <span class="tng-candlestick__item"><i>{{ lowLabel() }}</i> {{ readout().low }}</span>
-        <span class="tng-candlestick__item"><i>{{ closeLabel() }}</i> {{ readout().close }}</span>
+        <span class="tng-candlestick__item"><i>{{ txOpen() }}</i> {{ readout().open }}</span>
+        <span class="tng-candlestick__item"><i>{{ txHigh() }}</i> {{ readout().high }}</span>
+        <span class="tng-candlestick__item"><i>{{ txLow() }}</i> {{ readout().low }}</span>
+        <span class="tng-candlestick__item"><i>{{ txClose() }}</i> {{ readout().close }}</span>
         <span class="tng-candlestick__item tng-candlestick__chg" [class.is-up]="readout().dir === 'up'" [class.is-down]="readout().dir === 'down'">{{ readout().mark }} {{ readout().change }}</span>
         @if (hasVolume()) {
-          <span class="tng-candlestick__item"><i>{{ volumeLabel() }}</i> {{ readout().volume }}</span>
+          <span class="tng-candlestick__item"><i>{{ txVolume() }}</i> {{ readout().volume }}</span>
         }
       </div>
       <svg
@@ -139,10 +140,10 @@ let candleUid = 0;
       </svg>
       @if (showLegend()) {
         <ul class="tng-candlestick__legend" aria-hidden="true">
-          <li class="tng-candlestick__legend-item"><span class="tng-candlestick__sw tng-candlestick__sw--up"></span>&#9650; {{ upLabel() }}</li>
-          <li class="tng-candlestick__legend-item"><span class="tng-candlestick__sw tng-candlestick__sw--down"></span>&#9660; {{ downLabel() }}</li>
+          <li class="tng-candlestick__legend-item"><span class="tng-candlestick__sw tng-candlestick__sw--up"></span>&#9650; {{ txUp() }}</li>
+          <li class="tng-candlestick__legend-item"><span class="tng-candlestick__sw tng-candlestick__sw--down"></span>&#9660; {{ txDown() }}</li>
           @for (m of geo().ma; track $index) {
-            <li class="tng-candlestick__legend-item"><span class="tng-candlestick__line" [style.background]="m.color"></span>{{ maLabel() }} {{ m.period }}</li>
+            <li class="tng-candlestick__legend-item"><span class="tng-candlestick__line" [style.background]="m.color"></span>{{ txMa() }} {{ m.period }}</li>
           }
         </ul>
       }
@@ -150,13 +151,13 @@ let candleUid = 0;
         <caption>{{ summary() }}</caption>
         <thead>
           <tr>
-            <th scope="col">{{ timeHeader() }}</th>
-            <th scope="col">{{ openLabel() }}</th>
-            <th scope="col">{{ highLabel() }}</th>
-            <th scope="col">{{ lowLabel() }}</th>
-            <th scope="col">{{ closeLabel() }}</th>
+            <th scope="col">{{ txTime() }}</th>
+            <th scope="col">{{ txOpen() }}</th>
+            <th scope="col">{{ txHigh() }}</th>
+            <th scope="col">{{ txLow() }}</th>
+            <th scope="col">{{ txClose() }}</th>
             @if (hasVolume()) {
-              <th scope="col">{{ volumeLabel() }}</th>
+              <th scope="col">{{ txVolume() }}</th>
             }
           </tr>
         </thead>
@@ -177,7 +178,7 @@ let candleUid = 0;
       </table></div>
       <span class="tng-candlestick__live" aria-live="polite">{{ live() }}</span>
     } @else {
-      <p class="tng-candlestick__empty">{{ emptyText() }}</p>
+      <p class="tng-candlestick__empty">{{ txEmpty() }}</p>
     }
   `,
 })
@@ -254,6 +255,23 @@ export class TngCandlestick {
   /** Fires after pan or zoom with the index of the first and the index after the last candle in view. */
   readonly rangeChange = output<{ from: number; to: number }>();
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly txOpen = computed(() => tngText(this.i18n, 'tng.candlestick.openLabel', this.openLabel(), 'Open'));
+  protected readonly txHigh = computed(() => tngText(this.i18n, 'tng.candlestick.highLabel', this.highLabel(), 'High'));
+  protected readonly txLow = computed(() => tngText(this.i18n, 'tng.candlestick.lowLabel', this.lowLabel(), 'Low'));
+  protected readonly txClose = computed(() => tngText(this.i18n, 'tng.candlestick.closeLabel', this.closeLabel(), 'Close'));
+  protected readonly txVolume = computed(() => tngText(this.i18n, 'tng.candlestick.volumeLabel', this.volumeLabel(), 'Volume'));
+  protected readonly txUp = computed(() => tngText(this.i18n, 'tng.candlestick.upLabel', this.upLabel(), 'Up (hollow)'));
+  protected readonly txDown = computed(() => tngText(this.i18n, 'tng.candlestick.downLabel', this.downLabel(), 'Down (filled)'));
+  protected readonly txMa = computed(() => tngText(this.i18n, 'tng.candlestick.maLabel', this.maLabel(), 'MA'));
+  protected readonly txTime = computed(() => tngText(this.i18n, 'tng.candlestick.timeHeader', this.timeHeader(), 'Time'));
+  protected readonly txToolbar = computed(() => tngText(this.i18n, 'tng.candlestick.toolbarLabel', this.toolbarLabel(), 'Chart view'));
+  protected readonly txPanLeft = computed(() => tngText(this.i18n, 'tng.candlestick.panLeftLabel', this.panLeftLabel(), 'Earlier'));
+  protected readonly txPanRight = computed(() => tngText(this.i18n, 'tng.candlestick.panRightLabel', this.panRightLabel(), 'Later'));
+  protected readonly txZoomIn = computed(() => tngText(this.i18n, 'tng.candlestick.zoomInLabel', this.zoomInLabel(), 'Zoom in'));
+  protected readonly txZoomOut = computed(() => tngText(this.i18n, 'tng.candlestick.zoomOutLabel', this.zoomOutLabel(), 'Zoom out'));
+  protected readonly txReset = computed(() => tngText(this.i18n, 'tng.candlestick.resetLabel', this.resetLabel(), 'Reset'));
+  protected readonly txEmpty = computed(() => tngText(this.i18n, 'tng.candlestick.emptyText', this.emptyText(), 'No data to show.'));
   protected readonly width = signal(640);
   /** First source index in view and how many source candles; null shows everything. */
   private readonly view = signal<{ start: number; count: number } | null>(null);
@@ -638,7 +656,7 @@ export class TngCandlestick {
     const b = this.shown()[i];
     if (!b) return;
     const f = this.format();
-    this.live.set(`${this.whenText(b.t)}: ${this.openLabel()} ${f(b.open)}, ${this.highLabel()} ${f(b.high)}, ${this.lowLabel()} ${f(b.low)}, ${this.closeLabel()} ${f(b.close)}`);
+    this.live.set(`${this.whenText(b.t)}: ${this.txOpen()} ${f(b.open)}, ${this.txHigh()} ${f(b.high)}, ${this.txLow()} ${f(b.low)}, ${this.txClose()} ${f(b.close)}`);
   }
 
   protected onKey(e: KeyboardEvent): void {

@@ -8,10 +8,6 @@
 - Classes: `TngLiveAnnouncer`
 - Import from: `tesserang`
 
-## Overview
-
-Tell screen reader users what changed without moving focus. `TngLiveAnnouncer` keeps one visually hidden live region (created the first time it is needed), queues messages so none is lost, repeats the same text when asked to, and clears itself.
-
 ## When to use
 
 Use live announcer when you need this: announce messages to screen readers through a shared live region.
@@ -75,7 +71,7 @@ export class Example {
 
 ## More examples
 
-### The tngAnnounce directive
+### live-announcer.directive.title
 
 ```html
 <button tng-button (click)="add()">Add to cart</button>
@@ -108,9 +104,9 @@ Speaks messages to screen readers through one shared, visually hidden live regio
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `message` | `string` | `''` | The text to announce. Each change to a non-empty value is announced. |
-| `politeness` | `TngAnnouncePoliteness` | `'polite'` | `polite` (default) or `assertive`. |
-| `announceInitial` | `boolean` | `false` | Also announce the value the directive starts with. |
+| `tngAnnounce` | `string` | `''` | The text to announce. Each change to a non-empty value is announced. |
+| `tngAnnouncePoliteness` | `TngAnnouncePoliteness` | `'polite'` | `polite` (default) or `assertive`. |
+| `tngAnnounceInitial` | `boolean` | `false` | Also announce the value the directive starts with. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -125,9 +121,6 @@ Speaks messages to screen readers through one shared, visually hidden live regio
 
 ## Accessibility and keyboard
 
-- A `role="status"` (polite) and a `role="alert"` (assertive) region are added to `body` on first use. They are clipped to one pixel instead of hidden with `display:none`, so assistive technology still reads them.
-- A message stays alone in its region for 150 ms before the next queued one replaces it, so a burst is heard in order. Pass `replace: true` to drop what is still waiting (the sortable list does this for rapid keyboard moves).
-- The region is emptied four seconds after the last message. The delays, the history size and the queue size come from `TNG_LIVE_ANNOUNCER_CONFIG`.
 - TngLiveAnnouncer: Speaks messages to screen readers through one shared, visually hidden live region that is created on first use.
 - TngLiveAnnouncer: Messages queue (each stays alone in the region for a moment so none is lost), the same text twice in a row is still announced, the region is emptied again after a delay, and nothing touches the document on the server.
 

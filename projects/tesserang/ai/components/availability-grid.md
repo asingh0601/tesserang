@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A week of days by time where people paint the hours they are available. The value is a short list of ranges per weekday, easy to store and send, and the grid copes with touch, mouse, pen and keyboard.
-
 ## When to use
 
 Use availability grid when you need this: mark weekly available hours by painting cells in a day by time grid.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Paint with the pointer, 30 minute steps
+### availability-grid.demos.basic
 
 ```html
 <tng-availability-grid [(value)]="hours" dayStart="07:00" dayEnd="21:00" />
@@ -72,7 +68,7 @@ hours = signal<TngAvailRange[]>([
 ]);
 ```
 
-### 15 minute steps, week starting on Sunday, 24 hour labels, locked hours
+### availability-grid.demos.lock
 
 ```html
 <tng-availability-grid [(value)]="shifts" [step]="15" [weekStart]="0"
@@ -84,21 +80,21 @@ hours = signal<TngAvailRange[]>([
 meetings: TngAvailRange[] = [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, from: '12:00', to: '13:00' }));
 ```
 
-### Hourly cells without the toolbar
+### availability-grid.demos.hourly
 
 ```html
 <tng-availability-grid [(value)]="hourly" [step]="60" [showToolbar]="false"
   dayStart="06:00" dayEnd="22:00" />
 ```
 
-### Read only and disabled
+### availability-grid.demos.readonly
 
 ```html
 <tng-availability-grid [value]="hours()" [readonly]="true" dayStart="08:00" dayEnd="18:00" />
 <!-- or [disabled]="true" to grey it out -->
 ```
 
-### Cells and ranges
+### availability-grid.demos.conv
 
 ```html
 // The pure helpers behind the grid are exported:
@@ -151,9 +147,9 @@ A weekly availability editor: a grid of weekdays by time where you paint the hou
 | `emptySummary` | `string` | `'No availability set'` | Text of the summary when nothing is available. |
 | `lockedText` | `string` | `'locked'` | Words added to a locked cell's name. |
 | `timeHeading` | `string` | `'Time'` | Accessible name of the empty corner of the grid. |
-| `toggleDayLabel` | `(day: string) => string` | `(d) => `Toggle ${d}`` | Accessible name of a day header button; receives the day name. |
-| `totalText` | `(minutes: number) => string` | `(m) => `${+(m / 60).toFixed(2)} h per week`` | Describes the weekly total in the summary; receives minutes. |
-| `changeText` | `(day: string, span: string, available: boolean) => string` | `(d, s, a) => `${d} ${s} ${a ? 'available' : 'not available'}`` | Spoken after a change; receives the day name, the time span and whether it is now available. |
+| `toggleDayLabel` | `(day: string) => string` | `DEFAULT_TOGGLE_DAY` | Accessible name of a day header button; receives the day name. |
+| `totalText` | `(minutes: number) => string` | `DEFAULT_TOTAL` | Describes the weekly total in the summary; receives minutes. |
+| `changeText` | `(day: string, span: string, available: boolean) => string` | `DEFAULT_CHANGE` | Spoken after a change; receives the day name, the time span and whether it is now available. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -186,12 +182,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- **Mouse and pen:** press on a cell and drag. The first cell decides: starting on an empty cell paints available, starting on a filled cell erases. The rectangle you cover is previewed and applied on release. Click toggles one cell. Shift+click applies the rectangle from the last clicked cell with that cell's state.
-- **Touch:** a quick swipe scrolls the page as usual. Press and hold for a moment on a cell, then drag to paint; a short tap toggles one cell. Nothing outside the grid is blocked.
-- **Keyboard:** Tab enters the grid (one tab stop), arrow keys move, Page Up and Page Down jump an hour, Home and End go to the first and last time. Space or Enter toggles the cell. Hold Shift with the arrows to select a rectangle, then Space applies it; Escape cancels.
-- Click a day name to fill or empty that day's shown hours. The toolbar copies one day to others (weekdays, weekend, all) and clears everything. Locked cells are hatched, skipped by painting and read as locked.
-- A range that does not line up with the step is rounded to the nearest step when it is shown; ranges outside `dayStart` and `dayEnd` are kept untouched.
-- A live summary below the grid (for example "Mon–Fri 9 AM–5 PM") is announced to screen readers after every change. On a narrow screen the labels shrink and only whole hours are labelled.
 - TngAvailabilityGrid: Keyboard: arrows move, Space toggles, Shift+arrows select a range and Space applies it, Escape cancels.
 
 ## Related

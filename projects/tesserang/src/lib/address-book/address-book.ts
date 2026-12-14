@@ -20,6 +20,7 @@ import {
 import { TngAddress, TngAddressAutocomplete, TngAddressProvider } from '../address-autocomplete/address-autocomplete';
 import { TngButton } from '../button/button';
 import { TngDialog } from '../dialog/dialog';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngInputText } from '../input-text/input-text';
 import { tngAnnounceText } from '../live-announcer/live-announcer';
 import { tngUid } from '../overlay/overlay';
@@ -236,7 +237,7 @@ const BLANK: Form = { label: '', type: 'home', recipient: '', line1: '', line2: 
         <div class="tng-addrbook__field">
           <label [for]="fid('type')">{{ msgs().fieldType }}</label>
           <select class="tng-addrbook__select" [id]="fid('type')" (change)="set('type', $event)">
-            @for (t of types(); track t.value) {
+            @for (t of typeList(); track t.value) {
               <option [value]="t.value" [selected]="t.value === f().type">{{ t.label }}</option>
             }
           </select>
@@ -272,14 +273,14 @@ const BLANK: Form = { label: '', type: 'home', recipient: '', line1: '', line2: 
           }
         </div>
         <div class="tng-addrbook__field">
-          <label [for]="fid('region')">{{ country()?.regionLabel ?? 'Region' }}{{ country()?.regionRequired === false ? ' (' + msgs().optional + ')' : '' }}</label>
+          <label [for]="fid('region')">{{ country()?.regionLabel ?? msgs().regionFallback }}{{ country()?.regionRequired === false ? ' (' + msgs().optional + ')' : '' }}</label>
           <input tngInputText fluid [id]="fid('region')" [value]="f().region" [invalid]="!!err('region')" [attr.aria-invalid]="err('region') ? 'true' : null" [attr.aria-describedby]="err('region') ? fid('region') + '-e' : null" autocomplete="address-level1" maxlength="80" (input)="set('region', $event)" (blur)="touch('region')" />
           @if (err('region'); as m) {
             <span class="tng-addrbook__error" [id]="fid('region') + '-e'">{{ m }}</span>
           }
         </div>
         <div class="tng-addrbook__field">
-          <label [for]="fid('postalCode')">{{ country()?.postalLabel ?? 'Postal code' }}</label>
+          <label [for]="fid('postalCode')">{{ country()?.postalLabel ?? msgs().postalFallback }}</label>
           <input tngInputText fluid [id]="fid('postalCode')" [value]="f().postalCode" [placeholder]="country()?.postalExample ?? ''" [invalid]="!!err('postalCode')" [attr.aria-invalid]="err('postalCode') ? 'true' : null" [attr.aria-describedby]="err('postalCode') ? fid('postalCode') + '-e' : null" autocomplete="postal-code" maxlength="20" (input)="set('postalCode', $event)" (blur)="touch('postalCode')" />
           @if (err('postalCode'); as m) {
             <span class="tng-addrbook__error" [id]="fid('postalCode') + '-e'">{{ m }}</span>
@@ -331,6 +332,7 @@ const BLANK: Form = { label: '', type: 'home', recipient: '', line1: '', line2: 
 export class TngAddressBook {
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
 
   /** The saved addresses (two-way). The list is tidied: every address gets an id and exactly one is the default. */
   readonly addresses = model<TngSavedAddress[]>([]);
@@ -368,7 +370,21 @@ export class TngAddressBook {
 
   protected readonly uid = tngUid('tng-addrbook');
   protected readonly formId = this.uid + '-form';
-  protected readonly msgs = computed<TngAddressBookMessages>(() => ({ ...DEFAULT_MESSAGES, ...this.messages() }));
+  protected readonly msgs = computed<TngAddressBookMessages & { regionFallback: string; postalFallback: string }>(() => {
+    const own = this.messages() ?? {};
+    const out = { ...DEFAULT_MESSAGES } as TngAddressBookMessages & { regionFallback: string; postalFallback: string };
+    for (const k of Object.keys(DEFAULT_MESSAGES) as (keyof TngAddressBookMessages)[]) {
+      out[k] = tngText(this.i18n, 'tng.addressBook.messages.' + k, own[k], DEFAULT_MESSAGES[k]);
+    }
+    out.regionFallback = tngText(this.i18n, 'tng.addressBook.region', undefined, 'Region');
+    out.postalFallback = tngText(this.i18n, 'tng.addressBook.postalCode', undefined, 'Postal code');
+    return out;
+  });
+  /** The address types with the built-in labels translated (types passed by the app are shown as given). */
+  protected readonly typeList = computed<readonly TngAddrType[]>(() => {
+    const list = this.types();
+    return list === DEFAULT_TYPES ? list.map((t) => ({ value: t.value, label: tngText(this.i18n, 'tng.addressBook.types.' + t.value, undefined, t.label) })) : list;
+  });
   protected readonly announcement = signal('');
   protected readonly formOpen = signal(false);
   protected readonly confirmOpen = signal(false);
@@ -385,7 +401,7 @@ export class TngAddressBook {
   protected readonly cards = computed(() => {
     const sel = this.selectedId();
     const countries = this.countries();
-    const types = this.types();
+    const types = this.typeList();
     return this.list().map((a) => ({
       a,
       selected: sel === a.id,

@@ -1,15 +1,19 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
+  Directive,
   ElementRef,
   forwardRef,
   inject,
   input,
   model,
+  output,
   OnDestroy,
   signal,
   TemplateRef,
@@ -19,6 +23,7 @@ import {
 } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import { scrollIntoContainer } from '../common/list-utils';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngControlSize } from '../input-text/input-text';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 import {
@@ -49,6 +54,36 @@ export interface TngPhoneValue {
 }
 
 /**
+ * True when the system draws flag emoji as pictures (not as two letters). Tested once with a canvas and cached;
+ * on the server and when no canvas is available it answers yes.
+ */
+let flagEmojiSupport: boolean | undefined;
+export function tngFlagEmojiSupported(doc?: Document): boolean {
+  if (flagEmojiSupport !== undefined) return flagEmojiSupport;
+  try {
+    const canvas = (doc ?? (typeof document === 'undefined' ? undefined : document))?.createElement('canvas');
+    const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+    if (!canvas || !ctx) return true;
+    canvas.width = 32;
+    canvas.height = 32;
+    ctx.textBaseline = 'top';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('\u{1F1FA}\u{1F1F8}', 0, 0);
+    const px = ctx.getImageData(0, 0, 32, 32).data;
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] > 0 && (px[i] !== px[i + 1] || px[i + 1] !== px[i + 2])) return (flagEmojiSupport = true);
+    }
+    return (flagEmojiSupport = false);
+  } catch {
+    return true;
+  }
+}
+
+/** Marks an `ng-template` as the flag of a country in the button and the list; the context's `$implicit` is the country. */
+@Directive({ selector: 'ng-template[tngPhoneFlag]' })
+export class TngPhoneFlag {}
+
+/**
  * A phone number field with a searchable country picker and a national number box that groups digits as you
  * type. The model is the number in E.164 form (`+14155552671`) or an object, `null` while empty. Validation is a
  * plausibility check on the digit count of the country; it cannot tell whether the number is assigned or reachable.
@@ -62,6 +97,7 @@ export interface TngPhoneValue {
   selector: 'tng-phone-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [NgTemplateOutlet],
   styleUrls: ['../common/list.scss', './phone-input.scss'],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngPhoneInput), multi: true },
@@ -88,16 +124,14 @@ export interface TngPhoneValue {
       [disabled]="isDisabled() || readonly()"
       (click)="toggle()"
       (keydown)="onTriggerKey($event)"
-      (focus)="focused.set(true)"
-      (blur)="focused.set(false)"
+      (focus)="focused.set(true); active = true"
+      (blur)="focused.set(false); onFocusLeave($event)"
     >
       @if (current(); as c) {
-        @if (showFlags()) {
-          <span class="tng-phone-input__flag" aria-hidden="true">{{ flagOf(c) }}</span>
-        } @else {
-          <span class="tng-phone-input__iso" aria-hidden="true">{{ c.iso2 }}</span>
+        <ng-container *ngTemplateOutlet="flagTpl; context: { $implicit: c }" />
+        @if (showDialCode()) {
+          <span class="tng-phone-input__dial" aria-hidden="true">+{{ c.dial }}</span>
         }
-        <span class="tng-phone-input__dial" aria-hidden="true">+{{ c.dial }}</span>
       } @else {
         <span class="tng-phone-input__dial" aria-hidden="true">+</span>
       }
@@ -118,13 +152,33 @@ export interface TngPhoneValue {
       [readOnly]="readonly()"
       [value]="text()"
       (input)="onInput($event)"
-      (focus)="focused.set(true)"
-      (blur)="onBlur()"
+      (focus)="focused.set(true); active = true"
+      (blur)="onBlur($event)"
     />
     <span class="tng-phone-input__sr" role="status" aria-live="polite">{{ showInvalid() ? reasonText() : '' }}</span>
 
+    <ng-template #flagTpl let-c>
+      @switch (flagMode()) {
+        @case ('slot') {
+          <span class="tng-phone-input__flag" aria-hidden="true"><ng-container *ngTemplateOutlet="flagSlot()!; context: { $implicit: c, iso2: c.iso2 }" /></span>
+        }
+        @case ('img') {
+          <img class="tng-phone-input__flag tng-phone-input__flag-img" alt="" aria-hidden="true" [src]="flagUrl()!(c.iso2)" />
+        }
+        @case ('emoji') {
+          <span class="tng-phone-input__flag" aria-hidden="true">{{ flagOf(c) }}</span>
+        }
+        @case ('chip') {
+          <span class="tng-phone-input__iso tng-phone-input__chip" aria-hidden="true">{{ c.iso2 }}</span>
+        }
+        @default {
+          <span class="tng-phone-input__iso" aria-hidden="true">{{ c.iso2 }}</span>
+        }
+      }
+    </ng-template>
+
     <ng-template #panelTpl>
-      <div class="tng-list-panel tng-phone-input__panel" (mousedown)="onPanelMouseDown($event)">
+      <div class="tng-list-panel tng-phone-input__panel" (focusin)="active = true" (mousedown)="onPanelMouseDown($event)">
         <div class="tng-list-panel__header">
           <input
             #search
@@ -137,15 +191,16 @@ export interface TngPhoneValue {
             [id]="searchId"
             [attr.aria-controls]="listId"
             [attr.aria-activedescendant]="activeOptId()"
-            [attr.aria-label]="searchLabel()"
-            [placeholder]="searchLabel()"
+            [attr.aria-label]="searchText()"
+            [placeholder]="searchText()"
             [value]="query()"
             (input)="onSearch($event)"
             (keydown)="onSearchKey($event)"
+            (blur)="onFocusLeave($event)"
           />
         </div>
         <div #scroll class="tng-list-panel__scroll" style="max-height: 15rem">
-          <ul class="tng-list-panel__list" role="listbox" [id]="listId" [attr.aria-label]="countryLabel()">
+          <ul class="tng-list-panel__list" role="listbox" [id]="listId" [attr.aria-label]="countryText()">
             @for (c of items(); track c.iso2 + c.dial; let i = $index) {
               <li
                 class="tng-list-panel__option tng-phone-input__option"
@@ -157,14 +212,14 @@ export interface TngPhoneValue {
                 (click)="pick(c)"
                 (mouseenter)="activeIdx.set(i)"
               >
-                @if (showFlags()) {
-                  <span class="tng-phone-input__flag" aria-hidden="true">{{ flagOf(c) }}</span>
+                @if (flagMode() !== 'iso') {
+                  <ng-container *ngTemplateOutlet="flagTpl; context: { $implicit: c }" />
                 }
                 <span class="tng-phone-input__name">{{ c.name }}</span>
-                <span class="tng-phone-input__code">{{ showFlags() ? '' : c.iso2 + ' ' }}+{{ c.dial }}</span>
+                <span class="tng-phone-input__code">{{ flagMode() === 'iso' ? c.iso2 + ' ' : '' }}+{{ c.dial }}</span>
               </li>
             } @empty {
-              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ emptyMessage() }}</li>
+              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ emptyText() }}</li>
             }
           </ul>
         </div>
@@ -175,6 +230,7 @@ export interface TngPhoneValue {
 export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly num = viewChild.required<ElementRef<HTMLInputElement>>('num');
   private readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
@@ -190,8 +246,23 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
   readonly valueType = input<'e164' | 'object'>('e164');
   /** Picks the country from the browser language (`navigator.language`) when none is set. Does nothing during server rendering. */
   readonly autoDetect = input(false, { transform: booleanAttribute });
-  /** Draws flag emoji; when false the ISO code is shown as text (some systems draw flag emoji as letters). */
+  /**
+   * Shows a flag beside each country. Emoji is used where the system can draw it, otherwise the ISO code in a small chip;
+   * when false the ISO code is shown as plain text.
+   */
   readonly showFlags = input(true, { transform: booleanAttribute });
+  /** Returns the image address of a country flag from its ISO2 code (for example `iso => '/flags/' + iso + '.svg'`); replaces the emoji. */
+  readonly flagUrl = input<((iso2: string) => string) | null | undefined>();
+  /** Shows the dial code (+1) in the country button; false gives a compact button. */
+  readonly showDialCode = input(true, { transform: booleanAttribute });
+  /** Fires when the country list opens. */
+  readonly opened = output<void>();
+  /** Fires when the country list closes. */
+  readonly closed = output<void>();
+  /** Fires with the same value the model receives (the E.164 string or the object, `null` while empty). */
+  readonly changed = output<TngPhoneValue | string | null>();
+  /** Fires only when focus really leaves the control, including its country list. */
+  readonly blurred = output<void>();
   /** Hint text of the number box; the default is an example in the country's national format. */
   readonly placeholder = input<string | null | undefined>();
   /** Accessible name of the country button (the current country is appended) and of the country list. */
@@ -223,6 +294,16 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
   /** Accessible name for the number input when there is no visible label. */
   readonly ariaLabel = input<string | null | undefined>();
 
+  private readonly flagSlot = contentChild(TngPhoneFlag, { read: TemplateRef });
+  private readonly emojiOk = signal(true);
+  protected readonly flagMode = computed<'slot' | 'img' | 'emoji' | 'chip' | 'iso'>(() => {
+    if (!this.showFlags()) return 'iso';
+    if (this.flagSlot()) return 'slot';
+    if (this.flagUrl()) return 'img';
+    return this.emojiOk() ? 'emoji' : 'chip';
+  });
+  /** True once a control of this component took focus and no blur was reported yet. */
+  protected active = false;
   protected readonly digits = signal('');
   protected readonly focused = signal(false);
   protected readonly open = signal(false);
@@ -251,8 +332,17 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
   protected readonly reasonText = computed(() => {
     const r = this.parsed().reason;
     const m = this.messages();
-    return r === 'tooShort' ? m.tooShort : r === 'tooLong' ? m.tooLong : r === 'noCountry' ? m.noCountry : '';
+    return r === 'tooShort'
+      ? tngText(this.i18n, 'tng.phoneInput.messages.tooShort', m.tooShort, 'Phone number is too short')
+      : r === 'tooLong'
+        ? tngText(this.i18n, 'tng.phoneInput.messages.tooLong', m.tooLong, 'Phone number is too long')
+        : r === 'noCountry'
+          ? tngText(this.i18n, 'tng.phoneInput.messages.noCountry', m.noCountry, 'Choose a country')
+          : '';
   });
+  protected readonly countryText = computed(() => tngText(this.i18n, 'tng.phoneInput.countryLabel', this.countryLabel(), 'Country'));
+  protected readonly searchText = computed(() => tngText(this.i18n, 'tng.phoneInput.searchLabel', this.searchLabel(), 'Search countries'));
+  protected readonly emptyText = computed(() => tngText(this.i18n, 'tng.phoneInput.emptyMessage', this.emptyMessage(), 'No countries found'));
   protected readonly placeholderText = computed(() => {
     const p = this.placeholder();
     if (p) return p;
@@ -261,7 +351,7 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
   });
   protected readonly triggerLabel = computed(() => {
     const c = this.current();
-    return c ? `${this.countryLabel()}: ${c.name} +${c.dial}` : this.countryLabel();
+    return c ? `${this.countryText()}: ${c.name} +${c.dial}` : this.countryText();
   });
 
   protected readonly searchId = tngUid('tng-phone-q');
@@ -289,7 +379,12 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
   private readonly panel = new TngOverlayPanel(inject(ViewContainerRef), () => this.host.nativeElement, {
     template: () => this.panelTpl(),
     onOutside: () => this.close(false),
-    onAutoClose: () => this.open.set(false),
+    onAutoClose: () => {
+      if (!this.open()) return;
+      this.open.set(false);
+      this.closed.emit();
+      this.checkBlurSoon();
+    },
     matchWidth: false,
   });
 
@@ -299,6 +394,7 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
 
   constructor() {
     afterNextRender(() => {
+      this.emojiOk.set(tngFlagEmojiSupported(this.doc));
       if (this.autoDetect() && !this.country()) {
         const nav = this.doc.defaultView?.navigator;
         const region = [nav?.language, ...(nav?.languages ?? [])].map((l) => tngRegionOfLocale(l)).find((r) => r && tngFindCountry(r, this.list()));
@@ -307,6 +403,15 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
           this.emit();
         }
       }
+    });
+    afterRenderEffect(() => {
+      // tell a wrapping tng-float-label how wide the country button is, so its resting label clears it
+      this.current();
+      this.showDialCode();
+      this.flagMode();
+      this.isDisabled();
+      const parent = this.host.nativeElement.parentElement;
+      if (parent?.classList.contains('tng-float-label')) parent.style.setProperty('--tng-float-label-offset', `${this.trigger().nativeElement.offsetWidth}px`);
     });
   }
 
@@ -361,6 +466,7 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
     }
     this.onModelChange(out);
     this.onValidatorChange();
+    this.changed.emit(out as TngPhoneValue | string | null);
   }
 
   protected onInput(e: Event): void {
@@ -398,10 +504,36 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
     this.emit();
   }
 
-  protected onBlur(): void {
+  protected onBlur(e: FocusEvent): void {
     this.focused.set(false);
+    this.onFocusLeave(e);
+  }
+
+  /** Reports a real blur: focus moved outside the control and its country list. */
+  protected onFocusLeave(e: FocusEvent): void {
+    const next = e.relatedTarget as Node | null;
+    if (next && this.contains(next)) return;
+    // with the list open and no target the list is closing (or about to take focus); close() checks again
+    if (!next && this.open()) return;
+    this.reportBlur();
+  }
+
+  private contains(n: Node): boolean {
+    return this.host.nativeElement.contains(n) || !!this.doc.getElementById(this.searchId)?.closest('.tng-phone-input__panel')?.contains(n);
+  }
+
+  private reportBlur(): void {
+    this.active = false;
     this.touched.set(true);
     this.onTouched();
+    this.blurred.emit();
+  }
+
+  private checkBlurSoon(): void {
+    setTimeout(() => {
+      const a = this.doc.activeElement;
+      if (this.active && !this.open() && !(a && this.contains(a))) this.reportBlur();
+    });
   }
 
   // ---- country picker -------------------------------------------------------------------------
@@ -418,6 +550,7 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
     this.activeIdx.set(Math.max(0, at));
     this.open.set(true);
     this.panel.open();
+    this.opened.emit();
     queueMicrotask(() => {
       this.doc.getElementById(this.searchId)?.focus();
       this.scrollActive();
@@ -428,7 +561,9 @@ export class TngPhoneInput implements ControlValueAccessor, Validator, OnDestroy
     if (!this.open()) return;
     this.panel.close();
     this.open.set(false);
+    this.closed.emit();
     if (returnFocus) this.trigger().nativeElement.focus();
+    this.checkBlurSoon();
   }
 
   protected pick(c: TngCountry): void {

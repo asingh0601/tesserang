@@ -3,12 +3,24 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   model,
   numberAttribute,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { MAX_STARS, computeRatingStats } from './rating-summary-math';
+
+const RATING_TEXTS = {
+  ratingLabel: 'rating',
+  ratingsLabel: 'ratings',
+  emptyText: 'No ratings yet',
+  histogramLabel: 'Ratings by star',
+  summaryLabel: '{average} out of {max} from {count} {ratings}; {percent}% five star',
+  summaryEmptyLabel: 'No ratings yet',
+  barLabel: '{star} stars: {count} {ratings}, {percent}%',
+} as const;
 
 const STAR = 'M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z';
 
@@ -48,11 +60,11 @@ const STAR = 'M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6
             }
           </span>
         </span>
-        <span class="tng-rsum__count">{{ stats().total ? countText() : emptyText() }}</span>
+        <span class="tng-rsum__count">{{ stats().total ? countText() : lbl('emptyText') }}</span>
       </div>
     </div>
     @if (layout() === 'full') {
-      <ul class="tng-rsum__bars" [attr.aria-label]="histogramLabel()">
+      <ul class="tng-rsum__bars" [attr.aria-label]="lbl('histogramLabel')">
         @for (b of bars(); track b.star) {
           <li>
             <button
@@ -109,6 +121,13 @@ export class TngRatingSummary {
   protected readonly stats = computed(() => computeRatingStats(this.counts(), this.ratings(), this.max()));
   protected readonly starList = computed(() => Array.from({ length: Math.min(MAX_STARS, Math.max(1, Math.floor(this.max()) || 5)) }, (_, i) => i));
 
+  private readonly i18n = inject(TngI18n);
+
+  /** The text of one of the label inputs: what the app passed, else the translation of `tng.ratingSummary.<name>`, else English. */
+  protected lbl(name: keyof typeof RATING_TEXTS): string {
+    return tngText(this.i18n, 'tng.ratingSummary.' + name, this[name](), RATING_TEXTS[name]);
+  }
+
   private readonly nf = computed(() => this.numberFormat({}));
   private readonly avgNf = computed(() => this.numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 
@@ -124,7 +143,7 @@ export class TngRatingSummary {
   protected readonly averageText = computed(() => (this.stats().total ? this.avgNf().format(this.stats().average) : '–'));
   protected readonly countText = computed(() => {
     const n = this.stats().total;
-    return `${this.nf().format(n)} ${n === 1 ? this.ratingLabel() : this.ratingsLabel()}`;
+    return `${this.nf().format(n)} ${n === 1 ? this.lbl('ratingLabel') : this.lbl('ratingsLabel')}`;
   });
   protected readonly fillPercent = computed(() => (this.stats().total ? Math.min(100, (this.stats().average / this.starList().length) * 100) : 0));
 
@@ -134,13 +153,13 @@ export class TngRatingSummary {
 
   protected readonly summaryText = computed(() => {
     const s = this.stats();
-    if (!s.total) return this.summaryEmptyLabel();
+    if (!s.total) return this.lbl('summaryEmptyLabel');
     const top = this.starList().length;
-    return this.summaryLabel()
+    return this.lbl('summaryLabel')
       .replace('{average}', this.avgNf().format(s.average))
       .replace('{max}', String(top))
       .replace('{count}', this.nf().format(s.total))
-      .replace('{ratings}', s.total === 1 ? this.ratingLabel() : this.ratingsLabel())
+      .replace('{ratings}', s.total === 1 ? this.lbl('ratingLabel') : this.lbl('ratingsLabel'))
       .replace('{percent}', this.pct(top));
   });
 
@@ -153,10 +172,10 @@ export class TngRatingSummary {
         const count = s.counts[star - 1];
         const percent = s.percents[star - 1];
         const percentText = this.pct(star) + '%';
-        const label = this.barLabel()
+        const label = this.lbl('barLabel')
           .replace('{star}', String(star))
           .replace('{count}', this.nf().format(count))
-          .replace('{ratings}', count === 1 ? this.ratingLabel() : this.ratingsLabel())
+          .replace('{ratings}', count === 1 ? this.lbl('ratingLabel') : this.lbl('ratingsLabel'))
           .replace('{percent}', this.pct(star));
         return { star, count, percent, percentText, label };
       });

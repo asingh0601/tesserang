@@ -8,10 +8,6 @@
 - Classes: `TngFlowEditor`
 - Import from: `tesserang/diagrams`
 
-## Overview
-
-Nodes and edges you can arrange and wire up: workflows, pipelines, state machines. Nodes are HTML, edges are SVG, and there is nothing to install besides the library. Drag the background to pan, hold `Ctrl` and scroll or pinch to zoom, drag from a dot on the right of a node to a dot on the left of another to connect them.
-
 ## When to use
 
 Use flow editor when you need this: drag nodes and connect them with edges: diagrams and workflows.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Approval workflow
+### flow-editor.demos.approval.title
 
 ```html
 <tng-flow-editor
@@ -91,7 +87,7 @@ edges = signal<TngFlowEdge[]>([
 ]);
 ```
 
-### Custom node template
+### flow-editor.demos.custom.title
 
 ```html
 <tng-flow-editor [(nodes)]="steps" [(edges)]="edges" defaultEdgeType="step" background="grid">
@@ -114,7 +110,7 @@ steps = signal<TngFlowNode<{ kind: string; owner: string }>[]>([
 ]);
 ```
 
-### Read only with automatic layout
+### flow-editor.demos.layout.title
 
 ```html
 <button (click)="arrange('LR')">Left to right</button>
@@ -132,7 +128,7 @@ arrange(direction: 'LR' | 'TB') {
 }
 ```
 
-### Validating connections
+### flow-editor.demos.valid.title
 
 ```html
 <tng-flow-editor [(nodes)]="nodes" [(edges)]="edges" [isValidConnection]="rule" />
@@ -218,7 +214,6 @@ A node and edge diagram editor: nodes are HTML, edges are SVG, nothing else is n
 
 ## Accessibility and keyboard
 
-- Every node is a tab stop with a name. With a node focused, the arrow keys move it by the grid step (10 without a grid; hold `Shift` for five times that) and `Space` toggles its selection. `Enter` starts a connection: `Tab` and `Shift`+`Tab` walk through the nodes that accept it (the target is outlined and a preview line is drawn), `Enter` connects and `Escape` cancels. `E` selects the next edge of the node so that `Delete` can remove it. On the canvas itself the arrows pan. Every action is announced in a polite live region, and all texts can be replaced with the `labels` input. With `readonly` or after locking from the controls, editing keys do nothing but panning, zooming and selecting remain.
 - TngFlowEditor: Keyboard: Tab to a node, arrows move it, Space toggles its selection, Enter starts a connection (Tab picks the target, Enter confirms, Escape cancels), E selects the next connection of the node, Delete removes the selection, Ctrl+Z and Ctrl+Y undo and redo, Ctrl+D duplicates, Ctrl+C and Ctrl+V copy and paste, Ctrl+A selects all, plus and minus zoom.
 
 ## Related

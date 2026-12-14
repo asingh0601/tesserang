@@ -8,10 +8,6 @@
 - Classes: `TngCopyButton`
 - Import from: `tesserang`
 
-## Overview
-
-`tng-copy-button` copies text to the clipboard and tells the user it worked: the icon turns into a check mark, the label changes and a live region announces it. It uses `navigator.clipboard` and a hidden textarea where that is not allowed (plain HTTP pages, older browsers). This site's code listings, install notes and API import lines use it.
-
 ## When to use
 
 Use copy button when you need this: copy text to the clipboard with feedback.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Icon button and text button
+### copy-button.variants.demo
 
 ```html
 <tng-copy-button value="npm install tesserang" />
@@ -64,7 +60,7 @@ export class Example {}
 // imports: [TngCopyButton]
 ```
 
-### Next to the text it copies
+### copy-button.variants.inline
 
 ```html
 <input tngInputText readonly [value]="link" aria-label="Invite link" />
@@ -76,7 +72,7 @@ link = 'https://example.com/invite/9f3a-77c2-b10e';
 onCopied(text: string) { this.analytics.track('invite_copied', text.length); }
 ```
 
-### Value function and failure
+### copy-button.computed.demo
 
 ```html
 <tng-copy-button variant="text" [value]="stamp" label="Copy timestamp" />
@@ -89,7 +85,7 @@ stamp = () => new Date().toISOString();
 broken = () => { throw new Error('nothing to copy'); };
 ```
 
-### Labels as inputs and a longer confirmation
+### copy-button.i18n.demo
 
 ```html
 <tng-copy-button variant="text" value="IBAN DE89 3704 0044 0532 0130 00"
@@ -117,6 +113,7 @@ A button that copies text to the clipboard and confirms it. The icon swaps to a 
 | --- | --- | --- | --- |
 | `value` (required) | `TngCopyValue` |  | The text to copy, or a function that returns it (called when the button is pressed; may return a promise). |
 | `variant` | `TngCopyVariant` | `'icon'` | `icon` is an icon-only button; `text` shows the label (and the icon unless `showIcon` is off). |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height of the button: `sm`, `md` (default) or `lg`. The `--tng-copy-height` token still overrides it. |
 | `label` | `string` | `'Copy'` | Label in the idle state. In the icon variant it is the accessible name and the tooltip. |
 | `copiedLabel` | `string` | `'Copied'` | Label after a successful copy. |
 | `errorLabel` | `string` | `'Copy failed'` | Label after a failed copy. |
@@ -140,10 +137,6 @@ A button that copies text to the clipboard and confirms it. The icon swaps to a 
 
 ## Accessibility and keyboard
 
-- A real `button`: `Tab` focuses it with a visible ring, `Enter` and `Space` press it.
-- The icon variant has no visible text, so the current label is its accessible name and tooltip. The text variant uses its visible label; give `ariaLabel` a longer name when several buttons say "Copy" on one page.
-- The result is announced through a polite live region (the confirmation label, or the error label) and cleared when the button returns to idle after `timeout` ms.
-- Colour is not the only signal: the icon and the label change as well.
 - TngCopyButton: The icon swaps to a check mark (or a cross on failure), the label changes, and a live region announces the result to screen readers.
 
 ## Gotchas

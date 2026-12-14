@@ -21,7 +21,7 @@ import {
   untracked,
 } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { TngQrCode } from 'tesserang';
+import { TngI18n, TngQrCode, tngText } from 'tesserang';
 import {
   TNG_PAY_SCRIPT_ORIGINS,
   TngGatewayAdapter,
@@ -330,7 +330,7 @@ class TngPayMount implements OnInit, OnDestroy {
   host: {
     class: 'tng-instant-checkout',
     role: 'group',
-    '[attr.aria-label]': 'labels().group',
+    '[attr.aria-label]': 'text().group',
     '[attr.aria-busy]': 'busy()',
     '[class.tng-instant-checkout--inline]': 'layout() === "inline"',
     '[class.tng-instant-checkout--busy]': 'busy()',
@@ -352,53 +352,53 @@ class TngPayMount implements OnInit, OnDestroy {
                 (click)="pay(g.id)"
               >
                 <span class="tng-instant-checkout__mono" aria-hidden="true">{{ g.label.charAt(0) }}</span>
-                <span class="tng-instant-checkout__text">{{ fmt(labels().payWith, g.label) }}</span>
+                <span class="tng-instant-checkout__text">{{ fmt(text().payWith, g.label) }}</span>
               </button>
             }
           }
           @case ('loading') {
             <button type="button" class="tng-instant-checkout__btn" [attr.data-gateway]="g.id" aria-disabled="true" aria-busy="true">
               <span class="tng-instant-checkout__spinner" aria-hidden="true"></span>
-              <span class="tng-instant-checkout__text">{{ fmt(labels().loading, g.label) }}</span>
+              <span class="tng-instant-checkout__text">{{ fmt(text().loading, g.label) }}</span>
             </button>
           }
           @case ('missing') {
-            <p class="tng-instant-checkout__note" [attr.data-gateway]="g.id">{{ fmt(labels().missing, g.label) }}</p>
+            <p class="tng-instant-checkout__note" [attr.data-gateway]="g.id">{{ fmt(text().missing, g.label) }}</p>
           }
           @default {
             <div class="tng-instant-checkout__note" [attr.data-gateway]="g.id">
               <span>{{ g.message }}</span>
-              <button type="button" class="tng-instant-checkout__link" (click)="reload(g.id)">{{ labels().retryLoad }}</button>
+              <button type="button" class="tng-instant-checkout__link" (click)="reload(g.id)">{{ text().retryLoad }}</button>
             </div>
           }
         }
       }
       @if (empty()) {
-        <p class="tng-instant-checkout__note">{{ labels().noMethods }}</p>
+        <p class="tng-instant-checkout__note">{{ text().noMethods }}</p>
       }
     </div>
 
     @if (panel(); as p) {
-      <section class="tng-instant-checkout__panel" [attr.aria-label]="labels().upiTitle">
-        <h3 class="tng-instant-checkout__panel-title">{{ labels().upiTitle }}</h3>
+      <section class="tng-instant-checkout__panel" [attr.aria-label]="text().upiTitle">
+        <h3 class="tng-instant-checkout__panel-title">{{ text().upiTitle }}</h3>
         <div class="tng-instant-checkout__qr">
-          <tng-qr-code [value]="p.link" [size]="176" [ariaLabel]="labels().upiScan" />
+          <tng-qr-code [value]="p.link" [size]="176" [ariaLabel]="text().upiScan" />
         </div>
         <p class="tng-instant-checkout__amount">{{ money(p.amountText) }}</p>
         @if (touch) {
-          <a class="tng-instant-checkout__btn tng-instant-checkout__btn--primary" [href]="upiHref(p.link)">{{ labels().upiOpen }}</a>
+          <a class="tng-instant-checkout__btn tng-instant-checkout__btn--primary" [href]="upiHref(p.link)">{{ text().upiOpen }}</a>
         }
         <div class="tng-instant-checkout__actions">
-          <button type="button" class="tng-instant-checkout__btn tng-instant-checkout__btn--primary" data-pay-focus (click)="answer('confirm')">{{ labels().upiDone }}</button>
-          <button type="button" class="tng-instant-checkout__btn" (click)="answer('cancel')">{{ labels().upiCancel }}</button>
+          <button type="button" class="tng-instant-checkout__btn tng-instant-checkout__btn--primary" data-pay-focus (click)="answer('confirm')">{{ text().upiDone }}</button>
+          <button type="button" class="tng-instant-checkout__btn" (click)="answer('cancel')">{{ text().upiCancel }}</button>
         </div>
-        <p class="tng-instant-checkout__hint">{{ labels().upiNote }}</p>
+        <p class="tng-instant-checkout__hint">{{ text().upiNote }}</p>
       </section>
     }
 
     <p class="tng-instant-checkout__status" [class.tng-instant-checkout__status--error]="state() === 'failed'" role="status" aria-live="polite">{{ statusText() }}</p>
     @if (state() === 'failed' && canRetry()) {
-      <button type="button" class="tng-instant-checkout__btn tng-instant-checkout__btn--retry" (click)="retry()">{{ labels().retry }}</button>
+      <button type="button" class="tng-instant-checkout__btn tng-instant-checkout__btn--retry" (click)="retry()">{{ text().retry }}</button>
     }
   `,
 })
@@ -429,6 +429,16 @@ export class TngInstantCheckout {
   /** Overrides any of the texts; see `TngPayLabels`. */
   readonly labels = input<TngPayLabels, Partial<TngPayLabels> | null | undefined>(TNG_PAY_LABELS, {
     transform: (v) => ({ ...TNG_PAY_LABELS, ...(v ?? {}) }),
+  });
+  private readonly i18n = inject(TngI18n);
+  /** The texts in use: your `labels`, else the translation of each, else the English default. */
+  protected readonly text = computed<TngPayLabels>(() => {
+    const mine = this.labels();
+    const out = { ...TNG_PAY_LABELS };
+    for (const k of Object.keys(TNG_PAY_LABELS) as (keyof TngPayLabels)[]) {
+      out[k] = tngText(this.i18n, `tng.instantCheckout.labels.${k}`, mine[k], TNG_PAY_LABELS[k]);
+    }
+    return out;
   });
   /** Public settings per gateway id (keys, client ids, environment, theme colour, locale). Never a secret. */
   readonly config = input<Record<string, TngGatewayConfig>>({});
@@ -508,7 +518,7 @@ export class TngInstantCheckout {
 
   /** The text of the polite live region. */
   protected readonly statusText = computed(() => {
-    const l = this.labels();
+    const l = this.text();
     const g = this.gateway();
     const label = (g && this.adapterFor(g)?.label) || g || '';
     switch (this._state()) {
@@ -573,7 +583,7 @@ export class TngInstantCheckout {
         try {
           return adapter.render!(host, this.makeContext(adapter, null));
         } catch (e) {
-          const err = tngPayToError(e, 'gateway-error', this.labels().gatewayError);
+          const err = tngPayToError(e, 'gateway-error', this.text().gatewayError);
           queueMicrotask(() => this.setInfo(adapter, { status: 'error', message: err.message }));
           return undefined;
         }
@@ -593,7 +603,7 @@ export class TngInstantCheckout {
     if (!adapter || !adapter.open) {
       this.gateway.set(gatewayId);
       this.apply('start');
-      this.fail({ gateway: gatewayId }, adapter ? 'adapter-invalid' : 'adapter-missing', tngPayFormat(this.labels().missing, { gateway: gatewayId }));
+      this.fail({ gateway: gatewayId }, adapter ? 'adapter-invalid' : 'adapter-missing', tngPayFormat(this.text().missing, { gateway: gatewayId }));
       return;
     }
     const run = this.startRun(gatewayId);
@@ -603,7 +613,7 @@ export class TngInstantCheckout {
     try {
       this.settle(run, await adapter.open(this.makeContext(adapter, run)));
     } catch (e) {
-      const err = tngPayToError(e, 'gateway-error', this.labels().gatewayError);
+      const err = tngPayToError(e, 'gateway-error', this.text().gatewayError);
       this.settle(run, { status: 'failed', code: err.code, message: err.message });
     }
   }
@@ -681,9 +691,9 @@ export class TngInstantCheckout {
         const ok = (await adapter.isAvailable?.(ctx)) ?? true;
         this.setInfo(adapter, { status: ok ? 'ready' : 'unavailable', message: '' });
       } catch (e) {
-        const err = tngPayToError(e, 'gateway-error', this.labels().gatewayError);
+        const err = tngPayToError(e, 'gateway-error', this.text().gatewayError);
         const blocked = err.code === 'sdk-blocked' || err.code === 'sdk-timeout';
-        this.setInfo(adapter, { status: blocked ? 'blocked' : 'error', message: blocked ? tngPayFormat(this.labels().blocked, { gateway: adapter.label }) : err.message });
+        this.setInfo(adapter, { status: blocked ? 'blocked' : 'error', message: blocked ? tngPayFormat(this.text().blocked, { gateway: adapter.label }) : err.message });
       }
     })();
   }
@@ -723,17 +733,17 @@ export class TngInstantCheckout {
   private orderFor(gateway: string): Promise<unknown> {
     const amount = this.amount();
     const currency = this.currency();
-    if (!this.validAmount()) return Promise.reject(new TngPayError('invalid-amount', this.labels().orderFailed));
+    if (!this.validAmount()) return Promise.reject(new TngPayError('invalid-amount', this.text().orderFailed));
     const sig = `${gateway}|${amount}|${currency}`;
     let p = this.orders.get(sig);
     if (!p) {
       const request: TngPayOrderRequest = { gateway, amount, currency, idempotencyKey: this.keyFor(gateway, amount, currency) };
       const handler = this.createOrder();
       p = new Promise<unknown>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new TngPayError('order-timeout', this.labels().orderTimeout)), this.orderTimeout());
+        const timer = setTimeout(() => reject(new TngPayError('order-timeout', this.text().orderTimeout)), this.orderTimeout());
         Promise.resolve()
           .then(() => handler(request))
-          .then(resolve, () => reject(new TngPayError('order-failed', this.labels().orderFailed)))
+          .then(resolve, () => reject(new TngPayError('order-failed', this.text().orderFailed)))
           .finally(() => clearTimeout(timer));
       });
       this.orders.set(sig, p);
@@ -768,7 +778,7 @@ export class TngInstantCheckout {
         try {
           order = await this.orderFor(id);
         } catch (e) {
-          const err = tngPayToError(e, 'order-failed', this.labels().orderFailed);
+          const err = tngPayToError(e, 'order-failed', this.text().orderFailed);
           this.settle(mine, { status: 'failed', code: err.code, message: err.message });
           throw err;
         }

@@ -1,1 +1,1 @@
-{"inputs":{"value":"Bezeichner des Schritts, der zum Abgleich mit dem aktiven Wert dient.","label":"Titel, der im Schritt-Header angezeigt wird.","description":"Eine zweite Zeile unter der Beschriftung.","disabled":"Deaktiviert das Steuerelement und blockiert Benutzerinteraktion.","invalid":"Markiert den Schritt als fehlgeschlagen."}}
+{"inputs":{"value":"Bezeichner des Schritts, der zum Abgleich mit dem aktiven Wert dient.","label":"Titel, der im Schritt-Header angezeigt wird.","description":"Eine zweite Zeile unter der Beschriftung."}}

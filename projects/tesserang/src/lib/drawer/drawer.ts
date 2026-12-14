@@ -18,8 +18,10 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { tngEscapeClaimed, tngUid } from '../overlay/overlay';
+import { TngTextPipe } from '../i18n/i18n';
 import {
   tngFocusInitial,
+  tngSyncHostClasses,
   tngLockScroll,
   tngModalIsTop,
   tngModalPop,
@@ -47,6 +49,7 @@ export type TngDrawerPosition = 'left' | 'right' | 'top' | 'bottom';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './drawer.scss',
+  imports: [TngTextPipe],
   host: { class: 'tng-drawer-host', '(document:keydown.escape)': 'onEscape($event)' },
   template: `
     @if (visible()) {
@@ -70,7 +73,7 @@ export type TngDrawerPosition = 'left' | 'right' | 'top' | 'bottom';
           <div class="tng-drawer__header">
             <div class="tng-drawer__title" [id]="titleId">{{ header() }}<ng-content select="[tngHeader]" /></div>
             @if (closable()) {
-              <button type="button" class="tng-drawer__close" data-tng-close [attr.aria-label]="closeLabel()" (click)="close()">
+              <button type="button" class="tng-drawer__close" data-tng-close [attr.aria-label]="closeLabel() | tngText: 'tng.drawer.closeLabel' : 'Close'" (click)="close()">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             }
@@ -118,6 +121,8 @@ export class TngDrawer implements OnDestroy {
   private locked = false;
   private opener: HTMLElement | null = null;
   private maskEl: HTMLElement | null = null;
+  private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private stopClassSync: (() => void) | null = null;
 
   protected horizontal(): boolean {
     return this.position() === 'left' || this.position() === 'right';
@@ -150,6 +155,7 @@ export class TngDrawer implements OnDestroy {
         if (!this.active || !mask) return;
         this.maskEl = mask;
         this.doc.body.appendChild(mask);
+        this.stopClassSync = tngSyncHostClasses(this.hostEl, mask);
         const panel = this.panelRef()?.nativeElement;
         if (panel) tngFocusInitial(panel);
         this.opened.emit();
@@ -166,6 +172,8 @@ export class TngDrawer implements OnDestroy {
   }
 
   private finish(): void {
+    this.stopClassSync?.();
+    this.stopClassSync = null;
     this.maskEl?.remove();
     this.maskEl = null;
     tngModalPop(this);

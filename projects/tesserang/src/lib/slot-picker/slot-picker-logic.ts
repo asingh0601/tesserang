@@ -310,3 +310,26 @@ export function tngSlotIso(v: string | number | Date | null | undefined): string
   const ms = tngSlotToMs(v);
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
+
+/**
+ * Reads a wall-clock time with no time zone (`yyyy-mm-ddTHH:mm`, seconds and any offset after the minutes are ignored) and returns it
+ * as if it were UTC, so it can be handled like any instant without a zone. A Date counts as its local clock time; a number is kept.
+ */
+export function tngSlotNaiveToMs(v: string | number | Date | null | undefined): number {
+  if (v == null) return NaN;
+  if (typeof v === 'number') return v;
+  if (v instanceof Date) return Date.UTC(v.getFullYear(), v.getMonth(), v.getDate(), v.getHours(), v.getMinutes(), v.getSeconds());
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v).trim());
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : NaN;
+}
+
+/** Writes a value from {@link tngSlotNaiveToMs} back as `yyyy-mm-ddTHH:mm` with no offset. */
+export function tngSlotNaive(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 16);
+}
+
+/** Hour of the day (0 to 23) of an instant in `tz`. */
+export function tngSlotHour(ms: number, tz: string): number {
+  const part = partsFormatter(tz).formatToParts(new Date(ms)).find(p => p.type === 'hour');
+  return part ? Number(part.value) % 24 : 0;
+}

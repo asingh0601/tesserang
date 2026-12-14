@@ -253,3 +253,24 @@
     animation: none;
   }
 }
+
+.tng-empty__icon {
+  width: var(--tng-es-art);
+  height: var(--tng-es-art);
+  color: var(--tng-text-muted);
+}
+.tng-result__icon {
+  width: calc(var(--tng-es-art) * 0.6);
+  height: calc(var(--tng-es-art) * 0.6);
+}
+// A projected icon replaces the built-in status graphic.
+.tng-result__art > [tngIcon] {
+  display: inline-flex;
+  font-size: calc(var(--tng-es-art) * 0.6);
+  line-height: 1;
+}
+.tng-result__art > [tngIcon] ~ svg,
+.tng-result__art > [tngIcon] ~ .tng-result__code,
+.tng-result__art > [tngIcon] ~ .tng-result__icon {
+  display: none;
+}

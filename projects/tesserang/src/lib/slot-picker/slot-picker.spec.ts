@@ -215,3 +215,67 @@ describe('TngSlotPicker', () => {
     expect(el.querySelector('.tng-slots__title')!.textContent).not.toBe(before);
   });
 });
+
+@Component({
+  imports: [TngSlotPicker],
+  template: `<tng-slot-picker
+    [naive]="true"
+    [showDayCount]="true"
+    [groupByPeriod]="group"
+    [slots]="slots"
+    now="2026-12-14T00:00"
+    [(value)]="value"
+    (slotSelect)="selected.push($event)"
+  />`,
+})
+class NaiveHost {
+  group = true;
+  slots = [
+    { start: '2026-12-14T09:00', end: '2026-12-14T09:30' },
+    { start: '2026-12-14T10:00', end: '2026-12-14T10:30' },
+    { start: '2026-12-14T13:00', end: '2026-12-14T13:30' },
+    { start: '2026-12-15T09:00', end: '2026-12-15T09:30' },
+  ];
+  value = signal<string | null>(null);
+  selected: { start: string; end: string; timeZone: string }[] = [];
+}
+
+describe('TngSlotPicker naive mode, day counts and grouping', () => {
+  function setup() {
+    const f = TestBed.createComponent(NaiveHost);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    return { f, el, slots: () => Array.from(el.querySelectorAll<HTMLElement>('.tng-slots__slot')) };
+  }
+
+  it('keeps clock times as typed and emits a value with no offset or zone', () => {
+    const { f, el, slots } = setup();
+    expect(el.querySelector('.tng-slots__zone')).toBeNull();
+    expect(slots().length).toBe(3);
+    expect(slots()[0].textContent).toContain('9:00');
+    slots()[2].click();
+    f.detectChanges();
+    expect(f.componentInstance.value()).toBe('2026-12-14T13:00');
+    expect(f.componentInstance.selected[0]).toEqual({ start: '2026-12-14T13:00', end: '2026-12-14T13:30', timeZone: '' });
+    expect(slots()[2].getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('shows the number of free times on each day', () => {
+    const { el } = setup();
+    const counts = Array.from(el.querySelectorAll('.tng-slots__count')).map((c) => c.textContent!.trim());
+    expect(counts).toEqual(['3', '1']);
+  });
+
+  it('starts a morning and an afternoon group', () => {
+    const { el } = setup();
+    const heads = Array.from(el.querySelectorAll('.tng-slots__group')).map((c) => c.textContent!.trim());
+    expect(heads).toEqual(['Morning', 'Afternoon']);
+  });
+
+  it('shows a value set from outside', () => {
+    const { f, slots } = setup();
+    f.componentInstance.value.set('2026-12-14T10:00');
+    f.detectChanges();
+    expect(slots()[1].getAttribute('aria-selected')).toBe('true');
+  });
+});

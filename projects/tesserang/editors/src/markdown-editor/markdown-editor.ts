@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { tngUid } from 'tesserang';
+import { TngI18n, tngText, tngUid } from 'tesserang';
 import { tngParseMarkdown, tngRenderMarkdown } from './markdown-parser';
 import {
   tngMdCode,
@@ -285,7 +285,15 @@ export class TngMarkdownEditor implements ControlValueAccessor {
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly canFormat = computed(() => !this.isDisabled() && !this.readonly() && this.view() !== 'preview');
-  protected readonly L = computed<TngMarkdownLabels>(() => ({ ...TNG_MARKDOWN_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly L = computed<TngMarkdownLabels>(() => {
+    const user = this.labels();
+    const out = { ...TNG_MARKDOWN_LABELS } as Record<string, string>;
+    for (const k of Object.keys(TNG_MARKDOWN_LABELS) as (keyof TngMarkdownLabels)[]) {
+      out[k] = tngText(this.i18n, `tng.markdownEditor.labels.${k}`, user[k], TNG_MARKDOWN_LABELS[k]);
+    }
+    return out as unknown as TngMarkdownLabels;
+  });
   protected readonly counts = computed(() => tngMdCounts(this.value()));
 
   private readonly ta = viewChild.required<ElementRef<HTMLTextAreaElement>>('ta');
@@ -418,13 +426,13 @@ export class TngMarkdownEditor implements ControlValueAccessor {
     let edit: TngMdEdit;
     switch (id) {
       case 'bold':
-        edit = tngMdWrap(v, s, e, '**', '**', 'bold text');
+        edit = tngMdWrap(v, s, e, '**', '**', tngText(this.i18n, 'tng.markdownEditor.sample.bold', undefined, 'bold text'));
         break;
       case 'italic':
-        edit = tngMdWrap(v, s, e, '_', '_', 'italic text');
+        edit = tngMdWrap(v, s, e, '_', '_', tngText(this.i18n, 'tng.markdownEditor.sample.italic', undefined, 'italic text'));
         break;
       case 'strike':
-        edit = tngMdWrap(v, s, e, '~~', '~~', 'text');
+        edit = tngMdWrap(v, s, e, '~~', '~~', tngText(this.i18n, 'tng.markdownEditor.sample.strike', undefined, 'text'));
         break;
       case 'heading':
         edit = tngMdLines(v, s, e, 'heading');

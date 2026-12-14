@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
+import { TngIcon } from '../shell/icon';
+
+/** Heading level (1 to 6) of an empty state or result title. */
+export type TngHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** The built-in illustrations of an empty state. */
 export type TngEmptyIllustration = 'no-data' | 'no-results' | 'inbox' | 'error' | 'offline';
@@ -33,6 +37,7 @@ const RESULT_TEXT: Record<TngResultStatus, { title: string; subtitle: string }> 
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './empty-state.scss',
+  imports: [TngIcon],
   host: {
     class: 'tng-empty',
     '[class.tng-empty--sm]': 'size() === "sm"',
@@ -40,7 +45,10 @@ const RESULT_TEXT: Record<TngResultStatus, { title: string; subtitle: string }> 
     '[attr.title]': 'null',
   },
   template: `
-    <div class="tng-empty__art"><ng-content select="[tngIllustration]" />@switch (illustration()) {
+    <div class="tng-empty__art"><ng-content select="[tngIllustration]" />@if (icon()) {
+      <tng-icon class="tng-empty__icon" [name]="icon()" />
+    } @else {
+    @switch (illustration()) {
       @case ('no-data') {
         <svg viewBox="0 0 160 120" aria-hidden="true">
           <ellipse class="tng-art-soft" cx="80" cy="104" rx="52" ry="7" />
@@ -86,9 +94,10 @@ const RESULT_TEXT: Record<TngResultStatus, { title: string; subtitle: string }> 
           <path class="tng-art-line tng-art-thick tng-art-danger" d="M38 22l84 80" />
         </svg>
       }
+    }
     }</div>
     @if (title()) {
-      <div class="tng-empty__title">{{ title() }}</div>
+      <div class="tng-empty__title" [attr.role]="headingLevel() ? 'heading' : null" [attr.aria-level]="headingLevel()">{{ title() }}</div>
     }
     @if (description()) {
       <p class="tng-empty__desc">{{ description() }}</p>
@@ -106,6 +115,10 @@ export class TngEmptyState {
   readonly illustration = input<TngEmptyIllustration | null>(null);
   /** Overall size: `sm` for a card or table cell, `lg` for a whole page. */
   readonly size = input<TngEmptySize>('md');
+  /** Makes the title a heading of this level (1 to 6). Default `null`: a plain text block, as before. */
+  readonly headingLevel = input<TngHeadingLevel | null>(null);
+  /** Icon name (see `tng-icon`) shown instead of the built-in illustration. Default `''`. */
+  readonly icon = input('');
 }
 
 /**
@@ -122,6 +135,7 @@ export class TngEmptyState {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './empty-state.scss',
+  imports: [TngIcon],
   host: {
     class: 'tng-result',
     '[class.tng-result--sm]': 'size() === "sm"',
@@ -132,6 +146,10 @@ export class TngEmptyState {
   },
   template: `
     <div class="tng-result__art">
+      <ng-content select="[tngIcon]" />
+      @if (icon()) {
+        <tng-icon class="tng-result__icon" [name]="icon()" />
+      } @else {
       @switch (status()) {
         @case ('success') {
           <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -163,9 +181,10 @@ export class TngEmptyState {
           <div class="tng-result__code">{{ status() }}</div>
         }
       }
+      }
     </div>
     @if (shownTitle()) {
-      <div class="tng-result__title">{{ shownTitle() }}</div>
+      <div class="tng-result__title" [attr.role]="headingLevel() ? 'heading' : null" [attr.aria-level]="headingLevel()">{{ shownTitle() }}</div>
     }
     @if (shownSubtitle()) {
       <p class="tng-result__sub">{{ shownSubtitle() }}</p>
@@ -183,6 +202,10 @@ export class TngResult {
   readonly subtitle = input('');
   /** Overall size: `sm` for a card, `lg` for a whole page. */
   readonly size = input<TngEmptySize>('md');
+  /** Makes the title a heading of this level (1 to 6). Default `null`: a plain text block, as before. */
+  readonly headingLevel = input<TngHeadingLevel | null>(null);
+  /** Icon name (see `tng-icon`) shown instead of the status icon or code; the status still sets the colour. Default `''`. */
+  readonly icon = input('');
 
   protected readonly shownTitle = computed(() => this.title() || RESULT_TEXT[this.status()]?.title || '');
   protected readonly shownSubtitle = computed(() => this.subtitle() || RESULT_TEXT[this.status()]?.subtitle || '');

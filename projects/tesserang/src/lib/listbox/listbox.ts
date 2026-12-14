@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { tngUid } from '../overlay/overlay';
+import { TngTextPipe } from '../i18n/i18n';
 import {
   optionDisabledOf,
   optionLabelOf,
@@ -54,7 +55,7 @@ interface Item {
  */
 @Component({
   selector: 'tng-listbox',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../common/list.scss',
@@ -74,8 +75,8 @@ interface Item {
           class="tng-list-panel__filter"
           autocomplete="off"
           role="searchbox"
-          [attr.placeholder]="filterPlaceholder()"
-          [attr.aria-label]="filterPlaceholder()"
+          [attr.placeholder]="filterPlaceholder() | tngText: 'tng.listbox.filterPlaceholder' : 'Search'"
+          [attr.aria-label]="filterPlaceholder() | tngText: 'tng.listbox.filterPlaceholder' : 'Search'"
           [disabled]="isDisabled()"
           [value]="filterText()"
           (input)="onFilterInput($event)"
@@ -129,7 +130,7 @@ interface Item {
           }
         } @empty {
           <li class="tng-list-panel__empty" role="option" aria-disabled="true">
-            {{ filterText() ? emptyFilterMessage() : emptyMessage() }}
+            {{ filterText() ? (emptyFilterMessage() | tngText: 'tng.listbox.emptyFilterMessage' : 'No results found') : (emptyMessage() | tngText: 'tng.listbox.emptyMessage' : 'No options available') }}
           </li>
         }
       </ul>

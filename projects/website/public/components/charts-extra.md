@@ -8,10 +8,6 @@
 - Classes: `TngWaterfall`, `TngCandlestick`, `TngBullet`, `TngRadar`
 - Import from: `tesserang/viz`
 
-## Overview
-
-Four more chart types drawn as plain SVG, with no chart library. They fit their container (check them at phone width), follow the theme and dark mode, show tooltips, can be used with the keyboard, and every one has a text alternative and a hidden data table.
-
 ## When to use
 
 Use waterfall, candlestick, bullet and radar when you need this: four more chart types drawn as SVG.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Horizontal, negative totals
+### charts-extra.waterfall.horizontal
 
 ```html
 <!-- totals restart the running total; a total without value uses the running total -->
@@ -77,7 +73,7 @@ export class Demo {
 }
 ```
 
-### Candles with volume and moving averages
+### charts-extra.candlestick.candles
 
 ```html
 <tng-candlestick [data]="daily" [movingAverage]="[10, 30]" [format]="usd" label="ACME daily price" (rangeChange)="range.set($event)" />
@@ -96,7 +92,7 @@ export class Demo {
 }
 ```
 
-### OHLC bars, no volume
+### charts-extra.candlestick.ohlc
 
 ```html
 <tng-candlestick [data]="daily" type="ohlc" [showVolume]="false" [height]="260" [format]="usd" />
@@ -115,7 +111,7 @@ export class Demo {
 }
 ```
 
-### Intraday (hourly) and 6,000 candles
+### charts-extra.candlestick.intraday
 
 ```html
 <tng-candlestick [data]="hourly" [height]="240" [format]="usd" />
@@ -136,7 +132,7 @@ export class Demo {
 }
 ```
 
-### Single and several rows
+### charts-extra.bullet.rows
 
 ```html
 <tng-bullet [rows]="[kpis[0]]" [ranges]="ranges" [format]="usd0" label="Revenue" />
@@ -155,7 +151,7 @@ export class Demo {
 }
 ```
 
-### Vertical, and lower is better
+### charts-extra.bullet.vertical
 
 ```html
 <tng-bullet [rows]="kpis" [ranges]="ranges" orientation="vertical" [format]="percent" [height]="220" />
@@ -175,7 +171,7 @@ export class Demo {
 }
 ```
 
-### Two series
+### charts-extra.radar.two
 
 ```html
 <tng-radar [axes]="skills" [series]="team" [max]="10" label="Skill profile" (activeChange)="hot.set($event)" />
@@ -374,11 +370,6 @@ A radar (spider) chart drawn as SVG: three to twenty axes and one or more series
 
 ## Accessibility and keyboard
 
-- **Waterfall**: the chart is one tab stop with a generated summary as its name (largest increase and decrease, final total). Arrow keys (Up and Down when horizontal) move between steps, Home and End jump, Escape clears; the focused step is announced in a live region. A hidden table lists step, type, amount and running total.
-- **Candlestick**: one tab stop. Left and Right move the crosshair, Home and End jump, Page Up and Page Down pan, + and - zoom, 0 resets, Escape clears; the readout above the chart shows open, high, low, close, change and volume and the focused candle is announced. Pan and zoom buttons are real buttons. The name is a summary (range, open, close, high, low, direction). A hidden table lists the candles in view.
-- **Bullet**: Up and Down (Left and Right when vertical) step through rows; each row reads like "Revenue: 275 against a target of 250, 110% of target, target met, in the good range".
-- **Radar**: Left and Right choose a series, Up and Down walk the axes and announce the value; legend chips are toggle buttons (`aria-pressed`). The summary names the highest and lowest axis of each series; a hidden table has every value.
-- Colour is never the only carrier: hollow and filled candles, hatched decreases, marker shapes, lightness-ranked bands, arrows in labels. Animation stops under `prefers-reduced-motion`. Every text (words in tooltips, legend, buttons, summaries) is an input with an English default, and `describe` replaces the summary builder.
 - TngWaterfall: Focus the chart and use the arrow keys to move between steps; the data is also available as a hidden table.
 - TngCandlestick: A price chart drawn as SVG: candlesticks or OHLC bars with a volume sub-chart, a crosshair readout, calendar-aware time ticks, optional moving averages, and pan and zoom (drag, pinch, buttons, keyboard; the wheel with Ctrl or Cmd).
 - TngCandlestick: Focus the chart: Left and Right move the crosshair, Plus and Minus zoom, Page Up and Page Down pan, Home and End jump, 0 resets, Escape clears.

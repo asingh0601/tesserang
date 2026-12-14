@@ -18,6 +18,7 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, TngTextPipe } from '../i18n/i18n';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 
 export interface TngColorChange {
@@ -81,7 +82,7 @@ function parseHex(text: string): [number, number, number] | null {
  */
 @Component({
   selector: 'tng-color-picker',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './color-picker.scss',
@@ -118,17 +119,17 @@ function parseHex(text: string): [number, number, number] | null {
     }
 
     <ng-template #pickerTpl>
-      <div class="tng-color-picker__panel" [class.tng-color-picker__panel--inline]="inline()" role="group" [attr.aria-label]="panelLabel()" (keydown.escape)="hide(true)">
+      <div class="tng-color-picker__panel" [class.tng-color-picker__panel--inline]="inline()" role="group" [attr.aria-label]="panelLabel() | tngText: 'tng.colorPicker.panelLabel' : 'Colour picker'" (keydown.escape)="hide(true)">
         <div
           class="tng-color-picker__area"
           role="slider"
           tabindex="0"
           [style.background-color]="hueColor()"
-          [attr.aria-label]="areaLabel()"
+          [attr.aria-label]="areaLabel() | tngText: 'tng.colorPicker.areaLabel' : 'Saturation and brightness'"
           aria-valuemin="0"
           aria-valuemax="100"
           [attr.aria-valuenow]="pct(hsv().v)"
-          [attr.aria-valuetext]="'Saturation ' + pct(hsv().s) + '%, brightness ' + pct(hsv().v) + '%'"
+          [attr.aria-valuetext]="areaValueText()"
           (pointerdown)="onAreaDown($event)"
           (keydown)="onAreaKey($event)"
         >
@@ -138,7 +139,7 @@ function parseHex(text: string): [number, number, number] | null {
           class="tng-color-picker__hue"
           role="slider"
           tabindex="0"
-          [attr.aria-label]="hueLabel()"
+          [attr.aria-label]="hueLabel() | tngText: 'tng.colorPicker.hueLabel' : 'Hue'"
           aria-valuemin="0"
           aria-valuemax="360"
           [attr.aria-valuenow]="round(hsv().h)"
@@ -150,7 +151,7 @@ function parseHex(text: string): [number, number, number] | null {
         @if (showInputs()) {
           <div class="tng-color-picker__fields">
             <label class="tng-color-picker__field tng-color-picker__field--hex">
-              <span>Hex</span>
+              <span>{{ undefined | tngText: 'tng.colorPicker.hexLabel' : 'Hex' }}</span>
               <input
                 type="text"
                 class="tng-color-picker__input"
@@ -180,7 +181,7 @@ function parseHex(text: string): [number, number, number] | null {
           </div>
         }
         @if (swatches().length) {
-          <div class="tng-color-picker__swatches" role="group" [attr.aria-label]="swatchesLabel()">
+          <div class="tng-color-picker__swatches" role="group" [attr.aria-label]="swatchesLabel() | tngText: 'tng.colorPicker.swatchesLabel' : 'Preset colours'">
             @for (s of swatches(); track s) {
               <button type="button" class="tng-color-picker__preset" [style.background]="s" [attr.aria-label]="s" [class.tng-color-picker__preset--on]="s.toLowerCase() === hex()" (click)="setHex(s, $event)"></button>
             }
@@ -254,6 +255,15 @@ export class TngColorPicker implements ControlValueAccessor, OnDestroy {
 
   ngOnDestroy(): void {
     this.panel.close();
+  }
+
+  private readonly i18n = inject(TngI18n);
+
+  protected areaValueText(): string {
+    return this.i18n.tr('tng.colorPicker.areaValueText', 'Saturation {saturation}%, brightness {brightness}%', {
+      saturation: this.pct(this.hsv().s),
+      brightness: this.pct(this.hsv().v),
+    });
   }
 
   protected pct(n: number): number {

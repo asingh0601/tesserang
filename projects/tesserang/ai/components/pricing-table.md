@@ -8,10 +8,6 @@
 - Classes: `TngPricingTable`
 - Import from: `tesserang`
 
-## Overview
-
-Plan cards with a monthly or yearly toggle, a highlighted plan and a feature list with check and cross marks. Plans keep the order you pass in, and the grid collapses to one column on a phone.
-
 ## When to use
 
 Use pricing table when you need this: plan cards with a billing toggle and a feature list.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Plans with a billing toggle
+### pricing-table.demos.basic.title
 
 ```html
 <tng-pricing-table
@@ -119,13 +115,6 @@ Plan cards with a monthly or yearly toggle and a feature comparison list. The pl
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(planSelected)` | `TngPlanSelection` | Emits the plan and the billing period when a call to action is pressed. |
-
-## Accessibility and keyboard
-
-- Each card is an `article` named by its plan name, and its button is described by that name too.
-- Check and cross icons are decorative; every feature carries hidden text "Included" or "Not included" (translatable inputs).
-- The billing toggle is a radio group: arrows, Home and End move and select. The saving note is announced politely when yearly is chosen.
-- A feature `hint` is focusable and exposed as its accessible name and as a tooltip.
 
 ## Related
 

@@ -1,1 +1,1 @@
-{"inputs":{"message":"Der anzusagende Text. Jede Änderung eines nicht leeren Werts wird angesagt.","politeness":"`polite` (Standard) oder `assertive`.","announceInitial":"Kündigt auch den Wert an, mit dem die Direktive startet."}}
+{"inputs":{"tngAnnounce":"Der anzusagende Text. Jede Änderung eines nicht leeren Werts wird angesagt.","tngAnnouncePoliteness":"`polite` (Standard) oder `assertive`.","tngAnnounceInitial":"Kündigt auch den Wert an, mit dem die Direktive startet."}}

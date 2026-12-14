@@ -8,10 +8,6 @@
 - Classes: `TngHighlightText`, `TngHighlight`
 - Import from: `tesserang`
 
-## Overview
-
-Mark the part of a text that matches a search. `tngHighlight` is a pipe that splits a string into `{ text, match }` parts, and `tng-highlight-text` renders them with ``. Nothing is built from HTML strings, so text from users or an API needs no sanitising.
-
 ## When to use
 
 Use highlight when you need this: mark the part of a text that matches a search.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### tng-highlight-text in a filtered list
+### highlight.list.title
 
 ```html
 <input tngInputText placeholder="Search cities" [ngModel]="query()" (ngModelChange)="query.set($event)" />
@@ -78,7 +74,7 @@ filtered = computed(() => {
 });
 ```
 
-### Pipe with @for, several terms and options
+### highlight.pipe.title
 
 ```html
 <p>
@@ -99,7 +95,7 @@ terms = signal('red 2 .net');            // or an array: ['red', '2', '.net']
 // the parts: [{ text: 'Red', match: true }, { text: ' Hat (', match: false }, ...]
 ```
 
-### Markup in the text stays text
+### highlight.safe.title
 
 ```html
 <tng-highlight-text text="Use <b>bold</b> & <script>alert(1)</script> carefully" query="bold script" />
@@ -142,12 +138,6 @@ Import: `import { TngHighlight } from 'tesserang';`
 | `query` | `string \| readonly string[]` | `''` | What to highlight: one string (split on spaces into terms) or an array of terms. |
 | `caseSensitive` | `boolean` | `false` | Match upper and lower case separately. |
 | `diacriticSensitive` | `boolean` | `false` | Treat letters with accents as different from the plain letter. |
-
-## Accessibility and keyboard
-
-- `mark` is the semantic element for highlighted text; screen readers mostly read the text as it is, so the highlight is a visual aid only. Do not rely on it for meaning.
-- When the highlight comes from filtering, announce the result count (`aria-live="polite"` on the list or a status line, as above).
-- Marks keep the surrounding text colour, so contrast follows your theme; a window of the matching text is never clipped or reordered.
 
 ## Related
 

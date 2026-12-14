@@ -1,16 +1,10 @@
 # App shell
 
-> The frame of an app: header, sidebar, body and footer, plus the tools people expect in the header. This whole site is built with it.
-
 - Docs page: https://tesserang.dev/shell
 - Category: Guides
 - Selectors: `tng-app-shell`, `tng-header`, `tng-sidebar`, `tng-body`, `tng-footer`, `tng-search`
 - Classes: `TngAppShell`, `TngHeader`, `TngSidebar`, `TngBody`, `TngFooter`, `TngSearch`
 - Import from: `tesserang`
-
-## Overview
-
-The frame of an app: header, sidebar, body and footer, plus the tools people expect in the header. This whole site is built with it.
 
 ## Install and import
 
@@ -56,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Putting it together
+### shell.demos.together
 
 ```html
 <tng-app-shell>
@@ -77,7 +71,7 @@ export class Example {
 </tng-app-shell>
 ```
 
-### Navigation data
+### shell.demos.nav
 
 ```html
 const nav: TngNavItem[] = [

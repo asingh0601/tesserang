@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TngAvatar } from '../avatar/avatar';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { tngFullDate, tngRelativeTime, tngTimeMs, TngTimeValue } from '../common/relative-time';
 
 /** Who wrote a comment. */
@@ -42,6 +43,18 @@ export interface TngComment {
   edited?: boolean;
   /** Replies, newest last. */
   replies?: TngComment[];
+  /** A short tag shown next to the author, for example `Internal`; plain text. */
+  badge?: string;
+}
+
+/** What the `submitHandler` receives. */
+export interface TngCommentDraft {
+  /** The trimmed text. */
+  text: string;
+  /** Id of the comment being answered; null for a new top-level comment. */
+  parentId: string | number | null;
+  /** The comment the thread would add; return it (or one with the server's id) to use it. */
+  comment: TngComment;
 }
 
 /** Payload of the `replied` output. */
@@ -80,27 +93,31 @@ let nextCommentId = 0;
   host: { class: 'tng-comments' },
   styleUrl: './comment-thread.scss',
   template: `
-    <section [attr.aria-label]="label()" tabindex="-1" data-focus="thread">
+    <section [attr.aria-label]="tx().label" tabindex="-1" data-focus="thread">
       @if (!readonly()) {
         <form class="tng-comments__composer" (submit)="$event.preventDefault(); postTop()">
           <textarea
             class="tng-comments__input"
             rows="3"
             [value]="topDraft()"
-            [placeholder]="placeholder()"
-            [attr.aria-label]="composerLabel()"
+            [placeholder]="tx().placeholder"
+            [attr.aria-label]="tx().composerLabel"
+            [readOnly]="busy()"
             (input)="topDraft.set(val($event))"
             (keydown.control.enter)="postTop()"
             (keydown.meta.enter)="postTop()"
           ></textarea>
           <div class="tng-comments__row">
-            <button type="button" class="tng-comments__btn" [disabled]="!topDraft().trim()" (click)="topDraft.set('')">{{ cancelLabel() }}</button>
-            <button type="submit" class="tng-comments__btn is-primary" [disabled]="!topDraft().trim()">{{ postLabel() }}</button>
+            <button type="button" class="tng-comments__btn" [disabled]="!topDraft().trim() || busy()" (click)="topDraft.set('')">{{ tx().cancelLabel }}</button>
+            <button type="submit" class="tng-comments__btn is-primary" [disabled]="!topDraft().trim() || busy()" [attr.aria-busy]="busy() ? true : null">{{ busy() ? tx().sendingLabel : tx().postLabel }}</button>
           </div>
+          @if (error()) {
+            <p class="tng-comments__error" role="alert">{{ error() }}</p>
+          }
         </form>
       }
       @if (!rootList().length) {
-        <p class="tng-comments__empty">{{ emptyLabel() }}</p>
+        <p class="tng-comments__empty">{{ tx().emptyLabel }}</p>
       }
       <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: rootList(), depth: 0, key: 'root' }" />
     </section>
@@ -115,9 +132,12 @@ let nextCommentId = 0;
                 <div class="tng-comments__main">
                   <header class="tng-comments__head">
                     <strong class="tng-comments__name">{{ c.author.name }}</strong>
+                    @if (c.badge) {
+                      <span class="tng-comments__badge">{{ c.badge }}</span>
+                    }
                     <time class="tng-comments__time" [attr.datetime]="iso(c.createdAt)" [attr.title]="full(c.createdAt)">{{ rel(c.createdAt) }}</time>
                     @if (c.edited) {
-                      <span class="tng-comments__edited">({{ editedLabel() }})</span>
+                      <span class="tng-comments__edited">({{ tx().editedLabel }})</span>
                     }
                   </header>
                   @if (active()?.mode === 'edit' && active()?.id === c.id) {
@@ -126,7 +146,7 @@ let nextCommentId = 0;
                         class="tng-comments__input"
                         rows="3"
                         [value]="draft()"
-                        [attr.aria-label]="editLabel() + ': ' + c.author.name"
+                        [attr.aria-label]="tx().editLabel + ': ' + c.author.name"
                         [attr.data-focus]="'edit-field-' + c.id"
                         (input)="draft.set(val($event))"
                         (keydown.control.enter)="saveEdit(c)"
@@ -134,8 +154,8 @@ let nextCommentId = 0;
                         (keydown.escape)="closeActive('edit-' + c.id)"
                       ></textarea>
                       <div class="tng-comments__row">
-                        <button type="button" class="tng-comments__btn" (click)="closeActive('edit-' + c.id)">{{ cancelLabel() }}</button>
-                        <button type="submit" class="tng-comments__btn is-primary" [disabled]="!draft().trim()">{{ saveLabel() }}</button>
+                        <button type="button" class="tng-comments__btn" (click)="closeActive('edit-' + c.id)">{{ tx().cancelLabel }}</button>
+                        <button type="submit" class="tng-comments__btn is-primary" [disabled]="!draft().trim()">{{ tx().saveLabel }}</button>
                       </div>
                     </form>
                   } @else {
@@ -143,19 +163,19 @@ let nextCommentId = 0;
                   }
                   @if (!readonly() && !(active()?.mode === 'edit' && active()?.id === c.id)) {
                     @if (active()?.mode === 'delete' && active()?.id === c.id) {
-                      <div class="tng-comments__actions" role="group" [attr.aria-label]="confirmDeleteLabel()">
-                        <span class="tng-comments__confirm">{{ confirmDeleteLabel() }}</span>
-                        <button type="button" class="tng-comments__link is-danger" [attr.data-focus]="'confirm-' + c.id" (click)="remove(c)">{{ deleteLabel() }}</button>
-                        <button type="button" class="tng-comments__link" (click)="closeActive('delete-' + c.id)">{{ cancelLabel() }}</button>
+                      <div class="tng-comments__actions" role="group" [attr.aria-label]="tx().confirmDeleteLabel">
+                        <span class="tng-comments__confirm">{{ tx().confirmDeleteLabel }}</span>
+                        <button type="button" class="tng-comments__link is-danger" [attr.data-focus]="'confirm-' + c.id" (click)="remove(c)">{{ tx().deleteLabel }}</button>
+                        <button type="button" class="tng-comments__link" (click)="closeActive('delete-' + c.id)">{{ tx().cancelLabel }}</button>
                       </div>
                     } @else {
                       <div class="tng-comments__actions">
                         @if (depth + 1 < maxDepth()) {
-                          <button type="button" class="tng-comments__link" [attr.data-focus]="'reply-' + c.id" [attr.aria-label]="replyLabel() + ': ' + c.author.name" [attr.aria-expanded]="active()?.mode === 'reply' && active()?.id === c.id" (click)="openReply(c)">{{ replyLabel() }}</button>
+                          <button type="button" class="tng-comments__link" [attr.data-focus]="'reply-' + c.id" [attr.aria-label]="tx().replyLabel + ': ' + c.author.name" [attr.aria-expanded]="active()?.mode === 'reply' && active()?.id === c.id" (click)="openReply(c)">{{ tx().replyLabel }}</button>
                         }
                         @if (isOwn(c)) {
-                          <button type="button" class="tng-comments__link" [attr.data-focus]="'edit-' + c.id" (click)="openEdit(c)">{{ editLabel() }}</button>
-                          <button type="button" class="tng-comments__link is-danger" [attr.data-focus]="'delete-' + c.id" (click)="openDelete(c)">{{ deleteLabel() }}</button>
+                          <button type="button" class="tng-comments__link" [attr.data-focus]="'edit-' + c.id" (click)="openEdit(c)">{{ tx().editLabel }}</button>
+                          <button type="button" class="tng-comments__link is-danger" [attr.data-focus]="'delete-' + c.id" (click)="openDelete(c)">{{ tx().deleteLabel }}</button>
                         }
                       </div>
                     }
@@ -166,17 +186,18 @@ let nextCommentId = 0;
                         class="tng-comments__input"
                         rows="2"
                         [value]="draft()"
-                        [placeholder]="replyPlaceholder()"
-                        [attr.aria-label]="replyLabel() + ': ' + c.author.name"
+                        [placeholder]="tx().replyPlaceholder"
+                        [attr.aria-label]="tx().replyLabel + ': ' + c.author.name"
                         [attr.data-focus]="'reply-field-' + c.id"
+                        [readOnly]="busy()"
                         (input)="draft.set(val($event))"
                         (keydown.control.enter)="sendReply(c)"
                         (keydown.meta.enter)="sendReply(c)"
                         (keydown.escape)="closeActive('reply-' + c.id)"
                       ></textarea>
                       <div class="tng-comments__row">
-                        <button type="button" class="tng-comments__btn" (click)="closeActive('reply-' + c.id)">{{ cancelLabel() }}</button>
-                        <button type="submit" class="tng-comments__btn is-primary" [disabled]="!draft().trim()">{{ postLabel() }}</button>
+                        <button type="button" class="tng-comments__btn" (click)="closeActive('reply-' + c.id)">{{ tx().cancelLabel }}</button>
+                        <button type="submit" class="tng-comments__btn is-primary" [disabled]="!draft().trim() || busy()" [attr.aria-busy]="busy() ? true : null">{{ busy() ? tx().sendingLabel : tx().postLabel }}</button>
                       </div>
                     </form>
                   }
@@ -190,7 +211,7 @@ let nextCommentId = 0;
         </ul>
         @if (collapseAfter() > 0 && items.length > collapseAfter()) {
           <button type="button" class="tng-comments__more" [attr.aria-expanded]="isOpen(key)" (click)="toggleOpen(key)">
-            {{ isOpen(key) ? showFewerLabel() : fill(showMoreLabel(), items.length - collapseAfter()) }}
+            {{ isOpen(key) ? tx().showFewerLabel : fill(tx().showMoreLabel, items.length - collapseAfter()) }}
           </button>
         }
       }
@@ -226,6 +247,12 @@ export class TngCommentThread {
   readonly replyPlaceholder = input('Write a reply...');
   /** Label of the button that sends a comment or reply. */
   readonly postLabel = input('Post');
+  /** Saves a new comment or reply on your server. The comment is added only after the promise resolves (a `false` result cancels it, a comment object replaces it); a rejection keeps the text and shows `errorLabel`. Without it comments are added at once. */
+  readonly submitHandler = input<((draft: TngCommentDraft) => Promise<unknown> | unknown) | null>(null);
+  /** Label of the Post button while `submitHandler` runs. */
+  readonly sendingLabel = input('Sending...');
+  /** Error shown when `submitHandler` rejects. */
+  readonly errorLabel = input('Could not send. Your comment was kept.');
   /** Label of the Reply button. */
   readonly replyLabel = input('Reply');
   /** Label of the Edit button. */
@@ -256,10 +283,15 @@ export class TngCommentThread {
   /** Emits the parent id and the new reply after a reply was added. */
   readonly replied = output<TngCommentReply>();
 
+  /** Emits when `submitHandler` rejected; the text is kept. */
+  readonly submitFailed = output<unknown>();
+
   /** The comments as an array: null or undefined (data not loaded yet) counts as empty. */
   protected readonly rootList = computed<TngComment[]>(() => (Array.isArray(this.comments()) ? this.comments().filter((c) => !!c) : []));
   protected readonly topDraft = signal('');
   protected readonly draft = signal('');
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
   protected readonly active = signal<{ mode: 'reply' | 'edit' | 'delete'; id: string | number } | null>(null);
   private readonly open = signal<ReadonlySet<string | number>>(new Set());
   private readonly now = signal(Date.now());
@@ -268,6 +300,31 @@ export class TngCommentThread {
   private readonly injector = inject(Injector);
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(TngI18n);
+
+  /** The built-in texts, translated unless the app passed its own. */
+  protected readonly tx = computed(() => {
+    const T = (key: string, value: string, fallback: string) => tngText(this.i18n, 'tng.commentThread.' + key, value, fallback);
+    return {
+      label: T('label', this.label(), 'Comments'),
+      composerLabel: T('composerLabel', this.composerLabel(), 'Add a comment'),
+      placeholder: T('placeholder', this.placeholder(), 'Write a comment...'),
+      replyPlaceholder: T('replyPlaceholder', this.replyPlaceholder(), 'Write a reply...'),
+      postLabel: T('postLabel', this.postLabel(), 'Post'),
+      replyLabel: T('replyLabel', this.replyLabel(), 'Reply'),
+      editLabel: T('editLabel', this.editLabel(), 'Edit'),
+      deleteLabel: T('deleteLabel', this.deleteLabel(), 'Delete'),
+      cancelLabel: T('cancelLabel', this.cancelLabel(), 'Cancel'),
+      saveLabel: T('saveLabel', this.saveLabel(), 'Save'),
+      editedLabel: T('editedLabel', this.editedLabel(), 'edited'),
+      emptyLabel: T('emptyLabel', this.emptyLabel(), 'No comments yet. Be the first to write one.'),
+      confirmDeleteLabel: T('confirmDeleteLabel', this.confirmDeleteLabel(), 'Delete this comment?'),
+      showMoreLabel: T('showMoreLabel', this.showMoreLabel(), 'Show {count} more'),
+      sendingLabel: T('sendingLabel', this.sendingLabel(), 'Sending...'),
+      errorLabel: T('errorLabel', this.errorLabel(), 'Could not send. Your comment was kept.'),
+      showFewerLabel: T('showFewerLabel', this.showFewerLabel(), 'Show fewer'),
+    };
+  });
 
   constructor() {
     afterNextRender(() => {
@@ -368,17 +425,44 @@ export class TngCommentThread {
 
   protected postTop(): void {
     const text = this.topDraft().trim();
-    if (!text) return;
-    const comment = this.create(text);
+    if (!text || this.busy()) return;
+    if (!this.submitHandler()) return this.addTop(this.create(text));
+    void this.submit(text, null).then((c) => c && this.addTop(c));
+  }
+
+  private addTop(comment: TngComment): void {
     this.comments.set([...this.rootList(), comment]);
     this.topDraft.set('');
     this.commentAdded.emit(comment);
   }
 
+  /** Runs `submitHandler`: resolves to the comment to add, or null when it was cancelled or failed. */
+  private async submit(text: string, parentId: string | number | null): Promise<TngComment | null> {
+    let comment = this.create(text);
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const r = await this.submitHandler()!({ text, parentId, comment });
+      if (r === false) return null;
+      if (r && typeof r === 'object' && 'id' in r && 'author' in r) comment = r as TngComment;
+      return comment;
+    } catch (e) {
+      this.error.set(this.tx().errorLabel);
+      this.submitFailed.emit(e);
+      return null;
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
   protected sendReply(parent: TngComment): void {
     const text = this.draft().trim();
-    if (!text) return;
-    const comment = this.create(text);
+    if (!text || this.busy()) return;
+    if (!this.submitHandler()) return this.addReply(parent, this.create(text));
+    void this.submit(text, parent.id).then((c) => c && this.addReply(parent, c));
+  }
+
+  private addReply(parent: TngComment, comment: TngComment): void {
     this.comments.set(this.mapTree(this.rootList(), (c) => (c.id === parent.id ? { ...c, replies: [...(c.replies ?? []), comment] } : c)));
     this.open.update((s) => new Set(s).add(parent.id));
     this.active.set(null);
@@ -409,7 +493,7 @@ export class TngCommentThread {
   private create(text: string): TngComment {
     return {
       id: `tng-c-${this.uid}-${Date.now().toString(36)}-${++nextCommentId}`,
-      author: { id: this.currentUserId() ?? undefined, name: this.currentUserName(), avatar: this.currentUserAvatar() },
+      author: { id: this.currentUserId() ?? undefined, name: tngText(this.i18n, 'tng.commentThread.currentUserName', this.currentUserName(), 'You'), avatar: this.currentUserAvatar() },
       text,
       createdAt: new Date().toISOString(),
     };

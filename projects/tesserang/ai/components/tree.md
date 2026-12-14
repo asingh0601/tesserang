@@ -8,10 +8,6 @@
 - Classes: `TngTree`
 - Import from: `tesserang`
 
-## Overview
-
-Hierarchical data with expand and collapse, single, multiple or checkbox selection (parents show a partial state) and full keyboard support: up and down, Right to expand, Left to collapse or go to the parent, Home, End, Enter or Space, and * to expand siblings.
-
 ## When to use
 
 Use `tng-tree` for an expandable hierarchy with single, multiple or checkbox selection.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Single selection
+### tree.demos.single.title
 
 ```html
 <tng-tree #tree [value]="nodes" selectionMode="single" [(selection)]="selected" ariaLabel="Project files" />
@@ -66,13 +62,13 @@ nodes: TngTreeNode[] = [
 ];
 ```
 
-### Checkbox selection
+### tree.demos.checkbox.title
 
 ```html
 <tng-tree [value]="nodes" selectionMode="checkbox" [(selection)]="checked" />
 ```
 
-### Custom node template
+### tree.demos.template.title
 
 ```html
 <tng-tree [value]="nodes">

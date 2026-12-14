@@ -169,8 +169,8 @@ for (const p of manifest.pages) check(read(join(PUBLIC, 'llms.txt')).includes(`/
 
 {
   const pkg = JSON.parse(read(join(LIB, 'package.json')));
-  check(pkg.bin?.['tesserang-mcp'] === './mcp/server.mjs', 'package.json bin tesserang-mcp');
-  check(pkg.bin?.tesserang === './mcp/server.mjs', 'package.json bin tesserang (for `npx tesserang mcp`)');
+  check(String(pkg.bin?.['tesserang-mcp']).replace(/^\.\//, '') === 'mcp/server.mjs', 'package.json bin tesserang-mcp');
+  check(String(pkg.bin?.tesserang).replace(/^\.\//, '') === 'mcp/server.mjs', 'package.json bin tesserang (for `npx tesserang mcp`)');
   check(Array.isArray(pkg.files) && ['ai', 'mcp', 'AGENTS.md'].every((f) => pkg.files.includes(f)), 'package.json "files" must list ai, mcp and AGENTS.md');
   check(pkg.tesserang?.manifest === './ai/manifest.json', 'package.json tesserang.manifest field');
   const root = JSON.parse(read(join(ROOT, 'package.json')));
@@ -178,7 +178,7 @@ for (const p of manifest.pages) check(read(join(PUBLIC, 'llms.txt')).includes(`/
   check(/test-ai-layer/.test(root.scripts['test:ai'] ?? ''), 'npm run test:ai missing');
   check(/build-ai/.test(root.scripts['build:lib'] ?? ''), 'npm run build:lib does not copy the AI files');
   const headers = read(join(PUBLIC, '_headers'));
-  for (const [path, type] of [['/llms.txt', 'text/plain'], ['/llms-full.txt', 'text/plain'], ['/AGENTS.md', 'text/markdown'], ['/components/*', 'text/markdown'], ['/tesserang.manifest.json', 'application/json'], ['/tesserang.manifest.schema.json', 'application/schema+json']]) {
+  for (const [path, type] of [['/llms.txt', 'text/plain'], ['/llms-full.txt', 'text/plain'], ['/AGENTS.md', 'text/markdown'], ['/components/*.md', 'text/markdown'], ['/tesserang.manifest.json', 'application/json'], ['/tesserang.manifest.schema.json', 'application/schema+json']]) {
     const block = new RegExp(`^${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\n((?:[ \\t]+.*\\n?)+)`, 'm').exec(headers)?.[1] ?? '';
     check(block.includes(`Content-Type: ${type}`), `_headers: ${path} needs Content-Type ${type}`);
     check(/Access-Control-Allow-Origin:\s*\*/.test(block), `_headers: ${path} needs Access-Control-Allow-Origin: *`);

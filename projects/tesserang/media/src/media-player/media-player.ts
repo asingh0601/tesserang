@@ -21,6 +21,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import {
   TngCue,
   tngActiveCues,
@@ -664,7 +665,45 @@ export class TngMediaPlayer {
   private readonly media = viewChild<ElementRef<HTMLMediaElement>>('media');
   private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
 
-  protected readonly L = computed<TngMediaPlayerLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+
+  protected readonly L = computed<TngMediaPlayerLabels>(() => {
+    const own = this.labels();
+    const i = this.i18n;
+    const D = DEFAULT_LABELS;
+    return {
+      player: tngText(i, 'tng.mediaPlayer.labels.player', own.player, D.player),
+      play: tngText(i, 'tng.mediaPlayer.labels.play', own.play, D.play),
+      pause: tngText(i, 'tng.mediaPlayer.labels.pause', own.pause, D.pause),
+      previous: tngText(i, 'tng.mediaPlayer.labels.previous', own.previous, D.previous),
+      next: tngText(i, 'tng.mediaPlayer.labels.next', own.next, D.next),
+      seek: tngText(i, 'tng.mediaPlayer.labels.seek', own.seek, D.seek),
+      seekValue: tngText(i, 'tng.mediaPlayer.labels.seekValue', own.seekValue, D.seekValue),
+      mute: tngText(i, 'tng.mediaPlayer.labels.mute', own.mute, D.mute),
+      unmute: tngText(i, 'tng.mediaPlayer.labels.unmute', own.unmute, D.unmute),
+      volume: tngText(i, 'tng.mediaPlayer.labels.volume', own.volume, D.volume),
+      speed: tngText(i, 'tng.mediaPlayer.labels.speed', own.speed, D.speed),
+      captions: tngText(i, 'tng.mediaPlayer.labels.captions', own.captions, D.captions),
+      captionsOff: tngText(i, 'tng.mediaPlayer.labels.captionsOff', own.captionsOff, D.captionsOff),
+      captionsInline: tngText(i, 'tng.mediaPlayer.labels.captionsInline', own.captionsInline, D.captionsInline),
+      captionsFailed: tngText(i, 'tng.mediaPlayer.labels.captionsFailed', own.captionsFailed, D.captionsFailed),
+      chapters: tngText(i, 'tng.mediaPlayer.labels.chapters', own.chapters, D.chapters),
+      loop: tngText(i, 'tng.mediaPlayer.labels.loop', own.loop, D.loop),
+      fullscreen: tngText(i, 'tng.mediaPlayer.labels.fullscreen', own.fullscreen, D.fullscreen),
+      exitFullscreen: tngText(i, 'tng.mediaPlayer.labels.exitFullscreen', own.exitFullscreen, D.exitFullscreen),
+      pictureInPicture: tngText(i, 'tng.mediaPlayer.labels.pictureInPicture', own.pictureInPicture, D.pictureInPicture),
+      exitPictureInPicture: tngText(i, 'tng.mediaPlayer.labels.exitPictureInPicture', own.exitPictureInPicture, D.exitPictureInPicture),
+      playlist: tngText(i, 'tng.mediaPlayer.labels.playlist', own.playlist, D.playlist),
+      loading: tngText(i, 'tng.mediaPlayer.labels.loading', own.loading, D.loading),
+      errorAborted: tngText(i, 'tng.mediaPlayer.labels.errorAborted', own.errorAborted, D.errorAborted),
+      errorNetwork: tngText(i, 'tng.mediaPlayer.labels.errorNetwork', own.errorNetwork, D.errorNetwork),
+      errorDecode: tngText(i, 'tng.mediaPlayer.labels.errorDecode', own.errorDecode, D.errorDecode),
+      errorUnsupported: tngText(i, 'tng.mediaPlayer.labels.errorUnsupported', own.errorUnsupported, D.errorUnsupported),
+      statusPlaying: tngText(i, 'tng.mediaPlayer.labels.statusPlaying', own.statusPlaying, D.statusPlaying),
+      statusPaused: tngText(i, 'tng.mediaPlayer.labels.statusPaused', own.statusPaused, D.statusPaused),
+      statusEnded: tngText(i, 'tng.mediaPlayer.labels.statusEnded', own.statusEnded, D.statusEnded),
+    };
+  });
   protected readonly hovered = signal(false);
   protected readonly time = signal(0);
   protected readonly duration = signal(0);

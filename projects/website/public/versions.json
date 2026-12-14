@@ -1,6 +1,6 @@
 {
-  "latest": "1",
+  "latest": "22",
   "versions": [
-    { "major": "1", "label": "v1", "url": "https://tesserang.dev", "note": "latest" }
+    { "major": "22", "label": "v22", "url": "https://tesserang.dev", "note": "latest" }
   ]
 }

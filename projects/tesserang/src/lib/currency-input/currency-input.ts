@@ -17,6 +17,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngControlSize } from '../input-text/input-text';
 import { tngUid } from '../overlay/overlay';
 import {
@@ -98,13 +99,13 @@ function optNumber(v: unknown): number | null {
       <span class="tng-currency-input__symbol tng-currency-input__symbol--after" aria-hidden="true">{{ symbol().text }}</span>
     }
     @if (showSelector()) {
-      <select class="tng-currency-input__select" [attr.aria-label]="currencyLabel()" [disabled]="isDisabled() || readonly()" (change)="onCurrencyPick($event)">
+      <select class="tng-currency-input__select" [attr.aria-label]="currencyText()" [disabled]="isDisabled() || readonly()" (change)="onCurrencyPick($event)">
         @for (c of currencies(); track c) {
           <option [value]="c" [selected]="c === currency()">{{ c }}</option>
         }
       </select>
     }
-    <span class="tng-currency-input__sr" [id]="descId">{{ currencyLabel() }}: {{ currency() }}</span>
+    <span class="tng-currency-input__sr" [id]="descId">{{ currencyText() }}: {{ currency() }}</span>
   `,
 })
 export class TngCurrencyInput implements ControlValueAccessor, Validator {
@@ -153,6 +154,8 @@ export class TngCurrencyInput implements ControlValueAccessor, Validator {
   /** Accessible name for assistive technology when there is no visible label. */
   readonly ariaLabel = input<string | null | undefined>();
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly currencyText = computed(() => tngText(this.i18n, 'tng.currencyInput.currencyLabel', this.currencyLabel(), 'Currency'));
   protected readonly dec = signal<TngDecimal | null>(null);
   protected readonly text = signal('');
   protected readonly focused = signal(false);

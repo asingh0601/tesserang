@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, numberAttribute, ViewEncapsulation } from '@angular/core';
+import { TngTextPipe } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 
 export interface TngMeterItem {
@@ -29,7 +30,7 @@ const PALETTE = [
  */
 @Component({
   selector: 'tng-meter-group',
-  imports: [TngIcon],
+  imports: [TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-meter', '[class.tng-meter--vertical]': 'orientation() === "vertical"', '[class.tng-meter--legend-start]': 'legendPosition() === "start"' },
@@ -37,7 +38,7 @@ const PALETTE = [
     <div
       class="tng-meter__bar"
       role="meter"
-      [attr.aria-label]="ariaLabel()"
+      [attr.aria-label]="ariaLabel() | tngText: 'tng.meterGroup.ariaLabel' : 'Meter'"
       aria-valuemin="0"
       [attr.aria-valuemax]="max()"
       [attr.aria-valuenow]="total()"

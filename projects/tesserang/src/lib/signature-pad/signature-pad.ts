@@ -20,6 +20,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText, TngTextPipe } from '../i18n/i18n';
 import { inkWidth, segmentAt, strokeToSvg, TngSignatureSegment, TngSignatureStroke, xmlAttr } from './signature-logic';
 
 export * from './signature-logic';
@@ -52,6 +53,7 @@ const DEFAULT_MESSAGES: TngSignaturePadMessages = {
  */
 @Component({
   selector: 'tng-signature-pad',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngSignaturePad), multi: true }],
@@ -68,7 +70,7 @@ const DEFAULT_MESSAGES: TngSignaturePadMessages = {
         #canvas
         class="tng-sigpad__canvas"
         role="img"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="ariaLabel() | tngText: 'tng.signaturePad.ariaLabel' : 'Signature pad. Draw with a mouse, finger or pen; use the buttons to undo or clear.'"
         (pointerdown)="onDown($event)"
         (pointermove)="onMove($event)"
         (pointerup)="onUp($event)"
@@ -76,18 +78,18 @@ const DEFAULT_MESSAGES: TngSignaturePadMessages = {
         (lostpointercapture)="onUp($event)"
       ></canvas>
       @if (empty() && !drawing() && placeholder()) {
-        <span class="tng-sigpad__placeholder" aria-hidden="true">{{ placeholder() }}</span>
+        <span class="tng-sigpad__placeholder" aria-hidden="true">{{ placeholder() | tngText: 'tng.signaturePad.placeholder' : 'Sign here' }}</span>
       }
     </div>
     @if (showActions()) {
       <div class="tng-sigpad__actions">
         <button type="button" class="tng-sigpad__btn" data-action="undo" [disabled]="isDisabled() || readonly() || strokeCount() === 0" (click)="undo()">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3L2.5 6.5 6 10M3 6.5h6.5a3.5 3.5 0 010 7H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          {{ undoLabel() }}
+          {{ undoLabel() | tngText: 'tng.signaturePad.undoLabel' : 'Undo' }}
         </button>
         <button type="button" class="tng-sigpad__btn" data-action="clear" [disabled]="isDisabled() || readonly() || empty()" (click)="clear()">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 4h10M6.5 4V2.8h3V4M4.5 4l.6 9h5.8l.6-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          {{ clearLabel() }}
+          {{ clearLabel() | tngText: 'tng.signaturePad.clearLabel' : 'Clear' }}
         </button>
       </div>
     }
@@ -96,6 +98,8 @@ const DEFAULT_MESSAGES: TngSignaturePadMessages = {
   styleUrl: './signature-pad.scss',
 })
 export class TngSignaturePad implements ControlValueAccessor {
+  private readonly i18n = inject(TngI18n);
+
   /** Width of the pad in pixels or any CSS length; by default it fills its container. */
   readonly width = input<number | string | null>(null);
   /** Height of the pad in pixels. */
@@ -416,7 +420,22 @@ export class TngSignaturePad implements ControlValueAccessor {
   // ---- value ------------------------------------------------------------------------------------------------
 
   private msg(): TngSignaturePadMessages {
-    return { ...DEFAULT_MESSAGES, ...this.messages() };
+    const user = this.messages();
+    const i18n = this.i18n;
+    return {
+      stroke:
+        user.stroke ??
+        ((n) => (n === 1 ? tngText(i18n, 'tng.signaturePad.messages.strokeFirst', undefined, DEFAULT_MESSAGES.stroke(1)) : tngText(i18n, 'tng.signaturePad.messages.strokes', undefined, '{count} strokes', { count: n }))),
+      cleared: tngText(i18n, 'tng.signaturePad.messages.cleared', user.cleared, DEFAULT_MESSAGES.cleared),
+      undone:
+        user.undone ??
+        ((n) =>
+          n === 0
+            ? tngText(i18n, 'tng.signaturePad.messages.undoneEmpty', undefined, DEFAULT_MESSAGES.undone(0))
+            : n === 1
+              ? tngText(i18n, 'tng.signaturePad.messages.undoneOne', undefined, DEFAULT_MESSAGES.undone(1))
+              : tngText(i18n, 'tng.signaturePad.messages.undoneMany', undefined, 'Last stroke removed, {count} strokes left', { count: n })),
+    };
   }
 
   private say(text: string): void {

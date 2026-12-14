@@ -8,12 +8,6 @@
 - Classes: `TngFileManager`
 - Import from: `tesserang/files`
 
-## Overview
-
-A file explorer driven entirely by your data: folder tree, breadcrumb, toolbar, list or grid, inline rename, drag to move, cut and paste, context menu, upload and a preview drawer. It keeps nothing itself: you bind a flat `items` array and listen to what the user did.
-
-Delete asks for confirmation through `TngConfirm`, so place one `` in your app (this page has one).
-
 ## When to use
 
 Use file manager when you need this: folders, breadcrumbs, upload, rename, delete and preview of files.
@@ -63,7 +57,7 @@ export class Example {
 
 ## More examples
 
-### Basic
+### file-manager.demos.basic.title
 
 ```html
 <tng-confirm-dialog />   <!-- once, in the app: used for the delete confirmation -->
@@ -102,7 +96,7 @@ export class Files {
 }
 ```
 
-### Grid view with images
+### file-manager.demos.grid.title
 
 ```html
 <tng-file-manager
@@ -121,7 +115,7 @@ protected readonly gallery = signal<TngFileItem[]>([
 ]);
 ```
 
-### Read only
+### file-manager.demos.readOnly.title
 
 ```html
 <tng-file-manager [items]="items()" [readonly]="true" />
@@ -132,7 +126,7 @@ protected readonly gallery = signal<TngFileItem[]>([
 protected readonly items = signal<TngFileItem[]>(loadFromServer());
 ```
 
-### With upload
+### file-manager.demos.upload.title
 
 ```html
 <tng-file-manager [(items)]="items" (upload)="onUpload($event)" accept="image/*,.pdf,.txt" />
@@ -172,6 +166,9 @@ A file explorer driven by your data: folder tree, breadcrumb, toolbar, list or g
 | `objectUrls` | `boolean` | `true` | Gives uploaded files an object URL as `url` so they can be previewed; revoked when removed or destroyed. |
 | `maxBreadcrumbs` | `number` | `4` | Longest breadcrumb trail before the middle collapses into a menu. |
 | `showTree` | `boolean` | `true` | Shows the folder tree (a drawer on narrow screens). |
+| `flat` | `boolean` | `false` | A plain list of all files with no folders, folder tree, breadcrumb or moving; uploads go to the top level. |
+| `pasteUpload` | `boolean` | `false` | Adds files pasted from the clipboard to the open folder while the manager has focus. |
+| `uploadHandler` | `((event: TngFileUploadEvent) => void \| Promise<unknown>)` | `null` | Called with each batch of added files (drop, paste, picker); rows show Uploading until it resolves, Upload failed if it rejects. |
 | `locale` | `string` | `undefined` | Locale of dates, such as `en-GB`; default is the browser's. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
@@ -195,7 +192,15 @@ A file explorer driven by your data: folder tree, breadcrumb, toolbar, list or g
 | `(remove)` | `TngFileItem[]` | Emits the items the user deleted (a folder takes its content with it). |
 | `(move)` | `TngFileMoveEvent` | Emits after items were moved into another folder. |
 | `(download)` | `TngFileItem[]` | Emits the files the user asked to download. |
+| `(itemToggle)` | `{ item: TngFileItem; value: boolean }` | Emits the file and its new state when the user flips a row's switch (`toggle` on the item). |
+| `(uploadFailed)` | `{ event: TngFileUploadEvent; error: unknown }` | Emits the event and the error when `uploadHandler` fails. |
 | `(createFolder)` | `TngFileItem` | Emits the folder the user created with New folder (it is then renamed inline). |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#itemExtra` | `ng-template` | Optional template drawn at the end of each row's name: `<ng-template #itemExtra let-item>`. |
 
 **Methods** (call through a template reference or `viewChild`)
 
@@ -209,10 +214,6 @@ A file explorer driven by your data: folder tree, breadcrumb, toolbar, list or g
 | `requestDelete` | `(): Promise<void>` | Deletes the selected items after a confirmation. |
 | `downloadItems` | `(files: TngFileItem[]): void` | Emits `download` for the files and, with `autoDownload`, saves those that have a `url`. |
 | `addFiles` | `(files: File[], folderId: string \| null): void` | Adds files to a folder: new items (unique names) in `items`, then the `upload` output. |
-
-## Accessibility and keyboard
-
-- The content is a multiselectable `listbox` whose focus stays on the list: the active item is announced through `aria-activedescendant`, and every option has an accessible name with its kind, size and date. The folder tree is a `tree` with levels, expanded state and roving focus; the toolbar, breadcrumb (`aria-current="location"`) and view toggle (`aria-pressed`) are labelled. Renaming, creating, moving, deleting and uploading are announced in a polite live region, and a refused move is shown in a message bar as well. Focus returns to the list after the preview, the move dialog and the delete confirmation close.
 
 ## Related
 

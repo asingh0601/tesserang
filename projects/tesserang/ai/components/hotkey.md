@@ -8,10 +8,6 @@
 - Classes: `TngHotkey`, `TngHotkeyCheatsheet`
 - Import from: `tesserang`
 
-## Overview
-
-`tngHotkey` runs code when a keyboard shortcut is pressed; `tng-hotkey-cheatsheet` lists every shortcut that has a description. One document listener serves all of them. Press `?` anywhere on this page to see the list of the shortcuts used in the demos below.
-
 ## When to use
 
 Use hotkeys when you need this: keyboard shortcuts on any element and an overlay that lists them.
@@ -60,7 +56,7 @@ export class Example {
 
 ## More examples
 
-### Save with Ctrl+S or Cmd+S
+### hotkey.basic.title
 
 ```html
 <button
@@ -77,7 +73,7 @@ saved = signal(0);
 save() { this.saved.update((n) => n + 1); }
 ```
 
-### Several modifiers and a sequence
+### hotkey.seq.title
 
 ```html
 <span tngHotkey="alt+shift+p" description="Open the command palette" group="Navigation" (triggered)="palette()"></span>
@@ -90,7 +86,7 @@ save() { this.saved.update((n) => n + 1); }
 go(url: string) { this.router.navigateByUrl(url); }
 ```
 
-### Element scope and allowInInputs
+### hotkey.scope.title
 
 ```html
 <div tabindex="0" tngHotkey="e" scope="element" description="Edit the focused panel" (triggered)="toggleEdit()">
@@ -104,7 +100,7 @@ note = '';
 send() { this.api.post(this.note); this.note = ''; }
 ```
 
-### Open it from a button or with the question mark
+### hotkey.sheet.title
 
 ```html
 <tng-hotkey-cheatsheet [(visible)]="sheet" />
@@ -183,11 +179,6 @@ A dialog that lists every registered shortcut with a description, grouped, with 
 
 ## Accessibility and keyboard
 
-- Shortcuts are an extra: every action should stay reachable with the mouse and the Tab key. Put a shortcut on the control that performs the action, so a screen reader user finds the same thing.
-- Single key shortcuts (`?`, `E`) are off while a text field has focus, which keeps typing and speech input safe. Consider letting users turn them off (WCAG 2.1.4) by binding `disabled` to a setting.
-- The cheat sheet is a dialog: focus is trapped, `Esc` or the close button closes it and focus returns to where it was. Each shortcut is a row with its key caps in `kbd` elements.
-- All visible text (`header`, `emptyText`, `defaultGroup`, `thenLabel`, `triggerDescription`, `closeLabel`) is an input so you can translate it.
-- Names: `enter`, `escape`/`esc`, `space`, `tab`, `arrowup`/`up`, `backspace`, `delete`, `f1` to `f12`, `plus` or `ctrl++` for the plus key.
 - TngHotkey: Runs `triggered` when a keyboard shortcut is pressed: `<button tngHotkey="mod+s" (triggered)="save()">`.
 
 ## Gotchas

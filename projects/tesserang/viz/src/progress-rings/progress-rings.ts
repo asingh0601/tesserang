@@ -16,6 +16,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngKpiFill } from '../kpi-grid/kpi-grid-logic';
 import { TNG_VIZ_PALETTE } from '../viz/viz-utils';
 import {
@@ -107,7 +108,7 @@ let uid = 0;
   template: `
     <div class="tng-rings__layout">
       <div class="tng-rings__chart" #chart>
-        <svg class="tng-rings__svg" [attr.viewBox]="'0 0 ' + vb + ' ' + vb" role="group" [attr.aria-label]="ariaLabel()" (pointerleave)="tip.set(null)">
+        <svg class="tng-rings__svg" [attr.viewBox]="'0 0 ' + vb + ' ' + vb" role="group" [attr.aria-label]="ariaLabelText()" (pointerleave)="tip.set(null)">
           @for (r of views(); track r.i) {
             <g
               class="tng-rings__ring"
@@ -236,7 +237,14 @@ export class TngProgressRings {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly chartEl = viewChild<ElementRef<HTMLElement>>('chart');
 
-  protected readonly t = computed<TngRingsTexts>(() => ({ ...DEFAULT_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngRingsTexts>(() => {
+    const user = this.texts();
+    const out = { ...DEFAULT_TEXTS };
+    for (const k of Object.keys(DEFAULT_TEXTS) as (keyof TngRingsTexts)[]) out[k] = tngText(this.i18n, 'tng.progressRings.texts.' + k, user[k], DEFAULT_TEXTS[k]);
+    return out;
+  });
+  protected readonly ariaLabelText = computed(() => tngText(this.i18n, 'tng.progressRings.ariaLabel', this.ariaLabel(), 'Goal progress'));
   /** The goals without null or non-object entries. */
   protected readonly goals = computed(() => (Array.isArray(this.rings()) ? this.rings() : []).filter((g) => !!g && typeof g === 'object'));
   protected readonly geometry = computed(() => tngRingsGeometry(this.goals().length, VB, { maxStroke: this.maxStroke(), gap: this.gap() }));

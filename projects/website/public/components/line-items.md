@@ -9,10 +9,6 @@
 - Import from: `tesserang/payments`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-An invoice style editable table: description, quantity, unit price, tax rate, discount and line total, with add, remove, duplicate and reorder, and a summary of subtotal, discount, tax by rate, shipping and total. All money is computed in integer minor units, so `0.1 + 0.2` is exactly `0.30`. Below 40rem of width each row becomes a card.
-
 ## When to use
 
 Use line items when you need this: an invoice style table of items with quantity, price, tax, discount and totals.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Invoice with tax by rate
+### line-items.demos.invoice.title
 
 ```html
 <tng-line-items [(items)]="invoice" currency="EUR" locale="en-IE" [taxRates]="[0, 9, 23]"
@@ -86,21 +82,21 @@ const t = tngLineTotals(
 // t.total, t.tax, t.taxLines [{ rate, base, tax }], t.lines [{ gross, discount, total }]
 ```
 
-### Prices that include tax, in US dollars
+### line-items.demos.inclusive.title
 
 ```html
 <tng-line-items [(items)]="shop" currency="USD" locale="en-US" taxMode="inclusive"
   [taxRates]="[0, 8.875]" [showDiscount]="false" />
 ```
 
-### Read-only
+### line-items.demos.readonly.title
 
 ```html
 <tng-line-items [items]="invoice()" currency="EUR" locale="de-DE" [readonly]="true"
   [showShipping]="false" [showOrderDiscount]="false" />
 ```
 
-### Limits, validation and credit lines
+### line-items.demos.limits.title
 
 ```html
 <tng-line-items [(items)]="credit" currency="GBP" locale="en-GB" [maxItems]="4" [minItems]="1"
@@ -176,14 +172,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Reactive:** import `ReactiveFormsModule`, then `<tng-line-items formControlName="field" />` or `<tng-line-items [formControl]="control" />`.
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-line-items [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
-
-## Accessibility and keyboard
-
-- It is a real table with column headers; every control is named with its column and row (for example Qty, item 2). On phones the headers become labels inside each card.
-- Tab goes through the fields and the row buttons. `Alt` + `Up` or `Down` in a description moves the row; the move, add and remove buttons do the same and keep focus on the moved row.
-- Adding a row focuses its description; removing one focuses its neighbour. A live region announces added, removed and moved rows.
-- Errors are text under the field, linked with `aria-describedby`, and shown once a row was left (or at once with `showErrors="always"`). Every text is replaceable through `labels` and `messages`.
-- Numbers accept a comma or a point as the decimal mark. The component also works as a form control, with a `lineItems` validation error listing the rows that have problems.
 
 ## Related
 

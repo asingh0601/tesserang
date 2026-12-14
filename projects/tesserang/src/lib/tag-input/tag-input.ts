@@ -17,6 +17,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALUE_ACCESSOR, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngControlSize } from '../input-text/input-text';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 
@@ -136,7 +137,7 @@ interface Entry {
               <span class="tng-tag-input__sr" [id]="c.errId">{{ c.error }}</span>
             }
             @if (!isDisabled() && !readonly()) {
-              <button type="button" class="tng-tag-input__remove" tabindex="-1" [attr.aria-label]="removeLabel() + ' ' + c.text" (click)="remove(i)">
+              <button type="button" class="tng-tag-input__remove" tabindex="-1" [attr.aria-label]="removeText() + ' ' + c.text" (click)="remove(i)">
                 <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" /></svg>
               </button>
             }
@@ -196,6 +197,7 @@ export class TngTagInput implements ControlValueAccessor, OnDestroy {
   private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');
   private readonly panelTpl = viewChild<TemplateRef<unknown>>('panelTpl');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
 
   /** What the tags must be: any text, or an email address (built-in syntax check). */
   readonly type = input<'text' | 'email'>('text');
@@ -260,7 +262,14 @@ export class TngTagInput implements ControlValueAccessor, OnDestroy {
   protected readonly atMax = computed(() => this.max() !== null && this.value().length >= this.max()!);
   protected readonly listId = tngUid('tng-tag-list');
   private readonly uid = tngUid('tng-tag');
-  private readonly msgs = computed<TngTagMessages>(() => ({ ...DEFAULT_MESSAGES, ...this.messages() }));
+  private readonly msgs = computed<TngTagMessages>(() => {
+    const m = this.messages();
+    const t = (f: keyof TngTagMessages) => tngText(this.i18n, `tng.tagInput.messages.${f}`, m[f], DEFAULT_MESSAGES[f]);
+    return { duplicate: t('duplicate'), max: t('max'), maxLength: t('maxLength'), invalid: t('invalid'), invalidEmail: t('invalidEmail') };
+  });
+  protected readonly removeText = computed(() => tngText(this.i18n, 'tng.tagInput.removeLabel', this.removeLabel(), 'Remove'));
+  private readonly addedText = computed(() => tngText(this.i18n, 'tng.tagInput.addedLabel', this.addedLabel(), 'Added'));
+  private readonly removedText = computed(() => tngText(this.i18n, 'tng.tagInput.removedLabel', this.removedLabel(), 'Removed'));
   protected readonly hasSuggestions = computed(() => (this.suggestions()?.length ?? 0) > 0);
 
   protected readonly entries = computed<Entry[]>(() => this.value().map((t, i) => ({ text: t, error: this.formatError(t), errId: `${this.uid}-err-${i}` })));
@@ -379,7 +388,7 @@ export class TngTagInput implements ControlValueAccessor, OnDestroy {
     if (!added.length) return 0;
     this.setValue(cur);
     added.forEach((a) => this.tagAdded.emit(a));
-    this.announcement.set(`${this.addedLabel()} ${added.join(', ')}`);
+    this.announcement.set(`${this.addedText()} ${added.join(', ')}`);
     return added.length;
   }
 
@@ -391,7 +400,7 @@ export class TngTagInput implements ControlValueAccessor, OnDestroy {
     const gone = cur[i];
     this.setValue(cur.filter((_, j) => j !== i));
     this.tagRemoved.emit(gone);
-    this.announcement.set(`${this.removedLabel()} ${gone}`);
+    this.announcement.set(`${this.removedText()} ${gone}`);
     queueMicrotask(() => this.focus());
   }
 

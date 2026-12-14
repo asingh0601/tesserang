@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { TngI18n, tngText } from 'tesserang';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -106,14 +107,14 @@ function contrastInk(color: string | null): string | null {
   },
   template: `
     @if (zoomable() && showControls()) {
-      <div class="tng-choropleth__controls" role="group" [attr.aria-label]="zoomLabel()">
-        <button type="button" class="tng-choropleth__btn" [attr.aria-label]="zoomInLabel()" [disabled]="zoom() >= maxZoom()" (click)="zoomBy(1.6)">
+      <div class="tng-choropleth__controls" role="group" [attr.aria-label]="txt().zoom">
+        <button type="button" class="tng-choropleth__btn" [attr.aria-label]="txt().zoomIn" [disabled]="zoom() >= maxZoom()" (click)="zoomBy(1.6)">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
         </button>
-        <button type="button" class="tng-choropleth__btn" [attr.aria-label]="zoomOutLabel()" [disabled]="zoom() <= 1" (click)="zoomBy(1 / 1.6)">
+        <button type="button" class="tng-choropleth__btn" [attr.aria-label]="txt().zoomOut" [disabled]="zoom() <= 1" (click)="zoomBy(1 / 1.6)">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
         </button>
-        <button type="button" class="tng-choropleth__btn" [attr.aria-label]="resetLabel()" [disabled]="zoom() === 1 && panX() === 0 && panY() === 0" (click)="resetView()">
+        <button type="button" class="tng-choropleth__btn" [attr.aria-label]="txt().reset" [disabled]="zoom() === 1 && panX() === 0 && panY() === 0" (click)="resetView()">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
         </button>
       </div>
@@ -127,7 +128,7 @@ function contrastInk(color: string | null): string | null {
         [class.is-panning]="panning()"
         [attr.viewBox]="'0 0 ' + base().w + ' ' + base().h"
         role="group"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="txt().aria"
         (pointerdown)="onPointerDown($event)"
         (pointermove)="onPointerMove($event)"
         (pointerup)="onPointerUp($event)"
@@ -192,16 +193,16 @@ function contrastInk(color: string | null): string | null {
             <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{ $implicit: t }" />
           } @else {
             <strong>{{ t.name }}</strong>
-            <span>{{ t.formatted || noDataLabel() }}</span>
+            <span>{{ t.formatted || txt().noData }}</span>
           }
         </div>
       }
     </div>
 
     @if (legend()) {
-      <div class="tng-choropleth__legend" role="list" [attr.aria-label]="legendTitle()">
-        @if (legendTitle()) {
-          <span class="tng-choropleth__legend-title">{{ legendTitle() }}</span>
+      <div class="tng-choropleth__legend" role="list" [attr.aria-label]="txt().legend">
+        @if (txt().legend) {
+          <span class="tng-choropleth__legend-title">{{ txt().legend }}</span>
         }
         @for (s of scale().legend; track $index) {
           <span class="tng-choropleth__legend-item" role="listitem">
@@ -210,7 +211,7 @@ function contrastInk(color: string | null): string | null {
         }
         @if (hasMissing()) {
           <span class="tng-choropleth__legend-item" role="listitem">
-            <i class="tng-choropleth__swatch tng-choropleth__swatch--nodata"></i>{{ noDataLabel() }}
+            <i class="tng-choropleth__swatch tng-choropleth__swatch--nodata"></i>{{ txt().noData }}
           </span>
         }
       </div>
@@ -288,7 +289,19 @@ export class TngChoropleth {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(TngI18n);
   protected readonly patternId = `tng-cc-nodata-${++nextUid}`;
+  protected readonly txt = computed(() => ({
+    aria: tngText(this.i18n, 'tng.choropleth.ariaLabel', this.ariaLabel(), 'Map'),
+    noData: tngText(this.i18n, 'tng.choropleth.noDataLabel', this.noDataLabel(), 'No data'),
+    zoom: tngText(this.i18n, 'tng.choropleth.zoomLabel', this.zoomLabel(), 'Map zoom'),
+    zoomIn: tngText(this.i18n, 'tng.choropleth.zoomInLabel', this.zoomInLabel(), 'Zoom in'),
+    zoomOut: tngText(this.i18n, 'tng.choropleth.zoomOutLabel', this.zoomOutLabel(), 'Zoom out'),
+    reset: tngText(this.i18n, 'tng.choropleth.resetLabel', this.resetLabel(), 'Reset view'),
+    legend: tngText(this.i18n, 'tng.choropleth.legendTitle', this.legendTitle(), 'Legend'),
+    selected: tngText(this.i18n, 'tng.choropleth.selectedLabel', this.selectedLabel(), 'selected'),
+    deselected: tngText(this.i18n, 'tng.choropleth.deselectedLabel', this.deselectedLabel(), 'not selected'),
+  }));
 
   protected readonly zoom = signal(1);
   protected readonly panX = signal(0);
@@ -406,7 +419,7 @@ export class TngChoropleth {
     const sc = this.scale();
     const paths = this.paths();
     const fmt = this.formatValue();
-    const none = this.noDataLabel();
+    const none = this.txt().noData;
     const n = sc.colors.length;
     return base.regions.map((r, idx) => {
       const value = get(r.id);
@@ -574,7 +587,7 @@ export class TngChoropleth {
       const cur = this.selected();
       const on = cur.includes(r.id);
       this.selected.set(on ? cur.filter((x) => x !== r.id) : this.multiple() ? [...cur, r.id] : [r.id]);
-      this.announce.set(`${r.name} ${on ? this.deselectedLabel() : this.selectedLabel()}`);
+      this.announce.set(`${r.name} ${on ? this.txt().deselected : this.txt().selected}`);
     }
     this.regionClick.emit({ id: r.id, name: r.name, value: r.value, formatted: r.formatted, originalEvent: e });
   }

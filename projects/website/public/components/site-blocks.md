@@ -8,10 +8,6 @@
 - Classes: `TngHero`, `TngFeatureGrid`, `TngFaq`, `TngTestimonials`, `TngSiteFooter`, `TngDocsLayout`
 - Import from: `tesserang/blocks`
 
-## Overview
-
-Six blocks for marketing and documentation sites: hero, feature grid, FAQ, testimonials, footer and a three pane docs layout. All text comes from inputs and projected slots, so nothing is hard coded and every label can be translated.
-
 ## When to use
 
 Use page blocks when you need this: hero, feature grid, FAQ, testimonials, footer and a docs layout.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Centered with grid pattern
+### site-blocks.hero.centered
 
 ```html
 <tng-hero eyebrow="Version 2 is out" title="Ship pages that feel finished"
@@ -62,7 +58,7 @@ export class Example {}
 </tng-hero>
 ```
 
-### Split with media, as h2
+### site-blocks.hero.split
 
 ```html
 <tng-hero title="See every number at a glance" subtitle="..." layout="split" pattern="gradient" [headingLevel]="2">
@@ -71,27 +67,27 @@ export class Example {}
 </tng-hero>
 ```
 
-### Cards in three columns, one highlighted
+### site-blocks.features.cards
 
 ```html
 <tng-feature-grid heading="Everything you need" description="Pick the pieces, skip the rest."
   [features]="features" [columns]="3" />
 ```
 
-### Plain, four columns
+### site-blocks.features.plain
 
 ```html
 <tng-feature-grid ariaLabel="Highlights" [features]="features" [columns]="4" variant="plain" />
 ```
 
-### Icons on the left, two columns
+### site-blocks.features.iconsLeft
 
 ```html
 <tng-feature-grid [features]="features" [columns]="2" variant="icons-left"
   [columnsTablet]="2" [columnsMobile]="1" />
 ```
 
-### Searchable accordion
+### site-blocks.faq.searchable
 
 ```html
 <tng-faq heading="Frequently asked questions" [items]="faqs" />
@@ -107,7 +103,7 @@ faqs: TngFaqItem[] = [
 const jsonLd = JSON.stringify(tngFaqJsonLd(faqs));
 ```
 
-### Several open at once, no search
+### site-blocks.faq.multiple
 
 ```html
 <tng-faq ariaLabel="Billing questions" [items]="faqs" [allowMultiple]="true" [searchable]="false" />
@@ -275,15 +271,6 @@ Three pane documentation shell: navigation on the left (the library's sidebar), 
 | --- | --- | --- |
 | `refresh` | `(): void` | Rebuilds the outline from the current page and restarts the scroll spy. |
 | `closeDrawer` | `(): void` | Closes an open drawer and returns focus to the button that opened it. |
-
-## Accessibility and keyboard
-
-- Each block is wrapped in a `section` named by its heading (or by `ariaLabel`), the footer is a `footer` landmark and its link columns are `nav` elements with names.
-- Hero titles use `headingLevel` so the page keeps one h1; feature titles sit one level below their section heading.
-- FAQ: the accordion buttons use `aria-expanded` and `aria-controls`, the match count is announced through a polite live region and Escape clears the search. Answers are rendered as text or templates, never as HTML strings.
-- Carousel: `aria-roledescription="carousel"` and `"slide"`, hidden slides are removed from the tab order and the accessibility tree, arrow keys move between slides, dots and arrows are real buttons. Autoplay stops on hover and focus, has a visible pause button, and never runs with reduced motion. The live region is off while the carousel advances by itself.
-- Footer: social links are named by their label, the icon is decorative.
-- Docs layout: a skip link is the first tab stop, the outline marks the current heading with `aria-current="location"`, drawers are dialogs with a focus trap, Escape closes them and focus returns to the button that opened them. Use `landmark="article"` when the app already has a `main`.
 
 ## Related
 

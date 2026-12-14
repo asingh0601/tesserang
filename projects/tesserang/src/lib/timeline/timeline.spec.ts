@@ -16,6 +16,18 @@ class Host {
   events = EVENTS;
 }
 
+@Component({
+  imports: [TngTimeline],
+  template: `<tng-timeline [value]="events" />`,
+})
+class Host2 {
+  events: TngTimelineEvent[] = [
+    { title: 'A', date: '12 Dec', dateTime: '2026-12-12' },
+    { title: 'B', date: '2026-12-13', current: true },
+    { title: 'C', date: 'Soon' },
+  ];
+}
+
 describe('TngTimeline', () => {
   async function setup() {
     TestBed.configureTestingModule({ imports: [Host] });
@@ -45,5 +57,40 @@ describe('TngTimeline', () => {
     expect(markers[1].style.backgroundColor).toBe('');
     expect(markers[1].style.borderColor).toBe('');
     expect(markers[1].getAttribute('style') ?? '').not.toContain('background');
+  });
+
+  it('marks the current event and writes dates as time elements', async () => {
+    TestBed.configureTestingModule({ imports: [Host2] });
+    const f = TestBed.createComponent(Host2);
+    f.detectChanges();
+    await f.whenStable();
+    const el: HTMLElement = f.nativeElement;
+    const items = el.querySelectorAll('.tng-timeline__event');
+    expect(items[1].getAttribute('aria-current')).toBe('step');
+    expect(items[0].getAttribute('aria-current')).toBeNull();
+    expect(items[1].querySelector('.tng-timeline__marker--current')).not.toBeNull();
+    const times = el.querySelectorAll('time');
+    expect(times.length).toBe(2);
+    expect(times[0].getAttribute('datetime')).toBe('2026-12-12');
+    expect(times[0].textContent).toBe('12 Dec');
+    expect(times[1].getAttribute('datetime')).toBe('2026-12-13');
+  });
+});
+
+@Component({
+  imports: [TngTimeline],
+  template: `<tng-timeline [value]="events" />`,
+})
+class HostNoDates {
+  events: TngTimelineEvent[] = [{ title: 'A' }, { title: 'B', date: 'Mon' }];
+}
+
+describe('TngTimeline opposite column', () => {
+  it('is hidden for an event with nothing to show, and kept for one with a date', () => {
+    const f = TestBed.createComponent(HostNoDates);
+    f.detectChanges();
+    const cols = Array.from((f.nativeElement as HTMLElement).querySelectorAll('.tng-timeline__opposite'));
+    expect(cols[0].classList.contains('tng-timeline__opposite--none')).toBe(true);
+    expect(cols[1].classList.contains('tng-timeline__opposite--none')).toBe(false);
   });
 });

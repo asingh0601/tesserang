@@ -8,10 +8,6 @@
 - Classes: `TngFilePreview`
 - Import from: `tesserang/editors`
 
-## Overview
-
-Shows a file from an address, a `Blob` or a `File`: pictures, PDFs in the browser's own viewer, text and code, JSON (pretty-printed), CSV as a table, audio and video, and a download card for everything else. The type comes from the MIME type, then from the file extension. Content is only ever shown as text, never run or inserted as HTML.
-
 ## When to use
 
 Use file preview when you need this: preview images, PDFs, text and video from a URL or a File.
@@ -62,7 +58,7 @@ export class Example {
 
 ## More examples
 
-### One component, many kinds of file
+### file-preview.demos.samples.title
 
 ```html
 <tng-file-preview [source]="sample.source" [name]="sample.name" height="22rem"
@@ -81,7 +77,7 @@ export class Viewer {
 }
 ```
 
-### Preview a file from the user's computer
+### file-preview.demos.pick.title
 
 ```html
 <input type="file" (change)="pick($event)" />
@@ -96,7 +92,7 @@ pick(e: Event) {
 }
 ```
 
-### From an address, including a missing file and an unsafe address
+### file-preview.demos.url.title
 
 ```html
 <tng-file-preview source="/reports/summary.pdf" height="40rem" />
@@ -109,7 +105,7 @@ pick(e: Event) {
 address = '/assets/does-not-exist.txt';
 ```
 
-### Size limits: maxSize and maxTextSize
+### file-preview.demos.limits.title
 
 ```html
 <tng-file-preview [source]="blob" name="server.log" [maxTextSize]="600" [maxSize]="2048" />
@@ -121,7 +117,7 @@ address = '/assets/does-not-exist.txt';
 // maxRows: CSV rows shown (default 500).
 ```
 
-### Translated texts and no header
+### file-preview.demos.texts.title
 
 ```html
 <tng-file-preview [source]="null" [showHeader]="false"
@@ -168,12 +164,6 @@ Shows a file from an address, a `Blob` or a `File`: pictures, PDFs (in the brows
 | --- | --- | --- |
 | `(loaded)` | `TngFilePreviewInfo` | Emits when the file is shown (a picture or media file has loaded, or text has been read). |
 | `(failed)` | `TngFilePreviewError` | Emits when the file cannot be shown, with the reason. |
-
-## Accessibility and keyboard
-
-- The component is a `region` named after the file. The scrolling text and table areas are focusable regions, so the arrow keys, Page Up and Page Down scroll them from the keyboard.
-- CSV uses a real `table` with column headers. Loading is announced with `role="status"`, errors with `role="alert"`; audio and video use the browser's own controls.
-- Every text is replaceable through `labels`. Colours come from the `--tng-*` tokens, so dark mode follows the theme.
 
 ## Related
 

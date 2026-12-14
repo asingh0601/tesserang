@@ -6,24 +6,40 @@
   > .tng-inputtext,
   > .tng-input-number,
   > .tng-password,
-  > .tng-input-mask {
+  > .tng-input-mask,
+  > .tng-phone-input {
     flex: 1 1 auto;
     min-width: 0;
     width: auto;
   }
 
+  // these wrappers have no radius of their own; the inner input inherits it, so give them the field radius first
+  > .tng-input-number,
+  > .tng-password,
+  > .tng-input-mask {
+    border-radius: var(--tng-radius);
+  }
   > :not(:first-child):not(:last-child) {
     border-radius: 0;
   }
   > :first-child:not(:last-child),
-  > :first-child:not(:last-child) .tng-inputtext {
+  > :first-child:not(:last-child) .tng-inputtext,
+  > :first-child:not(:last-child) .tng-phone-input,
+  > .tng-phone-input:first-child:not(:last-child) {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
   }
   > :last-child:not(:first-child),
-  > :last-child:not(:first-child) .tng-inputtext {
+  > :last-child:not(:first-child) .tng-inputtext,
+  > :last-child:not(:first-child) .tng-phone-input,
+  > :last-child:not(:first-child) .tng-phone-input__country {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
+  }
+  // a tng-phone-input (itself or inside a wrapper div) in the middle is square on both sides
+  > :not(:first-child):not(:last-child) .tng-phone-input,
+  > :not(:first-child):not(:last-child) .tng-phone-input__country {
+    border-radius: 0;
   }
   > * + * {
     margin-left: -1px;
@@ -47,7 +63,7 @@
   box-sizing: border-box;
   min-width: var(--tng-control-height);
   padding: 0 0.75rem;
-  border: 1px solid var(--tng-border);
+  border: 1px solid var(--tng-border-strong);
   background: var(--tng-surface-raised);
   color: var(--tng-text-muted);
   font-family: var(--tng-font);

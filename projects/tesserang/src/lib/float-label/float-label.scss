@@ -6,16 +6,18 @@
   > .tng-input-number,
   > .tng-input-mask,
   > .tng-password,
-  > .tng-icon-field {
+  > .tng-icon-field,
+  > .tng-phone-input {
     width: 100%;
   }
 
   > label {
     position: absolute;
     top: calc(var(--tng-control-height) / 2);
-    left: 0.75rem;
+    // --tng-float-label-offset: space taken at the start by a leading part of the control (set by tng-phone-input)
+    left: calc(0.75rem + var(--tng-float-label-offset, 0px));
     z-index: 1;
-    max-width: calc(100% - 1.5rem);
+    max-width: calc(100% - 1.5rem - var(--tng-float-label-offset, 0px));
     margin: 0;
     transform: translateY(-50%);
     overflow: hidden;
@@ -31,6 +33,11 @@
       font-size var(--tng-transition),
       color var(--tng-transition),
       transform var(--tng-transition);
+  }
+
+  // the phone input: hide its example number while the label rests on it
+  &:has(> .tng-phone-input:not(.tng-filled):not(.tng-focus)) .tng-phone-input__number::placeholder {
+    color: transparent;
   }
 
   // a textarea starts its label at the first line
@@ -62,6 +69,7 @@
   }
   &--in:has(:focus-within, .tng-filled) > label {
     top: 0.65rem;
+    left: 0.75rem;
     font-size: 0.7rem;
     color: var(--tng-primary);
   }

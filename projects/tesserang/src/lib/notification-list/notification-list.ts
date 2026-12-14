@@ -17,6 +17,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 import { TngNotification } from '../shell/notification-bell';
 import { TngSegmented, TngSegmentOption } from '../segmented/segmented';
@@ -78,15 +79,15 @@ let nextUid = 0;
   template: `
     <header class="tng-notifs__head">
       <div class="tng-notifs__title" role="heading" [attr.aria-level]="headingLevel()">
-        {{ label() }}
+        {{ tLabel() }}
         @if (unread() > 0) {
-          <span class="tng-notifs__badge" [attr.aria-label]="unread() + ' ' + unreadLabel()">{{ unread() > 99 ? '99+' : unread() }}</span>
+          <span class="tng-notifs__badge" [attr.aria-label]="unread() + ' ' + tUnread()">{{ unread() > 99 ? '99+' : unread() }}</span>
         }
       </div>
-      <button type="button" class="tng-notifs__link" [disabled]="unread() === 0" (click)="markAll()">{{ markAllLabel() }}</button>
+      <button type="button" class="tng-notifs__link" [disabled]="unread() === 0" (click)="markAll()">{{ tMarkAll() }}</button>
     </header>
     <div class="tng-notifs__filter">
-      <tng-segmented [options]="filterOptions()" [value]="filter()" [label]="filterLabel()" (valueChange)="setFilter($event)" />
+      <tng-segmented [options]="filterOptions()" [value]="filter()" [label]="tFilter()" (valueChange)="setFilter($event)" />
     </div>
     <div class="tng-notifs__sr" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
 
@@ -105,7 +106,7 @@ let nextUid = 0;
                   <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: n }" />
                 </button>
               }
-              <button type="button" class="tng-notifs__dismiss" [attr.aria-label]="dismissLabel() + ': ' + n.title" (click)="dismiss(n)">
+              <button type="button" class="tng-notifs__dismiss" [attr.aria-label]="tDismiss() + ': ' + n.title" (click)="dismiss(n)">
                 <tng-icon name="x" />
               </button>
             </li>
@@ -113,13 +114,13 @@ let nextUid = 0;
         </ul>
       </section>
     } @empty {
-      <p class="tng-notifs__empty">{{ filter() === 'unread' && all().length ? emptyUnreadLabel() : emptyLabel() }}</p>
+      <p class="tng-notifs__empty">{{ filter() === 'unread' && all().length ? tEmptyUnread() : tEmpty() }}</p>
     }
 
     @if (hasMore()) {
       <div class="tng-notifs__foot">
         <button type="button" class="tng-notifs__more" [disabled]="loading()" [attr.aria-busy]="loading()" (click)="loadMore.emit()">
-          {{ loading() ? loadingLabel() : loadMoreLabel() }}
+          {{ loading() ? tLoading() : tLoadMore() }}
         </button>
       </div>
     }
@@ -129,7 +130,7 @@ let nextUid = 0;
       <span class="tng-notifs__body">
         <span class="tng-notifs__item-title">
           @if (!n.read) {
-            <span class="tng-notifs__sr">{{ unreadLabel() }}: </span>
+            <span class="tng-notifs__sr">{{ tUnread() }}: </span>
           }
           {{ n.title }}
         </span>
@@ -208,6 +209,21 @@ export class TngNotificationList {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly tLabel = computed(() => tngText(this.i18n, 'tng.notificationList.label', this.label(), 'Notifications'));
+  protected readonly tToday = computed(() => tngText(this.i18n, 'tng.notificationList.todayLabel', this.todayLabel(), 'Today'));
+  protected readonly tYesterday = computed(() => tngText(this.i18n, 'tng.notificationList.yesterdayLabel', this.yesterdayLabel(), 'Yesterday'));
+  protected readonly tEarlier = computed(() => tngText(this.i18n, 'tng.notificationList.earlierLabel', this.earlierLabel(), 'Earlier'));
+  protected readonly tAll = computed(() => tngText(this.i18n, 'tng.notificationList.allLabel', this.allLabel(), 'All'));
+  protected readonly tUnread = computed(() => tngText(this.i18n, 'tng.notificationList.unreadLabel', this.unreadLabel(), 'Unread'));
+  protected readonly tFilter = computed(() => tngText(this.i18n, 'tng.notificationList.filterLabel', this.filterLabel(), 'Filter notifications'));
+  protected readonly tMarkAll = computed(() => tngText(this.i18n, 'tng.notificationList.markAllLabel', this.markAllLabel(), 'Mark all as read'));
+  protected readonly tDismiss = computed(() => tngText(this.i18n, 'tng.notificationList.dismissLabel', this.dismissLabel(), 'Dismiss'));
+  protected readonly tEmpty = computed(() => tngText(this.i18n, 'tng.notificationList.emptyLabel', this.emptyLabel(), 'You have no notifications'));
+  protected readonly tEmptyUnread = computed(() => tngText(this.i18n, 'tng.notificationList.emptyUnreadLabel', this.emptyUnreadLabel(), 'You are all caught up'));
+  protected readonly tLoadMore = computed(() => tngText(this.i18n, 'tng.notificationList.loadMoreLabel', this.loadMoreLabel(), 'Load more'));
+  protected readonly tLoading = computed(() => tngText(this.i18n, 'tng.notificationList.loadingLabel', this.loadingLabel(), 'Loading...'));
+
   /** The items as an array: a null or undefined input (data not loaded yet) counts as empty. */
   protected readonly all = computed<TngNotificationItem[]>(() => {
     const v = this.items();
@@ -215,8 +231,8 @@ export class TngNotificationList {
   });
   protected readonly unread = computed(() => this.all().reduce((n, i) => n + (i.read ? 0 : 1), 0));
   protected readonly filterOptions = computed<TngSegmentOption<TngNotificationFilter>[]>(() => [
-    { label: this.allLabel(), value: 'all' },
-    { label: this.unread() ? `${this.unreadLabel()} (${this.unread()})` : this.unreadLabel(), value: 'unread' },
+    { label: this.tAll(), value: 'all' },
+    { label: this.unread() ? `${this.tUnread()} (${this.unread()})` : this.tUnread(), value: 'unread' },
   ]);
 
   private readonly nowMs = computed(() => {
@@ -239,7 +255,7 @@ export class TngNotificationList {
       } else {
         const d = tngDayDiff(n.time, now);
         key = d <= 0 ? 'today' : d === 1 ? 'yesterday' : 'earlier';
-        label = d <= 0 ? this.todayLabel() : d === 1 ? this.yesterdayLabel() : this.earlierLabel();
+        label = d <= 0 ? this.tToday() : d === 1 ? this.tYesterday() : this.tEarlier();
       }
       let g = out.find((x) => x.key === key);
       if (!g) out.push((g = { key, label, items: [] }));
@@ -260,7 +276,7 @@ export class TngNotificationList {
         const prev = this.seen;
         if (prev) {
           const added = ids.filter((id) => !prev.has(id)).length;
-          if (added) this.announcement.set(this.newItemsLabel().replace('{count}', String(added)));
+          if (added) this.announcement.set(tngText(this.i18n, 'tng.notificationList.newItemsLabel', this.newItemsLabel(), '{count} new notifications', { count: added }));
         }
         this.seen = new Set(ids);
       });

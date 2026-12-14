@@ -68,10 +68,10 @@ export const NOTES = {
   '/toast': {
     use: 'Use `TngToast` for short, non-blocking feedback (saved, failed, copied).',
     avoid: 'For anything the user must answer, use a confirm dialog; for a permanent inline message use `tng-message`.',
-    gotchas: ['Place `<tng-toast />` once, near the root (for example in `app.html`). Without it `TngToast.add()` shows nothing.', 'Toasts disappear after 4000 ms unless `life` or `sticky` is set.'],
+    gotchas: ['`TngToast` is the service you inject and call (`add()`); the `<tng-toast />` element is the class `TngToastHost`, imported into the component whose template holds it.', 'Place `<tng-toast />` once, near the root (for example in `app.html`). Without it `TngToast.add()` shows nothing.', 'Toasts disappear after 4000 ms unless `life` or `sticky` is set.'],
   },
   '/tooltip': {
-    gotchas: ['`tngTooltip` is a directive: `<button tngTooltip text="Save">`. Show and hide delays are `showDelay` and `hideDelay` (milliseconds).'],
+    gotchas: ['`tngTooltip` is a directive and its text is the attribute itself: `<button tngTooltip="Save" tooltipPosition="bottom">`. The other inputs are `tooltipShowDelay`, `tooltipHideDelay` (milliseconds) and `tooltipDisabled`.'],
   },
   '/chart': {
     use: 'Use `tng-chart` for bar, line, area, pie, doughnut and radar charts that follow the theme and include a screen reader table.',

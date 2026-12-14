@@ -15,10 +15,13 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import {
   TngPermCell,
   TngPermCellRule,
   TngPermChange,
+  TngPermLevelOption,
+  TngPermLevelValue,
   TngPermMatrixGroup,
   TngPermLock,
   TngPermRole,
@@ -27,7 +30,10 @@ import {
   TngPermValue,
   TngPermission,
   tngPermHas,
+  tngPermDiff,
+  tngPermLevelOf,
   tngPermLockOf,
+  tngPermSetLevel,
   tngPermStateOf,
   tngPermToggle,
 } from './permissions-logic';
@@ -58,6 +64,8 @@ export interface TngPermLabels {
   revoked: string;
   bulkGranted: string;
   bulkRevoked: string;
+  levelNone: string;
+  levelSet: string;
 }
 
 /** The English texts used when `labels` does not override them. */
@@ -84,6 +92,8 @@ export const TNG_PERM_LABELS: TngPermLabels = {
   revoked: '{permission} revoked from {role}',
   bulkGranted: '{n} permissions granted',
   bulkRevoked: '{n} permissions revoked',
+  levelNone: 'None',
+  levelSet: '{permission} for {role}: {level}',
 };
 
 function fmt(tpl: string, vars: Record<string, string | number>): string {
@@ -101,6 +111,10 @@ export interface TngPermBoxCtx {
   lock: TngPermLock | null;
   /** Text read out for a single permission cell. */
   name?: string;
+  /** Levels of a levelled permission cell; the cell then shows a menu instead of a checkbox. */
+  levels?: TngPermLevelOption[];
+  /** Level id the cell has now, or an empty text for none (levelled cells only). */
+  level?: string;
 }
 
 /** @internal */
@@ -139,6 +153,25 @@ let uid = 0;
   host: { class: 'tng-perm', '[class.tng-perm--stacked]': 'stacked()' },
   template: `
     <ng-template #box let-b>
+      @if (b.levels) {
+        <select
+          class="tng-perm__level"
+          [class.is-readonly]="b.lock?.state === 'readonly'"
+          [class.is-disabled]="b.lock?.state === 'disabled'"
+          [attr.data-r]="b.r >= 0 ? b.r : null"
+          [attr.data-c]="b.r >= 0 ? b.c : null"
+          [tabindex]="tab(b.r, b.c)"
+          [attr.aria-label]="b.label"
+          [disabled]="!!b.lock"
+          [attr.title]="b.lock ? lockText(b.lock) : null"
+          (change)="onLevel($event, b)"
+        >
+          <option value="" [selected]="!b.level">{{ t().levelNone }}</option>
+          @for (l of b.levels; track l.id) {
+            <option [value]="l.id" [selected]="b.level === l.id">{{ l.label }}</option>
+          }
+        </select>
+      } @else {
       <input
         type="checkbox"
         class="tng-perm__box"
@@ -156,12 +189,13 @@ let uid = 0;
         [attr.title]="b.lock ? lockText(b.lock) : null"
         (click)="onBox($event, b)"
       />
+      }
     </ng-template>
 
     <div class="tng-perm__sr" role="status" aria-live="polite">{{ announcement() }}</div>
 
     @if (stacked()) {
-      <div class="tng-perm__stack" role="group" [attr.aria-label]="ariaLabel()">
+      <div class="tng-perm__stack" role="group" [attr.aria-label]="ariaText()">
         @for (role of roles(); track role.id; let ri = $index) {
           <section class="tng-perm__role" [attr.aria-labelledby]="id + '-role-' + ri">
             <header class="tng-perm__role-head">
@@ -207,15 +241,17 @@ let uid = 0;
       </div>
     } @else {
       <div class="tng-perm__scroll" [style.max-height]="maxHeight()">
-        <table class="tng-perm__table" role="grid" [attr.aria-label]="ariaLabel()" (keydown)="onKey($event)" (focusin)="onFocusIn($event)">
+        <table class="tng-perm__table" role="grid" [attr.aria-label]="ariaText()" (keydown)="onKey($event)" (focusin)="onFocusIn($event)">
           <thead>
             <tr>
               <th scope="col" class="tng-perm__corner">{{ t().permission }}</th>
-              <th scope="col" class="tng-perm__colhead tng-perm__colhead--all">
-                <span class="tng-perm__roletitle">{{ t().allRoles }}</span>
-                <small class="tng-perm__roledesc" aria-hidden="true"></small>
-                <ng-container *ngTemplateOutlet="box; context: { $implicit: headAll() }" />
-              </th>
+              @if (!singleSubject()) {
+                <th scope="col" class="tng-perm__colhead tng-perm__colhead--all">
+                  <span class="tng-perm__roletitle">{{ t().allRoles }}</span>
+                  <small class="tng-perm__roledesc" aria-hidden="true"></small>
+                  <ng-container *ngTemplateOutlet="box; context: { $implicit: headAll() }" />
+                </th>
+              }
               @for (role of roles(); track role.id; let ri = $index) {
                 <th scope="col" class="tng-perm__colhead" [attr.title]="role.description || null">
                   <span class="tng-perm__roletitle">{{ role.label }}</span>
@@ -245,7 +281,9 @@ let uid = 0;
                     </button>
                     <span class="tng-perm__count">{{ fmt(t().count, { n: row.granted, total: row.total }) }}</span>
                   </th>
-                  <td class="tng-perm__cell"><ng-container *ngTemplateOutlet="box; context: { $implicit: row.all }" /></td>
+                  @if (!singleSubject()) {
+                    <td class="tng-perm__cell"><ng-container *ngTemplateOutlet="box; context: { $implicit: row.all }" /></td>
+                  }
                   @for (b of row.cells; track $index) {
                     <td class="tng-perm__cell"><ng-container *ngTemplateOutlet="box; context: { $implicit: b }" /></td>
                   }
@@ -258,7 +296,9 @@ let uid = 0;
                       <small class="tng-perm__permdesc">{{ row.perm!.description }}</small>
                     }
                   </th>
-                  <td class="tng-perm__cell"><ng-container *ngTemplateOutlet="box; context: { $implicit: row.all }" /></td>
+                  @if (!singleSubject()) {
+                    <td class="tng-perm__cell"><ng-container *ngTemplateOutlet="box; context: { $implicit: row.all }" /></td>
+                  }
                   @for (b of row.cells; track $index) {
                     <td class="tng-perm__cell"><ng-container *ngTemplateOutlet="box; context: { $implicit: b }" /></td>
                   }
@@ -284,6 +324,7 @@ let uid = 0;
 export class TngPermissionsMatrix {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(TngI18n);
 
   /** The roles, shown as columns. */
   readonly roles = input.required<TngPermRole[]>();
@@ -297,6 +338,10 @@ export class TngPermissionsMatrix {
   readonly readonly = input(false, { transform: booleanAttribute });
   /** Disables every cell. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** The chosen level of each levelled permission (role id, then permission id, then level id). Two-way bindable; only needed when a permission has `levels`. */
+  readonly levelValue = model<TngPermLevelValue>({});
+  /** Hides the "all roles" column so the matrix is one column of grants for a single subject (default `false`). */
+  readonly singleSubject = input(false, { transform: booleanAttribute });
   /** Ids of the groups that are collapsed. Two-way bindable. */
   readonly collapsed = model<string[]>([]);
   /** `auto` stacks one block per role when the component is narrower than `stackBelow`; `table` and `stacked` force one layout. */
@@ -316,10 +361,19 @@ export class TngPermissionsMatrix {
 
   protected readonly id = `tng-perm-${++uid}`;
   protected readonly fmt = fmt;
-  protected readonly t = computed<TngPermLabels>(() => ({ ...TNG_PERM_LABELS, ...this.labels() }));
+  protected readonly t = computed<TngPermLabels>(() => {
+    const own = this.labels();
+    const out = { ...TNG_PERM_LABELS };
+    for (const k of Object.keys(TNG_PERM_LABELS) as (keyof TngPermLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.permissionsMatrix.labels.' + k, own[k], TNG_PERM_LABELS[k]);
+    }
+    return out;
+  });
+  protected readonly ariaText = computed(() => tngText(this.i18n, 'tng.permissionsMatrix.ariaLabel', this.ariaLabel(), 'Permissions'));
   protected readonly announcement = signal('');
   private readonly narrow = signal(false);
   protected readonly stacked = computed(() => this.layout() === 'stacked' || (this.layout() === 'auto' && this.narrow()));
+  private readonly firstCol = computed(() => (this.singleSubject() ? 2 : 1));
   private readonly active = signal({ r: 0, c: 1 });
   private readonly stackClosed = signal<ReadonlySet<string>>(new Set());
 
@@ -375,6 +429,13 @@ export class TngPermissionsMatrix {
     return { r, c, cells, scope, label, state: tngPermStateOf(this.value(), cells), lock: this.lockOfCells(cells) };
   }
 
+  /** A single permission cell: a checkbox, or a level menu for a levelled permission. */
+  private cellBox(r: number, c: number, role: TngPermRole, p: TngPermission, label: string): TngPermBoxCtx {
+    const base: TngPermBoxCtx = { ...this.box(r, c, [{ role: role.id, permission: p.id }], 'cell', label), name: p.label };
+    if (!p.levels?.length) return base;
+    return { ...base, levels: p.levels, level: tngPermLevelOf(this.value(), this.levelValue(), role.id, p) ?? '' };
+  }
+
   private cellsOf(roleIds: string[], perms: TngPermission[]): TngPermCell[] {
     return roleIds.flatMap(role => perms.map(p => ({ role, permission: p.id })));
   }
@@ -420,10 +481,7 @@ export class TngPermissionsMatrix {
           perm: p,
           open,
           all: pAll,
-          cells: roles.map((role, i) => ({
-            ...this.box(r, 2 + i, [{ role: role.id, permission: p.id }], 'cell', fmt(tt.cellLabel, { permission: p.label, role: role.label })),
-            name: p.label,
-          })),
+          cells: roles.map((role, i) => this.cellBox(r, 2 + i, role, p, fmt(tt.cellLabel, { permission: p.label, role: role.label }))),
           granted: 0,
           total: 0,
         });
@@ -444,7 +502,7 @@ export class TngPermissionsMatrix {
   }
 
   protected stackCell(role: TngPermRole, p: TngPermission): TngPermBoxCtx {
-    return { ...this.box(-1, 0, [{ role: role.id, permission: p.id }], 'cell', fmt(this.t().cellLabel, { permission: p.label, role: role.label })), name: p.label };
+    return this.cellBox(-1, 0, role, p, fmt(this.t().cellLabel, { permission: p.label, role: role.label }));
   }
 
   protected roleCount(roleId: string): string {
@@ -484,8 +542,49 @@ export class TngPermissionsMatrix {
     const { value, diff } = tngPermToggle(this.value(), b.cells, c => !!this.lockFor(c.role, c.permission), this.order());
     if (!diff.added.length && !diff.removed.length) return;
     this.value.set(value);
-    this.changed.emit({ value, diff, scope: b.scope });
+    const levelValue = this.pruneLevels(diff.added.concat(diff.removed));
+    this.changed.emit(levelValue ? { value, diff, scope: b.scope, levelValue } : { value, diff, scope: b.scope });
     this.announce(b, diff.added.length, diff.removed.length);
+  }
+
+  /** Forgets the stored level of cells that were granted or revoked in bulk, so a grant starts at the lowest level. */
+  private pruneLevels(cells: TngPermCell[]): TngPermLevelValue | null {
+    const current = this.levelValue();
+    let next: TngPermLevelValue | null = null;
+    for (const c of cells) {
+      if (current[c.role]?.[c.permission] == null) continue;
+      next ??= Object.fromEntries(Object.entries(current).map(([r, m]) => [r, { ...m }]));
+      delete next[c.role][c.permission];
+    }
+    if (next) this.levelValue.set(next);
+    return next ?? (Object.keys(current).length ? current : null);
+  }
+
+  protected onLevel(e: Event, b: TngPermBoxCtx): void {
+    const sel = e.target as HTMLSelectElement;
+    const { role, permission } = b.cells[0];
+    const perm = this.allPerms().find(p => p.id === permission);
+    if (!perm || this.lockFor(role, permission)) {
+      sel.value = b.level ?? '';
+      return;
+    }
+    const from = tngPermLevelOf(this.value(), this.levelValue(), role, perm);
+    const to = sel.value || null;
+    if (to === from) return;
+    const before = this.value();
+    const next = tngPermSetLevel(before, this.levelValue(), role, perm, to, this.order());
+    this.value.set(next.value);
+    this.levelValue.set(next.levelValue);
+    this.changed.emit({
+      value: next.value,
+      diff: tngPermDiff(before, next.value),
+      scope: 'cell',
+      levelValue: next.levelValue,
+      levelChange: { role, permission, from, to },
+    });
+    const roleLabel = this.roles().find(r => r.id === role)?.label ?? role;
+    const levelLabel = perm.levels?.find(l => l.id === to)?.label ?? this.t().levelNone;
+    this.announcement.set(fmt(this.t().levelSet, { permission: perm.label, role: roleLabel, level: levelLabel }));
   }
 
   private announce(b: TngPermBoxCtx, added: number, removed: number): void {
@@ -505,8 +604,9 @@ export class TngPermissionsMatrix {
     const a = this.active();
     const rows = this.rows();
     const row = a.r === 0 ? null : rows.find(x => x.r === a.r);
-    const ok = a.r === 0 ? a.c >= 1 && a.c <= 1 + this.roles().length : !!row && (a.c >= 1 || row.kind === 'group') && a.c <= 1 + this.roles().length;
-    return ok ? a : { r: 0, c: 1 };
+    const first = this.firstCol();
+    const ok = a.r === 0 ? a.c >= first && a.c <= 1 + this.roles().length : !!row && (a.c >= first || row.kind === 'group') && a.c <= 1 + this.roles().length;
+    return ok ? a : { r: 0, c: first };
   });
 
   protected tab(r: number, c: number): number {
@@ -545,6 +645,8 @@ export class TngPermissionsMatrix {
       return null;
     };
     let goal: HTMLElement | null = null;
+    // a level menu keeps its own Up, Down, Home and End; Ctrl+Up, Ctrl+Down and the Page keys move between cells instead
+    if (el.tagName === 'SELECT' && !(e.ctrlKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) && !['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(e.key)) return;
     switch (e.key) {
       case 'ArrowRight':
         goal = inRow(r, c + 1, 1);

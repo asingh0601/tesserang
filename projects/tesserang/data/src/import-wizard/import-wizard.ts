@@ -16,6 +16,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngImportAutoMap, tngImportDecode, TngCsvResult, TngImportField, TngImportValidator, tngParseCsvAsync } from './import-parse';
 
 export * from './import-parse';
@@ -550,7 +551,15 @@ export class TngImportWizard {
   protected readonly id = `tng-import-${++uid}`;
   protected readonly separators = SEPARATORS;
   protected readonly fmt = fmt;
-  protected readonly t = computed<TngImportLabels>(() => ({ ...TNG_IMPORT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngImportLabels>(() => {
+    const user = this.labels();
+    const out = { ...TNG_IMPORT_LABELS, ...user };
+    for (const k of Object.keys(TNG_IMPORT_LABELS) as (keyof TngImportLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.importWizard.labels.' + k, user[k], TNG_IMPORT_LABELS[k]);
+    }
+    return out;
+  });
   protected readonly stepNames = computed(() => [this.t().stepUpload, this.t().stepMap, this.t().stepPreview, this.t().stepConfirm]);
 
   protected readonly step = signal(0);

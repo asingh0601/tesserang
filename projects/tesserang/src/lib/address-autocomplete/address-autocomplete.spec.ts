@@ -230,7 +230,8 @@ describe('TngAddressAutocomplete', () => {
     expect(input(fx, 'rf').value).toBe('start');
     await type(fx, 'rf', 'baker');
     expect(fx.componentInstance.control.value).toBe('baker');
-    await settle(fx, 15);
+    // wait for the suggestions instead of sleeping a fixed time, which was too short when the whole suite runs in parallel
+    for (let i = 0; i < 100 && !options().some((o) => o.textContent?.includes('221 Baker Street')); i++) await settle(fx, 20);
     expect(options().some((o) => o.textContent?.includes('221 Baker Street'))).toBe(true);
     fx.componentInstance.control.setValue('x');
     fx.componentInstance.control.disable();

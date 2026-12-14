@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, model, numberAttribute, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 import { tngDayDiff, tngFullDate, tngRelativeTime, tngTimeMs, TngTimeValue } from '../common/relative-time';
 
@@ -49,12 +50,12 @@ let nextUid = 0;
   host: { class: 'tng-feed' },
   styleUrl: './activity-feed.scss',
   template: `
-    <section [attr.aria-label]="label()">
+    <section [attr.aria-label]="tx().label">
       @for (g of groups(); track g.key) {
         @if (g.key !== 'all') {
           <h3 class="tng-feed__day" [id]="uid + '-g-' + $index">{{ g.label }}</h3>
         }
-        <ol class="tng-feed__list" [attr.aria-labelledby]="g.key === 'all' ? null : uid + '-g-' + $index" [attr.aria-label]="g.key === 'all' ? label() : null">
+        <ol class="tng-feed__list" [attr.aria-labelledby]="g.key === 'all' ? null : uid + '-g-' + $index" [attr.aria-label]="g.key === 'all' ? tx().label : null">
           @for (a of g.items; track a.id) {
             <li class="tng-feed__item">
               <span class="tng-feed__marker" [class]="'tng-feed__marker is-' + (a.tone || 'neutral')" aria-hidden="true"><tng-icon [name]="a.icon || 'dot'" /></span>
@@ -69,7 +70,7 @@ let nextUid = 0;
                 </p>
                 @if (a.detail) {
                   <button type="button" class="tng-feed__toggle" [attr.aria-expanded]="isOpen(a.id)" [attr.aria-controls]="isOpen(a.id) ? uid + '-d-' + a.id : null" (click)="toggle(a.id)">
-                    {{ isOpen(a.id) ? hideDetailsLabel() : showDetailsLabel() }}
+                    {{ isOpen(a.id) ? tx().hideDetailsLabel : tx().showDetailsLabel }}
                   </button>
                   @if (isOpen(a.id)) {
                     <p class="tng-feed__detail" [id]="uid + '-d-' + a.id">{{ a.detail }}</p>
@@ -80,11 +81,11 @@ let nextUid = 0;
           }
         </ol>
       } @empty {
-        <p class="tng-feed__empty">{{ emptyLabel() }}</p>
+        <p class="tng-feed__empty">{{ tx().emptyLabel }}</p>
       }
       @if (hiddenCount() > 0 || (expanded() && limit() > 0 && items().length > limit())) {
         <button type="button" class="tng-feed__more" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
-          {{ expanded() ? showLessLabel() : showMoreLabel().replace('{count}', '' + hiddenCount()) }}
+          {{ expanded() ? tx().showLessLabel : tx().showMoreLabel.replace('{count}', '' + hiddenCount()) }}
         </button>
       }
     </section>
@@ -124,6 +125,22 @@ export class TngActivityFeed {
   private readonly clock = signal(Date.now());
   private readonly opened = signal<ReadonlySet<string | number>>(new Set());
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(TngI18n);
+
+  /** The built-in texts, translated unless the app passed its own. */
+  protected readonly tx = computed(() => {
+    const T = (key: string, value: string, fallback: string) => tngText(this.i18n, 'tng.activityFeed.' + key, value, fallback);
+    return {
+      label: T('label', this.label(), 'Activity'),
+      todayLabel: T('todayLabel', this.todayLabel(), 'Today'),
+      yesterdayLabel: T('yesterdayLabel', this.yesterdayLabel(), 'Yesterday'),
+      showMoreLabel: T('showMoreLabel', this.showMoreLabel(), 'Show {count} more'),
+      showLessLabel: T('showLessLabel', this.showLessLabel(), 'Show less'),
+      showDetailsLabel: T('showDetailsLabel', this.showDetailsLabel(), 'Show details'),
+      hideDetailsLabel: T('hideDetailsLabel', this.hideDetailsLabel(), 'Hide details'),
+      emptyLabel: T('emptyLabel', this.emptyLabel(), 'No activity yet'),
+    };
+  });
 
   private readonly nowMs = computed(() => {
     const n = this.now();
@@ -141,7 +158,7 @@ export class TngActivityFeed {
     const all = this.items() ?? [];
     const list = l > 0 && !this.expanded() ? all.slice(0, l) : all;
     if (!list.length) return [];
-    if (!this.groupByDay()) return [{ key: 'all', label: this.label(), items: list }];
+    if (!this.groupByDay()) return [{ key: 'all', label: this.tx().label, items: list }];
     const now = this.nowMs();
     const out: Group[] = [];
     for (const a of list) {
@@ -150,7 +167,7 @@ export class TngActivityFeed {
       const key = d <= 0 ? 'today' : d === 1 ? 'yesterday' : Number.isNaN(t) ? 'unknown' : new Date(t).toDateString();
       let g = out.find((x) => x.key === key);
       if (!g) {
-        const label = d <= 0 ? this.todayLabel() : d === 1 ? this.yesterdayLabel() : Number.isNaN(t) ? '' : new Intl.DateTimeFormat(this.locale(), { dateStyle: 'medium' }).format(t);
+        const label = d <= 0 ? this.tx().todayLabel : d === 1 ? this.tx().yesterdayLabel : Number.isNaN(t) ? '' : new Intl.DateTimeFormat(this.locale(), { dateStyle: 'medium' }).format(t);
         out.push((g = { key, label, items: [] }));
       }
       g.items.push(a);

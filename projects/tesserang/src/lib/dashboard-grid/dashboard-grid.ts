@@ -19,6 +19,7 @@ import {
   TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import {
   TngDashboardItem,
   tngGridCompact,
@@ -163,7 +164,7 @@ let uid = 0;
           [attr.data-tng-id]="it.id"
           [attr.aria-label]="label(it)"
           [attr.aria-describedby]="canEdit() && !it.locked ? hintId : null"
-          [attr.aria-roledescription]="canEdit() && !it.locked ? 'movable widget' : null"
+          [attr.aria-roledescription]="canEdit() && !it.locked ? roleText() : null"
           [attr.tabindex]="canEdit() && !it.locked ? 0 : null"
           [style.--tng-x]="rect(it).x"
           [style.--tng-y]="rect(it).y"
@@ -245,7 +246,14 @@ export class TngDashboardGrid {
 
   protected readonly hintId = `tng-dgrid-hint-${++uid}`;
   protected readonly dirs = DIRS;
-  protected readonly t = computed<TngDashboardTexts>(() => ({ ...DEFAULT_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngDashboardTexts>(() => {
+    const user = this.texts() as Record<string, string | undefined>;
+    const out: Record<string, string> = {};
+    for (const [k, en] of Object.entries(DEFAULT_TEXTS)) out[k] = tngText(this.i18n, 'tng.dashboardGrid.texts.' + k, user[k], en);
+    return { ...DEFAULT_TEXTS, ...this.texts(), ...out } as TngDashboardTexts;
+  });
+  protected readonly roleText = computed(() => tngText(this.i18n, 'tng.dashboardGrid.movableWidget', undefined, 'movable widget'));
   protected readonly announcement = signal('');
   protected readonly active = signal<Active | null>(null);
   private readonly draft = signal<TngDashboardItem[] | null>(null);

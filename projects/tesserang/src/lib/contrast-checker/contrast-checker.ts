@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, model, output, untracked, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, untracked, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngInputText } from '../input-text/input-text';
 import { tngUid } from '../overlay/overlay';
 import {
@@ -378,7 +379,15 @@ export class TngContrastChecker {
   /** Emits whenever the pair changes, with the ratio and the levels it reaches. */
   readonly changed = output<TngContrastResult>();
 
-  protected readonly t = computed<TngContrastLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngContrastLabels>(() => {
+    const user = this.labels();
+    const out = { ...DEFAULT_LABELS } as Record<string, string>;
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngContrastLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.contrastChecker.labels.' + k, user[k], DEFAULT_LABELS[k]);
+    }
+    return out as unknown as TngContrastLabels;
+  });
   protected readonly fgColor = computed(() => tngParseColor(this.foreground()));
   protected readonly bgColor = computed(() => tngParseColor(this.background()));
   protected readonly backdropColor = computed(() => tngParseColor(this.backdrop()));

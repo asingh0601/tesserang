@@ -5,7 +5,7 @@
   box-sizing: border-box;
   height: var(--tng-control-height);
   padding: 0 0.75rem;
-  border: 1px solid var(--tng-border);
+  border: 1px solid var(--tng-border-strong);
   border-radius: var(--tng-radius);
   background: var(--tng-surface);
   color: var(--tng-text);
@@ -21,7 +21,7 @@
   }
 
   &:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--tng-primary) 55%, var(--tng-border));
+    border-color: color-mix(in srgb, var(--tng-primary) 55%, var(--tng-border-strong));
   }
 
   &:focus {

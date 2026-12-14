@@ -59,6 +59,121 @@ class Host {
   control = new FormControl<File[]>([]);
 }
 
+@Component({
+  changeDetection: ChangeDetectionStrategy.Default,
+  imports: [TngFileUpload],
+  template: `
+    <tng-file-upload
+      #u
+      [multiple]="true"
+      [autoUpload]="auto()"
+      [pasteFiles]="paste()"
+      [uploadHandler]="handler"
+      (extraChange)="extras.push($event)"
+    >
+      <ng-template #item let-file let-setExtra="setExtra" let-extra="extra">
+        <button type="button" class="cat" (click)="setExtra('invoices')">{{ extra ?? 'none' }}</button>
+      </ng-template>
+    </tng-file-upload>
+  `,
+})
+class SlotHost {
+  u = viewChild.required<TngFileUpload>('u');
+  paste = signal(true);
+  auto = signal(true);
+  extras: { file: File; value: unknown }[] = [];
+  calls: { files: File[]; extras: ReadonlyMap<File, unknown> }[] = [];
+  release!: () => void;
+  handler: TngUploadHandler = (files, extras) => {
+    this.calls.push({ files, extras });
+    return new Promise<void>((r) => (this.release = r));
+  };
+}
+
+describe('TngFileUpload extras', () => {
+  async function setup() {
+    TestBed.configureTestingModule({ imports: [SlotHost] });
+    const fx = TestBed.createComponent(SlotHost);
+    fx.detectChanges();
+    await fx.whenStable();
+    const flush = async () => {
+      fx.detectChanges();
+      await fx.whenStable();
+      fx.detectChanges();
+    };
+    const el = fx.nativeElement as HTMLElement;
+    const pick = async (files: File[]) => {
+      const input = el.querySelector('input[type=file]') as HTMLInputElement;
+      Object.defineProperty(input, 'files', { value: files, configurable: true });
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await flush();
+    };
+    return { fx, host: fx.componentInstance, el, flush, pick };
+  }
+
+  it('uploads on pick, shows a busy state and finishes when the handler resolves', async () => {
+    const { host, el, flush, pick } = await setup();
+    const f = new File(['x'], 'a.txt', { type: 'text/plain' });
+    await pick([f]);
+    expect(host.calls.length).toBe(1);
+    expect(host.u().uploading()).toBe(true);
+    expect(el.querySelector('[role=progressbar]')).not.toBeNull();
+    expect(el.querySelector('tng-file-upload')!.getAttribute('aria-busy')).toBe('true');
+    host.release();
+    await flush();
+    expect(host.u().uploading()).toBe(false);
+    expect(el.querySelector('[role=progressbar]')).toBeNull();
+    expect(host.u().fileEntries()[0].status).toBe('done');
+  });
+
+  it('clear() empties the list', async () => {
+    const { host, el, flush, pick } = await setup();
+    await pick([new File(['x'], 'a.txt')]);
+    host.release();
+    await flush();
+    host.u().clear();
+    await flush();
+    expect(el.querySelectorAll('.tng-file-upload__item').length).toBe(0);
+  });
+
+  it('adds pasted files only when pasteFiles is on', async () => {
+    const { host, el, flush } = await setup();
+    const paste = () => {
+      const e = new Event('paste', { bubbles: true, cancelable: true });
+      Object.assign(e, { clipboardData: { files: [new File(['x'], 'shot.png', { type: 'image/png' })] } });
+      el.querySelector('tng-file-upload')!.dispatchEvent(e);
+      return e;
+    };
+    host.paste.set(false);
+    await flush();
+    expect(paste().defaultPrevented).toBe(false);
+    expect(host.u().fileEntries().length).toBe(0);
+    host.paste.set(true);
+    await flush();
+    expect(paste().defaultPrevented).toBe(true);
+    expect(host.u().fileEntries().map((e) => e.file.name)).toEqual(['shot.png']);
+  });
+
+  it('renders the item slot per file and passes the extra value to the handler', async () => {
+    const { host, el, flush, pick } = await setup();
+    host.auto.set(false);
+    await flush();
+    await pick([new File(['x'], 'a.txt')]);
+    const btn = el.querySelector('.cat') as HTMLButtonElement;
+    expect(btn.textContent!.trim()).toBe('none');
+    btn.click();
+    await flush();
+    expect(host.extras[0].value).toBe('invoices');
+    expect(host.u().getExtra(host.extras[0].file)).toBe('invoices');
+    expect((el.querySelector('.cat') as HTMLElement).textContent!.trim()).toBe('invoices');
+    const p = host.u().upload();
+    expect(host.calls.length).toBe(1);
+    expect(host.calls[0].extras.get(host.extras[0].file)).toBe('invoices');
+    host.release();
+    await p;
+  });
+});
+
 describe('TngFileUpload', () => {
   let urlCount = 0;
   const revoked: string[] = [];

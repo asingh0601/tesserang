@@ -19,6 +19,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TngI18n, tngText } from 'tesserang';
 import { tngDateKey, tngTextWidth, tngVizFormat } from '../viz/viz-utils';
 import {
   tngCalHeatAggregate,
@@ -310,7 +311,15 @@ export class TngCalendarHeatmap {
 
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
-  protected readonly t = computed<TngCalHeatTexts>(() => ({ ...TNG_CAL_HEAT_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngCalHeatTexts>(() => {
+    const mine = this.texts();
+    const out = { ...TNG_CAL_HEAT_TEXTS };
+    for (const k of Object.keys(TNG_CAL_HEAT_TEXTS) as (keyof TngCalHeatTexts)[]) {
+      out[k] = tngText(this.i18n, `tng.calendarHeatmap.texts.${k}`, mine[k], TNG_CAL_HEAT_TEXTS[k]);
+    }
+    return out;
+  });
   protected readonly tip = signal<{ left: number; top: number; text: string } | null>(null);
   protected readonly live = signal('');
   private readonly activeKey = signal<string | null>(null);

@@ -23,6 +23,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { optionLabelOf as objectLabelOf, scrollIntoContainer } from '../common/list-utils';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 
 /** One trigger character and the suggestions it opens. */
 export interface TngMentionTrigger {
@@ -129,7 +130,7 @@ const WORD_CHAR = /[\p{L}\p{N}_]/u;
  */
 @Component({
   selector: 'tng-mention',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['../common/list.scss', './mention.scss'],
@@ -173,7 +174,7 @@ const WORD_CHAR = /[\p{L}\p{N}_]/u;
     <ng-template #panelTpl>
       <div class="tng-list-panel tng-mention__panel" (mousedown)="$event.preventDefault()">
         <div #listBox class="tng-list-panel__scroll" [style.max-height]="scrollHeight()">
-          <ul class="tng-list-panel__list" role="listbox" [id]="listId" [attr.aria-label]="listLabel()">
+          <ul class="tng-list-panel__list" role="listbox" [id]="listId" [attr.aria-label]="listLabel() | tngText: 'tng.mention.listLabel' : 'Suggestions'">
             @for (r of matches(); track r.id; let i = $index) {
               <li
                 class="tng-list-panel__option"
@@ -194,7 +195,7 @@ const WORD_CHAR = /[\p{L}\p{N}_]/u;
                 }
               </li>
             } @empty {
-              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ loadingLabel() }}</li>
+              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ loadingLabel() | tngText: 'tng.mention.loadingLabel' : 'Searching...' }}</li>
             }
           </ul>
         </div>
@@ -295,10 +296,14 @@ export class TngMention implements ControlValueAccessor, OnDestroy {
     return all.slice(0, Math.max(1, this.maxItems())).map((r, i) => ({ id: `${this.uid}-${i}`, ...r }));
   });
 
+  private readonly i18n = inject(TngI18n);
+
   protected readonly activeId = computed(() => (this.open() ? (this.matches()[this.focusedIdx()]?.id ?? null) : null));
 
   protected readonly liveText = computed(() =>
-    this.open() && this.matches().length ? this.countLabel().replace('{count}', String(this.matches().length)) : '',
+    this.open() && this.matches().length
+      ? tngText(this.i18n, 'tng.mention.countLabel', this.countLabel(), '{count} suggestions available', { count: this.matches().length })
+      : '',
   );
 
   /** The mentions found in the text: a trigger at a word start followed by a known suggestion's label. */

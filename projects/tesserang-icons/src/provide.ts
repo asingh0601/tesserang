@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { EnvironmentProviders, inject, makeEnvironmentProviders, provideEnvironmentInitializer } from '@angular/core';
 import { provideTngIcons, TngIconRegistry, TngIconSet, tngIconSetFromPaths } from 'tesserang';
 import { TESSERA_ICON_PATHS } from './tessera-icons';
@@ -20,7 +21,10 @@ export const TESSERA_ICON_SET_PREFIXES = [
 
 /** Options of `provideTesseraIcons()`. */
 export interface TesseraIconsOptions {
-  /** Where the package's `sets/` folder is served from (`ng add tesserang --icons` serves it at `/tng-icons`). */
+  /**
+   * Where the package's `sets/` folder is served from (`ng add tesserang --icons` serves it at `/tng-icons`). A relative path is
+   * made absolute on the server with the origin of the request; pass an absolute URL when the files live on another host.
+   */
   baseUrl?: string;
 }
 
@@ -39,12 +43,17 @@ export interface TesseraIconsOptions {
  */
 export function provideTesseraIcons(options: TesseraIconsOptions = {}): EnvironmentProviders {
   const base = (options.baseUrl ?? '/tng-icons').replace(/\/+$/, '');
-  const get = <T>(file: string) => fetch(`${base}/${file}`).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`${file}: ${r.status}`))));
   return makeEnvironmentProviders([
-    provideTngIcons({
-      sets: [TESSERA_ICON_SET],
-      lazy: Object.fromEntries(TESSERA_ICON_SET_PREFIXES.map((p) => [p, () => get<TngIconSet>(`${p}.json`)])),
+    provideTngIcons({ sets: [TESSERA_ICON_SET] }),
+    provideEnvironmentInitializer(() => {
+      const registry = inject(TngIconRegistry);
+      // Node's fetch rejects a relative URL, so on a server the address is made absolute with the origin of the request being rendered
+      // (read per application, so concurrent requests never share it). An absolute `baseUrl` is used as given.
+      const origin = /^[a-z][a-z0-9+.-]*:|^\/\//i.test(base) ? '' : (inject(DOCUMENT).location?.origin ?? '');
+      const get = <T>(file: string) =>
+        fetch(`${origin}${base}/${file}`).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`${file}: ${r.status}`))));
+      for (const p of TESSERA_ICON_SET_PREFIXES) registry.addLoader(p, () => get<TngIconSet>(`${p}.json`));
+      registry.setNameIndex(() => get<Record<string, string[]>>('index.json'));
     }),
-    provideEnvironmentInitializer(() => inject(TngIconRegistry).setNameIndex(() => get<Record<string, string[]>>('index.json'))),
   ]);
 }

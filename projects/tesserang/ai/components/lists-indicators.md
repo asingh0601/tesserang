@@ -8,10 +8,6 @@
 - Classes: `TngOrderList`, `TngPickList`, `TngChip`, `TngProgressSpinner`, `TngAvatarGroup`
 - Import from: `tesserang`
 
-## Overview
-
-Two list editors, a few small display components and a spinner. The list editors work with the mouse (drag), the keyboard and touch (buttons).
-
 ## When to use
 
 Use order and pick lists, chips when you need this: reorder lists, move items between two lists, chips, spinners and avatar groups.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Reorder with buttons, drag and Alt + arrows
+### lists-indicators.order.reorder
 
 ```html
 <tng-order-list [(value)]="queue" [(selection)]="selected" field="title" header="Priorities" height="15rem" />
@@ -63,7 +59,7 @@ export class Example {
 queue = signal<Task[]>([{ id: 1, title: 'Write the release notes' }, ...]);
 ```
 
-### Custom item template
+### lists-indicators.order.template
 
 ```html
 <tng-order-list [(value)]="queue" header="With owners">
@@ -71,13 +67,13 @@ queue = signal<Task[]>([{ id: 1, title: 'Write the release notes' }, ...]);
 </tng-order-list>
 ```
 
-### Move items between two lists
+### lists-indicators.pick.move
 
 ```html
 <tng-pick-list [(source)]="available" [(target)]="chosen" field="title" sourceHeader="Available" targetHeader="Selected" />
 ```
 
-### Chips with icon, image and remove
+### lists-indicators.chip.demo
 
 ```html
 <tng-chip label="With icon" icon="user" />
@@ -85,14 +81,14 @@ queue = signal<Task[]>([{ id: 1, title: 'Write the release notes' }, ...]);
 <tng-chip [label]="tag" [removable]="true" (removed)="remove(tag)" />
 ```
 
-### Indeterminate and determinate
+### lists-indicators.spinner.demo
 
 ```html
 <tng-progress-spinner />
 <tng-progress-spinner [value]="68" size="4rem" />
 ```
 
-### Stacked avatars with a counter
+### lists-indicators.avatars.demo
 
 ```html
 <tng-avatar-group [items]="people" [max]="4" />

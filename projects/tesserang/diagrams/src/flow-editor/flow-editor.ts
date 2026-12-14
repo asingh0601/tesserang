@@ -20,7 +20,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngIcon } from 'tesserang';
+import { TngI18n, TngIcon, tngText } from 'tesserang';
 import {
   TngFlowConnection,
   TngFlowConnectionValidator,
@@ -296,7 +296,15 @@ export class TngFlowEditor {
   /** Whether redo has a step to go forward to. */
   readonly canRedo = signal(false);
 
-  protected readonly text = computed<TngFlowLabels>(() => ({ ...TNG_FLOW_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly text = computed<TngFlowLabels>(() => {
+    const mine = this.labels();
+    const out = { ...TNG_FLOW_LABELS };
+    for (const k of Object.keys(TNG_FLOW_LABELS) as (keyof TngFlowLabels)[]) {
+      out[k] = tngText(this.i18n, `tng.flowEditor.labels.${k}`, mine[k], TNG_FLOW_LABELS[k]);
+    }
+    return out;
+  });
   protected readonly editable = computed(() => !this.readonly() && !this.locked());
 
   private history = new TngFlowHistory<Snapshot>(100);

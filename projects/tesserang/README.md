@@ -21,7 +21,7 @@
   <img alt="OnPush" src="https://img.shields.io/badge/change%20detection-OnPush-0369a1" />
 </p>
 
-> **Version 1.0.0.** The public API follows semantic versioning from this release: breaking changes only in a new major version.
+> **Version 22.** The major version follows Angular's: TesseraNG 22 is built for Angular 22 and also runs on 20 and 21. The public API follows semantic versioning: breaking changes only in a new major version.
 
 ---
 
@@ -331,7 +331,7 @@ Browsers: current evergreen browsers (the styles use `color-mix()` and other mod
 |---|---|
 | https://tesserang.com | Landing page |
 | https://tesserang.dev | Documentation of the newest major version |
-| `https://v1.tesserang.dev` | Documentation frozen at v1 (and `v2`, and so on as they are released) |
+| `https://v22.tesserang.dev` | Documentation frozen at v22 (and `v23`, and so on as they are released) |
 
 The version picker in the site header switches between them.
 

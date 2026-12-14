@@ -8,10 +8,6 @@
 - Classes: `TngDialogService`
 - Import from: `tesserang`
 
-## Overview
-
-`TngDialogService.open(Component, config)` shows any standalone component in a dialog, with no `` in a template. It is the same window as `tng-dialog`: header, close button, focus trap, scroll lock, Escape and focus returning to the opener. You get a `TngDialogRef` back, and the opened component can inject the same ref to close itself with a result.
-
 ## When to use
 
 Use `TngDialogService.open(Component, config)` to show any standalone component in a dialog from code and receive its result.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Stacked dialogs
+### dynamic-dialog.demos.stack.title
 
 ```html
 <button tng-button variant="outline" (click)="stack()">Open a stack</button>
@@ -70,7 +66,7 @@ stack() {
 }
 ```
 
-### Modal-less, no close button
+### dynamic-dialog.demos.plain.title
 
 ```html
 <button tng-button variant="outline" (click)="plain()">Open without backdrop</button>
@@ -102,11 +98,6 @@ Opens any standalone component in a dialog from code. No template tag is needed:
 
 ## Accessibility and keyboard
 
-- The window has `role="dialog"`, `aria-modal` and is named by its header.
-- Focus moves to the first field (or the element marked `autofocus`), Tab stays inside, and focus returns to the opener on close.
-- Escape closes the top-most dialog only; `closeOnEscape`, `closable` and `dismissableMask` switch the ways to dismiss.
-- On the server nothing is rendered; the returned ref is already closed.
-- `ref.onClose` is an RxJS observable that emits once, with the value passed to `close(value)`, and completes. A subscriber that arrives after the dialog closed still gets the value, and `toSignal(ref.onClose)` turns it into a signal. If the user dismisses the dialog (Escape, close button, backdrop) the value is `undefined`. `ref.result()` and `ref.closed()` are signals that carry the same outcome, and `ref.componentInstance` is the live component.
 - TngDialogService: Dialogs stack; Escape closes the top one.
 
 ## Gotchas

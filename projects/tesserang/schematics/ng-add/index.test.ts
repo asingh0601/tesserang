@@ -69,7 +69,7 @@ describe('ng add tesserang', () => {
   it('installs and registers the icon pack as its own package when asked (--icons)', async () => {
     const runner = new SchematicTestRunner('tesserang', collection);
     const tree = await runner.runSchematic('ng-add', { project: 'app', icons: true }, await workspace(runner));
-    expect(JSON.parse(tree.readContent('/package.json')).dependencies['tesserang-icons']).toBe('^1.0.0');
+    expect(JSON.parse(tree.readContent('/package.json')).dependencies['tesserang-icons']).toBe('^22.0.0');
     const cfg = tree.readContent('/src/app/app.config.ts');
     expect(cfg).toContain("import { provideTesseraIcons } from 'tesserang-icons';");
     expect(cfg).toContain('provideTesseraIcons()');

@@ -122,3 +122,22 @@ describe('gauge', () => {
     expect(g.getAttribute('aria-valuenow')).toBe('200');
   });
 });
+
+describe('gauge centre text and sub-label', () => {
+  it('shows the centre text instead of the value and a separate sub-label', () => {
+    TestBed.configureTestingModule({ imports: [TngGauge] });
+    const f = TestBed.createComponent(TngGauge);
+    f.componentRef.setInput('value', 42);
+    f.componentRef.setInput('label', 'Disk');
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.tng-gauge__value')?.textContent).toContain('42');
+    expect(el.querySelector('.tng-gauge__sub-label')).toBeNull();
+    f.componentRef.setInput('centerText', 'Good');
+    f.componentRef.setInput('subLabel', 'of 4 GB');
+    f.detectChanges();
+    expect(el.querySelector('.tng-gauge__value')?.textContent).toBe('Good');
+    expect(el.querySelector('.tng-gauge__sub-label')?.textContent).toBe('of 4 GB');
+    expect(el.getAttribute('aria-valuetext')).toContain('of 4 GB');
+  });
+});

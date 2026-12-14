@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { TngScrollTop } from '../scroll-top/scroll-top';
+import { TngTextPipe } from '../i18n/i18n';
 
 /**
  * The page frame: `<tng-header>`, `<tng-sidebar>`, the page body and `<tng-footer>`. The footer sits under the body, beside the sidebar, so a sticky sidebar keeps its full height to the end of the page.
@@ -21,7 +22,7 @@ import { TngScrollTop } from '../scroll-top/scroll-top';
  */
 @Component({
   selector: 'tng-app-shell',
-  imports: [TngScrollTop],
+  imports: [TngScrollTop, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -42,7 +43,7 @@ import { TngScrollTop } from '../scroll-top/scroll-top';
       </div>
     </div>
     @if (scrollTop()) {
-      <tng-scroll-top [threshold]="scrollTopThreshold()" [ariaLabel]="scrollTopLabel()" />
+      <tng-scroll-top [threshold]="scrollTopThreshold()" [ariaLabel]="scrollTopLabel() | tngText: 'tng.appShell.scrollTopLabel' : 'Back to top'" />
     }
   `,
   styles: `

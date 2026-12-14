@@ -21,6 +21,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { tngUid } from '../overlay/overlay';
 import { tngFocusInitial } from '../dialog/modal-utils';
 import {
@@ -155,7 +156,7 @@ interface Gesture {
           <div class="tng-window__title" [id]="titleId">{{ header() }}<ng-content select="[tngHeader]" /></div>
           <div class="tng-window__actions">
             @if (minimizable()) {
-              <button type="button" class="tng-window__btn" data-tng-close [attr.aria-label]="minimiseLabel()" (click)="minimise()">
+              <button type="button" class="tng-window__btn" data-tng-close [attr.aria-label]="minimiseText()" (click)="minimise()">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 18h12" /></svg>
               </button>
             }
@@ -164,7 +165,7 @@ interface Gesture {
                 type="button"
                 class="tng-window__btn"
                 data-tng-close
-                [attr.aria-label]="isMaximised() ? restoreLabel() : maximiseLabel()"
+                [attr.aria-label]="isMaximised() ? restoreText() : maximiseText()"
                 (click)="toggleMaximise()"
               >
                 @if (isMaximised()) {
@@ -175,7 +176,7 @@ interface Gesture {
               </button>
             }
             @if (closable()) {
-              <button type="button" class="tng-window__btn tng-window__btn--close" data-tng-close [attr.aria-label]="closeLabel()" (click)="close()">
+              <button type="button" class="tng-window__btn tng-window__btn--close" data-tng-close [attr.aria-label]="closeText()" (click)="close()">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             }
@@ -203,7 +204,7 @@ interface Gesture {
           class="tng-window__chip"
           [style.--tng-chip-i]="chipIndex()"
           [style.z-index]="z()"
-          [attr.aria-label]="restoreLabel() + ': ' + (ariaLabel() || header())"
+          [attr.aria-label]="restoreText() + ': ' + (ariaLabel() || header())"
           (click)="restore()"
         >
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16" /></svg>
@@ -218,6 +219,7 @@ export class TngWindow implements OnDestroy {
   private readonly injector = inject(Injector);
   private readonly manager = inject(TngWindowManager);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly i18n = inject(TngI18n);
 
   /** Whether the window is open. Two-way bindable. */
   readonly open = model(false);
@@ -274,6 +276,10 @@ export class TngWindow implements OnDestroy {
   /** Emits true when the window is maximised and false when it is restored to its size. */
   readonly maximised = output<boolean>();
 
+  protected readonly closeText = computed(() => tngText(this.i18n, 'tng.window.closeLabel', this.closeLabel(), 'Close'));
+  protected readonly minimiseText = computed(() => tngText(this.i18n, 'tng.window.minimiseLabel', this.minimiseLabel(), 'Minimise'));
+  protected readonly maximiseText = computed(() => tngText(this.i18n, 'tng.window.maximiseLabel', this.maximiseLabel(), 'Maximise'));
+  protected readonly restoreText = computed(() => tngText(this.i18n, 'tng.window.restoreLabel', this.restoreLabel(), 'Restore'));
   protected readonly handles = TNG_WINDOW_HANDLES;
   protected readonly titleId = tngUid('tng-window-title');
   private readonly id = tngUid('tng-window');

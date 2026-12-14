@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Three more ways to choose from structured data. The dropdowns open a panel attached to the page body and are fully keyboard operable.
-
 ## When to use
 
 Use listbox and tree select when you need this: always-visible lists, a dropdown showing a tree, and nested cascading options.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Listbox
+### list-pickers.listbox.title
 
 ```html
 <tng-listbox [options]="cities" optionLabel="name" optionValue="code" [(ngModel)]="one" />
@@ -68,7 +64,7 @@ export class Example {
   [(ngModel)]="many" />
 ```
 
-### Tree select
+### list-pickers.treeSelect.title
 
 ```html
 <tng-tree-select [nodes]="nodes" [(ngModel)]="node" placeholder="Pick a file" [showClear]="true" />
@@ -76,7 +72,7 @@ export class Example {
 <tng-tree-select [nodes]="nodes" selectionMode="checkbox" [(ngModel)]="checked" display="chip" />
 ```
 
-### Cascade select
+### list-pickers.cascade.title
 
 ```html
 <tng-cascade-select

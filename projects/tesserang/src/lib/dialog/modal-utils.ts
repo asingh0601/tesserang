@@ -53,15 +53,45 @@ export function tngTrapTab(e: KeyboardEvent, root: HTMLElement): void {
   }
 }
 
-/** Focuses `[autofocus]`, else the first focusable control that is not the close button, else the container. */
+/**
+ * Focuses `[autofocus]` or `[tngAutoFocus]`, else the first focusable control of the body (not the close button and not a control that sits in
+ * the header, such as a copy chip in the title), else a control in the header, else the container.
+ */
 export function tngFocusInitial(root: HTMLElement): void {
-  const auto = root.querySelector<HTMLElement>('[autofocus]');
+  const auto = root.querySelector<HTMLElement>('[autofocus], [tngAutoFocus]');
   if (auto) {
     auto.focus();
     return;
   }
   const items = tngFocusables(root).filter((el) => !el.hasAttribute('data-tng-close'));
-  (items[0] ?? root).focus();
+  const inChrome = (el: HTMLElement) => !!el.closest('.tng-dialog__header, .tng-drawer__header, .tng-window__header');
+  (items.find((el) => !inChrome(el)) ?? items[0] ?? root).focus();
+}
+
+/**
+ * Copies the classes of a host element to `target` (the mask or panel an overlay component moves to `document.body`) so an app's
+ * `<tng-dialog class="wide">` still matches rules like `.wide .tng-dialog__body`, and keeps them in sync while it is open.
+ * Returns a function that stops the sync and removes the copied classes.
+ */
+export function tngSyncHostClasses(host: HTMLElement, target: HTMLElement): () => void {
+  const SKIP = /^(ng-|tng-[a-z-]*host$|cdk-)/;
+  let copied = new Set<string>();
+  const sync = () => {
+    const wanted = new Set(Array.from(host.classList).filter((c) => !SKIP.test(c)));
+    for (const c of copied) if (!wanted.has(c)) target.classList.remove(c);
+    for (const c of wanted) target.classList.add(c);
+    copied = wanted;
+  };
+  sync();
+  const view = host.ownerDocument.defaultView;
+  if (!view || typeof view.MutationObserver !== 'function') return () => undefined;
+  const mo = new view.MutationObserver(sync);
+  mo.observe(host, { attributes: true, attributeFilter: ['class'] });
+  return () => {
+    mo.disconnect();
+    for (const c of copied) target.classList.remove(c);
+    copied = new Set();
+  };
 }
 
 export function tngReducedMotion(doc: Document): boolean {

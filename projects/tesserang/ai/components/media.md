@@ -8,10 +8,6 @@
 - Classes: `TngImage`, `TngImageCompare`, `TngCarousel`, `TngGalleria`
 - Import from: `tesserang`
 
-## Overview
-
-Four ways to show pictures. All are keyboard operable and touch friendly: swipe the carousel and galleria, drag the comparison handle. The demo photographs are real pictures served from the site.
-
 ## When to use
 
 Use image, carousel, galleria when you need this: image preview, before and after compare, carousels and galleries.
@@ -55,13 +51,13 @@ export class Example {
 
 ## More examples
 
-### Before and after
+### media.compare.title
 
 ```html
 <tng-image-compare [before]="beforeUrl" [after]="afterUrl" [(position)]="pos" />
 ```
 
-### Responsive items per view
+### media.carousel.title
 
 ```html
 <tng-carousel [value]="products" [numVisible]="3" [numScroll]="1" [responsiveOptions]="breakpoints" [circular]="true">
@@ -77,7 +73,7 @@ breakpoints: TngCarouselBreakpoint[] = [
 ];
 ```
 
-### Autoplay, one item
+### media.carousel.autoTitle
 
 ```html
 <tng-carousel [value]="items" [autoplayInterval]="3500" [circular]="true" [showNavigators]="false">
@@ -85,7 +81,7 @@ breakpoints: TngCarouselBreakpoint[] = [
 </tng-carousel>
 ```
 
-### Thumbnails, captions and full screen
+### media.galleria.title
 
 ```html
 <tng-galleria [value]="images" [showIndicators]="true" [circular]="true" />
@@ -95,7 +91,7 @@ images: TngGalleriaImage[] = [
 ];
 ```
 
-### Thumbnails on the side
+### media.galleria.sideTitle
 
 ```html
 <tng-galleria [value]="images" thumbnailsPosition="left" [showFullscreenButton]="false" />

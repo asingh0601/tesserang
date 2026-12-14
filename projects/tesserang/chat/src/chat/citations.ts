@@ -1,4 +1,5 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, output, signal, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { TngCitation, tngChatCitationNumber, tngChatHost, tngChatSafeLink } from './chat-logic';
 
 let nextId = 0;
@@ -34,10 +35,10 @@ export interface TngCitationSelect {
   },
   template: `
     @if (items().length) {
-      @if (label()) {
-        <p class="tng-citations__label" [id]="id + '-l'">{{ label() }}</p>
+      @if (labelText()) {
+        <p class="tng-citations__label" [id]="id + '-l'">{{ labelText() }}</p>
       }
-      <ol class="tng-citations__list" [attr.aria-labelledby]="label() ? id + '-l' : null" [attr.aria-label]="label() ? null : 'Sources'">
+      <ol class="tng-citations__list" [attr.aria-labelledby]="labelText() ? id + '-l' : null" [attr.aria-label]="labelText() ? null : sourcesName()">
         @for (c of items(); track $index) {
           <li
             class="tng-citations__item"
@@ -62,7 +63,7 @@ export interface TngCitationSelect {
                 @if (site(c)) {
                   <span class="tng-citations__site">{{ site(c) }}</span>
                 }
-                <span class="tng-citations__sr">{{ newTabLabel() }}</span>
+                <span class="tng-citations__sr">{{ newTabText() }}</span>
               </a>
             } @else {
               <button
@@ -110,6 +111,11 @@ export class TngCitations {
   readonly newTabLabel = input('(opens in a new tab)');
   /** Emits when a source is clicked or activated with the keyboard. */
   readonly pick = output<TngCitationSelect>();
+
+  private readonly i18n = inject(TngI18n);
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.citations.label', this.label(), 'Sources'));
+  protected readonly sourcesName = computed(() => tngText(this.i18n, 'tng.citations.label', undefined, 'Sources'));
+  protected readonly newTabText = computed(() => tngText(this.i18n, 'tng.citations.newTabLabel', this.newTabLabel(), '(opens in a new tab)'));
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));

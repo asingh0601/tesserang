@@ -8,10 +8,6 @@
 - Classes: `TngSplitButton`
 - Import from: `tesserang`
 
-## Overview
-
-A primary action joined to a trigger that opens a menu of related actions. The menu uses the same item model as `tng-menu`, so separators, icons, links, disabled and destructive items all work.
-
 ## When to use
 
 Use split button when you need this: a button with a menu of related actions.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Variants
+### split-button.variants.title
 
 ```html
 <tng-split-button label="Solid" [items]="saveItems" />
@@ -80,7 +76,7 @@ export class Page {
 }
 ```
 
-### Sizes
+### split-button.sizes.title
 
 ```html
 <tng-split-button label="Small" size="sm" [items]="saveItems" />
@@ -102,7 +98,7 @@ export class Page {
 }
 ```
 
-### Menu position
+### split-button.placement.title
 
 ```html
 <tng-split-button label="Below, start" placement="bottom-start" [items]="saveItems" />
@@ -124,7 +120,7 @@ export class Page {
 }
 ```
 
-### Loading and disabled
+### split-button.state.title
 
 ```html
 <tng-split-button label="Publishing" [loading]="true" [items]="saveItems" />
@@ -188,11 +184,6 @@ A primary action button joined to a trigger that opens a menu of related actions
 
 ## Accessibility and keyboard
 
-- The trigger is a button with `aria-haspopup="menu"`, `aria-expanded` and an accessible name (`menuLabel`, default "More actions").
-- Enter, Space, click or ArrowDown on the trigger opens the menu and focuses the first item.
-- Arrow keys, Home, End and typing a letter move inside the menu; Escape closes it and focus returns to the trigger.
-- The primary button and the trigger are two tab stops. While `loading` the primary button is blocked and announced busy.
-- Provide a translated `menuLabel` for non English apps.
 - TngSplitButton: The trigger opens the menu with Click, Enter, Space or ArrowDown, Escape closes it and focus returns to the trigger.
 
 ## Related

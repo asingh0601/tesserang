@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
-import { tngUid } from 'tesserang';
+import { TngTextPipe, tngUid } from 'tesserang';
 import { TngIcon } from 'tesserang';
 import { TngHeadingLevel, tngNextHeadingLevel, TngSiteHeading } from './site-heading';
 
@@ -58,7 +58,7 @@ export function tngFeatureGridColumns(columns: number, tablet?: number | null, m
  */
 @Component({
   selector: 'tng-feature-grid',
-  imports: [TngIcon, TngSiteHeading],
+  imports: [TngIcon, TngSiteHeading, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './feature-grid.scss',
@@ -92,7 +92,7 @@ export function tngFeatureGridColumns(columns: number, tablet?: number | null, m
               <p class="tng-feature-grid__text">{{ f.description }}</p>
               @if (f.link) {
                 <a class="tng-feature-grid__link" [href]="f.link">
-                  {{ f.linkLabel || linkLabel() }}<span class="tng-feature-grid__arrow" aria-hidden="true">&nbsp;&rarr;</span>
+                  {{ f.linkLabel || (linkLabel() | tngText: 'tng.featureGrid.linkLabel' : 'Learn more') }}<span class="tng-feature-grid__arrow" aria-hidden="true">&nbsp;&rarr;</span>
                 </a>
               }
             </div>

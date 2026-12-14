@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, contentChild, input, model, numberAttribute, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { TngTextPipe } from '../i18n/i18n';
 import { TngPaginator } from '../paginator/paginator';
 
 /**
@@ -18,7 +19,7 @@ import { TngPaginator } from '../paginator/paginator';
  */
 @Component({
   selector: 'tng-data-view',
-  imports: [NgTemplateOutlet, TngPaginator],
+  imports: [NgTemplateOutlet, TngPaginator, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-dataview' },
@@ -26,11 +27,11 @@ import { TngPaginator } from '../paginator/paginator';
     <div class="tng-dataview__head">
       <div class="tng-dataview__header"><ng-content select="[header]" /></div>
       @if (showLayoutToggle()) {
-        <div class="tng-dataview__toggle" role="group" [attr.aria-label]="layoutLabel()">
-          <button type="button" class="tng-dataview__lbtn" [class.is-active]="layout() === 'list'" [attr.aria-pressed]="layout() === 'list'" [attr.aria-label]="listLabel()" [title]="listLabel()" (click)="layout.set('list')">
+        <div class="tng-dataview__toggle" role="group" [attr.aria-label]="layoutLabel() | tngText: 'tng.dataView.layoutLabel' : 'Layout'">
+          <button type="button" class="tng-dataview__lbtn" [class.is-active]="layout() === 'list'" [attr.aria-pressed]="layout() === 'list'" [attr.aria-label]="listLabel() | tngText: 'tng.dataView.listLabel' : 'List view'" [title]="listLabel() | tngText: 'tng.dataView.listLabel' : 'List view'" (click)="layout.set('list')">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
           </button>
-          <button type="button" class="tng-dataview__lbtn" [class.is-active]="layout() === 'grid'" [attr.aria-pressed]="layout() === 'grid'" [attr.aria-label]="gridLabel()" [title]="gridLabel()" (click)="layout.set('grid')">
+          <button type="button" class="tng-dataview__lbtn" [class.is-active]="layout() === 'grid'" [attr.aria-pressed]="layout() === 'grid'" [attr.aria-label]="gridLabel() | tngText: 'tng.dataView.gridLabel' : 'Grid view'" [title]="gridLabel() | tngText: 'tng.dataView.gridLabel' : 'Grid view'" (click)="layout.set('grid')">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
           </button>
         </div>
@@ -45,7 +46,7 @@ import { TngPaginator } from '../paginator/paginator';
           }
         </div>
       } @empty {
-        <div class="tng-dataview__empty">{{ emptyMessage() }}</div>
+        <div class="tng-dataview__empty">{{ emptyMessage() | tngText: 'tng.dataView.emptyMessage' : 'No items to show' }}</div>
       }
     </div>
 

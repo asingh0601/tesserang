@@ -10,6 +10,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /**
  * Resizable panes separated by draggable gutters. Each `tng-splitter-panel` takes a `size` in percent
@@ -153,7 +154,7 @@ export class TngSplitter {
         role="separator"
         tabindex="0"
         [attr.aria-orientation]="splitter.layout() === 'horizontal' ? 'vertical' : 'horizontal'"
-        [attr.aria-label]="splitter.gutterLabel()"
+        [attr.aria-label]="gutterText()"
         [attr.aria-valuenow]="valueNow()"
         [attr.aria-valuemin]="splitter.min(index())"
         [attr.aria-valuemax]="valueMax()"
@@ -171,6 +172,7 @@ export class TngSplitter {
 })
 export class TngSplitterPanel {
   protected readonly splitter = inject(TngSplitter);
+  private readonly i18n = inject(TngI18n);
 
   /** Size in percent. Leave out to share the remaining space. */
   readonly size = input<number | undefined>(undefined);
@@ -178,6 +180,7 @@ export class TngSplitterPanel {
   readonly minSize = input(0);
 
   protected readonly dragging = signal(false);
+  protected readonly gutterText = computed(() => tngText(this.i18n, 'tng.splitter.gutterLabel', this.splitter.gutterLabel(), 'Resize'));
   private startPos = 0;
   private startSizes: number[] = [];
 

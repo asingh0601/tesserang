@@ -19,6 +19,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TngI18n, tngText } from 'tesserang';
 import { tngMdApply, TngMdEdit, tngMdCode, tngMdWrap } from '../markdown-editor/markdown-edit';
 import { tngParseMarkdown, tngRenderMarkdown } from '../markdown-editor/markdown-parser';
 import { TngMention } from 'tesserang';
@@ -68,7 +69,8 @@ let nextAttachment = 0;
  * by paste, drop or the file picker, offers bold, italic and code with Markdown syntax (also Ctrl or Cmd with B, I, E)
  * and a safe preview, sends with Ctrl or Cmd with Enter and cancels with Escape. It can edit an existing comment
  * (`editText`), keeps a draft per `draftKey`, enforces a character limit and shows a busy state. Put it under
- * `tng-comment-thread` (set the thread to `readonly` and add what `submit` gives you to its comments).
+ * `tng-comment-thread` (set the thread to `readonly` and add what `submit` gives you to its comments). Put your own
+ * controls (a checkbox, a select) in the footer, before Cancel and Send, with the `tngCommentControls` attribute.
  *
  * @example
  * ```html
@@ -93,16 +95,16 @@ let nextAttachment = 0;
       (dragleave)="onLeave($event)"
       (drop)="onDrop($event)"
     >
-      <div class="tng-ce__bar" role="toolbar" [attr.aria-label]="toolbarLabel()">
-        <button type="button" class="tng-ce__tool" [attr.aria-label]="boldLabel()" [attr.title]="boldLabel() + ' (Ctrl+B)'" [disabled]="preview() || isBusy()" (click)="format('bold')"><b aria-hidden="true">B</b></button>
-        <button type="button" class="tng-ce__tool" [attr.aria-label]="italicLabel()" [attr.title]="italicLabel() + ' (Ctrl+I)'" [disabled]="preview() || isBusy()" (click)="format('italic')"><i aria-hidden="true">I</i></button>
-        <button type="button" class="tng-ce__tool" [attr.aria-label]="codeLabel()" [attr.title]="codeLabel() + ' (Ctrl+E)'" [disabled]="preview() || isBusy()" (click)="format('code')"><code aria-hidden="true">&lt;/&gt;</code></button>
+      <div class="tng-ce__bar" role="toolbar" [attr.aria-label]="txt().toolbarLabel">
+        <button type="button" class="tng-ce__tool" [attr.aria-label]="txt().boldLabel" [attr.title]="txt().boldLabel + ' (Ctrl+B)'" [disabled]="preview() || isBusy()" (click)="format('bold')"><b aria-hidden="true">B</b></button>
+        <button type="button" class="tng-ce__tool" [attr.aria-label]="txt().italicLabel" [attr.title]="txt().italicLabel + ' (Ctrl+I)'" [disabled]="preview() || isBusy()" (click)="format('italic')"><i aria-hidden="true">I</i></button>
+        <button type="button" class="tng-ce__tool" [attr.aria-label]="txt().codeLabel" [attr.title]="txt().codeLabel + ' (Ctrl+E)'" [disabled]="preview() || isBusy()" (click)="format('code')"><code aria-hidden="true">&lt;/&gt;</code></button>
         @if (allowFiles()) {
-          <button type="button" class="tng-ce__tool" [attr.aria-label]="attachLabel()" [attr.title]="attachLabel()" [disabled]="isBusy()" (click)="pick.click()"><span aria-hidden="true">&#128206;</span></button>
+          <button type="button" class="tng-ce__tool" [attr.aria-label]="txt().attachLabel" [attr.title]="txt().attachLabel" [disabled]="isBusy()" (click)="pick.click()"><span aria-hidden="true">&#128206;</span></button>
           <input #pick class="tng-ce__pick" type="file" multiple tabindex="-1" aria-hidden="true" [attr.accept]="accept() || null" (change)="onPick($event)" />
         }
         @if (previewable()) {
-          <button type="button" class="tng-ce__tool tng-ce__previewbtn" [attr.aria-pressed]="preview()" [disabled]="isBusy()" (click)="togglePreview()">{{ preview() ? writeLabel() : previewLabel() }}</button>
+          <button type="button" class="tng-ce__tool tng-ce__previewbtn" [attr.aria-pressed]="preview()" [disabled]="isBusy()" (click)="togglePreview()">{{ preview() ? txt().writeLabel : txt().previewLabel }}</button>
         }
       </div>
 
@@ -115,8 +117,8 @@ let nextAttachment = 0;
           [triggers]="triggers()"
           [field]="field()"
           [rows]="rows()"
-          [placeholder]="placeholder()"
-          [ariaLabel]="ariaLabel()"
+          [placeholder]="txt().placeholder"
+          [ariaLabel]="txt().ariaLabel"
           [disabled]="isBusy()"
           [invalid]="overLimit()"
           [loading]="loadingSuggestions()"
@@ -126,17 +128,17 @@ let nextAttachment = 0;
         />
       </div>
       @if (preview()) {
-        <div class="tng-ce__preview" role="region" tabindex="0" [attr.aria-label]="previewLabel()">
+        <div class="tng-ce__preview" role="region" tabindex="0" [attr.aria-label]="txt().previewLabel">
           @if (text().trim()) {
             <div #pv class="tng-ce__md"></div>
           } @else {
-            <p class="tng-ce__nothing">{{ nothingToPreviewLabel() }}</p>
+            <p class="tng-ce__nothing">{{ txt().nothingToPreviewLabel }}</p>
           }
         </div>
       }
 
       @if (attachments().length) {
-        <ul class="tng-ce__files" [attr.aria-label]="attachLabel()">
+        <ul class="tng-ce__files" [attr.aria-label]="txt().attachLabel">
           @for (a of attachments(); track a.id) {
             <li class="tng-ce__file">
               @if (a.url) {
@@ -148,7 +150,7 @@ let nextAttachment = 0;
                 <span class="tng-ce__filename">{{ a.file.name }}</span>
                 <span class="tng-ce__filesize">{{ size(a.file.size) }}</span>
               </span>
-              <button type="button" class="tng-ce__remove" [attr.aria-label]="removeFileLabel() + ': ' + a.file.name" [disabled]="isBusy()" (click)="removeFile(a.id)">&times;</button>
+              <button type="button" class="tng-ce__remove" [attr.aria-label]="txt().removeFileLabel + ': ' + a.file.name" [disabled]="isBusy()" (click)="removeFile(a.id)">&times;</button>
             </li>
           }
         </ul>
@@ -163,16 +165,17 @@ let nextAttachment = 0;
           @if (maxLength() > 0) {
             <span class="tng-ce__count" [class.is-over]="overLimit()" aria-hidden="true">{{ text().length }} / {{ maxLength() }}</span>
           }
-          @if (hintLabel()) {
-            <span class="tng-ce__hint">{{ hintLabel() }}</span>
+          @if (txt().hintLabel) {
+            <span class="tng-ce__hint">{{ txt().hintLabel }}</span>
           }
         </span>
         <span class="tng-ce__actions">
+          <ng-content select="[tngCommentControls]" />
           @if (showCancel()) {
-            <button type="button" class="tng-ce__btn" [disabled]="working()" (click)="cancelEdit()">{{ cancelLabel() }}</button>
+            <button type="button" class="tng-ce__btn" [disabled]="working()" (click)="cancelEdit()">{{ txt().cancelLabel }}</button>
           }
           <button type="button" class="tng-ce__btn is-primary" [disabled]="!canSubmit()" [attr.aria-busy]="isBusy() ? true : null" (click)="doSubmit()">
-            {{ isBusy() ? sendingLabel() : editing() ? saveLabel() : submitLabel() }}
+            {{ isBusy() ? txt().sendingLabel : editing() ? txt().saveLabel : txt().submitLabel }}
           </button>
         </span>
       </div>
@@ -290,6 +293,27 @@ export class TngCommentEditor {
   protected readonly problem = signal('');
   protected readonly live = signal('');
   protected readonly attachments = signal<Attachment[]>([]);
+  protected readonly txt = computed(() => ({
+    placeholder: tngText(this.i18n, 'tng.commentEditor.placeholder', this.placeholder(), 'Write a comment... Type @ to mention someone'),
+    ariaLabel: tngText(this.i18n, 'tng.commentEditor.ariaLabel', this.ariaLabel(), 'Comment'),
+    toolbarLabel: tngText(this.i18n, 'tng.commentEditor.toolbarLabel', this.toolbarLabel(), 'Formatting'),
+    boldLabel: tngText(this.i18n, 'tng.commentEditor.boldLabel', this.boldLabel(), 'Bold'),
+    italicLabel: tngText(this.i18n, 'tng.commentEditor.italicLabel', this.italicLabel(), 'Italic'),
+    codeLabel: tngText(this.i18n, 'tng.commentEditor.codeLabel', this.codeLabel(), 'Code'),
+    attachLabel: tngText(this.i18n, 'tng.commentEditor.attachLabel', this.attachLabel(), 'Attach files'),
+    removeFileLabel: tngText(this.i18n, 'tng.commentEditor.removeFileLabel', this.removeFileLabel(), 'Remove'),
+    previewLabel: tngText(this.i18n, 'tng.commentEditor.previewLabel', this.previewLabel(), 'Preview'),
+    writeLabel: tngText(this.i18n, 'tng.commentEditor.writeLabel', this.writeLabel(), 'Write'),
+    nothingToPreviewLabel: tngText(this.i18n, 'tng.commentEditor.nothingToPreviewLabel', this.nothingToPreviewLabel(), 'Nothing to preview'),
+    submitLabel: tngText(this.i18n, 'tng.commentEditor.submitLabel', this.submitLabel(), 'Comment'),
+    saveLabel: tngText(this.i18n, 'tng.commentEditor.saveLabel', this.saveLabel(), 'Save'),
+    cancelLabel: tngText(this.i18n, 'tng.commentEditor.cancelLabel', this.cancelLabel(), 'Cancel'),
+    sendingLabel: tngText(this.i18n, 'tng.commentEditor.sendingLabel', this.sendingLabel(), 'Sending...'),
+    hintLabel: tngText(this.i18n, 'tng.commentEditor.hintLabel', this.hintLabel(), 'Ctrl+Enter to send, Esc to cancel'),
+    draftRestoredLabel: tngText(this.i18n, 'tng.commentEditor.draftRestoredLabel', this.draftRestoredLabel(), 'Draft restored'),
+    errorLabel: tngText(this.i18n, 'tng.commentEditor.errorLabel', this.errorLabel(), 'Could not send. Your comment was kept.'),
+    sentLabel: tngText(this.i18n, 'tng.commentEditor.sentLabel', this.sentLabel(), 'Comment sent'),
+  }));
   protected readonly editing = computed(() => this.editText() !== null && this.editText() !== undefined);
   protected readonly isBusy = computed(() => this.busy() || this.working());
   protected readonly overLimit = computed(() => this.maxLength() > 0 && this.text().length > this.maxLength());
@@ -302,6 +326,7 @@ export class TngCommentEditor {
   });
 
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
   private readonly destroyRef = inject(DestroyRef);
   private readonly mention = viewChild(TngMention);
   private readonly mentionEl = viewChild(TngMention, { read: ElementRef });
@@ -320,7 +345,7 @@ export class TngCommentEditor {
       untracked(() => {
         if (d && !this.text()) {
           this.text.set(d);
-          this.live.set(this.draftRestoredLabel());
+          this.live.set(this.txt().draftRestoredLabel);
         }
       });
     });
@@ -328,7 +353,14 @@ export class TngCommentEditor {
       const max = this.maxLength();
       const len = this.text().length;
       const left = max - len;
-      const msg = max <= 0 ? '' : left < 0 ? this.overLimitLabel().replace('{count}', String(-left)) : left <= Math.max(10, Math.floor(max * 0.05)) ? this.remainingLabel().replace('{count}', String(left)) : '';
+      const msg =
+        max <= 0
+          ? ''
+          : left < 0
+            ? tngText(this.i18n, 'tng.commentEditor.overLimitLabel', this.overLimitLabel(), '{count} characters over the limit', { count: -left })
+            : left <= Math.max(10, Math.floor(max * 0.05))
+              ? tngText(this.i18n, 'tng.commentEditor.remainingLabel', this.remainingLabel(), '{count} characters left', { count: left })
+              : '';
       untracked(() => {
         if (msg && msg !== this.lastLive) this.live.set(msg);
         this.lastLive = msg;
@@ -436,14 +468,14 @@ export class TngCommentEditor {
         await handler(payload);
       } catch (error) {
         this.working.set(false);
-        this.problem.set(this.errorLabel());
+        this.problem.set(this.txt().errorLabel);
         this.submitFailed.emit(error);
         return;
       }
       this.working.set(false);
     }
     this.submit.emit(payload);
-    this.live.set(this.sentLabel());
+    this.live.set(this.txt().sentLabel);
     if (this.clearOnSubmit()) this.clear();
   }
 
@@ -543,11 +575,11 @@ export class TngCommentEditor {
     for (const r of list) {
       const name = r.file.name;
       if (r.reason === 'count') {
-        if (!countShown) parts.push(this.countErrorLabel().replace('{max}', String(this.maxFiles())));
+        if (!countShown) parts.push(tngText(this.i18n, 'tng.commentEditor.countErrorLabel', this.countErrorLabel(), 'You can attach at most {max} files.', { max: this.maxFiles() }));
         countShown = true;
-      } else if (r.reason === 'size') parts.push(this.sizeErrorLabel().replace('{name}', name).replace('{max}', max));
-      else if (r.reason === 'type') parts.push(this.typeErrorLabel().replace('{name}', name));
-      else parts.push(this.duplicateErrorLabel().replace('{name}', name));
+      } else if (r.reason === 'size') parts.push(tngText(this.i18n, 'tng.commentEditor.sizeErrorLabel', this.sizeErrorLabel(), '{name} is larger than {max}.', { name, max }));
+      else if (r.reason === 'type') parts.push(tngText(this.i18n, 'tng.commentEditor.typeErrorLabel', this.typeErrorLabel(), '{name}: this type of file is not allowed.', { name }));
+      else parts.push(tngText(this.i18n, 'tng.commentEditor.duplicateErrorLabel', this.duplicateErrorLabel(), '{name} is already attached.', { name }));
     }
     return parts.join(' ');
   }

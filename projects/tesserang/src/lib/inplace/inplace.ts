@@ -11,6 +11,7 @@ import {
   output,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngTextPipe } from '../i18n/i18n';
 
 /**
  * Click-to-edit. Shows `<ng-container display>` until activated (click, Enter or Space), then shows
@@ -28,6 +29,7 @@ import {
   selector: 'tng-inplace',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [TngTextPipe],
   host: { class: 'tng-inplace' },
   template: `
     @if (!active()) {
@@ -47,7 +49,7 @@ import {
       <div class="tng-inplace__content" (keydown.escape)="deactivate($event)">
         <ng-content select="[content]" />
         @if (closable()) {
-          <button type="button" class="tng-inplace__close" [attr.aria-label]="closeLabel()" (click)="deactivate($event)">
+          <button type="button" class="tng-inplace__close" [attr.aria-label]="closeLabel() | tngText: 'tng.inplace.closeLabel' : 'Close'" (click)="deactivate($event)">
             <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
           </button>
         }

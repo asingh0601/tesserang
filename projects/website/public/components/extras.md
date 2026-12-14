@@ -9,12 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A command console, a windowed list for huge arrays, a small safe rich-text editor, and a set of directives for scroll animation, ripples, focus handling, input filtering and full-width forms.
-
-The editor keeps only `p, br, b, strong, i, em, u, s, ul, ol, li, a, h1 to h4, blockquote, code, pre, div`. Links must be http, https, mailto, tel or relative.
-
 ## When to use
 
 Use terminal, editor, helpers when you need this: terminal, virtual scroller, rich-text editor, ripple, focus trap, key filter and more.
@@ -59,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Terminal
+### extras.terminal.title
 
 ```html
 <tng-terminal #term welcomeMessage="Type help" (command)="run($event)" />
@@ -69,7 +63,7 @@ run(cmd: string) {
 }
 ```
 
-### Virtual scroller
+### extras.virtual.title
 
 ```html
 <tng-virtual-scroller #vs [items]="items" [itemSize]="36" height="16rem">
@@ -79,26 +73,26 @@ run(cmd: string) {
 this.vs().scrollToIndex(49_999);
 ```
 
-### Editor
+### extras.editor.title
 
 ```html
 <tng-editor [(ngModel)]="html" placeholder="Write something" />
 ```
 
-### Animate on scroll
+### extras.aos.title
 
 ```html
 <div tngAnimateOnScroll>Fades in once</div>
 <div tngAnimateOnScroll="my-class" [threshold]="0.4" [once]="false">Repeats</div>
 ```
 
-### Ripple
+### extras.ripple.title
 
 ```html
 <button tng-button tngRipple>Press me</button>
 ```
 
-### Focus trap and auto focus
+### extras.focus.title
 
 ```html
 @if (open()) {
@@ -109,7 +103,7 @@ this.vs().scrollToIndex(49_999);
 }
 ```
 
-### Key filter
+### extras.keyFilter.title
 
 ```html
 <input tngInputText tngKeyFilter="int" />

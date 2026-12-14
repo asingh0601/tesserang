@@ -9,12 +9,6 @@
 - Import from: `tesserang/payments`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Three form controls that format as you type and validate the shape of what was typed. They work with `ngModel`, reactive forms and Signal Forms, and the validators are exported as plain functions (`tngLuhn`, `tngIbanValid`, `tngVatValid` and more).
-
-**Format validity is not registry validity.** A card number that passes the Luhn check can still be unissued, an IBAN with correct check digits can belong to no account, and a VAT id with a valid format can be unregistered. The inputs never contact a service, and the card input never logs, stores or sends what is typed. Confirm a business customer with the tax authority (VIES for the EU) and let your payment provider validate cards. Everything on this page uses published test numbers.
-
 ## When to use
 
 Use card, IBAN and VAT inputs when you need this: inputs that format and validate card numbers, IBANs and VAT ids.
@@ -58,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Card number, expiry and security code
+### payment-inputs.card.demo
 
 ```html
 <tng-card-input [(value)]="card" (brandChange)="brand.set($event)" />
@@ -84,13 +78,13 @@ tngCardNumberCheck('4242424242424241').problem; // 'luhn'
 // Send the card to your payment provider's hosted fields or SDK; do not post it to your own server.
 ```
 
-### Accepted brands
+### payment-inputs.card.accepted.title
 
 ```html
 <tng-card-input [(value)]="accepted" [acceptedBrands]="['visa', 'mastercard', 'amex']" />
 ```
 
-### IBAN with grouping and mod 97 check
+### payment-inputs.iban.demo
 
 ```html
 <tng-iban-input [(value)]="iban" label="IBAN" [required]="true" />
@@ -104,13 +98,13 @@ tngIbanCheck('DE89370400440532013001');              // { valid: false, problem:
 tngIbanFormat('de89370400440532013000');             // 'DE89 3704 0044 0532 0130 00'
 ```
 
-### Only some countries
+### payment-inputs.iban.countries
 
 ```html
 <tng-iban-input [(value)]="ibanEu" label="SEPA account" [countries]="['DE', 'FR', 'NL', 'ES', 'IT']" />
 ```
 
-### EU VAT id with country detection
+### payment-inputs.vat.demo
 
 ```html
 <tng-vat-input [(value)]="vat" label="VAT id" />
@@ -125,7 +119,7 @@ tngVatFormat('de136695976');          // 'DE 136695976'
 // A passing id is well formed, not proven registered: check it with VIES before zero rating a sale.
 ```
 
-### Fixed country: India GSTIN and Australian ABN
+### payment-inputs.vat.fixed
 
 ```html
 <tng-vat-input [(value)]="gstin" country="IN" label="GSTIN (India)" />
@@ -268,13 +262,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-card-input [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- Every field has a visible label (or an accessible name when `showLabels` is off), and the browser autofill hints `cc-number`, `cc-exp` and `cc-csc` are set.
-- Errors appear under the field in a live region, are linked with `aria-describedby` and set `aria-invalid`. A complete number with a bad check digit is reported at once; incomplete input is reported when the field is left.
-- Pasting with spaces or dashes works, the caret stays where you typed, and the brand or the valid check mark is never the only signal: the text says it.
-- All texts are replaceable through the `messages` input and the label inputs.
 
 ## Related
 

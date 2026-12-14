@@ -260,3 +260,12 @@
   padding-top: 0;
   border-top: 0;
 }
+
+.tng-datepicker-host--sm .tng-datepicker__input {
+  height: 2rem;
+  font-size: 0.8125rem;
+}
+.tng-datepicker-host--lg .tng-datepicker__input {
+  height: 3rem;
+  font-size: 1.0625rem;
+}

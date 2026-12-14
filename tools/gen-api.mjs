@@ -155,7 +155,8 @@ for (const file of files) {
     const member = /\n[ \t]*(?:public )?readonly (\w+)\s*(?::[^=\n]+)?=\s*(input|output|model)(\.required)?\s*/g;
     let m;
     while ((m = member.exec(body))) {
-      const [, name, fn, req] = m;
+      const [, property, fn, req] = m;
+      let name = property;
       let i = member.lastIndex;
       let generic = '';
       if (body[i] === '<') {
@@ -167,7 +168,10 @@ for (const file of files) {
       let args = [];
       if (body[i] === '(') args = splitTop(group(body, i)[0]);
       const def = req ? undefined : args[0];
-      const opts = args[1] ?? '';
+      const opts = (fn === 'output' ? args[0] : args[1]) ?? '';
+      // the name an app binds is the alias, not the class property (`tooltipShowDelay`, not `showDelay`)
+      const alias = /\balias:\s*['"]([^'"]+)['"]/.exec(opts);
+      if (alias) name = alias[1];
       const type = (generic || inferType(def, opts)).replace(/\s*\|\s*(null|undefined)\b/g, '').replace(/^(null|undefined)\s*\|\s*/, '') || 'unknown';
       const description = docBefore(body, m.index + 1);
       const row = { name, type, default: req ? '' : (def ?? ''), required: !!req, description };

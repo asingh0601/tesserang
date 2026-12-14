@@ -17,6 +17,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import {
   TngCropHandle,
   TngPoint,
@@ -215,7 +216,7 @@ let uid = 0;
         @if (shape() !== 'circle' && presets().length) {
           <div class="tng-crop__group" role="group" [attr.aria-label]="L().aspect">
             @for (p of presets(); track p.label) {
-              <button type="button" class="tng-crop__chip" [attr.aria-pressed]="aspectRatio() === p.value" [class.is-on]="aspectRatio() === p.value" [disabled]="!ready()" (click)="aspectRatio.set(p.value)">{{ p.label }}</button>
+              <button type="button" class="tng-crop__chip" [attr.aria-pressed]="aspectRatio() === p.value" [class.is-on]="aspectRatio() === p.value" [disabled]="!ready()" (click)="aspectRatio.set(p.value)">{{ p.label === 'Free' ? L().free : p.label }}</button>
             }
           </div>
         }
@@ -256,6 +257,7 @@ let uid = 0;
 export class TngImageCropper {
   private readonly doc = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly i18n = inject(TngI18n);
 
   /** The picture: an address (URL or data URL), a File or a Blob. */
   readonly src = input<string | File | Blob | null>(null);
@@ -307,7 +309,14 @@ export class TngImageCropper {
 
   protected readonly handles = HANDLES;
   protected readonly hintId = `tng-crop-hint-${++uid}`;
-  protected readonly L = computed<TngImageCropperLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  protected readonly L = computed<TngImageCropperLabels>(() => {
+    const user = this.labels();
+    const out = { ...DEFAULT_LABELS, ...user };
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngImageCropperLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.imageCropper.labels.' + k, user[k], DEFAULT_LABELS[k]);
+    }
+    return out;
+  });
   protected readonly presets = computed(() => this.aspectPresets());
   protected readonly source = signal<Loaded | null>(null);
   protected readonly loading = signal(false);

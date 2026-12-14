@@ -230,4 +230,33 @@ describe('TngStepper', () => {
       expect(heads(fx)[0].getAttribute('aria-current')).toBe('step');
     });
   });
+
+  describe('step states', () => {
+    @Component({
+      changeDetection: ChangeDetectionStrategy.Default,
+      imports: [TngStepper, TngStep],
+      template: `
+        <tng-stepper [value]="'a'">
+          <tng-step value="a" label="A" [done]="true">x</tng-step>
+          <tng-step value="b" label="B" [error]="true">y</tng-step>
+          <tng-step value="c" label="C" [disabled]="true">z</tng-step>
+        </tng-stepper>
+      `,
+    })
+    class States {}
+
+    it('done forces the done look, error marks it failed, disabled locks the header', async () => {
+      TestBed.configureTestingModule({ imports: [States] });
+      const fx = TestBed.createComponent(States);
+      fx.detectChanges();
+      await fx.whenStable();
+      fx.detectChanges();
+      const li = Array.from((fx.nativeElement as HTMLElement).querySelectorAll('.tng-stepper__item'));
+      expect(li[0].className).toContain('--done');
+      expect(li[0].textContent).toContain('completed');
+      expect(li[1].className).toContain('--invalid');
+      expect(li[1].textContent).toContain('has an error');
+      expect((li[2].querySelector('button') as HTMLButtonElement).disabled).toBe(true);
+    });
+  });
 });

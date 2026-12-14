@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, numberAttribute, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /**
  * A circular progress indicator: indeterminate (spinning) or determinate (`value` 0 to 100).
@@ -18,7 +19,7 @@ import { ChangeDetectionStrategy, Component, computed, input, numberAttribute, V
     '[class.tng-spinner--indeterminate]': 'indeterminate()',
     '[style.width]': 'size()',
     '[style.height]': 'size()',
-    '[attr.aria-label]': 'label()',
+    '[attr.aria-label]': 'labelText()',
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     '[attr.aria-valuenow]': 'indeterminate() ? null : clamped()',
@@ -68,6 +69,9 @@ export class TngProgressSpinner {
   readonly size = input('2.5rem');
   /** Accessible label announced to screen readers (default Loading). */
   readonly label = input('Loading');
+
+  private readonly i18n = inject(TngI18n);
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.progressSpinner.label', this.label(), 'Loading'));
 
   protected readonly indeterminate = computed(() => this.value() === null);
   protected readonly clamped = computed(() => Math.min(100, Math.max(0, this.value() ?? 0)));

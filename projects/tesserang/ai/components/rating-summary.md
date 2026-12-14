@@ -8,10 +8,6 @@
 - Classes: `TngRatingSummary`
 - Import from: `tesserang`
 
-## Overview
-
-The "4.4 out of 5" block of a review section: the average with partly filled stars, the number of ratings and a histogram of star bars. The bars are buttons that filter, and the whole summary reads as one sentence for screen readers.
-
 ## When to use
 
 Use rating summary when you need this: average, count and a histogram of star ratings.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Full layout with filtering
+### rating-summary.demos.full
 
 ```html
 <tng-rating-summary [counts]="counts" [(filter)]="filter" />
@@ -66,7 +62,7 @@ filter = signal<number | null>(null);          // the selected star, or null for
 shown = computed(() => this.filter() === null ? reviews : reviews.filter(r => r.stars === this.filter()));
 ```
 
-### From a list of ratings
+### rating-summary.demos.list
 
 ```html
 <tng-rating-summary [ratings]="ratings" [interactive]="false" />
@@ -76,7 +72,7 @@ shown = computed(() => this.filter() === null ? reviews : reviews.filter(r => r.
 ratings = [5, 5, 4, 4, 4, 3, 5, 2, 1, 4];
 ```
 
-### Locale, zero ratings and bad counts
+### rating-summary.demos.edge
 
 ```html
 <tng-rating-summary [counts]="big" locale="de" />
@@ -122,12 +118,6 @@ A review summary: the average as a big number with partial stars, the number of 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(filter)]` | `number` | `null` | The selected star (or null for all): two-way with `[(filter)]`; `filterChange` emits it. |
-
-## Accessibility and keyboard
-
-- The headline is one image-like element named "4.4 out of 5 from 1,204 ratings; 58% five star". The wording is an input (`summaryLabel`), as are the bar names (`barLabel`) and the words for "rating" and "ratings".
-- Each bar is a real `button` with `aria-pressed` and a full name ("5 stars: 704 ratings, 58%"); a bar with no ratings is disabled. Clicking the selected bar again clears the filter, which emits `null`.
-- Numbers use `Intl.NumberFormat` with the `locale` input.
 
 ## Related
 

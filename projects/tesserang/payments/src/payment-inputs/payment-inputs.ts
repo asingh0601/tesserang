@@ -5,6 +5,7 @@ import {
   computed,
   ElementRef,
   forwardRef,
+  inject,
   input,
   model,
   output,
@@ -14,7 +15,7 @@ import {
 } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import { TngControlSize } from 'tesserang';
-import { tngUid } from 'tesserang';
+import { tngUid, TngI18n, tngText } from 'tesserang';
 import {
   TNG_IBAN_LENGTHS,
   tngCardBrand,
@@ -109,6 +110,15 @@ export const TNG_PAYMENT_MESSAGES: Readonly<TngPaymentMessages> = {
   vatFormat: 'This does not have the format of a tax id from this country, for example {example}.',
   vatChecksum: 'Check the number: its check digit does not match.',
 };
+
+/** The texts of the payment inputs: the app's own `messages` first, then the translation of `tng.paymentInputs.messages.<name>`, then English. */
+function paymentMessages(i18n: TngI18n, user: Partial<TngPaymentMessages>): TngPaymentMessages {
+  const out = { ...TNG_PAYMENT_MESSAGES } as Record<string, string>;
+  for (const k of Object.keys(TNG_PAYMENT_MESSAGES)) {
+    out[k] = tngText(i18n, 'tng.paymentInputs.messages.' + k, (user as Record<string, string | undefined>)[k], out[k]);
+  }
+  return out as unknown as TngPaymentMessages;
+}
 
 function fill(text: string, vars: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
@@ -260,7 +270,7 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
   template: `
     <div class="tng-pay__field tng-pay__field--wide">
       @if (showLabels()) {
-        <label class="tng-pay__label" [for]="numId">{{ numberLabel() }}</label>
+        <label class="tng-pay__label" [for]="numId">{{ numberLabelText() }}</label>
       }
       <div class="tng-pay__box" [class.tng-focus]="focus() === 'n'" [class.tng-invalid]="!!numberError() || invalid()">
         <input
@@ -274,7 +284,7 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
           [id]="numId"
           [attr.name]="name() ? name() + '-number' : 'cardnumber'"
           [attr.placeholder]="numberPlaceholder()"
-          [attr.aria-label]="showLabels() ? null : numberLabel()"
+          [attr.aria-label]="showLabels() ? null : numberLabelText()"
           [attr.aria-invalid]="numberError() ? 'true' : null"
           [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-describedby]="numberError() ? numErrId : null"
@@ -288,7 +298,7 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
         <span class="tng-pay__brand" aria-hidden="true"><tng-card-brand [brand]="brand()" /></span>
       </div>
       @if (acceptedBrands()?.length) {
-        <ul class="tng-pay__accepted" [attr.aria-label]="acceptedLabel()">
+        <ul class="tng-pay__accepted" [attr.aria-label]="acceptedLabelText()">
           @for (b of acceptedInfo(); track b.brand) {
             <li [class.tng-pay__accepted--dim]="brand() !== 'unknown' && brand() !== b.brand"><span aria-hidden="true"><tng-card-brand [brand]="b.brand" /></span><span class="tng-pay__sr">{{ b.name }}</span></li>
           }
@@ -299,7 +309,7 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
     </div>
     <div class="tng-pay__field">
       @if (showLabels()) {
-        <label class="tng-pay__label" [for]="expId">{{ expiryLabel() }}</label>
+        <label class="tng-pay__label" [for]="expId">{{ expiryLabelText() }}</label>
       }
       <div class="tng-pay__box" [class.tng-focus]="focus() === 'e'" [class.tng-invalid]="!!expiryError() || invalid()">
         <input
@@ -312,8 +322,8 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
           maxlength="5"
           [id]="expId"
           [attr.name]="name() ? name() + '-expiry' : 'cc-exp'"
-          [attr.placeholder]="expiryPlaceholder()"
-          [attr.aria-label]="showLabels() ? null : expiryLabel()"
+          [attr.placeholder]="expiryPlaceholderText()"
+          [attr.aria-label]="showLabels() ? null : expiryLabelText()"
           [attr.aria-invalid]="expiryError() ? 'true' : null"
           [attr.aria-describedby]="expiryError() ? expErrId : null"
           [disabled]="isDisabled()"
@@ -328,7 +338,7 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
     </div>
     <div class="tng-pay__field">
       @if (showLabels()) {
-        <label class="tng-pay__label" [for]="cvcId">{{ cvcLabel() }}</label>
+        <label class="tng-pay__label" [for]="cvcId">{{ cvcLabelText() }}</label>
       }
       <div class="tng-pay__box" [class.tng-focus]="focus() === 'c'" [class.tng-invalid]="!!cvcError() || invalid()">
         <input
@@ -342,7 +352,7 @@ const EMPTY_CARD: TngCardValue = { number: '', expiry: '', cvc: '' };
           [attr.name]="name() ? name() + '-cvc' : 'cvc'"
           [attr.maxlength]="cvcLen()"
           [attr.placeholder]="cvcPlaceholder() || null"
-          [attr.aria-label]="showLabels() ? null : cvcLabel()"
+          [attr.aria-label]="showLabels() ? null : cvcLabelText()"
           [attr.aria-invalid]="cvcError() ? 'true' : null"
           [attr.aria-describedby]="cvcError() ? cvcErrId : null"
           [disabled]="isDisabled()"
@@ -417,8 +427,14 @@ export class TngCardInput implements ControlValueAccessor, Validator {
   protected readonly brandNotice = computed(() => (this.brand() === 'unknown' ? '' : fill(this.msg().brandDetected, { brand: this.brandName() })));
   protected readonly brandRejected = computed(() => { const a = this.acceptedBrands(); return !!a && a.length > 0 && this.brand() !== 'unknown' && !a.includes(this.brand()); });
   protected readonly acceptedInfo = computed(() => (this.acceptedBrands() ?? []).map((b) => tngCardBrandInfo(b)));
+  protected readonly numberLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.numberLabel', this.numberLabel(), 'Card number'));
+  protected readonly expiryLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.expiryLabel', this.expiryLabel(), 'Expiry'));
+  protected readonly cvcLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.cvcLabel', this.cvcLabel(), 'CVC'));
+  protected readonly expiryPlaceholderText = computed(() => tngText(this.i18n, 'tng.paymentInputs.expiryPlaceholder', this.expiryPlaceholder(), 'MM/YY'));
+  protected readonly acceptedLabelText = computed(() => tngText(this.i18n, 'tng.paymentInputs.acceptedLabel', this.acceptedLabel(), 'Accepted cards'));
   protected readonly cvcLen = computed(() => tngCardCvcLength(this.val().number));
-  private readonly msg = computed<TngPaymentMessages>(() => ({ ...TNG_PAYMENT_MESSAGES, ...this.messages() }));
+  private readonly i18n = inject(TngI18n);
+  private readonly msg = computed<TngPaymentMessages>(() => paymentMessages(this.i18n, this.messages()));
 
   /** Problem of each field, regardless of whether the user has been there yet. */
   private readonly problems = computed(() => {
@@ -606,7 +622,7 @@ export class TngCardInput implements ControlValueAccessor, Validator {
           [id]="id()"
           [attr.name]="name() || null"
           [attr.placeholder]="placeholder() || null"
-          [attr.aria-label]="label() ? null : ariaLabel()"
+          [attr.aria-label]="label() ? null : ariaLabelText()"
           [attr.aria-invalid]="error() ? 'true' : null"
           [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-describedby]="errId"
@@ -663,7 +679,9 @@ export class TngIbanInput implements ControlValueAccessor, Validator {
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly text = computed(() => tngIbanFormat(this.value()));
-  private readonly msg = computed<TngPaymentMessages>(() => ({ ...TNG_PAYMENT_MESSAGES, ...this.messages() }));
+  protected readonly ariaLabelText = computed(() => tngText(this.i18n, 'tng.ibanInput.ariaLabel', this.ariaLabel(), 'IBAN'));
+  private readonly i18n = inject(TngI18n);
+  private readonly msg = computed<TngPaymentMessages>(() => paymentMessages(this.i18n, this.messages()));
   protected readonly check = computed(() => this.checkOf(this.value()));
 
   protected readonly error = computed(() => {
@@ -781,7 +799,7 @@ export class TngIbanInput implements ControlValueAccessor, Validator {
           [id]="id()"
           [attr.name]="name() || null"
           [attr.placeholder]="shownPlaceholder()"
-          [attr.aria-label]="label() ? null : ariaLabel()"
+          [attr.aria-label]="label() ? null : ariaLabelText()"
           [attr.aria-invalid]="error() ? 'true' : null"
           [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-describedby]="errId"
@@ -796,7 +814,7 @@ export class TngIbanInput implements ControlValueAccessor, Validator {
           <svg class="tng-pay__ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
         }
       </div>
-      <p class="tng-pay__hint">{{ hint() }}</p>
+      <p class="tng-pay__hint">{{ hintText() }}</p>
       <p class="tng-pay__error" [id]="errId" aria-live="polite">{{ error() }}</p>
     </div>
   `,
@@ -841,8 +859,11 @@ export class TngVatInput implements ControlValueAccessor, Validator {
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly text = computed(() => tngVatFormat(this.value(), this.country()));
+  protected readonly ariaLabelText = computed(() => tngText(this.i18n, 'tng.vatInput.ariaLabel', this.ariaLabel(), 'VAT id'));
+  protected readonly hintText = computed(() => tngText(this.i18n, 'tng.vatInput.hint', this.hint(), 'Format check only; it does not confirm the number is registered.'));
   protected readonly check = computed(() => tngVatCheck(this.value(), this.country()));
-  private readonly msg = computed<TngPaymentMessages>(() => ({ ...TNG_PAYMENT_MESSAGES, ...this.messages() }));
+  private readonly i18n = inject(TngI18n);
+  private readonly msg = computed<TngPaymentMessages>(() => paymentMessages(this.i18n, this.messages()));
   protected readonly shownPlaceholder = computed(() => {
     if (this.placeholder()) return this.placeholder();
     const code = (this.country() ?? 'DE').toUpperCase() === 'GR' ? 'EL' : (this.country() ?? 'DE').toUpperCase();

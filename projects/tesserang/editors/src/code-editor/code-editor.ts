@@ -20,6 +20,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from 'tesserang';
 import {
   tngCodeBackspace,
   tngCodeEnter,
@@ -257,7 +258,15 @@ export class TngCodeEditor implements ControlValueAccessor {
   /** Emits the suggestion that was accepted and where its replaced word started. */
   readonly completionAccepted = output<TngCompletionAccepted>();
 
-  protected readonly t = computed<TngCodeEditorTexts>(() => ({ ...TNG_CODE_EDITOR_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngCodeEditorTexts>(() => {
+    const user = this.texts();
+    const out = { ...TNG_CODE_EDITOR_TEXTS } as Record<string, string>;
+    for (const k of Object.keys(TNG_CODE_EDITOR_TEXTS) as (keyof TngCodeEditorTexts)[]) {
+      out[k] = tngText(this.i18n, 'tng.codeEditor.texts.' + k, user[k], TNG_CODE_EDITOR_TEXTS[k]);
+    }
+    return out as unknown as TngCodeEditorTexts;
+  });
   protected readonly focused = signal(false);
   protected readonly announcement = signal('');
   protected readonly caretLine = signal(0);

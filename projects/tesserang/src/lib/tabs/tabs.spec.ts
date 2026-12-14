@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TngTab, TngTabs } from './tabs';
+import { TngTab, TngTabLabel, TngTabs } from './tabs';
 
 interface T {
   value: string | number;
@@ -226,6 +226,54 @@ describe('TngTabs', () => {
     it('destroys cleanly', async () => {
       const fx = await render();
       fx.destroy();
+    });
+  });
+
+  describe('label slot, hidden header, scrolling', () => {
+    @Component({
+      changeDetection: ChangeDetectionStrategy.Default,
+      imports: [TngTabs, TngTab, TngTabLabel],
+      template: `
+        <tng-tabs [hideHeader]="hide" [value]="val">
+          <tng-tab value="a"><ng-template tngTabLabel let-active="active"><i class="ic">*</i>Inbox<b class="cnt">3</b>{{ active }}</ng-template>A</tng-tab>
+          <tng-tab value="b" label="Plain">B</tng-tab>
+        </tng-tabs>
+      `,
+    })
+    class Slot {
+      hide = false;
+      val: string | undefined = undefined;
+    }
+    function mk(hide = false, val?: string) {
+      TestBed.configureTestingModule({ imports: [Slot] });
+      const fx = TestBed.createComponent(Slot);
+      fx.componentInstance.hide = hide;
+      fx.componentInstance.val = val;
+      fx.detectChanges();
+      return fx;
+    }
+
+    it('renders a label template with context and keeps label strings working', () => {
+      const el = mk().nativeElement as HTMLElement;
+      const b = el.querySelectorAll('[role=tab]');
+      expect(b[0].querySelector('.ic')).not.toBeNull();
+      expect(b[0].querySelector('.cnt')!.textContent).toBe('3');
+      expect(b[0].textContent).toContain('true');
+      expect(b[1].textContent!.trim()).toBe('Plain');
+    });
+
+    it('hideHeader removes the strip but still shows the active panel', () => {
+      const el = mk(true, 'b').nativeElement as HTMLElement;
+      expect(el.querySelector('[role=tablist]')).toBeNull();
+      const p = el.querySelector('[role=tabpanel]')!;
+      expect(p.textContent).toContain('B');
+      expect(p.getAttribute('aria-labelledby')).toBeNull();
+    });
+
+    it('the strip scrolls horizontally without wrapping', () => {
+      const el = mk().nativeElement as HTMLElement;
+      const st = getComputedStyle(el.querySelector('.tng-tabs__strip')!);
+      expect(st.overflowX).toBe('auto');
     });
   });
 });

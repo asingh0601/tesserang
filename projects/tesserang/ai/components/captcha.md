@@ -9,10 +9,6 @@
 - Import from: `tesserang/captcha`
 - Requires: `npm install @angx/ngx-easy-captcha`
 
-## Overview
-
-Protect a form with Cloudflare Turnstile or Google reCAPTCHA v3 through one component. It is built on [`@angx/ngx-easy-captcha`](https://www.npmjs.com/package/@angx/ngx-easy-captcha), which loads the provider script only when needed and removes the widget and script when the component is destroyed.
-
 ## When to use
 
 Use `tng-captcha` to get a Cloudflare Turnstile or Google reCAPTCHA v3 token for a form.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Turnstile in a form
+### captcha.turnstile.demo
 
 ```html
 <tng-captcha
@@ -95,7 +91,7 @@ export class SignIn {
 }
 ```
 
-### reCAPTCHA v3
+### captcha.recaptcha.demo
 
 ```html
 <tng-captcha

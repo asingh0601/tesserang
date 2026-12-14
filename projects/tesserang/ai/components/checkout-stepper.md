@@ -8,10 +8,6 @@
 - Classes: `TngCheckoutStepper`
 - Import from: `tesserang`
 
-## Overview
-
-A multi step checkout (cart, address, shipping, payment, review) with per step validation, back and next buttons, status icons and an order summary that is sticky beside the steps on wide screens and collapses above them on phones. Steps and summary are templates; a step with `[valid]="false"` cannot be passed.
-
 ## When to use
 
 Use checkout stepper when you need this: a multi step checkout flow with a summary and per step validation.
@@ -65,7 +61,7 @@ export class Example {
 
 ## More examples
 
-### Five steps with gating and a summary
+### checkout-stepper.basic.title
 
 ```html
 <tng-checkout-stepper [(step)]="step" [summaryTotal]="total()" (complete)="placeOrder()">
@@ -99,7 +95,7 @@ export class Checkout {
 }
 ```
 
-### Gating, invalid state and step events
+### checkout-stepper.gating.title
 
 ```html
 <button tng-button (click)="stepper.goTo('confirm')">Jump to Confirm</button>
@@ -125,7 +121,7 @@ emailOk() {
 // goTo(id) does nothing when an earlier step is invalid; back is always allowed
 ```
 
-### Placing the order (busy) and the completed state
+### checkout-stepper.busy.title
 
 ```html
 @if (!ordered()) {
@@ -152,7 +148,7 @@ async place() {
 }
 ```
 
-### Spanish labels and summaryExpanded
+### checkout-stepper.labels.title
 
 ```html
 <tng-checkout-stepper [labels]="es" summaryTotal="42,50 EUR" [summaryExpanded]="true">
@@ -215,14 +211,6 @@ A multi step checkout flow (cart, address, shipping, payment, review or your own
 | `goTo` | `(id: string): void` | Goes to the step with this id when the steps before it are valid. |
 | `next` | `(): void` | Goes to the next step, or completes the checkout from the last step. Does nothing while the current step is invalid. |
 | `back` | `(): void` | Goes to the previous step. |
-
-## Accessibility and keyboard
-
-- The step headers are buttons in an ordered list inside a `nav`; the current one has `aria-current="step"`, and a hidden text says completed or needs attention. Left, Right, Up, Down, Home and End move between enabled headers.
-- The next button is disabled and explained (`aria-describedby`) while the step is invalid. Later headers stay disabled until every step before them is valid; going back is always allowed.
-- After a step change focus moves to the step's heading and a live region announces Step 2 of 5: Address, so keyboard and screen reader users land in the new content.
-- Visited steps stay in the DOM (hidden), so typed values survive going back and forth.
-- Below 48rem of width the summary becomes a disclosure button (`aria-expanded`) with the total on it; below 40rem the header shows the current step name only. All texts come from `labels`.
 
 ## Related
 

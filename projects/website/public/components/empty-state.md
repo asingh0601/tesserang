@@ -8,10 +8,6 @@
 - Classes: `TngEmptyState`, `TngResult`
 - Import from: `tesserang`
 
-## Overview
-
-`tng-empty-state` fills a region that has nothing to show yet; `tng-result` reports the outcome of an operation or stands in for a status page.
-
 ## When to use
 
 Use empty state and result when you need this: standard layouts for no data, success, error and not found.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### With a built-in illustration and an action
+### empty-state.empty.basic
 
 ```html
 <tng-empty-state title="No invoices yet"
@@ -62,7 +58,7 @@ export class Example {}
 </tng-empty-state>
 ```
 
-### All illustrations
+### empty-state.empty.art
 
 ```html
 <tng-empty-state illustration="no-data" title="No data" />
@@ -72,7 +68,7 @@ export class Example {}
 <tng-empty-state illustration="offline" title="You are offline" />
 ```
 
-### Sizes and a projected icon
+### empty-state.empty.sizes
 
 ```html
 <tng-empty-state size="sm" illustration="inbox" title="Small" />
@@ -82,7 +78,7 @@ export class Example {}
 </tng-empty-state>
 ```
 
-### Success, error, warning and info
+### empty-state.result.statuses
 
 ```html
 <tng-result status="success" title="Payment received" subtitle="A receipt was sent to your email.">
@@ -93,7 +89,7 @@ export class Example {}
 <tng-result status="info" title="Scheduled" />
 ```
 
-### Status pages: 404, 403 and 500
+### empty-state.result.pages
 
 ```html
 <tng-result status="404">
@@ -121,6 +117,8 @@ A placeholder for a region with nothing to show. Project your own picture in `<d
 | `description` | `string` | `''` | Explanation under the heading. |
 | `illustration` | `TngEmptyIllustration` | `null` | One of the built-in illustrations. Leave empty to use only the projected `tngIllustration` content. |
 | `size` | `TngEmptySize` | `'md'` | Overall size: `sm` for a card or table cell, `lg` for a whole page. |
+| `headingLevel` | `TngHeadingLevel` | `null` | Makes the title a heading of this level (1 to 6). Default `null`: a plain text block, as before. |
+| `icon` | `string` | `''` | Icon name (see `tng-icon`) shown instead of the built-in illustration. Default `''`. |
 
 ### TngResult (`tng-result`)
 
@@ -136,13 +134,8 @@ The outcome of an operation or a status page: an animated status icon (or the co
 | `title` | `string` | `''` | Heading. When empty a default English text for the status is shown. |
 | `subtitle` | `string` | `''` | Text under the heading. When empty a default English text for the status is shown. |
 | `size` | `TngEmptySize` | `'md'` | Overall size: `sm` for a card, `lg` for a whole page. |
-
-## Accessibility and keyboard
-
-- Illustrations and status icons are decorative (`aria-hidden`); the title and text carry the meaning.
-- A result with status `error` or `500` has `role="alert"` so a failure that appears after an action is announced; success, info and warning use `role="status"`.
-- The status icon draws itself in; the animation is off when the system asks for reduced motion.
-- Every text has an English default and can be replaced with an input, so it can be translated. When a result's title or subtitle is empty a default for the status is shown.
+| `headingLevel` | `TngHeadingLevel` | `null` | Makes the title a heading of this level (1 to 6). Default `null`: a plain text block, as before. |
+| `icon` | `string` | `''` | Icon name (see `tng-icon`) shown instead of the status icon or code; the status still sets the colour. Default `''`. |
 
 ## Related
 

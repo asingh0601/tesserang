@@ -18,6 +18,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TngI18n, tngText } from 'tesserang';
 import { TNG_VIZ_PALETTE, tngObserveSize } from '../viz/viz-utils';
 import {
   tngGraphArrow,
@@ -432,7 +433,15 @@ export class TngNetworkGraph {
   private readonly mm = viewChild<ElementRef<HTMLCanvasElement>>('mm');
   private readonly probe = viewChild<ElementRef<HTMLElement>>('probe');
 
-  protected readonly t = computed<TngNetworkGraphTexts>(() => ({ ...TNG_NETWORK_GRAPH_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngNetworkGraphTexts>(() => {
+    const user = this.texts();
+    const out = { ...TNG_NETWORK_GRAPH_TEXTS } as Record<string, string>;
+    for (const k of Object.keys(TNG_NETWORK_GRAPH_TEXTS) as (keyof TngNetworkGraphTexts)[]) {
+      out[k] = tngText(this.i18n, 'tng.networkGraph.texts.' + k, user[k], TNG_NETWORK_GRAPH_TEXTS[k]);
+    }
+    return out as unknown as TngNetworkGraphTexts;
+  });
   protected readonly model = computed<TngGraphModel>(() => tngGraphBuild(this.nodes(), this.links(), this.directed()));
   protected readonly useCanvas = computed(() => {
     const r = this.renderer();

@@ -8,10 +8,6 @@
 - Classes: `TngTag`, `TngAvatar`, `TngCard`, `TngStat`, `TngSegmented`, `TngBreadcrumb`, `TngCodeBlock`
 - Import from: `tesserang`
 
-## Overview
-
-Small display pieces for labels, people, summaries, choices, location and code.
-
 ## When to use
 
 Use tag, avatar, card, stat when you need this: labels, avatars, cards, stat tiles, segmented controls, breadcrumbs and code blocks.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Severities
+### display.tag.severities
 
 ```html
 <tng-tag>Neutral</tng-tag>
@@ -62,7 +58,7 @@ export class Example {}
 <tng-tag severity="danger">Overdue</tng-tag>
 ```
 
-### Initials and sizes
+### display.avatar.initials
 
 ```html
 <tng-avatar label="Asha Rao" size="sm" />
@@ -70,13 +66,13 @@ export class Example {}
 <tng-avatar label="Asha Rao" size="lg" />
 ```
 
-### Picture with fallback
+### display.avatar.picture
 
 ```html
 <tng-avatar label="Asha Rao" image="/assets/asha.jpg" size="lg" />
 ```
 
-### Title, actions and footer
+### display.card.demo
 
 ```html
 <tng-card title="Invoice 1042" subtitle="Due 30 June">
@@ -86,7 +82,7 @@ export class Example {}
 </tng-card>
 ```
 
-### Trends
+### display.stat.trends
 
 ```html
 <tng-stat label="Revenue" value="$48,200" change="+12.4% vs last month" trend="up" />
@@ -94,7 +90,7 @@ export class Example {}
 <tng-stat label="Active users" value="1,284" change="No change" trend="flat" />
 ```
 
-### Stat with a sparkline and a trend chip
+### display.stat.sparkTitle
 
 ```html
 <tng-stat label="Revenue" value="$48,200" [delta]="12.4" [sparkline]="revenue" />
@@ -110,7 +106,7 @@ refunds = [4, 3, 5, 2, 3, 4, 2, 3];
 users = [12, 12, 13, 12, 12, 13, 12];
 ```
 
-### Two way value
+### display.segmented.twoWay
 
 ```html
 <tng-segmented [options]="views" [(value)]="view" label="View" />
@@ -189,6 +185,9 @@ A key figure with a label and an optional change, e.g. "+12%". It can also show 
 | `upLabel` | `string` | `'Up'` | Screen reader word before an upward delta. |
 | `downLabel` | `string` | `'Down'` | Screen reader word before a downward delta. |
 | `unchangedLabel` | `string` | `'Unchanged'` | Screen reader word before a delta of zero. |
+| `tone` | `TngStatTone` | `'default'` | Colour meaning of the card: default, success, warning, danger or info; it tints the left edge and the value. |
+| `note` | `string` | `''` | A small line of text under the figures, for example "Updated 5 minutes ago"; empty (default) shows none. |
+| `accent` | `string` | `''` | Any CSS colour (for example #0d9488 or var(--brand)) for the left edge and the value; it wins over `tone`; empty (default) uses the tone. |
 
 ### TngSegmented (`tng-segmented`)
 
@@ -235,14 +234,6 @@ A syntax highlighted code listing with a language label and a copy button.
 | --- | --- | --- | --- |
 | `code` (required) | `string` |  | The source code to display. |
 | `language` | `string` | `''` | Label shown in the header; guessed from the code when empty. |
-
-## Accessibility and keyboard
-
-- **Sparkline and chip.** `sparkline` takes a number array and draws a `tng-sparkline` under the value (its own text summary is the accessible name unless you set `sparklineLabel`); `delta` is a percentage that shows a chip with an arrow. The chip is announced as "Up 12.4%", so it does not rely on colour. Without these inputs the stat looks exactly as before; you can also project your own chart with the `tngStatSparkline` attribute.
-- Pick one of a few options. It behaves like a radio group: one tab stop, arrow keys, Home and End move and select.
-- **Accessibility.** `role="radiogroup"` with `role="radio"` buttons; set `label` to name the group. Disabled options are skipped by the arrow keys.
-- **Accessibility.** A `nav` landmark named Breadcrumb; the last item has `aria-current="page"`. The ellipsis is a button named by `moreLabel` with `aria-haspopup="menu"` and `aria-expanded`; `Enter` or `Space` opens the menu, `Arrow` keys move, `Escape` closes it and focus returns to the button.
-- **Accessibility.** The copy button is a real button whose name switches to "Copied"; the listing scrolls sideways and can be reached by keyboard in browsers that make scrollers focusable.
 
 ## Gotchas
 

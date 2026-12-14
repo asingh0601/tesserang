@@ -1,11 +1,15 @@
 import {
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
   contentChildren,
+  Directive,
   ElementRef,
   forwardRef,
+  inject,
   input,
   model,
   output,
@@ -16,6 +20,21 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { tngUid } from '../overlay/overlay';
+
+/**
+ * Marks an `<ng-template>` inside a `<tng-tab>` as the tab's label, for an icon, a count badge or any markup.
+ * The template context has `$implicit` (the tab value) and `active` (whether the tab is selected).
+ * It replaces the `label` text; `label` still works when no template is given.
+ *
+ * @example
+ * ```html
+ * <tng-tab value="a"><ng-template tngTabLabel let-active="active">Inbox <span class="badge">3</span></ng-template>...</tng-tab>
+ * ```
+ */
+@Directive({ selector: 'ng-template[tngTabLabel]' })
+export class TngTabLabel {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
 
 /**
  * One tab. Its content is the tab's panel and shows while the tab is selected.
@@ -38,6 +57,8 @@ export class TngTab {
   readonly label = input('');
   /** Disables the control and blocks user interaction. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Custom label template (`<ng-template tngTabLabel>`); replaces `label` when present. */
+  readonly labelTpl = contentChild(TngTabLabel);
   readonly template = viewChild.required(TemplateRef);
 }
 
@@ -63,7 +84,8 @@ export class TngTab {
   styleUrl: './tabs.scss',
   host: { class: 'tng-tabs' },
   template: `
-    <div class="tng-tabs__strip" role="tablist" [attr.aria-orientation]="'horizontal'" (keydown)="onKey($event)">
+    @if (!hideHeader()) {
+    <div #strip class="tng-tabs__strip" role="tablist" [attr.aria-orientation]="'horizontal'" (keydown)="onKey($event)">
       @for (t of tabs(); track t.value(); let i = $index) {
         <button
           #btn
@@ -78,12 +100,17 @@ export class TngTab {
           [disabled]="t.disabled()"
           (click)="select(i)"
         >
-          {{ t.label() }}
+          @if (t.labelTpl(); as lt) {
+            <span class="tng-tabs__tab-label"><ng-container [ngTemplateOutlet]="lt.template" [ngTemplateOutletContext]="{ $implicit: t.value(), active: i === activeIndex() }" /></span>
+          } @else {
+            {{ t.label() }}
+          }
         </button>
       }
     </div>
+    }
     @if (active(); as a) {
-      <div class="tng-tabs__panel" role="tabpanel" [attr.id]="uid + '-panel'" [attr.aria-labelledby]="uid + '-tab-' + activeIndex()">
+      <div class="tng-tabs__panel" role="tabpanel" [attr.id]="uid + '-panel'" [attr.aria-labelledby]="hideHeader() ? null : uid + '-tab-' + activeIndex()">
         <ng-container [ngTemplateOutlet]="a.template()" />
       </div>
     }
@@ -94,11 +121,27 @@ export class TngTabs {
 
   /** The selected tab's `value`. Defaults to the first tab. */
   readonly value = model<string | number | undefined>();
+  /** Hides the tab strip, for when something else sets `value`. Defaults to `false`. */
+  readonly hideHeader = input(false, { transform: booleanAttribute });
   /** Emits the new active tab value when the user selects a tab. */
   readonly changed = output<string | number>();
 
   protected readonly tabs = contentChildren(forwardRef(() => TngTab));
+  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('btn');
+
+  constructor() {
+    // Keeps the active tab inside the scrolled strip (phones). Scrolls the strip only, never the page.
+    afterRenderEffect(() => {
+      const strip = this.strip()?.nativeElement;
+      const btn = this.buttons()[this.activeIndex()]?.nativeElement;
+      if (!strip || !btn) return;
+      const s = strip.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      if (b.left < s.left) strip.scrollLeft += b.left - s.left;
+      else if (b.right > s.right) strip.scrollLeft += b.right - s.right;
+    });
+  }
 
   protected readonly activeIndex = computed(() => {
     const tabs = this.tabs();

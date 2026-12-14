@@ -8,10 +8,6 @@
 - Classes: `TngTour`
 - Import from: `tesserang`
 
-## Overview
-
-Dim the page, cut a spotlight around one element at a time and explain it in a small card. Steps point at real elements by CSS selector or element reference.
-
 ## When to use
 
 Use product tour when you need this: highlight parts of the page step by step to guide new users.
@@ -64,7 +60,7 @@ export class Example {
 
 ## More examples
 
-### A tour over a toolbar
+### tour.basic.title
 
 ```html
 <button tng-button (click)="restart()">Start the tour</button>
@@ -102,7 +98,7 @@ export class Demo {
 }
 ```
 
-### Missing targets, mask click and blocked interaction
+### tour.options.title
 
 ```html
 <tng-tour [steps]="steps" [(open)]="open"
@@ -168,10 +164,6 @@ A product tour. Bind `[(open)]` and optionally `[(step)]`; pass `steps`. The pag
 
 ## Accessibility and keyboard
 
-- The card is a `dialog` named by its title and described by its text; focus moves into it and goes back to the button that started the tour.
-- Right or Down arrow goes forward, Left or Up arrow goes back (when focus is in the card), Escape closes the tour.
-- Tab stays inside the card. A visually hidden live region announces "Step n of total" with the title on every step.
-- The tour repositions on scroll and resize. The spotlight transitions and the card pop-in are turned off when the system asks for reduced motion.
 - TngTour: Escape or Skip closes, arrow keys move between steps, focus moves to the card and returns to the opener afterwards.
 
 ## Related

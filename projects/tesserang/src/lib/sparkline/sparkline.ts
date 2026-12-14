@@ -13,6 +13,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /** One data point with an optional label shown in the tooltip. */
 export interface TngSparkPoint {
@@ -67,6 +68,36 @@ export function tngDefaultSparklineSummary(s: TngSparklineSummary): string {
   if (s.last > s.first) change = s.changePercent === null ? 'up' : `up ${s.format(Math.abs(s.changePercent))}%`;
   else if (s.last < s.first) change = s.changePercent === null ? 'down' : `down ${s.format(Math.abs(s.changePercent))}%`;
   return `Trend of ${s.count} values, from ${s.format(s.first)} to ${s.format(s.last)}, ${change}`;
+}
+
+/** The default summary with every phrase looked up in the translation layer (English when there is none). */
+function translatedSummary(i18n: TngI18n, s: TngSparklineSummary): string {
+  if (s.type === 'winloss') {
+    const wins = i18n.tr(s.wins === 1 ? 'tng.sparkline.win' : 'tng.sparkline.wins', s.wins === 1 ? '{n} win' : '{n} wins', { n: s.wins });
+    const losses = i18n.tr(s.losses === 1 ? 'tng.sparkline.loss' : 'tng.sparkline.losses', s.losses === 1 ? '{n} loss' : '{n} losses', { n: s.losses });
+    if (!s.draws) return i18n.tr('tng.sparkline.winLoss', '{count} results: {wins}, {losses}', { count: s.count, wins, losses });
+    const draws = i18n.tr(s.draws === 1 ? 'tng.sparkline.draw' : 'tng.sparkline.draws', s.draws === 1 ? '{n} draw' : '{n} draws', { n: s.draws });
+    return i18n.tr('tng.sparkline.winLossDraws', '{count} results: {wins}, {losses}, {draws}', { count: s.count, wins, losses, draws });
+  }
+  if (s.count === 1) return i18n.tr('tng.sparkline.single', 'Single value: {value}', { value: s.format(s.first) });
+  let change = i18n.tr('tng.sparkline.unchanged', 'unchanged');
+  if (s.last > s.first) {
+    change =
+      s.changePercent === null
+        ? i18n.tr('tng.sparkline.up', 'up')
+        : i18n.tr('tng.sparkline.upPercent', 'up {percent}%', { percent: s.format(Math.abs(s.changePercent)) });
+  } else if (s.last < s.first) {
+    change =
+      s.changePercent === null
+        ? i18n.tr('tng.sparkline.down', 'down')
+        : i18n.tr('tng.sparkline.downPercent', 'down {percent}%', { percent: s.format(Math.abs(s.changePercent)) });
+  }
+  return i18n.tr('tng.sparkline.trend', 'Trend of {count} values, from {first} to {last}, {change}', {
+    count: s.count,
+    first: s.format(s.first),
+    last: s.format(s.last),
+    change,
+  });
 }
 
 interface Pt {
@@ -273,6 +304,7 @@ export class TngSparkline {
   /** Emits the index of the active point while hovering or stepping with the keyboard, and null when it ends. */
   readonly activeChange = output<number | null>();
 
+  private readonly i18n = inject(TngI18n);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly measured = signal(0);
@@ -306,11 +338,12 @@ export class TngSparkline {
   protected readonly assistiveText = computed(() => {
     if (this.label()) return this.label();
     const v = this.valid();
-    if (!v.length) return this.emptyLabel();
+    if (!v.length) return tngText(this.i18n, 'tng.sparkline.emptyLabel', this.emptyLabel(), 'No data');
     const values = v.map((p) => p.v);
     const first = values[0];
     const last = values[values.length - 1];
-    return this.describe()({
+    const describe = this.describe();
+    return (describe === tngDefaultSparklineSummary ? (s: TngSparklineSummary) => translatedSummary(this.i18n, s) : describe)({
       type: this.type(),
       count: v.length,
       first,

@@ -66,6 +66,117 @@ class Host {
   added: (string | number)[] = [];
 }
 
+@Component({
+  imports: [TngKanban],
+  template: `
+    <tng-kanban
+      [(columns)]="cols"
+      [cardId]="idOf"
+      [canDrop]="canDrop"
+      [beforeMove]="guard"
+      [enterAction]="enter"
+      (cardMoved)="moves.push($event)"
+      (cardOpened)="opened.push($event.id)"
+    />
+  `,
+})
+class Host2 {
+  cols = signal<TngKanbanColumn<Task>[]>([
+    { id: 'todo', title: 'To do', cards: [{ id: 1, title: 'A' }] },
+    { id: 'locked', title: 'Locked', disabled: true, cards: [{ id: 5, title: 'L' }] },
+    { id: 'fold', title: 'Fold', collapsible: true, collapsed: true, cards: [{ id: 6, title: 'F' }] },
+    { id: 'done', title: 'Done', collapsible: true, cards: [] },
+  ]);
+  idOf = idOf;
+  canDrop: ((c: Task, f: TngKanbanColumn<Task>, t: TngKanbanColumn<Task>) => boolean) | null = null;
+  guard: ((m: TngKanbanMove<Task>) => boolean | Promise<boolean>) | null = null;
+  enter: 'pickup' | 'open' = 'pickup';
+  moves: TngKanbanMove<Task>[] = [];
+  opened: number[] = [];
+}
+
+describe('TngKanban column rules and guards', () => {
+  const settle = async (f: { detectChanges(): void; whenStable(): Promise<unknown> }) => {
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+  };
+  async function mk(setup: (h: Host2) => void = () => {}) {
+    const f = TestBed.configureTestingModule({ imports: [Host2] }).createComponent(Host2);
+    setup(f.componentInstance);
+    await settle(f);
+    return f;
+  }
+  const key = (f: any, k: string, el: Element) => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    return settle(f);
+  };
+  const card = (f: any, id: number) => f.nativeElement.querySelector(`[data-tng-key="${id}"]`) as HTMLElement;
+  const live = (f: any) => (f.nativeElement.querySelector('[role="status"]') as HTMLElement).textContent!.replace(/ /g, '');
+
+  it('skips locked and collapsed columns with the keyboard and cannot pick up from a locked column', async () => {
+    const f = await mk();
+    await key(f, ' ', card(f, 1));
+    await key(f, 'ArrowRight', card(f, 1));
+    await key(f, ' ', card(f, 1));
+    expect(f.componentInstance.cols()[3].cards.map((c) => c.id)).toEqual([1]);
+    await key(f, ' ', card(f, 5));
+    expect(live(f)).not.toContain('PickedupL');
+  });
+
+  it('honours canDrop', async () => {
+    const f = await mk((h) => (h.canDrop = (_c, _f, t) => t.id !== 'done'));
+    await key(f, ' ', card(f, 1));
+    await key(f, 'ArrowRight', card(f, 1));
+    await key(f, ' ', card(f, 1));
+    expect(f.componentInstance.moves.length).toBe(0);
+    expect(f.componentInstance.cols()[0].cards.length).toBe(1);
+  });
+
+  it('collapses and expands a column', async () => {
+    const f = await mk();
+    const toggles = f.nativeElement.querySelectorAll('.tng-kanban__toggle') as NodeListOf<HTMLElement>;
+    expect(toggles.length).toBe(2);
+    expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
+    toggles[0].click();
+    await settle(f);
+    expect((f.nativeElement.querySelectorAll('.tng-kanban__toggle')[0] as HTMLElement).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('fires cardMoved only after an async guard resolves true', async () => {
+    let release!: (v: boolean) => void;
+    const f = await mk((h) => (h.guard = () => new Promise<boolean>((r) => (release = r))));
+    await key(f, ' ', card(f, 1));
+    await key(f, 'ArrowRight', card(f, 1));
+    await key(f, ' ', card(f, 1));
+    expect(f.componentInstance.moves.length).toBe(0);
+    expect(f.componentInstance.cols()[0].cards.length).toBe(1);
+    release(true);
+    await settle(f);
+    expect(f.componentInstance.moves.length).toBe(1);
+    expect(f.componentInstance.cols()[0].cards.length).toBe(0);
+  });
+
+  it('keeps the card when the guard resolves false', async () => {
+    const f = await mk((h) => (h.guard = async () => false));
+    await key(f, ' ', card(f, 1));
+    await key(f, 'ArrowRight', card(f, 1));
+    await key(f, ' ', card(f, 1));
+    await settle(f);
+    expect(f.componentInstance.moves.length).toBe(0);
+    expect(f.componentInstance.cols()[0].cards.length).toBe(1);
+  });
+
+  it('opens a card with Enter and picks it up with Space when enterAction is open', async () => {
+    const f = await mk((h) => (h.enter = 'open'));
+    await key(f, 'Enter', card(f, 1));
+    expect(f.componentInstance.opened).toEqual([1]);
+    expect(live(f)).not.toContain('Pickedup');
+    await key(f, ' ', card(f, 1));
+    expect(live(f)).toContain('PickedupA');
+  });
+});
+
 describe('TngKanban', () => {
   async function render() {
     const f = TestBed.configureTestingModule({ imports: [Host] }).createComponent(Host);
@@ -150,5 +261,28 @@ describe('TngKanban', () => {
     const f = await render();
     (f.nativeElement.querySelectorAll('.tng-kanban__add')[2] as HTMLElement).click();
     expect(f.componentInstance.added).toEqual(['done']);
+  });
+});
+
+@Component({
+  imports: [TngKanban],
+  template: `
+    <tng-kanban [(columns)]="cols" [cardId]="idOf">
+      <ng-template #columnHeader let-col let-count="count"><span class="mine">{{ col.title }} {{ count }}</span></ng-template>
+    </tng-kanban>
+  `,
+})
+class HostCustomHeader {
+  cols = signal<TngKanbanColumn<Task>[]>([{ id: 'todo', title: 'To do', cards: [{ id: 1, title: 'A' }] }]);
+  idOf = idOf;
+}
+
+describe('TngKanban custom column header', () => {
+  it('does not add its own count badge next to the template', () => {
+    const f = TestBed.createComponent(HostCustomHeader);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.mine')).toBeTruthy();
+    expect(el.querySelector('.tng-kanban__count')).toBeNull();
   });
 });

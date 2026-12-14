@@ -664,3 +664,78 @@
     background: color-mix(in srgb, var(--tng-primary) 14%, var(--tng-surface)) !important;
   }
 }
+
+// ---- stacked (card) rows below `stackBelow` ----
+.tng-grid--stacked {
+  .tng-grid__table,
+  .tng-grid__table tbody {
+    display: block;
+    min-width: 0 !important;
+  }
+
+  .tng-grid__table colgroup,
+  .tng-grid__table tr.tng-grid__spacer-row {
+    display: none;
+  }
+
+  .tng-grid__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tng-grid__table tbody tr {
+    display: block;
+    margin: 0.6rem;
+    border: 1px solid var(--tng-border);
+    border-radius: var(--tng-radius);
+    background: var(--tng-surface);
+    overflow: hidden;
+  }
+
+  .tng-grid__table tbody tr.tng-grid__empty,
+  .tng-grid__table tbody tr.tng-grid__group {
+    border: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .tng-grid__table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--tng-border);
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tng-grid__table tbody tr td:last-child {
+    border-bottom: 0;
+  }
+
+  .tng-grid__table tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 40%;
+    max-width: 40%;
+    color: var(--tng-text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .tng-grid__table tbody td.tng-grid__sel,
+  .tng-grid__table tbody td.tng-grid__exp {
+    justify-content: flex-start;
+  }
+
+  .tng-grid__table tbody td[colspan] {
+    display: block;
+    text-align: left;
+  }
+}

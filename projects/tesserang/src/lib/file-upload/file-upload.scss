@@ -161,6 +161,28 @@
     }
   }
 
+  &__extra {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  &__progress {
+    position: relative;
+    height: 0.25rem;
+    margin-top: 0.75rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--tng-surface-raised);
+  }
+  &__progress-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    border-radius: inherit;
+    background: var(--tng-primary, currentColor);
+    animation: tng-file-upload-busy 1.1s ease-in-out infinite;
+  }
   &__actions {
     display: flex;
     gap: 0.5rem;
@@ -209,5 +231,21 @@
 @media (prefers-reduced-motion: reduce) {
   .tng-file-upload__zone {
     transition: none;
+  }
+}
+
+@keyframes tng-file-upload-busy {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tng-file-upload__progress-bar {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
   }
 }

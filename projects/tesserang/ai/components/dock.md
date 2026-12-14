@@ -8,10 +8,6 @@
 - Classes: `TngDock`, `TngSpeedDial`
 - Import from: `tesserang`
 
-## Overview
-
-A dock magnifies icons near the pointer; a speed dial fans a few actions out of one round button. Both take `TngMenuItem`-style items (label, icon, disabled, command, url).
-
 ## When to use
 
 Use dock and speed dial when you need this: a magnifying icon dock and a floating action button that fans out.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Dock
+### dock.dock.demo
 
 ```html
 <tng-dock [items]="apps" ariaLabel="Applications" (itemSelected)="onOpen($event)" />
@@ -71,13 +67,13 @@ apps: TngDockItem[] = [
 ];
 ```
 
-### Dock on the left
+### dock.dock.left
 
 ```html
 <tng-dock [items]="apps" position="left" [size]="40" [magnification]="1.5" />
 ```
 
-### Directions and types
+### dock.dial.demo
 
 ```html
 <tng-speed-dial [items]="actions" direction="up" />

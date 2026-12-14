@@ -8,10 +8,6 @@
 - Classes: `TngSavedViews`
 - Import from: `tesserang`
 
-## Overview
-
-Let people keep named snapshots of a list or grid: filters, sort, columns, grouping and search. `tng-saved-views` is a menu button that lists the views (with default, personal and shared flags) and can save, update, rename, duplicate, delete, make default and reset them. It knows nothing about your list: you give it the current `state` (any JSON-safe object) and apply a view's state yourself from `(viewApplied)`. A dot shows while the current state differs from the applied view.
-
 ## When to use
 
 Use saved views when you need this: save, name, share and restore grid filters, sorts and columns.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Views of a product list
+### saved-views.demos.list.title
 
 ```html
 <tng-saved-views
@@ -132,15 +128,6 @@ Manages named views of a list or grid state. A menu button lists the views (defa
 | `closeMenu` | `(refocus = true): void` | Closes the menu and returns focus to the button. |
 | `apply` | `(view: TngSavedView, announce = true): void` | Applies a view: marks it active and emits `viewApplied`. |
 | `reset` | `(): void` | Forgets the applied view and emits `viewReset` with the `defaultState`. |
-
-## Accessibility and keyboard
-
-- The button opens a `menu` (`aria-haspopup`, `aria-expanded`). Views are `menuitemradio` items, the applied one is checked.
-- Arrow Up and Down (or Enter on the closed button) open it and move between items, Home and End jump to the ends, Escape closes it and returns focus to the button.
-- Naming and deleting use a modal dialog: the name field is focused, Enter saves, Escape cancels, focus returns to the button. Names must be non-empty, unique and at most `maxNameLength` long; the error is announced as an alert.
-- A polite live region announces saved, updated, renamed, deleted, applied and reset. The modified dot has a text alternative.
-- Every text is part of the `labels` input. The menu and dialog fit a 390px screen.
-- With a `storageKey` the views are read from and written to localStorage; a failing or missing storage is ignored. With a `store` object (`get()` and `set(views)`, each returning a value or a promise) an app can keep them on a server. A failed save is announced and the views stay in memory. The two-way `views` and `activeId` models let you drive the component yourself.
 
 ## Related
 

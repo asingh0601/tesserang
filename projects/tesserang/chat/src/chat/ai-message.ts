@@ -23,6 +23,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngParseMarkdown, tngRenderMarkdown } from 'tesserang/editors';
 import { TngCitation, tngChatCitationNumber, tngChatIsAsyncIterable, TNG_CHAT_MARKER } from './chat-logic';
 import { TngCitations } from './citations';
@@ -71,7 +72,7 @@ export interface TngAiMessageActionsContext {
           (click)="thinkingOpen.set(!thinkingOpen())"
         >
           <svg class="tng-ai__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-          {{ streamingNow() && !text() ? thinkingActiveLabel() : thinkingLabel() }}
+          {{ streamingNow() && !text() ? thinkingActiveText() : thinkingText() }}
         </button>
         @if (thinkingOpen()) {
           <div class="tng-ai__think-body" [id]="id + '-think'">{{ thinking() }}</div>
@@ -80,17 +81,17 @@ export interface TngAiMessageActionsContext {
     }
     <div #body class="tng-ai__body" [attr.aria-busy]="streamingNow() ? 'true' : null"></div>
     @if (citations().length) {
-      <tng-citations class="tng-ai__sources" [items]="citations()" [label]="sourcesLabel()" (pick)="citationClick.emit($event)" />
+      <tng-citations class="tng-ai__sources" [items]="citations()" [label]="sourcesText()" (pick)="citationClick.emit($event)" />
     }
     @if (hasActions()) {
-      <div class="tng-ai__actions" role="toolbar" [attr.aria-label]="actionsLabel()">
+      <div class="tng-ai__actions" role="toolbar" [attr.aria-label]="actionsText()">
         @if (showCopy()) {
-          <button type="button" class="tng-ai__act" [attr.aria-label]="copyLabel()" [title]="copyLabel()" (click)="copyAll()">
+          <button type="button" class="tng-ai__act" [attr.aria-label]="copyText()" [title]="copyText()" (click)="copyAll()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
           </button>
         }
         @if (showRegenerate()) {
-          <button type="button" class="tng-ai__act" [attr.aria-label]="regenerateLabel()" [title]="regenerateLabel()" (click)="regenerate.emit()">
+          <button type="button" class="tng-ai__act" [attr.aria-label]="regenerateText()" [title]="regenerateText()" (click)="regenerate.emit()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
           </button>
         }
@@ -100,8 +101,8 @@ export interface TngAiMessageActionsContext {
             class="tng-ai__act"
             [class.tng-ai__act--on]="feedback() === 'up'"
             [attr.aria-pressed]="feedback() === 'up'"
-            [attr.aria-label]="goodLabel()"
-            [title]="goodLabel()"
+            [attr.aria-label]="goodText()"
+            [title]="goodText()"
             (click)="setFeedback('up')"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8c1.6 0 2.6 1.1 2.6 2.6V9h5.1a2 2 0 0 1 2 2.3l-1.1 7A2 2 0 0 1 17.6 20H7" /></svg>
@@ -111,8 +112,8 @@ export interface TngAiMessageActionsContext {
             class="tng-ai__act"
             [class.tng-ai__act--on]="feedback() === 'down'"
             [attr.aria-pressed]="feedback() === 'down'"
-            [attr.aria-label]="badLabel()"
-            [title]="badLabel()"
+            [attr.aria-label]="badText()"
+            [title]="badText()"
             (click)="setFeedback('down')"
           >
             <svg class="tng-ai__flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8c1.6 0 2.6 1.1 2.6 2.6V9h5.1a2 2 0 0 1 2 2.3l-1.1 7A2 2 0 0 1 17.6 20H7" /></svg>
@@ -129,6 +130,7 @@ export interface TngAiMessageActionsContext {
 export class TngAiMessage {
   private readonly doc = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly i18n = inject(TngI18n);
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
   private readonly sources = viewChild(TngCitations);
   private readonly streamed = signal('');
@@ -200,6 +202,18 @@ export class TngAiMessage {
   /** Emits when an async iterable throws. */
   readonly streamError = output<unknown>();
 
+  protected readonly copyText = computed(() => tngText(this.i18n, 'tng.aiMessage.copyLabel', this.copyLabel(), 'Copy message'));
+  private readonly copiedText = computed(() => tngText(this.i18n, 'tng.aiMessage.copiedLabel', this.copiedLabel(), 'Copied'));
+  private readonly copyCodeText = computed(() => tngText(this.i18n, 'tng.aiMessage.copyCodeLabel', this.copyCodeLabel(), 'Copy code'));
+  protected readonly regenerateText = computed(() => tngText(this.i18n, 'tng.aiMessage.regenerateLabel', this.regenerateLabel(), 'Regenerate response'));
+  protected readonly goodText = computed(() => tngText(this.i18n, 'tng.aiMessage.goodLabel', this.goodLabel(), 'Good response'));
+  protected readonly badText = computed(() => tngText(this.i18n, 'tng.aiMessage.badLabel', this.badLabel(), 'Bad response'));
+  protected readonly thinkingText = computed(() => tngText(this.i18n, 'tng.aiMessage.thinkingLabel', this.thinkingLabel(), 'Thinking'));
+  protected readonly thinkingActiveText = computed(() => tngText(this.i18n, 'tng.aiMessage.thinkingActiveLabel', this.thinkingActiveLabel(), 'Thinking…'));
+  protected readonly actionsText = computed(() => tngText(this.i18n, 'tng.aiMessage.actionsLabel', this.actionsLabel(), 'Message actions'));
+  protected readonly sourcesText = computed(() => tngText(this.i18n, 'tng.aiMessage.sourcesLabel', this.sourcesLabel(), 'Sources'));
+  private readonly sourceText = computed(() => tngText(this.i18n, 'tng.aiMessage.sourceLabel', this.sourceLabel(), 'Source'));
+
   /** The text shown right now (the whole string, signal value or the chunks received so far). */
   readonly text = computed(() => {
     const c = this.content();
@@ -223,8 +237,8 @@ export class TngAiMessage {
       this.streamingNow();
       this.markdown();
       this.citations();
-      this.copyCodeLabel();
-      this.sourceLabel();
+      this.copyCodeText();
+      this.sourceText();
       untracked(() => this.queueRender());
     });
     afterNextRender(() => this.renderNow());
@@ -296,7 +310,7 @@ export class TngAiMessage {
   }
 
   private decorateCode(body: HTMLElement): void {
-    const label = this.copyCodeLabel();
+    const label = this.copyCodeText();
     for (const pre of Array.from(body.querySelectorAll('pre'))) {
       const wrap = this.doc.createElement('div');
       wrap.className = 'tng-ai__code';
@@ -347,7 +361,7 @@ export class TngAiMessage {
         b.type = 'button';
         b.className = 'tng-ai__cite';
         b.setAttribute('data-tng-cite', String(n));
-        b.setAttribute('aria-label', `${this.sourceLabel()} ${n}: ${cite.title}`);
+        b.setAttribute('aria-label', `${this.sourceText()} ${n}: ${cite.title}`);
         b.textContent = String(n);
         frag.append(b);
         last = m.index + m[0].length;
@@ -384,9 +398,9 @@ export class TngAiMessage {
       const code = copy.closest('.tng-ai__code')?.querySelector('pre')?.textContent ?? '';
       void this.writeClipboard(code).then((ok) => {
         if (!ok) return;
-        const prev = this.copyCodeLabel();
-        copy.textContent = this.copiedLabel();
-        this.announce(this.copiedLabel());
+        const prev = this.copyCodeText();
+        copy.textContent = this.copiedText();
+        this.announce(this.copiedText());
         const timer = setTimeout(() => {
           this.copyTimers.delete(timer);
           if (copy.isConnected) copy.textContent = prev;
@@ -412,14 +426,14 @@ export class TngAiMessage {
     const text = this.text();
     void this.writeClipboard(text).then((ok) => {
       if (!ok) return;
-      this.announce(this.copiedLabel());
+      this.announce(this.copiedText());
       this.copied.emit(text);
     });
   }
 
   protected setFeedback(v: 'up' | 'down'): void {
     this.feedback.set(this.feedback() === v ? null : v);
-    if (this.feedback()) this.announce(this.feedbackSpoken().replace('{0}', v === 'up' ? this.goodLabel() : this.badLabel()));
+    if (this.feedback()) this.announce(tngText(this.i18n, 'tng.aiMessage.feedbackSpoken', this.feedbackSpoken(), 'Feedback sent: {0}', { 0: v === 'up' ? this.goodText() : this.badText() }));
   }
 
   private announce(msg: string): void {

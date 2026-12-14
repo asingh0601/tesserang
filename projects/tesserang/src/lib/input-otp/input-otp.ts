@@ -13,6 +13,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngTextPipe } from '../i18n/i18n';
 import { TngControlSize } from '../input-text/input-text';
 
 export interface TngInputOtpChange {
@@ -32,6 +33,7 @@ export interface TngInputOtpChange {
   selector: 'tng-input-otp',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [TngTextPipe],
   styleUrl: './input-otp.scss',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngInputOtp), multi: true }],
   host: {
@@ -50,7 +52,7 @@ export interface TngInputOtpChange {
         type="text"
         [attr.inputmode]="integerOnly() ? 'numeric' : 'text'"
         [attr.autocomplete]="$index === 0 ? 'one-time-code' : 'off'"
-        [attr.aria-label]="boxLabel() + ' ' + ($index + 1) + ' / ' + length()"
+        [attr.aria-label]="(boxLabel() | tngText: 'tng.inputOtp.boxLabel' : 'Code') + ' ' + ($index + 1) + ' / ' + length()"
         [value]="c"
         [disabled]="isDisabled()"
         [readOnly]="readonly()"

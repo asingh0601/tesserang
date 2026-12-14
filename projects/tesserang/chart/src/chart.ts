@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import {
   NgxChartKitComponent,
   provideChartKitThemeAttributes,
@@ -53,7 +54,7 @@ export type {
     <chart-kit
       [data]="data()"
       [type]="type()"
-      [caption]="caption() || title() || 'Chart'"
+      [caption]="captionText()"
       [description]="description()"
       [height]="height()"
       [stacked]="stacked()"
@@ -120,6 +121,10 @@ export class TngChart {
   readonly valueFormat = input<ChartKitValueFormat | undefined>(undefined);
   /** Formats axis tick labels. */
   readonly axisFormat = input<ChartKitAxisFormat | undefined>(undefined);
+
+  private readonly i18n = inject(TngI18n);
+  /** The accessible name: the caption, else the title, else the (translatable) word "Chart". */
+  protected readonly captionText = computed(() => this.caption() || this.title() || tngText(this.i18n, 'tng.chart.caption', undefined, 'Chart'));
 
   /** Fires with the data point when a table cell button is activated. */
   readonly pointSelect = output<ChartKitPoint>();

@@ -22,6 +22,30 @@
     border: 0;
   }
 
+  // ------------------------------------------------------------ the level menu of a levelled permission
+  &__level {
+    display: block;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid var(--tng-border-strong, var(--tng-border));
+    border-radius: var(--tng-radius-sm);
+    background: var(--tng-surface);
+    color: var(--tng-text);
+    font: inherit;
+    font-size: 0.85rem;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--tng-focus-ring);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
   // ------------------------------------------------------------ the checkbox used everywhere
   &__box {
     width: 1.1rem;

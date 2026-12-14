@@ -17,9 +17,31 @@ import {
 } from '@angular/core';
 import { tngTimeMs, TngTimeValue } from '../common/relative-time';
 import { tngUid } from '../overlay/overlay';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngPollOption, tngPollApplyVote, tngPollFormatRemaining, tngPollPercents, tngPollRemaining } from './poll-logic';
 
 export * from './poll-logic';
+
+const POLL_TEXTS = {
+  singleHint: 'Select one answer',
+  multipleHint: 'Select all that apply',
+  maxChoicesLabel: 'Select up to {count}',
+  voteLabel: 'Vote',
+  changeVoteLabel: 'Change vote',
+  cancelLabel: 'Cancel',
+  resultsLabel: 'Results',
+  yourVoteLabel: 'Your vote',
+  closedLabel: 'Poll closed',
+  closesInLabel: 'Closes in {time}',
+  anonymousLabel: 'Anonymous',
+  voteCountLabel: '{count} votes',
+  oneVoteLabel: '{count} vote',
+  totalLabel: '{count} votes in total',
+  moreVotersLabel: '+{count} more',
+  noOptionsLabel: 'This poll has no options yet.',
+  errorLabel: 'Your vote could not be saved. Please try again.',
+  votedLabel: 'Your vote was recorded.',
+} as const;
 
 /** What the `voted` output carries. */
 export interface TngPollVote {
@@ -60,23 +82,23 @@ interface Row {
         <h3 class="tng-poll__question" [id]="qid">{{ question() }}</h3>
         <p class="tng-poll__meta">
           @if (isClosed()) {
-            <span class="tng-poll__badge is-closed">{{ closedLabel() }}</span>
+            <span class="tng-poll__badge is-closed">{{ lbl('closedLabel') }}</span>
           } @else if (timeLeft()) {
-            <span class="tng-poll__badge" role="timer" [attr.title]="closesAtFull()">{{ fill(closesInLabel(), 'time', timeLeft()) }}</span>
+            <span class="tng-poll__badge" role="timer" [attr.title]="closesAtFull()">{{ fill(lbl('closesInLabel'), 'time', timeLeft()) }}</span>
           }
           @if (anonymous()) {
-            <span class="tng-poll__tag">{{ anonymousLabel() }}</span>
+            <span class="tng-poll__tag">{{ lbl('anonymousLabel') }}</span>
           }
         </p>
       </div>
 
       @if (!options().length) {
-        <p class="tng-poll__empty">{{ noOptionsLabel() }}</p>
+        <p class="tng-poll__empty">{{ lbl('noOptionsLabel') }}</p>
       } @else {
         @if (showForm()) {
           <fieldset class="tng-poll__form" [disabled]="busy()">
             <legend class="tng-poll__hint">
-              {{ multiple() ? (maxChoices() > 0 ? fill(maxChoicesLabel(), 'count', '' + maxChoices()) : multipleHint()) : singleHint() }}
+              {{ multiple() ? (maxChoices() > 0 ? fill(lbl('maxChoicesLabel'), 'count', '' + maxChoices()) : lbl('multipleHint')) : lbl('singleHint') }}
             </legend>
             @for (o of options(); track $index) {
               <label class="tng-poll__choice" [class.is-on]="selection().includes(o.id)" [class.is-off]="!canPick(o.id)">
@@ -94,9 +116,9 @@ interface Row {
               </label>
             }
             <div class="tng-poll__actions">
-              <button type="button" class="tng-poll__btn is-primary" [disabled]="!selection().length || busy()" (click)="vote()">{{ voteLabel() }}</button>
+              <button type="button" class="tng-poll__btn is-primary" [disabled]="!selection().length || busy()" (click)="vote()">{{ lbl('voteLabel') }}</button>
               @if (changing()) {
-                <button type="button" class="tng-poll__btn" [disabled]="busy()" (click)="cancelChange()">{{ cancelLabel() }}</button>
+                <button type="button" class="tng-poll__btn" [disabled]="busy()" (click)="cancelChange()">{{ lbl('cancelLabel') }}</button>
               }
             </div>
           </fieldset>
@@ -105,15 +127,15 @@ interface Row {
         @if (showResults()) {
           <div class="tng-poll__results-wrap">
             @if (showForm()) {
-              <h4 class="tng-poll__subhead">{{ resultsLabel() }}</h4>
+              <h4 class="tng-poll__subhead">{{ lbl('resultsLabel') }}</h4>
             }
-            <ul class="tng-poll__results" [attr.aria-label]="resultsLabel()">
+            <ul class="tng-poll__results" [attr.aria-label]="lbl('resultsLabel')">
               @for (r of rows(); track $index) {
                 <li class="tng-poll__row" [class.is-mine]="r.mine" [class.is-top]="r.votes > 0 && r.votes === topVotes()">
                   <div class="tng-poll__rowhead">
                     <span class="tng-poll__label">{{ r.option.label }}</span>
                     @if (r.mine) {
-                      <span class="tng-poll__you"><span aria-hidden="true">&#10003;</span> {{ yourVoteLabel() }}</span>
+                      <span class="tng-poll__you"><span aria-hidden="true">&#10003;</span> {{ lbl('yourVoteLabel') }}</span>
                     }
                     <span class="tng-poll__figures">
                       <span class="tng-poll__count">{{ countText(r.votes) }}</span>
@@ -127,19 +149,19 @@ interface Row {
                 </li>
               }
             </ul>
-            <p class="tng-poll__total">{{ fill(totalLabel(), 'count', formatNumber(total())) }}</p>
+            <p class="tng-poll__total">{{ fill(lbl('totalLabel'), 'count', formatNumber(total())) }}</p>
           </div>
         }
 
         @if (canChange()) {
           <div class="tng-poll__actions">
-            <button type="button" class="tng-poll__btn" [disabled]="busy()" (click)="startChange()">{{ changeVoteLabel() }}</button>
+            <button type="button" class="tng-poll__btn" [disabled]="busy()" (click)="startChange()">{{ lbl('changeVoteLabel') }}</button>
           </div>
         }
       }
 
       @if (error()) {
-        <p class="tng-poll__error" role="alert">{{ errorLabel() }}</p>
+        <p class="tng-poll__error" role="alert">{{ lbl('errorLabel') }}</p>
       }
       <p class="tng-poll__sr" role="status" aria-live="polite">{{ live() }}</p>
     </div>
@@ -226,6 +248,12 @@ export class TngPoll {
   protected readonly live = signal('');
   private readonly now = signal(Date.now());
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(TngI18n);
+
+  /** The text of one of the label inputs: what the app passed, else the translation of `tng.poll.<name>`, else English. */
+  protected lbl(name: keyof typeof POLL_TEXTS): string {
+    return tngText(this.i18n, 'tng.poll.' + name, this[name](), POLL_TEXTS[name]);
+  }
 
   private readonly closeMs = computed(() => {
     const c = this.closesAt();
@@ -277,7 +305,7 @@ export class TngPoll {
       this.destroyRef.onDestroy(() => timer !== undefined && clearTimeout(timer));
     });
     effect(() => {
-      if (this.isClosed()) untracked(() => this.live.set(this.closedLabel()));
+      if (this.isClosed()) untracked(() => this.live.set(this.lbl('closedLabel')));
     });
   }
 
@@ -326,7 +354,7 @@ export class TngPoll {
         this.selection.set(next);
         this.changing.set(wasChanging);
         this.error.set(true);
-        this.live.set(this.errorLabel());
+        this.live.set(this.lbl('errorLabel'));
         this.busy.set(false);
         this.voteFailed.emit(e);
         return;
@@ -334,12 +362,12 @@ export class TngPoll {
       this.busy.set(false);
     }
     this.selection.set([]);
-    this.live.set(this.votedLabel());
+    this.live.set(this.lbl('votedLabel'));
     this.voted.emit({ choices: next });
   }
 
   protected countText(n: number): string {
-    return this.fill(n === 1 ? this.oneVoteLabel() : this.voteCountLabel(), 'count', this.formatNumber(n));
+    return this.fill(n === 1 ? this.lbl('oneVoteLabel') : this.lbl('voteCountLabel'), 'count', this.formatNumber(n));
   }
 
   protected formatNumber(n: number): string {
@@ -354,6 +382,6 @@ export class TngPoll {
     if (!voters?.length) return '';
     const max = Math.max(1, this.maxVoterNames());
     const shown = voters.slice(0, max).join(', ');
-    return voters.length > max ? `${shown} ${this.fill(this.moreVotersLabel(), 'count', String(voters.length - max))}` : shown;
+    return voters.length > max ? `${shown} ${this.fill(this.lbl('moreVotersLabel'), 'count', String(voters.length - max))}` : shown;
   }
 }

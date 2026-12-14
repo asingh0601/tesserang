@@ -15,6 +15,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import {
   clamp,
   clampRange,
@@ -113,6 +114,7 @@ const MAX_TICKS = 200;
 export class TngDateRangeSlider implements ControlValueAccessor {
   private readonly trackRef = viewChild.required<ElementRef<HTMLElement>>('track');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
 
   /** What the slider counts: numbers, dates (step in days) or times of day (step in minutes). */
   readonly type = input<RangeSliderType>('number');
@@ -221,7 +223,11 @@ export class TngDateRangeSlider implements ControlValueAccessor {
     const [mn, mx] = this.bounds();
     const gap = Math.max(0, this.minGap());
     const push = this.pushable();
-    const names = [this.fromLabel(), this.toLabel()];
+    const names = [
+      tngText(this.i18n, 'tng.dateRangeSlider.fromLabel', this.fromLabel(), 'start'),
+      tngText(this.i18n, 'tng.dateRangeSlider.toLabel', this.toLabel(), 'end'),
+    ];
+    const name = tngText(this.i18n, 'tng.dateRangeSlider.ariaLabel', this.ariaLabel(), 'Range');
     return ([lo, hi] as const).map((n, i) => ({
       index: i,
       n,
@@ -229,7 +235,7 @@ export class TngDateRangeSlider implements ControlValueAccessor {
       text: this.label(n),
       vmin: i === 0 ? mn : push ? mn : Math.min(mx, lo + gap),
       vmax: i === 0 ? (push ? mx : Math.max(mn, hi - gap)) : mx,
-      label: `${this.ariaLabel()} ${names[i]}`.trim(),
+      label: `${name} ${names[i]}`.trim(),
       // The handle that can still move should sit on top when both are at an end.
       z: i === 0 ? (this.pct(lo) > 50 ? 2 : 1) : this.pct(lo) > 50 ? 1 : 2,
     }));

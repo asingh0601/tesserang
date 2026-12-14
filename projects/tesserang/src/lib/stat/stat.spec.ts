@@ -58,4 +58,24 @@ describe('stat', () => {
     expect(q(f, '#rich .tng-stat__delta')).toBeNull();
     expect(q(f, '#rich tng-sparkline')).toBeNull();
   });
+
+  it('supports tone, note and accent', async () => {
+    TestBed.configureTestingModule({ imports: [TngStat] });
+    const f = TestBed.createComponent(TngStat);
+    f.componentRef.setInput('label', 'Errors');
+    f.componentRef.setInput('value', 3);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.className).not.toContain('tng-stat--toned');
+    expect(el.querySelector('.tng-stat__note')).toBeNull();
+    f.componentRef.setInput('tone', 'danger');
+    f.componentRef.setInput('note', 'Updated now');
+    f.detectChanges();
+    expect(el.classList.contains('tng-stat--danger')).toBe(true);
+    expect(el.querySelector('.tng-stat__note')?.textContent).toBe('Updated now');
+    f.componentRef.setInput('accent', '#123456');
+    f.detectChanges();
+    expect(el.classList.contains('tng-stat--accented')).toBe(true);
+    expect(el.style.getPropertyValue('--tng-stat-accent')).toBe('#123456');
+  });
 });

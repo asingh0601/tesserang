@@ -3,7 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FormField, form } from '@angular/forms/signals';
 import { TNG_COUNTRIES, tngFlagEmoji, tngFormatNational, tngParsePhone, tngRegionOfLocale } from './phone-data';
-import { TngPhoneInput, TngPhoneValue } from './phone-input';
+import { TngFloatLabel } from '../float-label/float-label';
+import { TngInputGroup, TngInputGroupAddon } from '../input-group/input-group';
+import { TngPhoneFlag, TngPhoneInput, TngPhoneValue } from './phone-input';
 
 describe('country table', () => {
   it('has about 240 unique, sane entries', () => {
@@ -213,5 +215,160 @@ describe('phone parsing with hostile input', () => {
       expect(() => tngFormatNational(j, '(###) ###')).not.toThrow();
     }
     expect(tngParsePhone('9'.repeat(10000), 'US').valid).toBe(false);
+  });
+});
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.Default,
+  imports: [TngPhoneInput, TngPhoneFlag, TngFloatLabel, TngInputGroup, TngInputGroupAddon, FormsModule],
+  template: `
+    <tng-phone-input id="url" country="US" [flagUrl]="flagUrl" />
+    <tng-phone-input id="slot" country="US"><ng-template tngPhoneFlag let-c><b class="my-flag">{{ c.iso2 }}!</b></ng-template></tng-phone-input>
+    <tng-phone-input id="compact" country="US" [showDialCode]="false" style="--tng-phone-min-width: 5rem" />
+    <tng-phone-input id="plain" country="US" />
+    <tng-float-label id="fl"><tng-phone-input id="fp" country="US" /><label for="fp">Mobile</label></tng-float-label>
+    <tng-input-group id="grp"><tng-input-group-addon>x</tng-input-group-addon><div id="wrap"><tng-phone-input id="gp" country="US" /></div></tng-input-group>
+    <tng-input-group id="grp2"><tng-phone-input id="gp2" country="US" /><tng-input-group-addon>x</tng-input-group-addon></tng-input-group>
+    <tng-phone-input
+      id="ev"
+      [(ngModel)]="v"
+      country="US"
+      (opened)="log.push('opened')"
+      (closed)="log.push('closed')"
+      (changed)="changes.push($event)"
+      (blurred)="log.push('blurred')"
+    />
+    <button id="after">after</button>
+  `,
+})
+class FeatureHost {
+  v: string | null = null;
+  log: string[] = [];
+  changes: unknown[] = [];
+  flagUrl = (iso: string) => `/flags/${iso}.svg`;
+}
+
+describe('TngPhoneInput features', () => {
+  async function render() {
+    TestBed.configureTestingModule({ imports: [FeatureHost] });
+    const fx = TestBed.createComponent(FeatureHost);
+    document.body.appendChild(fx.nativeElement);
+    fx.detectChanges();
+    await fx.whenStable();
+    fx.detectChanges();
+    return fx;
+  }
+  const q = <T extends Element = HTMLElement>(fx: { nativeElement: HTMLElement }, sel: string) => fx.nativeElement.querySelector(sel) as T;
+  const settle = async (fx: Awaited<ReturnType<typeof render>>) => {
+    fx.detectChanges();
+    await fx.whenStable();
+    await new Promise((r) => setTimeout(r, 5));
+  };
+
+  it('flagUrl draws an img in the button and the list rows', async () => {
+    const fx = await render();
+    const img = q<HTMLImageElement>(fx, '#url .tng-phone-input__country img');
+    expect(img.getAttribute('src')).toBe('/flags/US.svg');
+    q(fx, '#url .tng-phone-input__country').click();
+    await settle(fx);
+    expect(document.querySelectorAll('.tng-overlay-pane li img').length).toBeGreaterThan(200);
+    fx.nativeElement.remove();
+  });
+
+  it('the flag slot replaces the emoji', async () => {
+    const fx = await render();
+    expect(q(fx, '#slot .my-flag').textContent).toBe('US!');
+    fx.nativeElement.remove();
+  });
+
+  it('shows emoji or an ISO chip, never plain letters in the flag slot position', async () => {
+    const fx = await render();
+    const btn = q(fx, '#plain .tng-phone-input__country');
+    const emoji = btn.querySelector('.tng-phone-input__flag');
+    const chip = btn.querySelector('.tng-phone-input__chip');
+    expect(!!emoji !== !!chip).toBe(true);
+    fx.nativeElement.remove();
+  });
+
+  it('showDialCode=false hides the code and --tng-phone-min-width sets the minimum width', async () => {
+    const fx = await render();
+    expect(q(fx, '#compact .tng-phone-input__dial')).toBeNull();
+    expect(q(fx, '#plain .tng-phone-input__dial')).not.toBeNull();
+    expect(getComputedStyle(q(fx, '#compact')).minWidth).toBe(getComputedStyle(q(fx, '#compact')).fontSize === '' ? '' : `${5 * parseFloat(getComputedStyle(document.documentElement).fontSize)}px`);
+    expect(getComputedStyle(q(fx, '#plain')).minWidth).toBe(`${16 * parseFloat(getComputedStyle(document.documentElement).fontSize)}px`);
+    fx.nativeElement.remove();
+  });
+
+  it('inside a float label: sets the offset token to the button width and hides the placeholder while the label rests', async () => {
+    const fx = await render();
+    await settle(fx);
+    const fl = q(fx, '#fl');
+    // jsdom has no layout: the width is stubbed, then the token is read back
+    const proto = HTMLElement.prototype;
+    const orig = Object.getOwnPropertyDescriptor(proto, 'offsetWidth');
+    Object.defineProperty(proto, 'offsetWidth', { configurable: true, get: () => 72 });
+    fx.componentInstance.flagUrl = (iso) => iso;
+    q(fx, '#fp .tng-phone-input__country').dispatchEvent(new Event('focus'));
+    await settle(fx);
+    try {
+      TestBed.tick();
+      fx.detectChanges();
+      expect(fl.style.getPropertyValue('--tng-float-label-offset')).toMatch(/^\d+px$/);
+    } finally {
+      if (orig) Object.defineProperty(proto, 'offsetWidth', orig);
+      else delete (proto as unknown as Record<string, unknown>)['offsetWidth'];
+    }
+    fx.nativeElement.remove();
+  });
+
+  it('an input group squares the adjacent corners of a phone input, also inside a wrapper', async () => {
+    const fx = await render();
+    document.documentElement.style.setProperty('--tng-radius', '8px');
+    const wrapped = getComputedStyle(q(fx, '#gp'));
+    expect(wrapped.borderTopLeftRadius).toBe('0px');
+    expect(getComputedStyle(q(fx, '#gp .tng-phone-input__country')).borderTopLeftRadius).toBe('0px');
+    expect(wrapped.borderTopRightRadius).not.toBe('0px');
+    const first = getComputedStyle(q(fx, '#gp2'));
+    expect(first.borderTopRightRadius).toBe('0px');
+    expect(first.borderTopLeftRadius).not.toBe('0px');
+    document.documentElement.style.removeProperty('--tng-radius');
+    fx.nativeElement.remove();
+  });
+
+  it('opened, closed and changed outputs fire; changed carries the model value', async () => {
+    const fx = await render();
+    const host = fx.componentInstance;
+    q(fx, '#ev .tng-phone-input__country').click();
+    await settle(fx);
+    expect(host.log).toContain('opened');
+    const search = document.querySelector('.tng-overlay-pane input') as HTMLInputElement;
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await settle(fx);
+    expect(host.log).toContain('closed');
+    const el = q<HTMLInputElement>(fx, '#ev .tng-phone-input__number');
+    el.value = '4155552671';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle(fx);
+    expect(host.changes.at(-1)).toBe('+14155552671');
+    expect(host.v).toBe('+14155552671');
+    fx.nativeElement.remove();
+  });
+
+  it('blurred fires only when focus leaves the control and its list, and touched follows it', async () => {
+    const fx = await render();
+    const host = fx.componentInstance;
+    const num = q<HTMLInputElement>(fx, '#ev .tng-phone-input__number');
+    num.focus();
+    q(fx, '#ev .tng-phone-input__country').click();
+    await settle(fx);
+    const search = document.querySelector('.tng-overlay-pane input') as HTMLInputElement;
+    expect(document.activeElement).toBe(search);
+    expect(host.log).not.toContain('blurred');
+    const trigger = q(fx, '#ev .tng-phone-input__country');
+    expect(trigger.closest('#ev')?.classList.contains('tng-invalid')).toBe(false);
+    q(fx, '#after').focus();
+    await settle(fx);
+    expect(host.log.filter((l) => l === 'blurred').length).toBe(1);
+    fx.nativeElement.remove();
   });
 });

@@ -3,12 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngButton } from 'tesserang';
+import { TngButton, TngI18n, tngText } from 'tesserang';
 import { TngDialog } from 'tesserang';
 import { tngUid } from 'tesserang';
 import { tngAbsoluteTime, tngIsoTime, tngMaskIp, tngNowSignal, tngAuthRelativeTime, TngDateInput } from './auth-utils';
@@ -182,6 +183,7 @@ export function tngRevocableSessions(sessions: readonly TngSession[]): TngSessio
 })
 export class TngSessionList {
   protected readonly uid = tngUid('tng-sessions');
+  private readonly i18n = inject(TngI18n);
   private readonly clock = tngNowSignal();
 
   /** The sessions of the account. Mark the current one with `current: true`. */
@@ -202,7 +204,14 @@ export class TngSessionList {
   /** Emits the ids of all non-current sessions when the user confirms signing out the others. */
   readonly revokeOthers = output<string[]>();
 
-  protected readonly t = computed<TngSessionLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  protected readonly t = computed<TngSessionLabels>(() => {
+    const own = this.labels() ?? {};
+    const out = { ...DEFAULT_LABELS };
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngSessionLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.sessionList.labels.' + k, own[k], DEFAULT_LABELS[k]);
+    }
+    return out;
+  });
   protected readonly target = signal<TngSession | null>(null);
   protected readonly confirmingAll = signal(false);
   protected readonly others = computed(() => tngRevocableSessions(this.sessions()));

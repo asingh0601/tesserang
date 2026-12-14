@@ -16,6 +16,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngControlSize } from '../input-text/input-text';
 import { tngUid } from '../overlay/overlay';
 import { tngClampQuantity, tngFormatQuantity, tngParseQuantity, tngStepQuantity } from './quantity-math';
@@ -57,7 +58,7 @@ function optNumber(v: unknown): number | null {
     <button
       type="button"
       class="tng-quantity__btn tng-quantity__btn--minus"
-      [attr.aria-label]="decrementLabel()"
+      [attr.aria-label]="decLabel()"
       [attr.aria-disabled]="atMin() || readonly() ? 'true' : null"
       [class.tng-quantity__btn--off]="atMin() || readonly()"
       [disabled]="isDisabled()"
@@ -82,7 +83,7 @@ function optNumber(v: unknown): number | null {
       [attr.id]="inputId() || null"
       [attr.name]="name() || null"
       [attr.placeholder]="placeholder() || null"
-      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-label]="fieldLabel()"
       [attr.aria-valuenow]="value() === null ? null : value()"
       [attr.aria-valuemin]="min() === null ? null : min()"
       [attr.aria-valuemax]="max() === null ? null : max()"
@@ -98,7 +99,7 @@ function optNumber(v: unknown): number | null {
     <button
       type="button"
       class="tng-quantity__btn tng-quantity__btn--plus"
-      [attr.aria-label]="incrementLabel()"
+      [attr.aria-label]="incLabel()"
       [attr.aria-disabled]="atMax() || readonly() ? 'true' : null"
       [class.tng-quantity__btn--off]="atMax() || readonly()"
       [disabled]="isDisabled()"
@@ -159,6 +160,14 @@ export class TngQuantityStepper implements ControlValueAccessor {
   readonly ariaLabel = input<string | null | undefined>('Quantity');
   /** Emits the new quantity every time the user changes it. */
   readonly quantityChange = output<number | null>();
+
+  private readonly i18n = inject(TngI18n);
+  protected readonly decLabel = computed(() => tngText(this.i18n, 'tng.quantityStepper.decrementLabel', this.decrementLabel(), 'Decrease quantity'));
+  protected readonly incLabel = computed(() => tngText(this.i18n, 'tng.quantityStepper.incrementLabel', this.incrementLabel(), 'Increase quantity'));
+  protected readonly fieldLabel = computed(() => {
+    const v = this.ariaLabel();
+    return v == null ? null : tngText(this.i18n, 'tng.quantityStepper.ariaLabel', v, 'Quantity') || null;
+  });
 
   protected readonly text = signal('');
   protected readonly focused = signal(false);

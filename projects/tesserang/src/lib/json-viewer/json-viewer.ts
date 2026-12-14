@@ -35,42 +35,75 @@ import {
   TngJsonPath,
   TngJsonRow,
 } from './json-viewer-logic';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 export * from './json-viewer-logic';
 
-/** Every text the JSON viewer shows. Pass a partial object to `texts` to translate or reword. Placeholders: `{n}`, `{current}`, `{total}`, `{error}`. */
+/** Every text the JSON viewer shows. Pass a partial object to `texts` to translate or reword. Texts with placeholders say which in their own comment. */
 export interface TngJsonViewerTexts {
+  /** Accessible name of the tree. */
   treeLabel: string;
+  /** Placeholder of the search box. */
   search: string;
+  /** Accessible name of the search box. */
   searchLabel: string;
+  /** Button: go to the next match. */
   next: string;
+  /** Button: go to the previous match. */
   previous: string;
+  /** Button: expand every node. */
   expandAll: string;
+  /** Button: collapse every node. */
   collapseAll: string;
+  /** Button: copy a value. */
   copyValue: string;
+  /** Button: copy the path of a value. */
   copyPath: string;
+  /** Announced after a value was copied. */
   copiedValue: string;
+  /** Announced after a path was copied. */
   copiedPath: string;
+  /** Announced when copying failed. */
   copyFailed: string;
+  /** Position in the search results. Placeholders: `{current}` (1-based) and `{total}`. */
   matchCount: string;
+  /** Shown when the search finds nothing. */
   noMatches: string;
+  /** Shown when more matches exist than are listed. */
   limited: string;
+  /** Shown when there is no data. */
   empty: string;
+  /** Summary of a collapsed object. Placeholder: `{n}` (number of keys). */
   keys: string;
+  /** Summary of a collapsed array. Placeholder: `{n}` (number of items). */
   items: string;
+  /** Button: edit a value. */
   edit: string;
+  /** Button: remove an entry. */
   remove: string;
+  /** Button: add an entry. */
   add: string;
+  /** Announced after an entry was removed. */
   removed: string;
+  /** Announced after an entry was added. */
   added: string;
+  /** Announced after a value was changed. */
   updated: string;
+  /** Label and placeholder of the key field when adding. */
   keyLabel: string;
+  /** Label and placeholder of the value field (the value is typed as JSON). */
   valueLabel: string;
+  /** Button: confirm adding. */
   confirmAdd: string;
+  /** Button: cancel editing. */
   cancel: string;
+  /** Error for a value that is not JSON. Placeholder: `{error}` (the parser message). */
   invalidJson: string;
+  /** Error when the key already exists. */
   duplicateKey: string;
+  /** Error when the key is not allowed. */
   badKey: string;
+  /** Error when the value field is empty. */
   emptyValue: string;
 }
 
@@ -295,6 +328,7 @@ const fmt = (t: string, p: Record<string, string | number>) => t.replace(/\{(\w+
 })
 export class TngJsonViewer {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   protected readonly String = String;
@@ -328,7 +362,14 @@ export class TngJsonViewer {
   /** Emits after an edit, an added entry or a removed entry. */
   readonly edited = output<TngJsonEdit>();
 
-  protected readonly t = computed<TngJsonViewerTexts>(() => ({ ...TNG_JSON_VIEWER_TEXTS, ...this.texts() }));
+  protected readonly t = computed<TngJsonViewerTexts>(() => {
+    const own = this.texts() ?? {};
+    const out = { ...TNG_JSON_VIEWER_TEXTS };
+    for (const k of Object.keys(TNG_JSON_VIEWER_TEXTS) as (keyof TngJsonViewerTexts)[]) {
+      out[k] = tngText(this.i18n, 'tng.jsonViewer.texts.' + k, own[k], TNG_JSON_VIEWER_TEXTS[k]);
+    }
+    return out;
+  });
   protected readonly open = signal<ReadonlySet<string>>(new Set());
   protected readonly query = signal('');
   protected readonly matchIdx = signal(0);

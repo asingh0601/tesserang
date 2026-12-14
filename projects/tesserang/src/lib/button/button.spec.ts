@@ -107,3 +107,26 @@ describe('TngButton', () => {
     expect(a.getAttribute('aria-disabled')).toBe('true');
   });
 });
+
+@Component({
+  imports: [TngButton],
+  template: `
+    <button id="s" tng-button severity="success" variant="outline" rounded raised>Ok</button>
+    <button id="i" tng-button iconOnly aria-label="Close">x</button>
+    <button id="n" tng-button>Plain</button>
+  `,
+})
+class OptInHost {}
+
+describe('TngButton opt-in looks', () => {
+  it('adds severity, rounded, raised and icon classes only when asked', () => {
+    TestBed.configureTestingModule({ imports: [OptInHost] });
+    const f = TestBed.createComponent(OptInHost);
+    f.detectChanges();
+    const s = f.nativeElement.querySelector('#s') as HTMLElement;
+    expect(['tng-button--sev-success', 'tng-button--outline', 'tng-button--rounded', 'tng-button--raised'].every((c) => s.classList.contains(c))).toBe(true);
+    expect((f.nativeElement.querySelector('#i') as HTMLElement).classList.contains('tng-button--icon')).toBe(true);
+    const n = f.nativeElement.querySelector('#n') as HTMLElement;
+    expect(n.className).toBe('tng-button tng-button--md tng-button--solid');
+  });
+});

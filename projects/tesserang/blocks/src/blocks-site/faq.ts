@@ -14,7 +14,7 @@ import {
   TemplateRef,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngAccordion, TngAccordionKey, TngAccordionPanel } from 'tesserang';
+import { TngAccordion, TngAccordionKey, TngAccordionPanel, TngI18n, TngTextPipe, tngText } from 'tesserang';
 import { TngHighlightText, tngHighlightParts } from 'tesserang';
 import { tngUid } from 'tesserang';
 import { TngHeadingLevel, TngSiteHeading } from './site-heading';
@@ -93,7 +93,7 @@ interface Row {
  */
 @Component({
   selector: 'tng-faq',
-  imports: [TngAccordion, TngAccordionPanel, TngHighlightText, NgTemplateOutlet, TngSiteHeading],
+  imports: [TngAccordion, TngAccordionPanel, TngHighlightText, NgTemplateOutlet, TngSiteHeading, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './faq.scss',
@@ -111,8 +111,8 @@ interface Row {
             type="search"
             autocomplete="off"
             [attr.id]="uid + '-s'"
-            [attr.aria-label]="searchLabel()"
-            [attr.placeholder]="searchPlaceholder()"
+            [attr.aria-label]="searchLabel() | tngText: 'tng.faq.searchLabel' : 'Search questions'"
+            [attr.placeholder]="searchPlaceholder() | tngText: 'tng.faq.searchPlaceholder' : 'Search questions'"
             [attr.aria-controls]="uid + '-list'"
             [value]="query()"
             (input)="query.set($any($event.target).value)"
@@ -142,7 +142,7 @@ interface Row {
             }
           </tng-accordion>
         } @else {
-          <p class="tng-faq__empty">{{ noResultsText() }}</p>
+          <p class="tng-faq__empty">{{ noResultsText() | tngText: 'tng.faq.noResultsText' : 'No questions match your search.' }}</p>
         }
       </div>
     </section>
@@ -152,6 +152,7 @@ export class TngFaq {
   protected readonly uid = tngUid('tng-faq');
   private readonly doc = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(TngI18n);
 
   /** The questions and answers. */
   readonly items = input<readonly TngFaqItem[]>([]);
@@ -201,7 +202,7 @@ export class TngFaq {
     return this.allRows().filter((r) => kept.has(r.item));
   });
 
-  protected readonly status = computed(() => (this.query().trim() ? this.resultsText().replace('{count}', String(this.rows().length)) : ''));
+  protected readonly status = computed(() => (this.query().trim() ? tngText(this.i18n, 'tng.faq.resultsText', this.resultsText(), 'Questions found: {count}', { count: this.rows().length }) : ''));
 
   constructor() {
     afterNextRender(() => {

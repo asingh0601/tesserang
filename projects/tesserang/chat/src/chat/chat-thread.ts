@@ -21,6 +21,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { TngAiMessage } from './ai-message';
 import { TngChatMessage, TngChatRow, tngChatBuildRows, tngChatInitials, tngChatToDate, tngChatTruncate } from './chat-logic';
 import { TngTypingIndicator } from './typing-indicator';
@@ -54,10 +55,10 @@ export interface TngChatMessageContext {
   styleUrl: './chat-thread.scss',
   host: { class: 'tng-thread' },
   template: `
-    <div #scroller class="tng-thread__scroller" role="log" aria-live="off" tabindex="0" [attr.aria-label]="ariaLabel()" (scroll)="onScroll()">
+    <div #scroller class="tng-thread__scroller" role="log" aria-live="off" tabindex="0" [attr.aria-label]="tx().ariaLabel" (scroll)="onScroll()">
       <div #content class="tng-thread__content">
         @if (hidden() > 0) {
-          <button type="button" class="tng-thread__earlier" (click)="loadEarlier()">{{ earlierLabel() }} ({{ hidden() }})</button>
+          <button type="button" class="tng-thread__earlier" (click)="loadEarlier()">{{ tx().earlierLabel }} ({{ hidden() }})</button>
         }
         @for (row of rows(); track row.key) {
           @if (row.kind === 'day') {
@@ -116,11 +117,11 @@ export interface TngChatMessageContext {
                 @if (m.status === 'error') {
                   <div class="tng-thread__error">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.4v.1" /></svg>
-                    <span>{{ m.error || errorText() }}</span>
-                    <button type="button" class="tng-thread__retry" (click)="retry.emit(m)">{{ retryLabel() }}</button>
+                    <span>{{ m.error || tx().errorText }}</span>
+                    <button type="button" class="tng-thread__retry" (click)="retry.emit(m)">{{ tx().retryLabel }}</button>
                   </div>
                 } @else if (m.status === 'sending') {
-                  <div class="tng-thread__sending">{{ sendingText() }}</div>
+                  <div class="tng-thread__sending">{{ tx().sendingText }}</div>
                 }
                 @if (actionsTpl(); as tpl) {
                   <div class="tng-thread__actions">
@@ -140,7 +141,7 @@ export interface TngChatMessageContext {
                 </span>
               </div>
             }
-            <div class="tng-thread__main"><div class="tng-thread__bubble tng-thread__bubble--typing"><tng-typing-indicator [label]="typingLabel()" /></div></div>
+            <div class="tng-thread__main"><div class="tng-thread__bubble tng-thread__bubble--typing"><tng-typing-indicator [label]="tx().typingLabel" /></div></div>
           </div>
         }
         @if (!messages().length && !busy()) {
@@ -148,7 +149,7 @@ export interface TngChatMessageContext {
             @if (emptyTpl(); as tpl) {
               <ng-container [ngTemplateOutlet]="tpl" />
             } @else {
-              {{ emptyText() }}
+              {{ tx().emptyText }}
             }
           </div>
         }
@@ -157,7 +158,7 @@ export interface TngChatMessageContext {
     @if (!atBottom()) {
       <button type="button" class="tng-thread__jump" (click)="scrollToBottom(true)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
-        {{ jumpLabel() }}
+        {{ tx().jumpLabel }}
       </button>
     }
     <span class="tng-thread__sr" role="status" aria-live="polite" aria-atomic="true">{{ live() }}</span>
@@ -245,6 +246,27 @@ export class TngChatThread {
   /** Emits true or false when the reader reaches or leaves the bottom. */
   readonly atBottomChange = output<boolean>();
 
+  private readonly i18n = inject(TngI18n);
+  /** The texts shown, each resolved through the translation layer (the input wins when the app set one). */
+  protected readonly tx = computed(() => {
+    const t = (key: string, value: string, fallback: string): string => tngText(this.i18n, `tng.chatThread.${key}`, value, fallback);
+    return {
+      ariaLabel: t('ariaLabel', this.ariaLabel(), 'Conversation'),
+      jumpLabel: t('jumpLabel', this.jumpLabel(), 'Jump to latest'),
+      earlierLabel: t('earlierLabel', this.earlierLabel(), 'Show earlier messages'),
+      retryLabel: t('retryLabel', this.retryLabel(), 'Retry'),
+      errorText: t('errorText', this.errorText(), 'The message could not be sent.'),
+      sendingText: t('sendingText', this.sendingText(), 'Sending…'),
+      emptyText: t('emptyText', this.emptyText(), 'No messages yet.'),
+      typingLabel: t('typingLabel', this.typingLabel(), 'Assistant is typing'),
+      userLabel: t('userLabel', this.userLabel(), 'You'),
+      assistantLabel: t('assistantLabel', this.assistantLabel(), 'Assistant'),
+      systemLabel: t('systemLabel', this.systemLabel(), 'System'),
+      todayLabel: t('todayLabel', this.todayLabel(), 'Today'),
+      yesterdayLabel: t('yesterdayLabel', this.yesterdayLabel(), 'Yesterday'),
+    };
+  });
+
   protected readonly start = computed(() => {
     const base = Math.max(0, this.messages().length - Math.max(1, this.initialCount()));
     const u = this.userStart();
@@ -255,7 +277,7 @@ export class TngChatThread {
     tngChatBuildRows(
       this.messages().slice(this.start()),
       this.groupGapMinutes(),
-      { today: this.todayLabel(), yesterday: this.yesterdayLabel(), locale: this.locale() },
+      { today: this.tx().todayLabel, yesterday: this.tx().yesterdayLabel, locale: this.locale() },
       new Date(),
       this.start(),
     ),
@@ -375,7 +397,7 @@ export class TngChatThread {
   }
 
   protected displayName(m: TngChatMessage): string {
-    return m.name || (m.role === 'user' ? this.userLabel() : m.role === 'assistant' ? this.assistantLabel() : this.systemLabel());
+    return m.name || (m.role === 'user' ? this.tx().userLabel : m.role === 'assistant' ? this.tx().assistantLabel : this.tx().systemLabel);
   }
   protected initials(m: TngChatMessage): string {
     return tngChatInitials(m.name, this.displayName(m).slice(0, 1).toUpperCase());
@@ -405,7 +427,7 @@ export class TngChatThread {
     clearTimeout(this.announceTimer);
     this.announceTimer = setTimeout(() => {
       this.announcedKey = key;
-      const text = status === 'error' ? last.error || this.errorText() : `${this.displayName(last)}: ${tngChatTruncate(last.content, 200)}`;
+      const text = status === 'error' ? last.error || this.tx().errorText : `${this.displayName(last)}: ${tngChatTruncate(last.content, 200)}`;
       this.live.set('');
       clearTimeout(this.liveClear);
       this.liveClear = setTimeout(() => this.live.set(text), 20);

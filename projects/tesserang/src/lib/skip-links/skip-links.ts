@@ -1,5 +1,14 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, input, output, PLATFORM_ID, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
+
+/** Translation keys of the built-in link texts, by their English text. */
+const SKIP_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'Skip to main content': 'tng.skipLinks.skipToMain',
+  'Skip to navigation': 'tng.skipLinks.skipToNavigation',
+  'Skip to search': 'tng.skipLinks.skipToSearch',
+  'Skip to content': 'tng.skipLinks.skipToContent',
+};
 
 /** One skip link: the words shown and where it jumps to. */
 export interface TngSkipLink {
@@ -78,16 +87,17 @@ export function tngFocusElement(el: HTMLElement): boolean {
  */
 @Component({
   selector: 'tng-skip-links',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './skip-links.scss',
   host: { class: 'tng-skip', '(focusin)': 'refresh()' },
   template: `
-    <nav class="tng-skip__nav" [attr.aria-label]="ariaLabel()">
+    <nav class="tng-skip__nav" [attr.aria-label]="ariaLabel() | tngText: 'tng.skipLinks.ariaLabel' : 'Skip links'">
       <ul class="tng-skip__list">
         @for (link of shown(); track link.target) {
           <li>
-            <a class="tng-skip__link" [attr.href]="hrefOf(link)" (click)="go($event, link)">{{ link.label }}</a>
+            <a class="tng-skip__link" [attr.href]="hrefOf(link)" (click)="go($event, link)">{{ labelOf(link) }}</a>
           </li>
         }
       </ul>
@@ -98,6 +108,7 @@ export class TngSkipLinks {
   private readonly doc = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
+  private readonly i18n = inject(TngI18n);
 
   /** The links, in tab order. Defaults to one link to the page's `main` element. */
   readonly links = input<readonly TngSkipLink[]>([{ label: 'Skip to main content', target: 'main' }]);
@@ -126,6 +137,11 @@ export class TngSkipLinks {
     for (const l of this.links()) if (!tngFindSkipTarget(this.doc, l.target)) miss.add(l.target);
     const cur = this.missing();
     if (miss.size !== cur.size || [...miss].some((m) => !cur.has(m))) this.missing.set(miss);
+  }
+
+  protected labelOf(link: TngSkipLink): string {
+    const key = Object.hasOwn(SKIP_LABEL_KEYS, link.label) ? SKIP_LABEL_KEYS[link.label] : undefined;
+    return key ? tngText(this.i18n, key, undefined, link.label) : link.label;
   }
 
   protected hrefOf(link: TngSkipLink): string {

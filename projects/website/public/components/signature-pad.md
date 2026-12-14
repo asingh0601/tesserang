@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A canvas to sign with a mouse, a finger or a pen. The form value is a PNG data URL (an empty string while nothing is drawn), so it works with `ngModel`, reactive forms and Signal Forms. Ink is smoothed and a pen varies the width with the pressure.
-
 ## When to use
 
 Use signature pad when you need this: draw a signature with mouse, touch or pen.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### With ngModel
+### signature-pad.demos.model.title
 
 ```html
 <tng-signature-pad [(ngModel)]="signature" />
@@ -78,7 +74,7 @@ export class Sign {
 }
 ```
 
-### Reactive form with a required signature
+### signature-pad.demos.reactive.title
 
 ```html
 <tng-signature-pad [formControl]="agreement" placeholder="Sign to accept the terms"
@@ -89,14 +85,14 @@ export class Sign {
 agreement = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 ```
 
-### Colours, width and background
+### signature-pad.demos.style
 
 ```html
 <tng-signature-pad penColor="#1d4ed8" [penWidth]="4" backgroundColor="#fffbe6" [height]="140"
   placeholder="Blue pen on paper" />
 ```
 
-### Methods: undo, clear, SVG and PNG
+### signature-pad.demos.methods.title
 
 ```html
 <tng-signature-pad #pad [showActions]="false" [height]="150" (changed)="refresh()" />
@@ -114,7 +110,7 @@ refresh() {
 }
 ```
 
-### Disabled and read-only
+### signature-pad.demos.state
 
 ```html
 <tng-signature-pad [disabled]="true" [height]="110" placeholder="Disabled" />
@@ -178,10 +174,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- Drawing needs a pointer. The Undo and Clear buttons are real buttons in the tab order; set a stored signature back with `writeValue` (or by assigning the form value).
-- A live region announces "Signature started, 1 stroke", "Last stroke removed" and "Signature cleared"; every text is an input and `messages` replaces the spoken sentences.
-- The canvas fills its container (or `width`) and follows resizes and the device pixel ratio; the drawing scales with it. Pointer capture is released at the end of every stroke, when the pad is disabled and when it is destroyed. Only the first finger draws.
-- Without `penColor` the ink follows `--tng-text` and redraws when light or dark mode changes. The exported PNG uses the colour at the time of export, so set `penColor` and `backgroundColor` explicitly if the image is stored.
 - TngSignaturePad: Drawing needs a pointer; keyboard users get the Clear and Undo buttons and can set the value programmatically.
 
 ---

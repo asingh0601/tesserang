@@ -9,10 +9,6 @@
 - Import from: `tesserang/editors`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A textarea with a formatting toolbar and a live preview. The preview is built from a parsed tree with `createElement` and `textContent`, never `innerHTML`, so pasted or hostile Markdown cannot run code. The value is the Markdown source and it works with `ngModel`, reactive forms and Signal Forms.
-
 ## When to use
 
 Use markdown editor when you need this: write markdown with a toolbar and a live safe preview.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Split view with ngModel
+### markdown-editor.demos.split.title
 
 ```html
 <tng-markdown-editor
@@ -81,7 +77,7 @@ export class Notes {
 }
 ```
 
-### Reactive form with a limit
+### markdown-editor.demos.form.title
 
 ```html
 <tng-markdown-editor
@@ -96,7 +92,7 @@ export class Notes {
 comment = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 ```
 
-### Read only and disabled
+### markdown-editor.demos.readonly.title
 
 ```html
 <tng-markdown-editor label="Read only" [ngModel]="note" [readonly]="true" view="preview" />
@@ -107,7 +103,7 @@ comment = new FormControl('', { nonNullable: true, validators: [Validators.requi
 note = '**Locked** text with a [link](https://example.com).';
 ```
 
-### The parser on its own
+### markdown-editor.demos.parser.title
 
 ```html
 import { tngParseMarkdown, tngRenderMarkdown } from 'tesserang/editors';
@@ -186,13 +182,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-markdown-editor [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- The toolbar has `role="toolbar"` with a roving tab stop; every button has an accessible name (all texts come from the `labels` input). The Write, Split and Preview buttons are a group of toggle buttons (`aria-pressed`).
-- At 600px and below the split view stacks the textarea above the preview. The preview is a focusable region so it can be scrolled by keyboard.
-- `Tab` on a list item indents it and `Shift`+`Tab` outdents it. Anywhere else `Tab` moves focus on, so the editor is never a keyboard trap.
-- The toolbar is one tab stop; use the arrow keys, `Home` and `End` to move inside it.
 
 ## Related
 

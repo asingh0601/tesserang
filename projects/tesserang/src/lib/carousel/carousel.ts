@@ -17,6 +17,7 @@ import {
   untracked,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngTextPipe } from '../i18n/i18n';
 
 export interface TngCarouselBreakpoint {
   /** Applies while the carousel is at most this wide, in px. The smallest matching one wins. */
@@ -39,7 +40,7 @@ export interface TngCarouselBreakpoint {
  */
 @Component({
   selector: 'tng-carousel',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -55,7 +56,7 @@ export interface TngCarouselBreakpoint {
   template: `
     <div class="tng-carousel__row">
       @if (showNavigators()) {
-        <button type="button" class="tng-carousel__nav tng-carousel__prev" [disabled]="!canPrev()" [attr.aria-label]="prevLabel()" (click)="prev()">
+        <button type="button" class="tng-carousel__nav tng-carousel__prev" [disabled]="!canPrev()" [attr.aria-label]="prevLabel() | tngText: 'tng.carousel.prevLabel' : 'Previous'" (click)="prev()">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </button>
       }
@@ -89,21 +90,21 @@ export interface TngCarouselBreakpoint {
         </div>
       </div>
       @if (showNavigators()) {
-        <button type="button" class="tng-carousel__nav tng-carousel__next" [disabled]="!canNext()" [attr.aria-label]="nextLabel()" (click)="next()">
+        <button type="button" class="tng-carousel__nav tng-carousel__next" [disabled]="!canNext()" [attr.aria-label]="nextLabel() | tngText: 'tng.carousel.nextLabel' : 'Next'" (click)="next()">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </button>
       }
     </div>
     @if (showIndicators() && pageCount() > 1) {
-      <div class="tng-carousel__dots" role="tablist" [attr.aria-label]="pagesLabel()">
+      <div class="tng-carousel__dots" role="tablist" [attr.aria-label]="pagesLabel() | tngText: 'tng.carousel.pagesLabel' : 'Slides'">
         @for (p of pages(); track p) {
-          <button type="button" role="tab" class="tng-carousel__dot" [class.is-active]="p === page()" [attr.aria-selected]="p === page()" [attr.aria-label]="pageLabel() + ' ' + (p + 1)" (click)="goToPage(p)"></button>
+          <button type="button" role="tab" class="tng-carousel__dot" [class.is-active]="p === page()" [attr.aria-selected]="p === page()" [attr.aria-label]="(pageLabel() | tngText: 'tng.carousel.pageLabel' : 'Go to slide') + ' ' + (p + 1)" (click)="goToPage(p)"></button>
         }
       </div>
     }
   `,
   styles: `
-    .tng-carousel { display: block; color: var(--tng-text); font-family: var(--tng-font); }
+    .tng-carousel { display: block; min-width: 0; max-width: 100%; color: var(--tng-text); font-family: var(--tng-font); }
     .tng-carousel__row { display: flex; align-items: center; gap: 0.5rem; }
     .tng-carousel__viewport { flex: 1; min-width: 0; overflow: hidden; border-radius: var(--tng-radius); touch-action: pan-y pinch-zoom; cursor: grab; outline: none; }
     .tng-carousel__viewport:focus-visible { box-shadow: 0 0 0 3px var(--tng-focus-ring); }

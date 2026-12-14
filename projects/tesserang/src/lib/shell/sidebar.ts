@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
+import { TngTextPipe } from '../i18n/i18n';
 import { TngIcon } from './icon';
 
 export interface TngNavItem {
@@ -44,7 +45,7 @@ interface Entry {
  */
 @Component({
   selector: 'tng-sidebar',
-  imports: [RouterLink, TngIcon, NgTemplateOutlet],
+  imports: [RouterLink, TngIcon, NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-sidebar', '[class.tng-sidebar--rail]': "variant() === 'rail'" },
@@ -52,10 +53,10 @@ interface Entry {
     @if (filterable()) {
       <label class="tng-nav__filter">
         <tng-icon name="search" />
-        <input type="search" [attr.placeholder]="filterPlaceholder()" [attr.aria-label]="filterPlaceholder()" [value]="query()" (input)="query.set($any($event.target).value)" />
+        <input type="search" [attr.placeholder]="filterPlaceholder() | tngText: 'tng.sidebar.filterPlaceholder' : 'Filter'" [attr.aria-label]="filterPlaceholder() | tngText: 'tng.sidebar.filterPlaceholder' : 'Filter'" [value]="query()" (input)="query.set($any($event.target).value)" />
       </label>
     }
-    <nav class="tng-nav" [attr.aria-label]="label()">
+    <nav class="tng-nav" [attr.aria-label]="label() | tngText: 'tng.sidebar.label' : 'Main navigation'">
       @for (e of entries(); track e.key) {
         @if (e.heading) {
           <h2 class="tng-nav__heading">{{ e.heading }}</h2>
@@ -64,7 +65,7 @@ interface Entry {
           <li><ng-container *ngTemplateOutlet="node; context: { $implicit: e.item, depth: 0 }" /></li>
         </ul>
       } @empty {
-        <p class="tng-nav__empty">No matches</p>
+        <p class="tng-nav__empty">{{ undefined | tngText: 'tng.sidebar.noMatches' : 'No matches' }}</p>
       }
     </nav>
 

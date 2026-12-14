@@ -8,10 +8,6 @@
 - Classes: `TngFormWizard`, `TngAutosaveIndicator`
 - Import from: `tesserang/forms`
 
-## Overview
-
-A multi step form that checks each step before it lets the user go on, shows progress, ends with a review and can keep a draft so nobody loses their answers. Steps are `` children (or data with a template); a step is valid when its `valid` is true, a function that returns true, or a valid Angular `FormGroup`.
-
 ## When to use
 
 Use form wizard with autosave when you need this: a multi step form with per step validation, draft autosave and a saved status indicator.
@@ -64,7 +60,7 @@ export class Example {
 
 ## More examples
 
-### Per step validation with form groups, free navigation and a review
+### form-wizard.demos.basic.title
 
 ```html
 <tng-form-wizard [(value)]="signup" [review]="true" [freeNavigation]="true" (finished)="submit($event)">
@@ -101,7 +97,7 @@ export class Signup {
 }
 ```
 
-### Draft autosave to localStorage, with a restore prompt
+### form-wizard.demos.draft.title
 
 ```html
 <tng-form-wizard
@@ -130,7 +126,7 @@ migrate = (data: any, from: number) => (from === 1 ? { ...data, plan: 'free' } :
 signOut() { this.wizard().clearDraft(); }
 ```
 
-### Your own store, async, with a failing save and Retry
+### form-wizard.demos.store.title
 
 ```html
 <tng-form-wizard [(value)]="remote" autosave storageKey="remote" [store]="store" [restorePrompt]="false">
@@ -149,7 +145,7 @@ store: TngWizardStore = {
 };
 ```
 
-### Steps as data
+### form-wizard.demos.data.title
 
 ```html
 <tng-form-wizard [steps]="defs" [(step)]="current">
@@ -168,7 +164,7 @@ defs: TngWizardStepDef[] = [
 current = signal(0);
 ```
 
-### The saved indicator on its own
+### form-wizard.demos.indicator.title
 
 ```html
 <tng-autosave-indicator [status]="status()" [savedAt]="at" (retry)="save()" />
@@ -276,14 +272,6 @@ Shows whether a draft is saved: nothing while idle, "Saving..." while a save run
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(retry)` | `void` | Emits when the user presses Retry after a failed save. |
-
-## Accessibility and keyboard
-
-- The header is a list of buttons inside a navigation landmark; the current one has `aria-current="step"`, and completed and invalid steps carry a spoken status. Steps the user may not open yet are disabled.
-- Left, Right, Up, Down, Home and End move focus between the step buttons; Enter or Space opens one. After a step change focus lands on the step title so a screen reader starts reading the new panel.
-- A polite live region announces each step ("Step 2 of 3: Plan"), a blocked Next ("Step 1 needs attention before you can continue") and a restored draft. Next stays enabled and explains itself, unless you set `disableNextWhenInvalid`.
-- The progress bar is a `progressbar` with text such as "Step 2 of 3". In a narrow container the header shrinks to numbered markers and the step name moves under it; dark mode follows the theme tokens.
-- Every text (Back, Next, Finish, the prompts and announcements) can be replaced through `messages`.
 
 ## Related
 

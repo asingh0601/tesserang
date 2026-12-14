@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, isDevMode, ViewEncapsulation } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { TngIconNode, TngIconRegistry } from '../icons/icon-registry';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const warned = new Set<string>();
 
 function draw(doc: Document, node: TngIconNode): Element {
   const el = doc.createElementNS(SVG_NS, node.tag);
@@ -29,6 +30,7 @@ function draw(doc: Document, node: TngIconNode): Element {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'tng-icon',
+    '[class.tng-icon--block]': 'block()',
     '[attr.aria-hidden]': 'label() ? null : "true"',
     '[attr.role]': 'label() ? "img" : null',
     '[attr.aria-label]': 'label() || null',
@@ -49,6 +51,10 @@ function draw(doc: Document, node: TngIconNode): Element {
       height: 1.15rem;
       flex: none;
     }
+    .tng-icon--block {
+      display: flex;
+      margin-inline: auto;
+    }
     .tng-icon > svg {
       width: 100%;
       height: 100%;
@@ -65,6 +71,8 @@ export class TngIcon {
   readonly name = input<string | undefined>();
   /** Width and height: a CSS length (`1.5rem`) or a number of pixels. Default is 1.15rem. */
   readonly size = input<string | number | undefined>();
+  /** Shows the icon as a block centred in its container (large state icons); it stays inline by default. */
+  readonly block = input(false, { transform: booleanAttribute });
   /** Accessible name. Without it the icon is decorative and hidden from screen readers; with it the icon is an image with this name. */
   readonly label = input<string | undefined>();
 
@@ -83,13 +91,35 @@ export class TngIcon {
     effect(() => {
       const icon = this.icon();
       for (const c of Array.from(this.host.children)) if (c.tagName.toLowerCase() === 'svg') c.remove();
-      if (!icon) return;
+      if (!icon) {
+        this.warnIfUnknown();
+        return;
+      }
       const svg = this.doc.createElementNS(SVG_NS, 'svg');
       svg.setAttribute('viewBox', icon.viewBox);
       svg.setAttribute('focusable', 'false');
       for (const n of icon.nodes) svg.appendChild(draw(this.doc, n));
-      // insertBefore works in every DOM, including the one used when a page is rendered on a server (it has no prepend)
-      this.host.insertBefore(svg, this.host.firstChild);
+      // After the template's nodes, never before: hydration expects the template's own first node (the @if anchor comment) to be the
+      // first child, so an svg in front of it made every server-rendered pack icon fail with NG0500.
+      this.host.appendChild(svg);
     });
+  }
+
+  /**
+   * Development only: a name that no icon set knows is drawn as an icon font class, and when no font is loaded that is an empty box. After the
+   * sets had time to load, log the name once if it still draws nothing (for example a Font Awesome 4 name such as `fa fa-dashboard`).
+   */
+  private warnIfUnknown(): void {
+    const name = this.name();
+    const view = this.doc.defaultView;
+    if (!name || !isDevMode() || !view || warned.has(name)) return;
+    view.setTimeout(() => {
+      if (this.name() !== name || this.icon() || warned.has(name)) return;
+      const glyph = this.host.querySelector('i');
+      const content = glyph ? view.getComputedStyle(glyph, '::before').content : 'none';
+      if (content && content !== 'none' && content !== 'normal' && content !== '""') return; // an icon font draws it
+      warned.add(name);
+      console.warn(`tng-icon: no icon named "${name}" in any registered icon set and no icon font draws it. Use a name from the TesseraNG pack or write "set:name" (for example "lucide:home").`);
+    }, 3000);
   }
 }

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, Injectable, input, signal, ViewEncapsulation } from '@angular/core';
 import { TngButton, TngButtonVariant } from '../button/button';
+import { TngIcon } from '../shell/icon';
 import { TngDialog } from '../dialog/dialog';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 export type TngConfirmOutcome = 'accept' | 'reject' | 'cancel';
 
@@ -15,6 +17,12 @@ export interface TngConfirmOptions {
   rejectLabel?: string;
   /** Style of the accept button. Use `danger` for destructive actions. Default `solid`. */
   acceptVariant?: TngButtonVariant;
+  /** Style of the reject button. Default `outline`. */
+  rejectVariant?: TngButtonVariant;
+  /** Icon name (see `tng-icon`) shown beside the message. */
+  icon?: string;
+  /** Identifies this confirmation; reported in `TngConfirm.answered` so callers can tell which one was answered. */
+  key?: string;
   /** Hide the reject button (an alert-style dialog). */
   hideReject?: boolean;
   /** Allow closing without choosing (Escape, close button, backdrop). Default true. */
@@ -33,6 +41,9 @@ export interface TngConfirmOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class TngConfirm {
+  private readonly last = signal<{ key: string | undefined; outcome: TngConfirmOutcome } | null>(null);
+  /** The most recent answer with the `key` of the request it belongs to; null until the first answer. */
+  readonly answered = this.last.asReadonly();
   private readonly current = signal<TngConfirmOptions | null>(null);
   /** The request being shown, or null. Read by `tng-confirm-dialog`. */
   readonly request = this.current.asReadonly();
@@ -55,6 +66,7 @@ export class TngConfirm {
     const req = this.current();
     if (!req) return;
     this.current.set(null);
+    this.last.set({ key: req.key, outcome });
     if (outcome === 'accept') req.accept?.();
     else req.reject?.(outcome);
   }
@@ -74,7 +86,7 @@ export class TngConfirm {
  */
 @Component({
   selector: 'tng-confirm-dialog',
-  imports: [TngDialog, TngButton],
+  imports: [TngDialog, TngButton, TngIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styles: `
@@ -84,27 +96,42 @@ export class TngConfirm {
       line-height: 1.5;
       overflow-wrap: anywhere;
     }
+    .tng-confirm__body {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .tng-confirm__icon {
+      width: 1.75rem;
+      height: 1.75rem;
+      color: var(--tng-text-muted);
+    }
   `,
   template: `
     <tng-dialog
       [visible]="open()"
       (visibleChange)="onVisible($event)"
-      [header]="req()?.header ?? defaultHeader()"
+      [header]="req()?.header ?? headerText()"
       [width]="req()?.width ?? '26rem'"
       [closable]="req()?.dismissable !== false"
       [dismissableMask]="req()?.dismissable !== false"
       [closeOnEscape]="req()?.dismissable !== false"
-      [closeLabel]="closeLabel()"
+      [closeLabel]="closeText()"
     >
-      <p class="tng-confirm__message">{{ req()?.message }}</p>
+      <div class="tng-confirm__body">
+        @if (req()?.icon) {
+          <tng-icon class="tng-confirm__icon" [name]="req()?.icon" />
+        }
+        <p class="tng-confirm__message">{{ req()?.message }}</p>
+      </div>
       <div tngFooter>
         @if (!req()?.hideReject) {
-          <button type="button" tng-button variant="outline" (click)="answer('reject')">
-            {{ req()?.rejectLabel ?? rejectLabel() }}
+          <button type="button" tng-button [variant]="req()?.rejectVariant ?? 'outline'" (click)="answer('reject')">
+            {{ req()?.rejectLabel ?? rejectText() }}
           </button>
         }
         <button type="button" tng-button [variant]="req()?.acceptVariant ?? 'solid'" autofocus (click)="answer('accept')">
-          {{ req()?.acceptLabel ?? acceptLabel() }}
+          {{ req()?.acceptLabel ?? acceptText() }}
         </button>
       </div>
     </tng-dialog>
@@ -124,6 +151,11 @@ export class TngConfirmDialog {
 
   protected readonly req = this.service.request;
   protected readonly open = computed(() => this.req() !== null);
+  private readonly i18n = inject(TngI18n);
+  protected readonly headerText = computed(() => tngText(this.i18n, 'tng.confirmDialog.defaultHeader', this.defaultHeader(), 'Confirm'));
+  protected readonly acceptText = computed(() => tngText(this.i18n, 'tng.confirmDialog.acceptLabel', this.acceptLabel(), 'Yes'));
+  protected readonly rejectText = computed(() => tngText(this.i18n, 'tng.confirmDialog.rejectLabel', this.rejectLabel(), 'No'));
+  protected readonly closeText = computed(() => tngText(this.i18n, 'tng.confirmDialog.closeLabel', this.closeLabel(), 'Close'));
 
   protected onVisible(v: boolean): void {
     if (!v) this.service.resolve('cancel');

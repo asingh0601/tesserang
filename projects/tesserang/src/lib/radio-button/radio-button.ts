@@ -13,6 +13,12 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 
+/** What `changed` emits when the user picks a radio button. */
+export interface TngRadioButtonChange {
+  originalEvent: Event;
+  value: unknown;
+}
+
 /**
  * `<tng-radio-button name="g" [value]="x" [(ngModel)]="picked">`; radios in a group share the model.
  *
@@ -42,7 +48,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/for
       [checked]="checked()"
       [disabled]="isDisabled()"
       [attr.aria-label]="ariaLabel() || null"
-      (change)="select()"
+      (change)="select($event)"
       (focus)="focused.emit($event)"
       (blur)="onTouched(); blurred.emit($event)"
     />
@@ -72,6 +78,8 @@ export class TngRadioButton implements ControlValueAccessor {
   /** Marks the radio button as invalid when true. */
   readonly invalid = input(false, { transform: booleanAttribute });
 
+  /** Emits the event and this radio button's value when the user picks it. */
+  readonly changed = output<TngRadioButtonChange>();
   /** Emits the focus event when the radio button gains focus. */
   readonly focused = output<FocusEvent>();
   /** Emits the blur event when the radio button loses focus. */
@@ -98,9 +106,10 @@ export class TngRadioButton implements ControlValueAccessor {
     this.cvaDisabled.set(d);
   }
 
-  protected select(): void {
+  protected select(e?: Event): void {
     this.model.set(this.value());
     this.onModelChange(this.value());
+    if (e) this.changed.emit({ originalEvent: e, value: this.value() });
     // Radios that share one form control (reactive forms) are not written back by the control itself.
     const control = this.injector.get(NgControl, null)?.control;
     if (!control) return;

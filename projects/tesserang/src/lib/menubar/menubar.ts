@@ -13,6 +13,7 @@ import {
 import { TngMenu, TngMenuItem } from '../menu/menu';
 import { TngIcon } from '../shell/icon';
 import { tngSafeUrl } from '../menu/safe-url';
+import { TngTextPipe } from '../i18n/i18n';
 
 /**
  * A horizontal bar of top level entries; entries with `items` open a drop down (sub menus cascade).
@@ -31,7 +32,7 @@ import { tngSafeUrl } from '../menu/safe-url';
  */
 @Component({
   selector: 'tng-menubar',
-  imports: [TngMenu, TngIcon],
+  imports: [TngMenu, TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './menubar.scss',
@@ -46,7 +47,7 @@ import { tngSafeUrl } from '../menu/safe-url';
     <button
       type="button"
       class="tng-menubar__burger"
-      [attr.aria-label]="toggleLabel()"
+      [attr.aria-label]="toggleLabel() | tngText: 'tng.menubar.toggleLabel' : 'Toggle menu'"
       [attr.aria-expanded]="mobileOpen()"
       (click)="mobileOpen.set(!mobileOpen())"
     >

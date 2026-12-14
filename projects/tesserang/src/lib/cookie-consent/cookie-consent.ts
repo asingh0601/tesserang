@@ -25,6 +25,7 @@ import { TngDialog } from '../dialog/dialog';
 import { tngUid } from '../overlay/overlay';
 import { tngSafeUrl } from '../menu/safe-url';
 import { TngToggleSwitch } from '../toggle-switch/toggle-switch';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 
 /** One group of cookies or similar storage the visitor can allow or refuse. */
 export interface TngConsentCategory {
@@ -77,6 +78,10 @@ export const TNG_DEFAULT_CONSENT_CATEGORIES: TngConsentCategory[] = [
     description: 'Used to show relevant offers and measure campaigns on this and other sites.',
   },
 ];
+
+const DEFAULT_DESCRIPTION = 'We use cookies to run this site and, with your permission, to remember your preferences and understand how it is used. You can change your mind at any time.';
+const DEFAULT_PREFS_DESCRIPTION = 'Choose which categories you allow. Strictly necessary storage cannot be switched off because the site does not work without it.';
+const DEFAULT_SAVED_MESSAGE = 'Your cookie choices have been saved.';
 
 /**
  * Root service holding the visitor's consent. Gate scripts on it: `readonly analytics = inject(TngConsent).has('analytics')`
@@ -220,7 +225,7 @@ export class TngConsent {
  */
 @Component({
   selector: 'tng-cookie-consent',
-  imports: [FormsModule, TngButton, TngDialog, TngToggleSwitch],
+  imports: [FormsModule, TngButton, TngDialog, TngToggleSwitch, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './cookie-consent.scss',
@@ -237,27 +242,27 @@ export class TngConsent {
         [attr.aria-labelledby]="titleId"
       >
         <div class="tng-consent__text">
-          <div class="tng-consent__title" [id]="titleId">{{ title() }}</div>
+          <div class="tng-consent__title" [id]="titleId">{{ title() | tngText: 'tng.cookieConsent.title' : 'We value your privacy' }}</div>
           <p class="tng-consent__desc">
-            {{ description() }}
+            {{ description() | tngText: 'tng.cookieConsent.description' : DEFAULT_DESCRIPTION }}
             @if (safePolicy(); as href) {
-              <a class="tng-consent__link" [href]="href">{{ policyLabel() }}</a>
+              <a class="tng-consent__link" [href]="href">{{ policyLabel() | tngText: 'tng.cookieConsent.policyLabel' : 'Read our cookie policy' }}</a>
             }
           </p>
         </div>
         <div class="tng-consent__actions">
-          <button type="button" tng-button class="tng-consent__btn" (click)="rejectNonEssential()">{{ rejectLabel() }}</button>
-          <button type="button" tng-button class="tng-consent__btn" (click)="acceptAll()">{{ acceptLabel() }}</button>
-          <button type="button" tng-button variant="outline" class="tng-consent__btn" (click)="openPreferences()">{{ customiseLabel() }}</button>
+          <button type="button" tng-button class="tng-consent__btn" (click)="rejectNonEssential()">{{ rejectLabel() | tngText: 'tng.cookieConsent.rejectLabel' : 'Reject non-essential' }}</button>
+          <button type="button" tng-button class="tng-consent__btn" (click)="acceptAll()">{{ acceptLabel() | tngText: 'tng.cookieConsent.acceptLabel' : 'Accept all' }}</button>
+          <button type="button" tng-button variant="outline" class="tng-consent__btn" (click)="openPreferences()">{{ customiseLabel() | tngText: 'tng.cookieConsent.customiseLabel' : 'Customise' }}</button>
         </div>
       </div>
     }
     <div class="tng-consent__sr" role="status" aria-live="polite">{{ announcement() }}</div>
 
-    <tng-dialog [(visible)]="prefsOpen" [header]="preferencesTitle()" [closeLabel]="closeLabel()" width="34rem">
-      <p class="tng-consent__intro">{{ preferencesDescription() }}</p>
+    <tng-dialog [(visible)]="prefsOpen" [header]="preferencesTitle() | tngText: 'tng.cookieConsent.preferencesTitle' : 'Cookie preferences'" [closeLabel]="closeLabel() | tngText: 'tng.cookieConsent.closeLabel' : 'Close'" width="34rem">
+      <p class="tng-consent__intro">{{ preferencesDescription() | tngText: 'tng.cookieConsent.preferencesDescription' : DEFAULT_PREFS_DESCRIPTION }}</p>
       <ul class="tng-consent__list">
-        @for (c of categories(); track c.id) {
+        @for (c of shownCategories(); track c.id) {
           <li class="tng-consent__cat">
             <div class="tng-consent__cat-text">
               <label class="tng-consent__cat-label" [for]="switchId(c.id)">{{ c.label }}</label>
@@ -265,7 +270,7 @@ export class TngConsent {
             </div>
             <div class="tng-consent__cat-switch">
               @if (c.required) {
-                <span class="tng-consent__always">{{ requiredLabel() }}</span>
+                <span class="tng-consent__always">{{ requiredLabel() | tngText: 'tng.cookieConsent.requiredLabel' : 'Always active' }}</span>
               }
               <tng-toggle-switch
                 [inputId]="switchId(c.id)"
@@ -278,9 +283,9 @@ export class TngConsent {
         }
       </ul>
       <div tngFooter class="tng-consent__dialog-actions">
-        <button type="button" tng-button (click)="rejectNonEssential()">{{ rejectLabel() }}</button>
-        <button type="button" tng-button (click)="acceptAll()">{{ acceptLabel() }}</button>
-        <button type="button" tng-button variant="outline" (click)="saveChoices()">{{ saveLabel() }}</button>
+        <button type="button" tng-button (click)="rejectNonEssential()">{{ rejectLabel() | tngText: 'tng.cookieConsent.rejectLabel' : 'Reject non-essential' }}</button>
+        <button type="button" tng-button (click)="acceptAll()">{{ acceptLabel() | tngText: 'tng.cookieConsent.acceptLabel' : 'Accept all' }}</button>
+        <button type="button" tng-button variant="outline" (click)="saveChoices()">{{ saveLabel() | tngText: 'tng.cookieConsent.saveLabel' : 'Save choices' }}</button>
       </div>
     </tng-dialog>
   `,
@@ -312,7 +317,7 @@ export class TngCookieConsent {
   /** Banner heading. */
   readonly title = input('We value your privacy');
   /** Banner text. */
-  readonly description = input('We use cookies to run this site and, with your permission, to remember your preferences and understand how it is used. You can change your mind at any time.');
+  readonly description = input(DEFAULT_DESCRIPTION);
   /** Address of the privacy or cookie policy; the link is hidden when empty. Only http, https, mailto, tel and relative addresses are used. */
   readonly policyUrl = input('');
   /** Text of the policy link. */
@@ -328,13 +333,13 @@ export class TngCookieConsent {
   /** Title of the preferences dialog. */
   readonly preferencesTitle = input('Cookie preferences');
   /** Intro text of the preferences dialog. */
-  readonly preferencesDescription = input('Choose which categories you allow. Strictly necessary storage cannot be switched off because the site does not work without it.');
+  readonly preferencesDescription = input(DEFAULT_PREFS_DESCRIPTION);
   /** Text beside the switch of a required category. */
   readonly requiredLabel = input('Always active');
   /** Accessible label of the dialog close button. */
   readonly closeLabel = input('Close');
   /** Screen reader message announced after a choice is saved. */
-  readonly savedMessage = input('Your cookie choices have been saved.');
+  readonly savedMessage = input(DEFAULT_SAVED_MESSAGE);
 
   /** Emits the saved choice after the visitor accepts, rejects or saves. */
   readonly consentChange = output<TngConsentRecord>();
@@ -344,6 +349,21 @@ export class TngCookieConsent {
   protected readonly draft = signal<Record<string, boolean>>({});
   protected readonly announcement = signal('');
   protected readonly safePolicy = computed(() => tngSafeUrl(this.policyUrl()));
+  private readonly i18n = inject(TngI18n);
+  protected readonly DEFAULT_DESCRIPTION = DEFAULT_DESCRIPTION;
+  protected readonly DEFAULT_PREFS_DESCRIPTION = DEFAULT_PREFS_DESCRIPTION;
+  /** The categories with the built-in ones translated (a category the app wrote itself is shown as given). */
+  protected readonly shownCategories = computed(() =>
+    this.categories().map((c) => {
+      const d = TNG_DEFAULT_CONSENT_CATEGORIES.find((x) => x.id === c.id);
+      if (!d) return c;
+      return {
+        ...c,
+        label: tngText(this.i18n, `tng.cookieConsent.categories.${c.id}.label`, c.label, d.label),
+        description: tngText(this.i18n, `tng.cookieConsent.categories.${c.id}.description`, c.description, d.description),
+      };
+    }),
+  );
 
   private previous: HTMLElement | null = null;
   private loaded = false;
@@ -431,7 +451,7 @@ export class TngCookieConsent {
     this.announcement.set('');
     afterNextRender(
       () => {
-        this.announcement.set(this.savedMessage());
+        this.announcement.set(tngText(this.i18n, 'tng.cookieConsent.savedMessage', this.savedMessage(), DEFAULT_SAVED_MESSAGE));
         const a = this.doc.activeElement;
         // The button that had focus is gone; hand focus back to where the visitor was before the banner.
         if ((!a || a === this.doc.body) && prev && prev !== this.doc.body && this.doc.contains(prev) && !this.host.nativeElement.contains(prev)) prev.focus();

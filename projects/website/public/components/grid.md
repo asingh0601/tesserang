@@ -8,10 +8,6 @@
 - Classes: `TngDataGrid`
 - Import from: `tesserang/data`
 
-## Overview
-
-Sorting, filters, paging, selection, column chooser, grouping with aggregates, inline editing, row expansion, a pivot view, CSV export, virtual scroll and server side mode.
-
 ## When to use
 
 Use `tng-data-grid` for tabular data with sorting, filtering, selection, paging or virtual scrolling, column tools and CSV export.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Full featured
+### grid.demos.full.title
 
 ```html
 <tng-data-grid
@@ -76,13 +72,13 @@ columns: TngGridColumn<Person>[] = [
 ];
 ```
 
-### Virtual scroll, 10,000 rows
+### grid.demos.virtual.title
 
 ```html
 <tng-data-grid [data]="tenThousandRows" [columns]="columns" virtual height="320px" />
 ```
 
-### Server side (lazy)
+### grid.demos.lazy.title
 
 ```html
 <tng-data-grid lazy [data]="rows()" [totalRecords]="total()" [loading]="loading()"
@@ -93,7 +89,7 @@ load(e: TngGridLazyEvent) {
 }
 ```
 
-### Show, hide and reorder columns
+### grid.demos.chooser.title
 
 ```html
 <tng-data-grid [data]="people" [columns]="columns" columnChooser stateKey="people-grid" />
@@ -108,7 +104,7 @@ columns: TngGridColumn<Person>[] = [
 ];
 ```
 
-### Edit in place with validation
+### grid.demos.edit.title
 
 ```html
 <tng-data-grid [data]="rows()" [columns]="columns" dataKey="id" (cellEdit)="apply($event)" />
@@ -128,7 +124,7 @@ apply(e: TngGridCellEdit<Person>) {
 }
 ```
 
-### Expandable rows
+### grid.demos.expand.title
 
 ```html
 <tng-data-grid [data]="people" [columns]="columns" dataKey="id" [(expandedRows)]="expanded">
@@ -142,7 +138,7 @@ apply(e: TngGridCellEdit<Person>) {
 expanded = signal<Person[]>([]);
 ```
 
-### Salary by role and city
+### grid.demos.pivot.title
 
 ```html
 <tng-data-grid [data]="people" [columns]="columns" [pivot]="pivot" />
@@ -173,6 +169,7 @@ A data grid: sorting (shift-click for several columns), column and global filter
 | `density` | `'comfortable' \| 'compact'` | `'comfortable'` | Row spacing: comfortable (default) or compact. |
 | `striped` | `boolean` | `false` | Shades every second row. |
 | `hover` | `boolean` | `true` | Highlights the row under the pointer. |
+| `stackBelow` | `number` | `0` | Width in pixels below which each row shows as a card with the column header as a label per cell; 0 (default) keeps the table layout. Ignored with `virtual`. |
 | `height` | `string` |  | Max height of the table area (a CSS length). Makes the header stick while rows scroll. |
 | `loading` | `boolean` | `false` | Shows a loading overlay on the table. |
 | `labels` | `Partial<TngGridLabels>` | `{}` | Overrides for the built in texts, for translation. |
@@ -231,17 +228,6 @@ A data grid: sorting (shift-click for several columns), column and global filter
 | `setState` | `(state: Partial<TngGridState> \| null \| undefined): void` | Applies a state taken from `getState()` (missing parts reset to their defaults) and returns to the first page. |
 | `toCsv` | `(): string` | The filtered and sorted rows (all pages) as CSV text. |
 | `exportCsv` | `(fileName = 'export.csv'): void` |  |
-
-## Accessibility and keyboard
-
-- The chevron buttons carry `aria-expanded` (and `aria-controls` while open); group headers have `aria-level` and an expand button named after the group.
-- A grid with editable columns gets `role="grid"` and a roving tab stop: arrow keys, Home and End move between cells, Enter or F2 edits, Escape and Tab as above.
-- Editors are named after their column; an invalid value sets `aria-invalid` and shows the message as an alert. A polite live region announces edit mode, saved values, cancellations and column moves.
-- The selection toolbar announces the count in a polite live region and clears the selection on Escape while focus is inside it; the saved views menu is a keyboard operable menu with a naming dialog.
-- `aria-rowcount` reports the number of rows (rows of the pivot with its heading row).
-- Every text, including the announcements, is part of the `labels` input for translation.
-- A column with an `editor` (text, number, select, boolean or date) is editable: double click a cell, or focus it with the arrow keys and press Enter or F2. Enter saves, Escape cancels, Tab saves and moves to the next editable cell, and a column `validate` function can reject a value with a message. The grid never changes your rows: apply `(cellEdit)` to your own data.
-- Put an `` inside the grid and every row gets a chevron button (`aria-expanded`) that opens the detail below it. `expandedRows` is a two-way model.
 
 ## Gotchas
 

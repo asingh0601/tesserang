@@ -270,4 +270,22 @@ describe('TngConfirmDialog', () => {
     expect(document.body.style.overflow).toBe('');
     service.close();
   });
+
+  it('shows the icon, applies the reject variant and reports the key', async () => {
+    const { service, flush, q, buttons } = await render();
+    service.confirm({ message: 'Go?', icon: 'search', rejectVariant: 'danger', key: 'k1' });
+    await flush();
+    expect(q('.tng-confirm__icon')).not.toBeNull();
+    expect(buttons()[0].className).toContain('tng-button--danger');
+    buttons()[1].click();
+    expect(service.answered()).toEqual({ key: 'k1', outcome: 'accept' });
+  });
+
+  it('no icon by default and the reject button stays outline', async () => {
+    const { service, flush, q, buttons } = await render();
+    service.confirm({ message: 'Go?' });
+    await flush();
+    expect(q('.tng-confirm__icon')).toBeNull();
+    expect(buttons()[0].className).toContain('tng-button--outline');
+  });
 });

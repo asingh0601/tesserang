@@ -8,10 +8,6 @@
 - Classes: `TngFormBuilder`
 - Import from: `tesserang/forms`
 
-## Overview
-
-Render a whole form from a JSON schema. The component builds a real Angular reactive `FormGroup` from it (read it as `form()`), shows validation messages after a field is touched or the form is submitted, and hides fields whose `showIf` condition fails.
-
 ## When to use
 
 Use form builder when you need this: render a whole form from a JSON schema, with validation.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### A form from JSON, with sections and a live value
+### form-builder.demos.signup
 
 ```html
 <tng-form-builder #signup [schema]="schema" [(value)]="value" (submitted)="save($event)" submitLabel="Create account" />
@@ -84,7 +80,7 @@ value = signal<Record<string, unknown>>({});
 save(v: Record<string, unknown>) { /* only called for a valid form */ }
 ```
 
-### Conditional fields with showIf
+### form-builder.demos.conditional
 
 ```html
 <tng-form-builder [schema]="schema" [(value)]="value" [showReset]="false" submitLabel="Send" />
@@ -105,7 +101,7 @@ schema: TngFormSchema = {
 };
 ```
 
-### Validation messages you can translate
+### form-builder.demos.messages
 
 ```html
 <tng-form-builder [schema]="schema" [messages]="spanish" submitLabel="Enviar" resetLabel="Borrar"
@@ -122,7 +118,7 @@ spanish = {
 // a field can override one message: { name: 'codigo', pattern: '[A-Z]{3}-[0-9]{3}', messages: { pattern: 'Usa el formato ABC-123' } }
 ```
 
-### Every field type
+### form-builder.demos.allTypes
 
 ```html
 <tng-form-builder [schema]="schema" [(value)]="value" [showActions]="false" />
@@ -134,7 +130,7 @@ spanish = {
 schema: TngFormSchema = { fields: [{ name: 'rating', type: 'rating', label: 'Rating', default: 3 } /* ... */] };
 ```
 
-### Read-only and disabled
+### form-builder.demos.readonly
 
 ```html
 <tng-form-builder [schema]="schema" [readonly]="readonly()" [disabled]="off()" />
@@ -191,12 +187,6 @@ Renders a whole form from a JSON schema: `<tng-form-builder [schema]="schema" (s
 | --- | --- | --- |
 | `submit` | `(): void` | Submits the form: invalid fields show their messages and take focus, a valid form emits `submitted`. |
 | `reset` | `(): void` | Puts every field back to its default value and clears the validation messages. |
-
-## Accessibility and keyboard
-
-- Every control has a label (a real `label` or a group with a legend-style heading), required fields say so to screen readers, and help text and error text are linked with `aria-describedby`.
-- A refused submit shows an alert, marks the controls invalid and moves focus to the first invalid one.
-- In read-only mode text, number and rating controls stay readable and focusable; the other controls are disabled.
 
 ## Related
 

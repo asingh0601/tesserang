@@ -9,12 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Chips collect free text values; the file upload collects files by drag and drop or the picker. Neither sends anything on its own: you read the model and decide what to do with it.
-
-The chips model is a `string[]` and the file upload model is a `File[]`. `upload()` can also be called from code.
-
 ## When to use
 
 Use chips and file upload when you need this: free-text multi-value entry, and a drag and drop file picker with previews.
@@ -58,14 +52,14 @@ export class Example {
 
 ## More examples
 
-### Chips
+### chips-upload.chips.title
 
 ```html
 <tng-chips [(ngModel)]="tags" placeholder="Add a tag and press Enter" />
 <tng-chips [(ngModel)]="limited" [max]="3" [addOnBlur]="true" [showClear]="true" />
 ```
 
-### File upload
+### chips-upload.upload.title
 
 ```html
 <tng-file-upload
@@ -77,7 +71,7 @@ export class Example {
   (rejected)="onRejected($event)" />
 ```
 
-### With an upload handler
+### chips-upload.handler.title
 
 ```html
 uploadHandler = (files: File[]) => this.http.post('/api/files', toFormData(files));
@@ -143,6 +137,8 @@ A drag and drop zone with a file picker. It only collects files (the model is a 
 | `maxFileSize` | `number, unknown` | `null` | Largest file in bytes; bigger files are rejected. |
 | `maxFiles` | `number, unknown` | `null` | Largest number of files accepted; empty means no limit. |
 | `uploadHandler` | `TngUploadHandler` | `null` | Called with the pending files when Upload is pressed; the Upload button shows only when set. |
+| `autoUpload` | `boolean` | `false` | Uploads as soon as files are added (needs `uploadHandler`); the list shows a busy bar until the handler finishes. |
+| `pasteFiles` | `boolean` | `false` | Adds files pasted from the clipboard while the control has focus. |
 | `showPreview` | `boolean` | `true` | Shows the list of selected files with their status. |
 | `showClear` | `boolean` | `true` | Shows the Clear button that removes all selected files. |
 | `name` | `string` |  | Name set on the inner input element. |
@@ -169,11 +165,21 @@ A drag and drop zone with a file picker. It only collects files (the model is a 
 | `(removed)` | `File` | Emits the file the user removed from the list. |
 | `(uploaded)` | `File[]` | Emits the uploaded files after the upload handler succeeds. |
 | `(uploadFailed)` | `{ files: File[]; error: unknown }` | Emits the files and the error when the upload handler fails. |
+| `(extraChange)` | `{ file: File; value: unknown }` | Emits the file and its new extra value when an `#item` template calls `setExtra`. |
+
+**Template slots** (`<ng-template #name let-item>` as a content child)
+
+| Slot | Type | Description |
+| --- | --- | --- |
+| `#item` | `ng-template` | Optional per-file template: `<ng-template #item let-file let-setExtra="setExtra">`, drawn in each row. |
 
 **Methods** (call through a template reference or `viewChild`)
 
 | Method | Signature | Description |
 | --- | --- | --- |
+| `setExtra` | `(file: File, value: unknown): void` | Attaches an extra value (such as a folder) to a selected file. |
+| `getExtra` | `(file: File): unknown` | The extra value attached to a file, or undefined. |
+| `clear` | `(): void` | Removes every selected file (not while an upload is running). |
 | `upload` | `(): Promise<void>` | Runs the `uploadHandler` on the pending files. |
 
 ## Forms integration

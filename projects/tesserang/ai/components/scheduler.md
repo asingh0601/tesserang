@@ -8,10 +8,6 @@
 - Classes: `TngScheduler`
 - Import from: `tesserang/planning`
 
-## Overview
-
-A calendar with month, week, day and agenda views. Events stack, overlap side by side, span days, and can be dragged and resized with mouse, touch or keyboard. All times are local to the browser; there is no time zone conversion.
-
 ## When to use
 
 Use scheduler when you need this: month, week and day calendar views with events.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Basic month
+### scheduler.demos.month
 
 ```html
 <tng-scheduler
@@ -76,7 +72,7 @@ open(e: TngSchedulerEvent) { /* show details */ }
 create(s: TngSchedulerSlot) { /* s.start, s.end, s.allDay */ }
 ```
 
-### Week with editable events
+### scheduler.demos.week
 
 ```html
 <tng-scheduler
@@ -98,7 +94,7 @@ onChange(c: TngSchedulerEventChange) {
 }
 ```
 
-### Agenda
+### scheduler.demos.agenda
 
 ```html
 <tng-scheduler [events]="events()" view="agenda" [agendaDays]="21" [views]="['agenda', 'month']" emptyLabel="Nothing planned" />
@@ -108,7 +104,7 @@ onChange(c: TngSchedulerEventChange) {
 events = signal<TngSchedulerEvent[]>([...]);
 ```
 
-### Custom colours and more than fits
+### scheduler.demos.colors
 
 ```html
 <tng-scheduler [events]="events()" [maxEventsPerDay]="2" [resourceColors]="colors" />
@@ -122,7 +118,7 @@ colors = { Design: '#8b5cf6', Support: '#16a34a' };
 { id: 2, title: 'Support rota', start, end, resource: 'Support' }
 ```
 
-### Translated labels and locale
+### scheduler.demos.i18n
 
 ```html
 <tng-scheduler [events]="events()" locale="de" [firstDayOfWeek]="1"
@@ -199,13 +195,6 @@ A calendar with month, week, day and agenda views. Events are placed from the `e
 
 ## Accessibility and keyboard
 
-- The calendar is a `grid` of `gridcell`s with a single tab stop; every event is a button labelled with its title, time and date. A live region announces the period when it changes.
-- `Arrow keys` move between days (month) or days and time slots (week, day); the arrow up from the first slot reaches the all-day row.
-- `Home` and `End` go to the start or end of the week row, or to the first and last slot of the day.
-- `PageUp` and `PageDown` change the month, week, day or agenda period.
-- `Enter` or `Space` on a cell emits `slotSelect`; `Enter` on an event emits `eventClick`.
-- `Alt`+arrows move a focused event when `editable` is on; `Alt`+`Shift`+`Up` or `Down` change its length.
-- `Esc` closes the "more" list (focus returns to its button) or cancels a drag.
 - TngScheduler: Events are placed from the `events` input and are never changed: edits (drag, resize, Alt+arrow keys) are reported through `eventChange` and the host applies them.
 - TngScheduler: Keyboard: arrows move between cells, Home and End jump along the row or day, PageUp and PageDown change the period, Enter selects a cell, Alt+arrows move a focused event and Alt+Shift+Up or Down resize it.
 

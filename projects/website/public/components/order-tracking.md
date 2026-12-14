@@ -8,10 +8,6 @@
 - Classes: `TngOrderTracking`
 - Import from: `tesserang`
 
-## Overview
-
-A shipment timeline: ordered, packed, shipped, out for delivery and delivered, or a delivery exception or return, with the estimated delivery and the carrier's events with time and place. It is horizontal in wide spaces, vertical below 36rem of width, and announces status changes to screen readers.
-
 ## When to use
 
 Use order tracking when you need this: a shipment timeline with status, dates and carrier events.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### In transit
+### order-tracking.demos.inTransit
 
 ```html
 <tng-order-tracking
@@ -85,13 +81,13 @@ export class Shipment {
 }
 ```
 
-### Delivery exception
+### order-tracking.demos.exception
 
 ```html
 <tng-order-tracking status="exception" [events]="exceptionEvents" estimatedDelivery="2026-12-19" carrier="Parcel Co" />
 ```
 
-### Delivered, steps only, with translated labels
+### order-tracking.demos.labels
 
 ```html
 <tng-order-tracking status="delivered" [events]="events" [showEvents]="false" locale="de-DE"
@@ -113,7 +109,8 @@ A shipment timeline: the steps ordered, packed, shipped, out for delivery and de
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `status` | `TngOrderStatus` | `'ordered'` | The current shipment status. |
+| `status` | `TngOrderStatus \| (string & {})` | `'ordered'` | The current shipment status. |
+| `steps` | `readonly (string \| TngOrderStep)[]` | `null` | Own steps instead of the shipping path (ids or `{ status, label }`); `null` keeps ordered to delivered. The last one counts as the finished step. |
 | `events` | `readonly TngTrackingEvent[]` | `[]` | Carrier events (any order); they give each step its date and fill the history. |
 | `estimatedDelivery` | `Date \| string \| number` |  | The expected delivery day: a `Date`, a timestamp or an ISO string. |
 | `carrier` | `string` |  | Name of the carrier. |
@@ -128,11 +125,6 @@ A shipment timeline: the steps ordered, packed, shipped, out for delivery and de
 
 ## Accessibility and keyboard
 
-- The steps are an ordered list; the current one has `aria-current="step"` and every step carries a visually hidden state (completed, current step, not yet reached), so state is never shown by colour alone.
-- When `status` changes after the first render, a polite live region announces it (`labels.changed`).
-- Each step shows the date of its first event with that `status`. Events without a status only appear in the history. Dates are real `` elements and use `locale` and `timeZone`.
-- For an exception or a return the path stops at the last step reached and the problem is drawn in the danger colour with an icon, not just a colour.
-- Layout follows the width of the container, not the screen. Colours come from `--tng-*` tokens, so dark mode follows the theme; the pulse animation stops with reduced motion.
 - TngOrderTracking: It is horizontal in wide spaces and vertical below 36rem of width, and a live region announces status changes.
 
 ## Related

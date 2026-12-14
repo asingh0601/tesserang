@@ -8,10 +8,6 @@
 - Classes: `TngJsonViewer`
 - Import from: `tesserang`
 
-## Overview
-
-A collapsible tree for any JSON value: type-coloured values, search with highlight and jump, copy a value or its path, expand and collapse all, and an optional edit mode. Only the rows in view are drawn, so a document of fifty thousand nodes opens instantly.
-
 ## When to use
 
 Use jSON viewer and editor when you need this: browse and edit JSON as a collapsible tree with search, copy and path display.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Browse a document
+### json-viewer.browse.title
 
 ```html
 <tng-json-viewer [value]="order" [expandDepth]="2" height="22rem" (copied)="lastCopy.set($event)" />
@@ -74,7 +70,7 @@ export class Orders {
 }
 ```
 
-### Edit mode with a two-way value
+### json-viewer.edit.title
 
 ```html
 <tng-json-viewer [(value)]="config" [editable]="true" [expandDepth]="2" (edited)="lastEdit.set($event)" />
@@ -85,7 +81,7 @@ config = signal<unknown>({ name: 'billing-worker', enabled: true, retries: 3 });
 lastEdit = signal<TngJsonEdit | null>(null); // { action: 'update' | 'add' | 'remove', path }
 ```
 
-### From text, failing safely on bad input
+### json-viewer.text.title
 
 ```html
 @if (result.ok) {
@@ -102,7 +98,7 @@ const result = tngJsonParse(text); // never throws
 // { ok: true, value } or { ok: false, error, position? }
 ```
 
-### A large document (about 55,000 nodes)
+### json-viewer.big.title
 
 ```html
 <tng-json-viewer [value]="big" [expandDepth]="1" height="22rem" />
@@ -114,7 +110,7 @@ big = Array.from({ length: 6000 }, (_, i) => ({
 }));
 ```
 
-### Reworded texts and a depth limit
+### json-viewer.texts.title
 
 ```html
 <tng-json-viewer
@@ -173,12 +169,6 @@ A collapsible JSON tree with type-coloured values, search, copy value and path, 
 
 ## Accessibility and keyboard
 
-- The tree uses `role="tree"` and `treeitem` with `aria-level`, `aria-expanded`, `aria-posinset` and `aria-setsize`. Only one row is a tab stop (roving tabindex).
-- Up and Down move between rows, Home and End jump to the first and last, Page Up and Page Down move by a screen. Right opens a node or steps into it, Left closes it or steps to its parent. Enter or Space toggles, `*` opens all siblings.
-- `c` copies the value of the row, `p` copies its path (for example `$.items[0].name`). The result is announced in a live region.
-- Edit mode: F2 or Enter edits a scalar (a JSON literal, so strings keep their quotes and the type can change), Enter saves, Escape cancels, Delete removes the row. Invalid input stays in the box with an error message.
-- Search: type in the box, Enter and Shift+Enter move to the next and previous match; parents of a match open by themselves.
-- Rows that are not in the DOM are reached by scrolling or by the keyboard, which scrolls to them. Colours come from `--tng-*` tokens, with a dark palette that follows the theme.
 - TngJsonViewer: A collapsible JSON tree with type-coloured values, search, copy value and path, keyboard navigation and an optional edit mode.
 
 ## Related

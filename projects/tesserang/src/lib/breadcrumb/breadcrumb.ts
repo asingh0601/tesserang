@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 import { TngMenu, TngMenuItem } from '../menu/menu';
 
@@ -34,14 +35,14 @@ function toMaxItems(v: unknown): number {
   imports: [RouterLink, TngIcon, TngMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'tng-breadcrumb', role: 'navigation', 'aria-label': 'Breadcrumb' },
+  host: { class: 'tng-breadcrumb', role: 'navigation', '[attr.aria-label]': 'navLabel()' },
   template: `
     @for (c of crumbs(); track $index) {
       @if (c.more) {
-        <button type="button" class="tng-breadcrumb__more" aria-haspopup="menu" [attr.aria-label]="moreLabel()" (click)="m.toggle($event)">
+        <button type="button" class="tng-breadcrumb__more" aria-haspopup="menu" [attr.aria-label]="moreText()" (click)="m.toggle($event)">
           <span aria-hidden="true">&hellip;</span>
         </button>
-        <tng-menu #m [popup]="true" [items]="c.more" [ariaLabel]="moreLabel()" />
+        <tng-menu #m [popup]="true" [items]="c.more" [ariaLabel]="moreText()" />
       } @else if (c.item; as i) {
         @if (i.link && !c.last) {
           <a [routerLink]="i.link">{{ i.label }}</a>
@@ -78,6 +79,10 @@ export class TngBreadcrumb {
   readonly maxItems = input<number, unknown>(Number.POSITIVE_INFINITY, { transform: toMaxItems });
   /** Accessible name of the ellipsis button and of the menu of hidden items. */
   readonly moreLabel = input('Show hidden items');
+
+  private readonly i18n = inject(TngI18n);
+  protected readonly navLabel = computed(() => tngText(this.i18n, 'tng.breadcrumb.ariaLabel', undefined, 'Breadcrumb'));
+  protected readonly moreText = computed(() => tngText(this.i18n, 'tng.breadcrumb.moreLabel', this.moreLabel(), 'Show hidden items'));
 
   protected readonly crumbs = computed<Crumb[]>(() => {
     const all = this.items();

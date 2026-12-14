@@ -27,6 +27,7 @@ import {
   PrintPageSize,
   PX_PER_MM,
 } from './print-report-math';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /** Where the page number is printed in the page margin. */
 export type TngPageNumberPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
@@ -56,7 +57,7 @@ const PAGE_STYLE_ID = 'tng-pr-page-style';
   host: {
     class: 'tng-pr',
     role: 'region',
-    '[attr.aria-label]': 'ariaLabel()',
+    '[attr.aria-label]': 'regionLabel()',
     '[class.tng-pr--plain]': '!preview()',
     '[class.tng-pr--repeat-head]': 'repeatTableHeader()',
     '[style.--tng-pr-m]': 'marginMm() + "mm"',
@@ -135,10 +136,15 @@ export class TngPrintReport {
   /** The estimated number of pages. */
   readonly pageCount = computed(() => this.starts().length);
   protected readonly stageHeight = computed(() => Math.max(this.sheetHeight(), this.sheetPx().height) * this.scale());
-  protected readonly pagesText = computed(() => this.pagesLabel().replace('{pages}', String(this.pageCount())));
+  private readonly i18n = inject(TngI18n);
+  private readonly numberText = computed(() => tngText(this.i18n, 'tng.printReport.pageNumberText', this.pageNumberText(), 'Page {page} of {pages}'));
+  protected readonly regionLabel = computed(() => tngText(this.i18n, 'tng.printReport.ariaLabel', this.ariaLabel(), 'Printable report'));
+  protected readonly pagesText = computed(() =>
+    tngText(this.i18n, 'tng.printReport.pagesLabel', this.pagesLabel(), 'Estimated pages: {pages}').replace('{pages}', String(this.pageCount())),
+  );
   protected readonly guides = computed(() =>
     this.starts()
-      .map((top, i) => ({ page: i + 1, top, text: formatPageText(this.pageNumberText(), i + 1, this.starts().length) }))
+      .map((top, i) => ({ page: i + 1, top, text: formatPageText(this.numberText(), i + 1, this.starts().length) }))
   );
 
   private afterPrintBound = () => this.cleanup();
@@ -220,7 +226,7 @@ export class TngPrintReport {
     const pos = POSITIONS.find((p) => p === this.pageNumberPosition()) ?? 'bottom-center';
     let css = `@page { size: ${size} ${orientation}; margin: ${this.marginMm()}mm;`;
     if (this.pageNumbers()) {
-      css += ` @${pos} { content: ${pageCounterContent(this.pageNumberText())}; font: 9pt sans-serif; color: #555; }`;
+      css += ` @${pos} { content: ${pageCounterContent(this.numberText())}; font: 9pt sans-serif; color: #555; }`;
     }
     css += ' }';
     const style = this.doc.createElement('style');

@@ -8,10 +8,6 @@
 - Classes: `TngEmailBuilder`
 - Import from: `tesserang/messaging`
 
-## Overview
-
-A drag-and-drop designer for emails. Drop blocks onto a canvas, edit them in a properties panel and export email-client-safe HTML plus a plain-text version. It is UI only: nothing is sent and no request is made.
-
 ## When to use
 
 Use email builder when you need this: drag and drop blocks to design an email and export email safe HTML.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Full builder with a starter newsletter
+### email-builder.demos.full.title
 
 ```html
 <tng-email-builder
@@ -82,7 +78,7 @@ send(e: { html: string; text: string }) {
 }
 ```
 
-### Preview only (read-only)
+### email-builder.demos.readonly.title
 
 ```html
 <tng-email-builder [design]="design()" [mergeTags]="tags" [readonly]="true" />
@@ -92,7 +88,7 @@ send(e: { html: string; text: string }) {
 // Preview only: no palette or panels, with desktop/mobile and light/dark toggles.
 ```
 
-### Export panel
+### email-builder.demos.export.title
 
 ```html
 <button (click)="export()">Export</button>
@@ -162,13 +158,6 @@ A drag-and-drop email designer that outputs email-safe HTML. The design is plain
 | `moveSelected` | `(delta: -1 \| 1): void` | Moves the selected block one step; at the edge of a column it leaves the column. |
 | `duplicateSelected` | `(): void` | Duplicates the selected block. |
 | `deleteSelected` | `(): void` | Deletes the selected block and selects its neighbour. |
-
-## Accessibility and keyboard
-
-- Palette: Tab to an item, Enter or Space adds it after the selected block (or into the selected column).
-- Canvas: arrow keys move the selection, Alt+Up and Alt+Down reorder (and leave a column at its edge), Ctrl+D duplicates, Delete removes, Enter moves into the properties panel, Escape in the panel returns to the block. Ctrl+Z and Ctrl+Y undo and redo.
-- Dragging uses pointer events; on touch screens use the grip on a selected block, and tap a palette item to add it.
-- Every change is announced in a polite live region, and every control has a label. All texts can be replaced with the `labels` input.
 
 ## Related
 

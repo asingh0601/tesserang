@@ -8,6 +8,9 @@ import { TngEmptyIllustration, TngEmptyState, TngResult, TngResultStatus } from 
     <tng-empty-state id="e" title="No invoices" description="Create one to get started." [illustration]="art()" [size]="size()">
       <button tngActions type="button">Create invoice</button>
     </tng-empty-state>
+    <tng-empty-state id="lvl" title="Level" [headingLevel]="2" icon="search" />
+    <tng-result id="rc" status="404" icon="home" [headingLevel]="1" />
+    <tng-result id="rs" status="error"><span tngIcon id="mineR">x</span></tng-result>
     <tng-empty-state id="custom" title="Custom"><span tngIllustration id="mine">pic</span></tng-empty-state>
     <tng-result id="r" [status]="status()" [title]="rtitle()" subtitle="Sub">
       <button tngActions type="button">Back home</button>
@@ -80,5 +83,27 @@ describe('TngEmptyState and TngResult', () => {
     f.detectChanges();
     expect(q(f, '#r')?.getAttribute('role')).toBe('alert');
     expect(q(f, '#r .tng-result__code')).toBeNull();
+  });
+
+  it('headingLevel makes the title a heading, otherwise it stays plain', async () => {
+    const f = await render();
+    expect(q(f, '#lvl .tng-empty__title')?.getAttribute('role')).toBe('heading');
+    expect(q(f, '#lvl .tng-empty__title')?.getAttribute('aria-level')).toBe('2');
+    expect(q(f, '#rc .tng-result__title')?.getAttribute('aria-level')).toBe('1');
+    expect(q(f, '#e .tng-empty__title')?.hasAttribute('role')).toBe(false);
+    expect(q(f, '#r .tng-result__title')?.hasAttribute('aria-level')).toBe(false);
+  });
+
+  it('icon replaces the illustration, the status graphic and the code', async () => {
+    const f = await render();
+    expect(q(f, '#lvl tng-icon.tng-empty__icon')).not.toBeNull();
+    expect(q(f, '#lvl .tng-empty__art > svg')).toBeNull();
+    expect(q(f, '#rc tng-icon.tng-result__icon')).not.toBeNull();
+    expect(q(f, '#rc .tng-result__code')).toBeNull();
+  });
+
+  it('result projects a custom icon in tngIcon', async () => {
+    const f = await render();
+    expect(q(f, '#rs .tng-result__art #mineR')?.textContent).toBe('x');
   });
 });

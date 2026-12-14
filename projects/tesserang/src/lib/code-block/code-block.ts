@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
 import { TngCopyButton } from '../copy-button/copy-button';
+import { TngTextPipe } from '../i18n/i18n';
 import { tngGuessLanguage, tngHighlight } from './highlight';
 
 /**
@@ -14,12 +15,12 @@ import { tngGuessLanguage, tngHighlight } from './highlight';
   selector: 'tng-code-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [TngCopyButton],
+  imports: [TngCopyButton, TngTextPipe],
   host: { class: 'tng-code' },
   template: `
     <div class="tng-code__bar">
       <span class="tng-code__lang">{{ label() }}</span>
-      <tng-copy-button class="tng-code__copy" variant="text" [value]="code()" label="Copy" ariaLabel="Copy code" [timeout]="1600" />
+      <tng-copy-button class="tng-code__copy" variant="text" [value]="code()" [label]="undefined | tngText: 'tng.codeBlock.copyLabel' : 'Copy'" [ariaLabel]="undefined | tngText: 'tng.codeBlock.copyAriaLabel' : 'Copy code'" [timeout]="1600" />
     </div>
     <pre class="tng-code__pre"><code class="tng-code__src" [innerHTML]="html()"></code></pre>
   `,

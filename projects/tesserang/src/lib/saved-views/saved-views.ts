@@ -20,6 +20,7 @@ import {
   ViewEncapsulation,
   TemplateRef,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 
 /** A named, saved snapshot of a list or grid state (`state` is any JSON-safe object). */
@@ -348,7 +349,13 @@ export class TngSavedViews implements OnDestroy {
   private readonly attempted = signal(false);
   private loaded = false;
 
-  protected readonly text = computed(() => ({ ...TNG_SAVED_VIEWS_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly text = computed<TngSavedViewsLabels>(() => {
+    const user = this.labels() as Record<string, string | undefined>;
+    const out: Record<string, string> = {};
+    for (const [k, en] of Object.entries(TNG_SAVED_VIEWS_LABELS)) out[k] = tngText(this.i18n, 'tng.savedViews.labels.' + k, user[k], en);
+    return { ...TNG_SAVED_VIEWS_LABELS, ...this.labels(), ...out };
+  });
   protected readonly activeView = computed(() => this.views().find((v) => v.id === this.activeId()) ?? null);
   /** True while the current state differs from the applied view (or from `defaultState` when no view is applied). */
   readonly modified = computed(() => {
@@ -572,7 +579,7 @@ export class TngSavedViews implements OnDestroy {
         if (a) this.openDialog({ mode: 'rename', view: a }, a.name);
         break;
       case 'duplicate':
-        if (a) this.openDialog({ mode: 'duplicate', view: a }, this.uniqueName(`${a.name} (copy)`));
+        if (a) this.openDialog({ mode: 'duplicate', view: a }, this.uniqueName(`${a.name} (${tngText(this.i18n, 'tng.savedViews.copySuffix', undefined, 'copy')})`));
         break;
       case 'delete':
         if (a) this.openDialog({ mode: 'delete', view: a }, '');

@@ -23,6 +23,7 @@ import { TngDialog } from 'tesserang';
 import { TngInputText } from 'tesserang';
 import { tngUid } from 'tesserang';
 import { TngSelect } from 'tesserang';
+import { TngI18n, tngText } from 'tesserang';
 import {
   tngAbsoluteTime,
   tngIsoTime,
@@ -334,6 +335,7 @@ const DEFAULT_EXPIRY: TngApiKeyExpiry[] = [
 })
 export class TngApiKeyList {
   private readonly injector = inject(Injector);
+  private readonly i18n = inject(TngI18n);
   protected readonly uid = tngUid('tng-keys');
   private readonly clock = tngNowSignal();
   private readonly createBtn = viewChild<ElementRef<HTMLElement>>('createBtn');
@@ -369,7 +371,14 @@ export class TngApiKeyList {
   /** Emits when the user dismisses the new key panel; the app should clear `newKey`. */
   readonly newKeyDismissed = output<void>();
 
-  protected readonly t = computed<TngApiKeyLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  protected readonly t = computed<TngApiKeyLabels>(() => {
+    const own = this.labels() ?? {};
+    const out = { ...DEFAULT_LABELS };
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngApiKeyLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.apiKeyList.labels.' + k, own[k], DEFAULT_LABELS[k]);
+    }
+    return out;
+  });
   protected readonly createOpen = signal(false);
   protected readonly revokeTarget = signal<TngApiKey | null>(null);
   protected readonly revealed = signal(false);
@@ -382,9 +391,14 @@ export class TngApiKeyList {
   protected readonly scopeList = computed<TngApiKeyScope[]>(() =>
     (this.scopes() ?? []).map((s) => (typeof s === 'string' ? { value: s, label: s } : s)),
   );
-  protected readonly expiryChoices = computed(() =>
-    (this.expiryOptions() ?? []).map((o) => ({ value: o.days === null ? 'never' : String(o.days), label: o.label })),
-  );
+  protected readonly expiryChoices = computed(() => {
+    const opts = this.expiryOptions() ?? [];
+    const builtIn = opts === DEFAULT_EXPIRY;
+    return opts.map((o) => ({
+      value: o.days === null ? 'never' : String(o.days),
+      label: builtIn ? tngText(this.i18n, 'tng.apiKeyList.expiry.' + (o.days === null ? 'never' : 'days' + o.days), undefined, o.label) : o.label,
+    }));
+  });
   protected readonly shownNewKey = computed(() => {
     const k = this.newKey();
     return k && k !== this.dismissed() && k.secret ? k : null;

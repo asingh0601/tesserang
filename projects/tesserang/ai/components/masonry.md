@@ -8,10 +8,6 @@
 - Classes: `TngMasonry`
 - Import from: `tesserang`
 
-## Overview
-
-`tng-masonry` packs items of different heights into columns without gaps: each direct child goes into the shortest column, in DOM order. Heights are measured with a `ResizeObserver`, so text that wraps and images that finish loading move their neighbours without any code from you. Before the script runs, and on the server, the items simply stack in one column.
-
 ## When to use
 
 Use masonry when you need this: a column layout that packs items of different heights.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Fixed number of columns
+### masonry.columns.fixed.title
 
 ```html
 <tng-masonry [columns]="3" [gap]="14">
@@ -70,7 +66,7 @@ items = signal<Note[]>(notes);
 // no margins on the items; the gap input spaces both rows and columns
 ```
 
-### Responsive with a breakpoint map
+### masonry.columns.responsive.title
 
 ```html
 <tng-masonry [columns]="responsive" [gap]="12">
@@ -82,7 +78,7 @@ items = signal<Note[]>(notes);
 // keys are the minimum width of the masonry element itself, in px
 ```
 
-### Images without dimensions
+### masonry.images.demo
 
 ```html
 <tng-masonry [columns]="photoCols" [gap]="10">
@@ -115,10 +111,6 @@ A column layout for items of different heights. Each direct child is placed into
 | --- | --- | --- | --- |
 | `columns` | `TngMasonryColumns, TngMasonryColumns \| string` | `3` | Number of columns, or a map of minimum container width in px to columns, for example `{ 0: 1, 640: 2, 1024: 3 }`. |
 | `gap` | `number` | `16` | Space between items and columns in px. |
-
-## Accessibility and keyboard
-
-- The items are placed by position (`transform`), not moved in the DOM. The Tab key and screen readers therefore follow the order of your markup, while the eye reads down each column. For a list of cards with links this means that Tab can jump from the top of one column to the second row of another. Keep it usable: put the items in a meaningful order in your data (newest first, most relevant first), keep only one focusable control per card, and when the order matters (a ranking, steps) use a list or a grid instead of masonry.
 
 ## Related
 

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, contentChild, input, model, output, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input, model, output, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { TngListBox, TngListDrop } from './list-box';
 import { tngUid } from '../overlay/overlay';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 export { TngListBox, tngFieldValue } from './list-box';
 export type { TngListDrop } from './list-box';
@@ -30,9 +31,9 @@ const ARROW = {
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-order', '[class.tng-order--controls-end]': 'controlsPosition() === "end"' },
   template: `
-    <div class="tng-order__controls" role="group" [attr.aria-label]="controlsLabel()">
+    <div class="tng-order__controls" role="group" [attr.aria-label]="controlsText()">
       @for (b of buttons; track b.id) {
-        <button type="button" class="tng-order__btn" [disabled]="!selection().length || !canMove(b.id)" [attr.aria-label]="labels()[b.id]" [title]="labels()[b.id]" (click)="move(b.id)">
+        <button type="button" class="tng-order__btn" [disabled]="!selection().length || !canMove(b.id)" [attr.aria-label]="labelText()[b.id]" [title]="labelText()[b.id]" (click)="move(b.id)">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="b.path" /></svg>
         </button>
       }
@@ -48,7 +49,7 @@ const ARROW = {
         [(selection)]="selection"
         [field]="field()"
         [ariaLabel]="header() || ariaLabel()"
-        [emptyMessage]="emptyMessage()"
+        [emptyMessage]="emptyText()"
         [itemTpl]="itemTpl()"
         [draggable]="dragdrop()"
         [group]="uid"
@@ -83,6 +84,7 @@ const ARROW = {
 })
 export class TngOrderList {
   protected readonly uid = tngUid('tng-order');
+  private readonly i18n = inject(TngI18n);
   protected readonly buttons = (['top', 'up', 'down', 'bottom'] as const).map((id) => ({ id, path: ARROW[id] }));
 
   /** The items, in order. Two way bindable. */
@@ -113,6 +115,18 @@ export class TngOrderList {
 
   /** Template for each item. Context: `$implicit` is the item, `index` its position. */
   readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
+
+  protected readonly controlsText = computed(() => tngText(this.i18n, 'tng.orderList.controlsLabel', this.controlsLabel(), 'Reorder'));
+  protected readonly emptyText = computed(() => tngText(this.i18n, 'tng.orderList.emptyMessage', this.emptyMessage(), 'No items'));
+  protected readonly labelText = computed(() => {
+    const l = this.labels();
+    return {
+      top: tngText(this.i18n, 'tng.orderList.labels.top', l.top, 'Move to top'),
+      up: tngText(this.i18n, 'tng.orderList.labels.up', l.up, 'Move up'),
+      down: tngText(this.i18n, 'tng.orderList.labels.down', l.down, 'Move down'),
+      bottom: tngText(this.i18n, 'tng.orderList.labels.bottom', l.bottom, 'Move to bottom'),
+    };
+  });
 
   protected canMove(dir: 'top' | 'up' | 'down' | 'bottom'): boolean {
     const arr = this.value();

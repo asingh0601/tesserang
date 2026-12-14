@@ -17,6 +17,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { TngSheetEdit, TngSheetEngine } from './spreadsheet-engine';
 import { TngSheetResult, TngSheetValue, tngCellAddress, tngColumnLabel, tngIsSheetError, tngShiftFormula } from './spreadsheet-formula';
 import {
@@ -328,7 +329,7 @@ function findColumn(offsets: Float64Array, x: number): number {
         role="grid"
         tabindex="-1"
         [style.height]="height()"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="ariaText()"
         [attr.aria-rowcount]="g.rows + 1"
         [attr.aria-colcount]="g.cols + 1"
         aria-multiselectable="true"
@@ -507,7 +508,16 @@ export class TngSpreadsheet {
   private readonly engine = new TngSheetEngine();
   private readonly rev = signal(0);
 
-  protected readonly L = computed<TngSheetLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly L = computed<TngSheetLabels>(() => {
+    const own = this.labels() ?? {};
+    const out = { ...DEFAULT_LABELS };
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngSheetLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.spreadsheet.labels.' + k, own[k], DEFAULT_LABELS[k]);
+    }
+    return out;
+  });
+  protected readonly ariaText = computed(() => tngText(this.i18n, 'tng.spreadsheet.ariaLabel', this.ariaLabel(), 'Spreadsheet'));
 
   private readonly rowCount = computed(() => Math.max(1, Math.floor(this.rows() ?? Math.max(this.data()?.length ?? 0, DEFAULT_ROWS))));
   private readonly colCount = computed(() => {

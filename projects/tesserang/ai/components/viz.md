@@ -8,10 +8,6 @@
 - Classes: `TngHeatmap`, `TngTreemap`, `TngFunnel`, `TngSankey`
 - Import from: `tesserang/viz`
 
-## Overview
-
-Four more chart types drawn as plain SVG, with no chart library. They fit their container (check them at phone width), follow the theme and dark mode, show tooltips, and can be used with the keyboard.
-
 ## When to use
 
 Use heatmap, treemap, funnel and Sankey when you need this: four more chart types drawn as SVG without a chart library.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Matrix
+### viz.heatmap.matrix.title
 
 ```html
 <tng-heatmap
@@ -82,7 +78,7 @@ export class Demo {
 }
 ```
 
-### Calendar (weeks like a contribution graph)
+### viz.heatmap.calendar.title
 
 ```html
 <tng-heatmap type="calendar" [data]="activity" end="2026-12-12" label="Commits per day in the last year" />
@@ -102,7 +98,7 @@ export class Demo {
 }
 ```
 
-### Custom colours, range and format
+### viz.heatmap.colors.title
 
 ```html
 <tng-heatmap
@@ -128,7 +124,7 @@ export class Demo {
 }
 ```
 
-### Drill down with breadcrumb
+### viz.treemap.drill.title
 
 ```html
 <tng-treemap [data]="spend" rootLabel="Company spend" [height]="340"
@@ -152,7 +148,7 @@ export class Demo {
 }
 ```
 
-### Colour by a field
+### viz.treemap.field.title
 
 ```html
 <!-- colorBy="branch" (default), "depth", or the name of a field on the nodes -->
@@ -175,7 +171,7 @@ export class Demo {
 }
 ```
 
-### Funnel, vertical
+### viz.funnel.vertical.title
 
 ```html
 <tng-funnel [stages]="stages" label="Sign-up funnel" />
@@ -193,7 +189,7 @@ export class Demo {
 }
 ```
 
-### Horizontal and as bars
+### viz.funnel.horizontal.title
 
 ```html
 <tng-funnel [stages]="stages" orientation="horizontal" [height]="260" />
@@ -338,11 +334,6 @@ A Sankey diagram drawn as SVG. Columns are computed from the links (a link that 
 
 ## Accessibility and keyboard
 
-- **Heatmap**: an ARIA grid. One cell is in the tab order; arrows move between cells, Home and End jump along a row, Ctrl+Home and Ctrl+End go to the first and last cell, Enter or Space emits `cellClick`. Every cell has a name such as "Tue, 14: 42".
-- **Treemap**: tiles are buttons in one tab stop. Arrows, Home and End move, Enter or Space opens a tile or reports a click, Escape and Backspace go back. The breadcrumb is a real `nav`, and a status region announces the new path. Labels that do not fit are hidden, but the name stays available.
-- **Funnel**: the picture is hidden from assistive technology and replaced by a text list with value, share of the first stage and conversion from the previous stage.
-- **Sankey**: nodes are focusable (one tab stop); Up and Down move within a column, Left and Right follow the largest flow. Focus highlights connected links like hover does, and each node's name lists what flows in and out.
-- Colour is never the only carrier of information: values are in tooltips, cell names and labels. Animation stops under `prefers-reduced-motion`. Every text (empty message, hints, words in the tooltips) is an input.
 - TngHeatmap: Cells show a tooltip and can be moved between with the arrow keys; Enter or Space (or a click) emits `cellClick`.
 - TngTreemap: Labels are shown only where they fit; every tile has a full text name for assistive technology and a tooltip.
 - TngTreemap: Arrow keys move between tiles, Escape or Backspace goes back.

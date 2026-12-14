@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Edit a repeating rule the way calendar apps do: every N days, weeks, months or years, on chosen weekdays, a day of the month or "the second Monday", ending never, after N times or on a date. The value is a standard RFC 5545 `RRULE` string, so it works with iCalendar files and most calendar APIs.
-
 ## When to use
 
 Use recurrence editor when you need this: edit a repeating event rule (RRULE) with a readable summary and upcoming dates.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Weekly meeting
+### recurrence-editor.demos.weekly
 
 ```html
 <tng-recurrence-editor [(value)]="rule" start="2026-03-02" [count]="6" />
@@ -74,19 +70,19 @@ export class Meeting {
 }
 ```
 
-### Monthly on the last Friday, ending on a date, with ngModel
+### recurrence-editor.demos.monthly
 
 ```html
 <tng-recurrence-editor [(ngModel)]="monthly" start="2026-03-27" locale="en-GB" />
 ```
 
-### A rule the editor cannot represent
+### recurrence-editor.demos.unsupported
 
 ```html
 <tng-recurrence-editor [(value)]="unsupported" start="2026-03-02" [showPreview]="false" />
 ```
 
-### Translated texts
+### recurrence-editor.demos.translated
 
 ```html
 <tng-recurrence-editor
@@ -97,7 +93,7 @@ export class Meeting {
 />
 ```
 
-### The pure helpers
+### recurrence-editor.demos.helpers
 
 ```html
 <input [value]="probe()" (input)="probe.set($any($event.target).value)" />
@@ -151,12 +147,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Reactive:** import `ReactiveFormsModule`, then `<tng-recurrence-editor formControlName="field" />` or `<tng-recurrence-editor [formControl]="control" />`.
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-recurrence-editor [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
-
-## Accessibility and keyboard
-
-- Every control is a native input, select, radio or button with a label. The weekday buttons are a group of toggle buttons with `aria-pressed` and full day names as their accessible names.
-- The month day or n-th weekday choice and the end choice are native radio groups: arrow keys move inside a group, Tab leaves it.
-- The summary sentence is a polite live region, and the preview list uses `time` elements. At phone width the controls wrap and nothing overflows.
 
 ## Related
 

@@ -8,10 +8,6 @@
 - Classes: `TngCountdown`
 - Import from: `tesserang`
 
-## Overview
-
-Count down to a date or run a timer. The time left is always computed from the clock, so the display never drifts, and rendering stops while the tab is hidden. Show it as boxes, as text or as a progress ring.
-
 ## When to use
 
 Use countdown when you need this: count down to a date, or time a task, with callbacks.
@@ -54,7 +50,7 @@ export class Example {
 
 ## More examples
 
-### Segments to a date
+### countdown.demos.segments
 
 ```html
 <tng-countdown [target]="launch" ariaLabel="Time until launch" />
@@ -65,7 +61,7 @@ export class Example {
 launch = new Date('2027-01-15T09:00:00');   // a Date, an ISO string or epoch milliseconds
 ```
 
-### Labels and plurals in another language
+### countdown.demos.labels.title
 
 ```html
 <tng-countdown [target]="launch" locale="ru" [labels]="labels" />
@@ -80,7 +76,7 @@ labels = {
 };
 ```
 
-### Inline text and format
+### countdown.demos.inline.title
 
 ```html
 <p>Sale ends in <tng-countdown mode="inline" [target]="launch" /></p>
@@ -88,14 +84,14 @@ labels = {
 <tng-countdown mode="inline" [duration]="90" format="{mm}:{ss}" [autoStart]="false" />
 ```
 
-### Circle
+### countdown.demos.circle
 
 ```html
 <tng-countdown mode="circle" [target]="soon" [total]="120" ariaLabel="Time left" />
 <tng-countdown mode="circle" [target]="soon" [total]="120" [size]="96" [strokeWidth]="12" format="{m}:{ss}" />
 ```
 
-### Timer with controls
+### countdown.demos.timer.title
 
 ```html
 <tng-countdown #timer mode="circle" [duration]="20" [autoStart]="false"
@@ -114,7 +110,7 @@ done = signal(0);
 // tick fires about once per tickInterval seconds with { remainingMs, parts }.
 ```
 
-### Finished state, finished template and count up
+### countdown.demos.finished.title
 
 ```html
 <tng-countdown [duration]="4" finishedText="Doors are open" />
@@ -180,13 +176,6 @@ A countdown to a date (`target`) or a timer (`duration` in seconds). It always c
 | `resume` | `(): void` | Continues after `pause`. |
 | `reset` | `(): void` | Back to the starting time, stopped. |
 | `restart` | `(): void` | Reset and start again. |
-
-## Accessibility and keyboard
-
-- The host has `role="timer"` and `aria-live="off"`, so the changing digits are never announced second by second.
-- A separate polite live region speaks only at key moments: every minute during the last ten minutes ("5 minutes remaining") and when the countdown finishes. Both texts are inputs (`remainingLabel`, `finishedAnnouncement`) for translation.
-- Give the timer a name with `ariaLabel`. The ring's progress animation is switched off when the user prefers reduced motion.
-- On the server the first value is rendered statically; ticking starts in the browser.
 
 ## Related
 

@@ -8,12 +8,6 @@
 - Classes: `TngScrollTop`
 - Import from: `tesserang`
 
-## Overview
-
-A round button that appears once the page is scrolled down and returns it to the top. It is fixed to a corner of the window and listens to the window scroll. Scroll this page to see it at the bottom right.
-
-Each demo below turns its own button on and the others off, because every `tng-scroll-top` sits in the same corner of the window. Scroll down the page after switching a demo on.
-
 ## When to use
 
 Use scroll top when you need this: a button that appears after scrolling and takes you back up.
@@ -54,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Show after 100, 600 or 1500 px
+### scroll-top.threshold.title
 
 ```html
 <tng-scroll-top [threshold]="600" />
@@ -64,7 +58,7 @@ export class Example {}
 limit = 600; // pixels scrolled before the button appears (default 400)
 ```
 
-### smooth and auto
+### scroll-top.behavior.title
 
 ```html
 <tng-scroll-top behavior="smooth" />
@@ -76,7 +70,7 @@ limit = 600; // pixels scrolled before the button appears (default 400)
 behavior = signal<'smooth' | 'auto'>('smooth');
 ```
 
-### start and end
+### scroll-top.position.title
 
 ```html
 <tng-scroll-top position="start" />
@@ -87,7 +81,7 @@ behavior = signal<'smooth' | 'auto'>('smooth');
 position = signal<'start' | 'end'>('start');
 ```
 
-### Accessible label in another language
+### scroll-top.label.title
 
 ```html
 <tng-scroll-top ariaLabel="Nach oben scrollen" [threshold]="200" />
@@ -116,12 +110,6 @@ A round button that appears after the page scrolls down and returns it to the to
 | `behavior` | `'smooth' \| 'auto'` | `'smooth'` | Scroll animation used when going to the top: smooth (default) or auto. |
 | `position` | `'start' \| 'end'` | `'end'` | Side of the screen where the button sits: start or end (default). |
 | `ariaLabel` | `string` | `'Scroll to top'` | Accessible label of the button. |
-
-## Accessibility and keyboard
-
-- The control is a native `button`: Tab reaches it, Enter or Space scrolls to the top, and it has a visible focus ring.
-- It is only in the DOM while the page is scrolled past the threshold, so it never adds a stop at the top of the page.
-- With reduced motion requested the page jumps instead of animating, and the entrance animation is turned off.
 
 ## Related
 

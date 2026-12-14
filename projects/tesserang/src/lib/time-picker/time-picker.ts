@@ -20,6 +20,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 import { TngTimeSpinner } from './time-spinner';
 import {
@@ -103,7 +104,7 @@ function limitSeconds(v: Date | string | null | undefined): number | null {
           type="button"
           class="tng-time-picker__toggle"
           tabindex="-1"
-          [attr.aria-label]="toggleLabel()"
+          [attr.aria-label]="tx().toggle"
           [disabled]="isDisabled()"
           (click)="toggleOpen()"
         >
@@ -119,7 +120,7 @@ function limitSeconds(v: Date | string | null | undefined): number | null {
         [id]="uid"
         [attr.data-tng-tp]="uid"
         role="dialog"
-        [attr.aria-label]="ariaLabel() || toggleLabel()"
+        [attr.aria-label]="ariaLabel() || tx().toggle"
         (keydown)="onPanelKey($event)"
       >
         <tng-time-spinner
@@ -133,22 +134,22 @@ function limitSeconds(v: Date | string | null | undefined): number | null {
           [minSeconds]="minSec()"
           [maxSeconds]="maxSec()"
           [disabled]="isDisabled()"
-          [hourLabel]="hourLabel()"
-          [minuteLabel]="minuteLabel()"
-          [secondLabel]="secondLabel()"
-          [meridiemLabel]="meridiemLabel()"
-          [amLabel]="amLabel()"
-          [pmLabel]="pmLabel()"
-          [incrementLabel]="incrementLabel()"
-          [decrementLabel]="decrementLabel()"
+          [hourLabel]="tx().hour"
+          [minuteLabel]="tx().minute"
+          [secondLabel]="tx().second"
+          [meridiemLabel]="tx().meridiem"
+          [amLabel]="tx().am"
+          [pmLabel]="tx().pm"
+          [incrementLabel]="tx().increment"
+          [decrementLabel]="tx().decrement"
         />
         @if (showNow() || showClear()) {
           <div class="tng-time-picker__foot">
             @if (showNow()) {
-              <button type="button" class="tng-time-picker__link" [disabled]="isDisabled()" (click)="pickNow()">{{ nowLabel() }}</button>
+              <button type="button" class="tng-time-picker__link" [disabled]="isDisabled()" (click)="pickNow()">{{ tx().now }}</button>
             }
             @if (showClear()) {
-              <button type="button" class="tng-time-picker__link" [disabled]="isDisabled()" (click)="clear()">{{ clearLabel() }}</button>
+              <button type="button" class="tng-time-picker__link" [disabled]="isDisabled()" (click)="clear()">{{ tx().clear }}</button>
             }
           </div>
         }
@@ -158,6 +159,7 @@ function limitSeconds(v: Date | string | null | undefined): number | null {
 })
 export class TngTimePicker implements ControlValueAccessor, OnDestroy {
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
   private readonly vcr = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
   private readonly panelTpl = viewChild<TemplateRef<unknown>>('panel');
@@ -242,12 +244,29 @@ export class TngTimePicker implements ControlValueAccessor, OnDestroy {
   protected onTouched: () => void = () => {};
   private panel: TngOverlayPanel | null = null;
 
+  protected readonly tx = computed(() => {
+    const i = this.i18n;
+    return {
+      now: tngText(i, 'tng.timePicker.nowLabel', this.nowLabel(), 'Now'),
+      clear: tngText(i, 'tng.timePicker.clearLabel', this.clearLabel(), 'Clear'),
+      toggle: tngText(i, 'tng.timePicker.toggleLabel', this.toggleLabel(), 'Choose time'),
+      hour: tngText(i, 'tng.timePicker.hourLabel', this.hourLabel(), 'Hours'),
+      minute: tngText(i, 'tng.timePicker.minuteLabel', this.minuteLabel(), 'Minutes'),
+      second: tngText(i, 'tng.timePicker.secondLabel', this.secondLabel(), 'Seconds'),
+      meridiem: tngText(i, 'tng.timePicker.meridiemLabel', this.meridiemLabel(), 'AM or PM'),
+      am: tngText(i, 'tng.timePicker.amLabel', this.amLabel(), 'AM'),
+      pm: tngText(i, 'tng.timePicker.pmLabel', this.pmLabel(), 'PM'),
+      increment: tngText(i, 'tng.timePicker.incrementLabel', this.incrementLabel(), 'Increase'),
+      decrement: tngText(i, 'tng.timePicker.decrementLabel', this.decrementLabel(), 'Decrease'),
+    };
+  });
+
   protected readonly minSec = computed(() => limitSeconds(this.min()));
   protected readonly maxSec = computed(() => limitSeconds(this.max()));
 
   protected readonly display = computed(() => {
     const p = this.parts();
-    return p ? tngFormatTime(p, this.hourFormat(), this.showSeconds(), this.amLabel(), this.pmLabel()) : '';
+    return p ? tngFormatTime(p, this.hourFormat(), this.showSeconds(), this.tx().am, this.tx().pm) : '';
   });
 
   /** What the spinner shows: the value, or the earliest allowed time (or midnight) while there is none. */

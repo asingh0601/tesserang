@@ -8,10 +8,6 @@
 - Classes: `TngTabs`, `TngAccordion`
 - Import from: `tesserang`
 
-## Overview
-
-Two ways to show one section at a time.
-
 ## When to use
 
 Use tabs and accordion when you need this: switch between panels or fold content away.
@@ -62,7 +58,7 @@ export class Example {
 
 ## More examples
 
-### Single
+### tabs.accordion.single
 
 ```html
 <tng-accordion [(value)]="open">
@@ -73,7 +69,7 @@ export class Example {
 </tng-accordion>
 ```
 
-### Multiple
+### tabs.accordion.multiple
 
 ```html
 <tng-accordion [multiple]="true" [value]="['x']">
@@ -91,6 +87,12 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 Import: `import { TngTabs } from 'tesserang';`
 
 Tabs with a header strip and one visible panel. <tng-tabs [(value)]="tab"><tng-tab value="a" label="First">...</tng-tab></tng-tabs>
+
+**Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `hideHeader` | `boolean` | `false` | Hides the tab strip, for when something else sets `value`. Defaults to `false`. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 

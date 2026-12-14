@@ -8,10 +8,6 @@
 - Classes: `TngMessage`, `TngConfirmPopup`, `TngBlockUi`
 - Import from: `tesserang`
 
-## Overview
-
-Inline notices, a confirmation anchored to its button, and a cover that blocks a region while it loads.
-
 ## When to use
 
 Use message, confirm popup, block UI when you need this: inline notices, anchored confirmations and a blocking cover with a spinner.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Severities
+### messages.message.severities
 
 ```html
 <tng-message severity="info">A new version is available.</tng-message>
@@ -61,20 +57,20 @@ export class Example {}
 <tng-message severity="error" [closable]="true">The payment was declined.</tng-message>
 ```
 
-### Auto dismiss and state
+### messages.message.auto
 
 ```html
 <tng-message severity="success" [life]="4000" [(visible)]="shown">Saved.</tng-message>
 ```
 
-### Inline message
+### messages.inline.title
 
 ```html
 <input ... />
 <tng-inline-message severity="error">Enter a valid e-mail address.</tng-inline-message>
 ```
 
-### Confirm popup
+### messages.confirm.title
 
 ```html
 <button tng-button variant="danger" (click)="remove($event, cp)">Delete item</button>
@@ -85,7 +81,7 @@ async remove(e: Event, cp: TngConfirmPopup) {
 }
 ```
 
-### Block UI
+### messages.block.title
 
 ```html
 <tng-block-ui [blocked]="saving()" message="Saving...">

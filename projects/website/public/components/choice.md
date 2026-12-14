@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Choice controls that work with ngModel and reactive forms.
-
 ## When to use
 
 Use the checkbox for a yes/no or a multi pick, the radio button for exactly one of a few, the toggle switch for an immediately applied on/off setting.
@@ -53,25 +49,25 @@ export class Example {}
 
 ## More examples
 
-### Checkbox, boolean
+### choice.bool.title
 
 ```html
 <tng-checkbox [binary]="true" [(ngModel)]="agree" />
 ```
 
-### Checkbox group
+### choice.group.title
 
 ```html
 <tng-checkbox [value]="city" [(ngModel)]="picked" />
 ```
 
-### Radio button
+### choice.radio.title
 
 ```html
 <tng-radio-button name="size" value="Small" [(ngModel)]="size" />
 ```
 
-### Toggle switch
+### choice.switch.title
 
 ```html
 <tng-toggle-switch [(ngModel)]="on" />
@@ -131,6 +127,7 @@ Import: `import { TngRadioButton } from 'tesserang';`
 
 | Name | Payload | Description |
 | --- | --- | --- |
+| `(changed)` | `TngRadioButtonChange` | Emits the event and this radio button's value when the user picks it. |
 | `(focused)` | `FocusEvent` | Emits the focus event when the radio button gains focus. |
 | `(blurred)` | `FocusEvent` | Emits the blur event when the radio button loses focus. |
 

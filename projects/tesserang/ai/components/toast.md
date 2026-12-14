@@ -8,10 +8,6 @@
 - Classes: `TngToast`
 - Import from: `tesserang`
 
-## Overview
-
-Short messages that stack in a corner and disappear on their own. Hovering or focusing a toast pauses its timer. Error and warning toasts are announced as alerts, the rest politely.
-
 ## When to use
 
 Use `TngToast` for short, non-blocking feedback (saved, failed, copied).
@@ -62,7 +58,7 @@ export class Example {}
 
 ## More examples
 
-### Position
+### toast.position.title
 
 ```html
 <tng-toast position="bottom-center" />
@@ -100,6 +96,7 @@ Shows toasts. Place one `<tng-toast />` in the app, then call `add()` from anywh
 
 ## Gotchas
 
+- `TngToast` is the service you inject and call (`add()`); the `<tng-toast />` element is the class `TngToastHost`, imported into the component whose template holds it.
 - Place `<tng-toast />` once, near the root (for example in `app.html`). Without it `TngToast.add()` shows nothing.
 - Toasts disappear after 4000 ms unless `life` or `sticky` is set.
 - `TngToast` is a service provided in root: use `inject(TngToast)`, do not add it to `providers`.

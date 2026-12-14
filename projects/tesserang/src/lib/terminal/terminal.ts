@@ -10,6 +10,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngTextPipe } from '../i18n/i18n';
 
 interface TngTerminalLine {
   id: number;
@@ -28,12 +29,13 @@ interface TngTerminalLine {
  */
 @Component({
   selector: 'tng-terminal',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './terminal.scss',
   host: { class: 'tng-terminal', '(click)': 'focus()' },
   template: `
-    <div #screen class="tng-terminal__screen" role="log" aria-live="polite" [attr.aria-label]="ariaLabel()">
+    <div #screen class="tng-terminal__screen" role="log" aria-live="polite" [attr.aria-label]="ariaLabel() | tngText: 'tng.terminal.ariaLabel' : 'Terminal'">
       @if (welcomeMessage()) {
         <div class="tng-terminal__line tng-terminal__line--info">{{ welcomeMessage() }}</div>
       }
@@ -54,7 +56,7 @@ interface TngTerminalLine {
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="ariaLabel() | tngText: 'tng.terminal.ariaLabel' : 'Terminal'"
         [value]="draft()"
         (input)="draft.set(field.value)"
         (keydown)="onKey($event)"

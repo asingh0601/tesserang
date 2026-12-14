@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngClampTip, tngFitText, tngFunnelStages, tngObserveSize, tngVizFormat, TNG_VIZ_PALETTE, TngFunnelStat } from './viz-utils';
 
 /** One stage of a funnel. */
@@ -116,6 +117,7 @@ export class TngFunnel {
   readonly ofFirstText = input('{p} of the first stage');
   /** Words for the conversion, with `{p}` for the percentage. */
   readonly ofPreviousText = input('{p} of the previous stage');
+  private readonly i18n = inject(TngI18n);
 
   protected readonly width = signal(560);
   protected readonly tip = signal<{ left: number; y: number; text: string; below: boolean } | null>(null);
@@ -226,8 +228,8 @@ export class TngFunnel {
   protected describe(s: TngFunnelStat): string {
     const pf = this.percentFormat();
     let t = `${s.label}: ${this.format()(s.value)}`;
-    if (s.ofFirst !== null && s !== this.stats()[0]) t += `, ${this.ofFirstText().replace('{p}', pf(s.ofFirst))}`;
-    if (s.ofPrevious !== null) t += `, ${this.ofPreviousText().replace('{p}', pf(s.ofPrevious))}`;
+    if (s.ofFirst !== null && s !== this.stats()[0]) t += `, ${tngText(this.i18n, 'tng.funnel.ofFirstText', this.ofFirstText(), '{p} of the first stage').replace('{p}', pf(s.ofFirst))}`;
+    if (s.ofPrevious !== null) t += `, ${tngText(this.i18n, 'tng.funnel.ofPreviousText', this.ofPreviousText(), '{p} of the previous stage').replace('{p}', pf(s.ofPrevious))}`;
     return t;
   }
 

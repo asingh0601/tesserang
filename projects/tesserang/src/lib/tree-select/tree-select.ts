@@ -21,6 +21,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 import { TngTree, TngTreeNode, TngTreeSelectionMode } from '../tree/tree';
+import { TngTextPipe } from '../i18n/i18n';
 
 export interface TngTreeSelectChange {
   originalEvent?: Event;
@@ -39,7 +40,7 @@ export interface TngTreeSelectChange {
  */
 @Component({
   selector: 'tng-tree-select',
-  imports: [TngTree],
+  imports: [TngTree, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../common/list.scss',
@@ -87,7 +88,7 @@ export interface TngTreeSelectChange {
       }
     </span>
     @if (showClear() && labels().length && !isDisabled()) {
-      <button type="button" class="tng-select__clear" tabindex="-1" [attr.aria-label]="clearLabel()" (click)="onClear($event)">
+      <button type="button" class="tng-select__clear" tabindex="-1" [attr.aria-label]="clearLabel() | tngText: 'tng.treeSelect.clearLabel' : 'Clear'" (click)="onClear($event)">
         <svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
       </button>
     }
@@ -102,7 +103,7 @@ export interface TngTreeSelectChange {
             [value]="nodes() ?? []"
             [selectionMode]="selectionMode()"
             [selection]="value()"
-            [emptyMessage]="emptyMessage()"
+            [emptyMessage]="emptyMessage() | tngText: 'tng.treeSelect.emptyMessage' : 'No items'"
             [ariaLabel]="ariaLabel()"
             (selectionChange)="onTreeSelect($event)"
           />

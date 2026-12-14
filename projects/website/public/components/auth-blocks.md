@@ -8,10 +8,6 @@
 - Classes: `TngLoginCard`, `TngOtpVerify`, `TngProfileMenu`, `TngApiKeyList`, `TngSessionList`
 - Import from: `tesserang/blocks`
 
-## Overview
-
-Five ready-made pieces for the account area of an app: a login card, code verification, a profile menu, an API key list and a session list. They are **UI only**: they never call a server and never store a password or a token. They collect and validate input, then emit an output; your app does the real work and tells the block how it went (loading, error, new data). Every demo below uses fake handlers, so nothing here signs anyone in.
-
 ## When to use
 
 Use account blocks when you need this: login card, code verification, profile menu, API keys and sessions.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Sign in, sign up and forgot password
+### auth-blocks.login.demo
 
 ```html
 <tng-login-card
@@ -89,7 +85,7 @@ async onSubmit(v: TngLoginValue) {
 }
 ```
 
-### Verify with attempts and resend
+### auth-blocks.otp.demo
 
 ```html
 <tng-otp-verify
@@ -111,7 +107,7 @@ async check(code: string) {
 }
 ```
 
-### Menu with sections and slots
+### auth-blocks.profile.demo
 
 ```html
 <tng-profile-menu [user]="user" [items]="items" [notifications]="3"
@@ -131,7 +127,7 @@ items: TngProfileMenuEntry[] = [
 ];
 ```
 
-### Create, copy once and revoke
+### auth-blocks.keys.demo
 
 ```html
 <tng-api-key-list
@@ -151,7 +147,7 @@ async create(c: TngApiKeyCreate) {
 }
 ```
 
-### Revoke one or all others
+### auth-blocks.sessions.demo
 
 ```html
 <tng-session-list
@@ -273,7 +269,7 @@ An avatar button that opens an account menu: the person's name and e-mail, your 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `user` | `TngProfileUser` | `{ name: '' }` | The signed in person. |
-| `items` | `TngProfileMenuEntry[]` | `[ { id: 'profile', label: 'Profile', icon: 'user' }, { id: 'settings', label: 'Settings', icon: 'sliders' }, ]` | Menu entries: items, `{ separator: true }` lines and `{ section: 'Title' }` group headings. Sign out is separate. |
+| `items` | `TngProfileMenuEntry[]` | `DEFAULT_ITEMS` | Menu entries: items, `{ separator: true }` lines and `{ section: 'Title' }` group headings. Sign out is separate. |
 | `notifications` | `number` | `0` | Unread notifications; a badge shows on the avatar when above zero. |
 | `showSignOut` | `boolean` | `true` | Shows the sign out item at the end of the menu. |
 | `placement` | `TngPopoverPlacement` | `'bottom-end'` | Where the menu opens relative to the avatar. |
@@ -357,12 +353,6 @@ The active sessions of an account, the current one marked, each other one with a
 
 ## Accessibility and keyboard
 
-- **Login card:** a real `form` named by its heading. `Enter` submits. On an invalid submit focus moves to the first invalid field; invalid fields get `aria-invalid` and `aria-describedby` pointing at their message and the rules checklist. The error banner is `role="alert"`, the info banner `role="status"`. Rules are listed with "done" or "missing" text, so colour is never the only signal. The reveal button of `tng-password` is a mouse and touch helper (it is not in the tab order); keyboard users can still type and check the password.
-- **Code verification:** boxes move with `←` `→` `Home` `End`, `Backspace` steps back, paste fills all. The error is an alert and the shake stops under `prefers-reduced-motion`. The countdown text changes every second but is not announced each time; a polite status says "A new code was sent" and "You can request a new code now".
-- **Profile menu:** the button announces the name, the menu and the notification count. `Enter`, `Space` or `↓` open it and focus the first item; `↑` `↓` `Home` `End` and typing a letter move; `Esc` closes and returns focus to the button; `Tab` past either end closes it.
-- **API keys:** status is text as well as colour. The new key panel takes focus when it appears and gives it back to the create button when dismissed. Dialogs trap focus, close on `Esc` and start on the safe button.
-- **Sessions:** the list is a real list; each sign out button names its session. Relative times carry the exact date as a tooltip and in `datetime`.
-- One card with four modes (`signin`, `signup`, `forgot`, `reset`) switched by the two-way `mode` model. `submitted` fires only when every shown field is valid. Try an empty submit (the first invalid field gets focus and the messages are announced), then sign in with the password `wrong-password` to see the error banner.
 - TngProfileMenu: Arrow keys move between items, Escape closes and gives focus back to the button.
 
 ## Related

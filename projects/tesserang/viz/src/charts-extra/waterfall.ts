@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, numberAttribute, output, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngClampTip, tngFitText, tngObserveSize, tngTextWidth, tngVizFormat } from '../viz/viz-utils';
 import { tngLinear, tngNiceScale, tngWaterfallExtent, tngWaterfallRows, tngWaterfallSummary, TngWaterfallRow, TngWaterfallStep } from './chart-math';
 
@@ -117,19 +118,19 @@ let waterfallUid = 0;
       </svg>
       @if (showLegend()) {
         <ul class="tng-waterfall__legend" aria-hidden="true">
-          <li class="tng-waterfall__legend-item"><span class="tng-waterfall__sw tng-waterfall__sw--increase"></span>&#9650; {{ increaseLabel() }}</li>
-          <li class="tng-waterfall__legend-item"><span class="tng-waterfall__sw tng-waterfall__sw--decrease"></span>&#9660; {{ decreaseLabel() }}</li>
-          <li class="tng-waterfall__legend-item"><span class="tng-waterfall__sw tng-waterfall__sw--total"></span>= {{ totalLabel() }}</li>
+          <li class="tng-waterfall__legend-item"><span class="tng-waterfall__sw tng-waterfall__sw--increase"></span>&#9650; {{ txt().increase }}</li>
+          <li class="tng-waterfall__legend-item"><span class="tng-waterfall__sw tng-waterfall__sw--decrease"></span>&#9660; {{ txt().decrease }}</li>
+          <li class="tng-waterfall__legend-item"><span class="tng-waterfall__sw tng-waterfall__sw--total"></span>= {{ txt().total }}</li>
         </ul>
       }
       <div class="tng-waterfall__sr"><table>
         <caption>{{ summary() }}</caption>
         <thead>
           <tr>
-            <th scope="col">{{ stepHeader() }}</th>
-            <th scope="col">{{ typeHeader() }}</th>
-            <th scope="col">{{ amountHeader() }}</th>
-            <th scope="col">{{ totalHeader() }}</th>
+            <th scope="col">{{ txt().step }}</th>
+            <th scope="col">{{ txt().type }}</th>
+            <th scope="col">{{ txt().amount }}</th>
+            <th scope="col">{{ txt().totalHeader }}</th>
           </tr>
         </thead>
         <tbody>
@@ -145,7 +146,7 @@ let waterfallUid = 0;
       </table></div>
       <span class="tng-waterfall__live" aria-live="polite">{{ tip()?.aria ?? '' }}</span>
     } @else {
-      <p class="tng-waterfall__empty">{{ emptyText() }}</p>
+      <p class="tng-waterfall__empty">{{ txt().empty }}</p>
     }
     @if (tip(); as p) {
       <div class="tng-waterfall__tip" [class.tng-waterfall__tip--below]="p.below" [style.left.px]="p.left" [style.top.px]="p.y">
@@ -156,6 +157,7 @@ let waterfallUid = 0;
 })
 export class TngWaterfall {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
   protected readonly uid = 'tng-wf-' + ++waterfallUid;
 
   /** The steps: `{ label, value, type }` where `type` is `delta` (default), `total` or `subtotal`. */
@@ -203,6 +205,18 @@ export class TngWaterfall {
   /** Fires with the index of the step under the pointer or the keyboard focus, or null when it leaves. */
   readonly activeChange = output<number | null>();
 
+  protected readonly txt = computed(() => ({
+    increase: tngText(this.i18n, 'tng.waterfall.increaseLabel', this.increaseLabel(), 'Increase'),
+    decrease: tngText(this.i18n, 'tng.waterfall.decreaseLabel', this.decreaseLabel(), 'Decrease'),
+    total: tngText(this.i18n, 'tng.waterfall.totalLabel', this.totalLabel(), 'Total'),
+    subtotal: tngText(this.i18n, 'tng.waterfall.subtotalLabel', this.subtotalLabel(), 'Subtotal'),
+    step: tngText(this.i18n, 'tng.waterfall.stepHeader', this.stepHeader(), 'Step'),
+    type: tngText(this.i18n, 'tng.waterfall.typeHeader', this.typeHeader(), 'Type'),
+    amount: tngText(this.i18n, 'tng.waterfall.amountHeader', this.amountHeader(), 'Amount'),
+    totalHeader: tngText(this.i18n, 'tng.waterfall.totalHeader', this.totalHeader(), 'Running total'),
+    running: tngText(this.i18n, 'tng.waterfall.runningLabel', this.runningLabel(), 'Running total'),
+    empty: tngText(this.i18n, 'tng.waterfall.emptyText', this.emptyText(), 'No data to show.'),
+  }));
   protected readonly width = signal(560);
   protected readonly active = signal<number | null>(null);
   protected readonly tip = signal<{ left: number; y: number; below: boolean; title: string; line1: string; line2: string; aria: string } | null>(null);
@@ -223,7 +237,8 @@ export class TngWaterfall {
   }
 
   protected kindText(r: TngWaterfallRow): string {
-    return r.type === 'subtotal' ? this.subtotalLabel() : r.type === 'total' ? this.totalLabel() : r.kind === 'increase' ? this.increaseLabel() : this.decreaseLabel();
+    const t = this.txt();
+    return r.type === 'subtotal' ? t.subtotal : r.type === 'total' ? t.total : r.kind === 'increase' ? t.increase : t.decrease;
   }
 
   private labelText(r: TngWaterfallRow): string {
@@ -333,8 +348,8 @@ export class TngWaterfall {
       below,
       title: r.label,
       line1: `${this.kindText(r)}: ${f(r.value)}`,
-      line2: `${this.runningLabel()}: ${f(r.running)}`,
-      aria: `${r.label}: ${this.kindText(r)} ${f(r.value)}; ${this.runningLabel().toLowerCase()} ${f(r.running)}`,
+      line2: `${this.txt().running}: ${f(r.running)}`,
+      aria: `${r.label}: ${this.kindText(r)} ${f(r.value)}; ${this.txt().running.toLowerCase()} ${f(r.running)}`,
     });
     if (this.active() !== r.index) {
       this.active.set(r.index);

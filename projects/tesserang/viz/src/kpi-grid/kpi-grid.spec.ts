@@ -162,6 +162,22 @@ describe('TngKpiGrid', () => {
     expect(churn.textContent).toContain('good');
   });
 
+  it('supports tone, note and accent on a card', async () => {
+    const f = await render();
+    f.componentInstance.items.set([
+      { id: 'a', title: 'A', value: 1, tone: 'danger', note: 'Updated now' },
+      { id: 'b', title: 'B', value: 2, accent: '#123456' },
+      { id: 'c', title: 'C', value: 3 },
+    ]);
+    await settle(f);
+    expect(card(f, 'a').classList.contains('is-danger')).toBe(true);
+    expect(card(f, 'a').querySelector('.tng-kpi__note')?.textContent).toBe('Updated now');
+    expect(card(f, 'b').classList.contains('is-accented')).toBe(true);
+    expect(card(f, 'b').style.getPropertyValue('--tng-kpi-accent')).toBe('#123456');
+    expect(card(f, 'c').classList.contains('is-toned')).toBe(false);
+    expect(card(f, 'c').querySelector('.tng-kpi__note')).toBeNull();
+  });
+
   it('emits retry for a card in error', async () => {
     const f = await render();
     (card(f, 'err').querySelector('.tng-kpi__retry') as HTMLElement).click();

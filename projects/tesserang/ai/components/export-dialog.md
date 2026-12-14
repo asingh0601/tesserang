@@ -8,10 +8,6 @@
 - Classes: `TngExportDialog`
 - Import from: `tesserang`
 
-## Overview
-
-A dialog to export rows as CSV, TSV, JSON or a printable table. The user picks and orders the columns, all rows or only the selected ones, the file name and the separator. It builds a Blob, starts the download (or the browser print dialog) and also hands you the Blob.
-
 ## When to use
 
 Use export dialog when you need this: choose a format and columns, then export rows as CSV, JSON or a printable table.
@@ -60,7 +56,7 @@ export class Example {
 
 ## More examples
 
-### Export with selected rows
+### export-dialog.demos.basic.title
 
 ```html
 <button tng-button (click)="open.set(true)">Export...</button>
@@ -79,7 +75,7 @@ columns: TngExportColumn[] = [
 // set [download]="false" to skip the browser download
 ```
 
-### Writers without the dialog
+### export-dialog.demos.writers
 
 ```html
 <pre>{{ csvText }}</pre>
@@ -128,12 +124,6 @@ A dialog for exporting rows: choose the format (CSV, TSV, JSON or a printable ta
 | Name | Payload | Description |
 | --- | --- | --- |
 | `(exported)` | `TngExportResult` | Emits the Blob, file name and details when the user exports. |
-
-## Accessibility and keyboard
-
-- The dialog traps focus, closes with Escape and returns focus to the button that opened it. Formats are a radio group; columns are checkboxes with Move up and Move down buttons, so ordering needs no dragging.
-- The preview shows what the first five rows will look like. Export stays disabled, with a note, when no column or row is chosen.
-- File names are cleaned (path characters, control characters and reserved Windows names). Every text can be replaced through `labels`.
 
 ## Gotchas
 

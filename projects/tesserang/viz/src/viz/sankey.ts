@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import {
   tngClampTip,
   tngObserveSize,
@@ -109,6 +110,7 @@ export class TngSankey {
   protected readonly Math = Math;
   protected readonly uid = `tng-sk${++sankeyUid}`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
 
   /** The nodes. Nodes that only appear in `links` are created with their id as label. */
   readonly nodes = input<TngSankeyNode[]>([]);
@@ -194,8 +196,8 @@ export class TngSankey {
     const outs = L.links.filter((l) => l.source === n.index).map((l) => `${L.nodes[l.target].label} ${f(l.value)}`);
     const ins = L.links.filter((l) => l.target === n.index).map((l) => `${L.nodes[l.source].label} ${f(l.value)}`);
     let t = `${n.label}: ${f(n.value)}`;
-    if (ins.length) t += `, ${this.inText()} ${ins.join(', ')}`;
-    if (outs.length) t += `, ${this.outText()} ${outs.join(', ')}`;
+    if (ins.length) t += `, ${tngText(this.i18n, 'tng.sankey.inText', this.inText(), 'from')} ${ins.join(', ')}`;
+    if (outs.length) t += `, ${tngText(this.i18n, 'tng.sankey.outText', this.outText(), 'to')} ${outs.join(', ')}`;
     return t;
   }
 

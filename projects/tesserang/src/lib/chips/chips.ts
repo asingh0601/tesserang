@@ -13,6 +13,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngTextPipe } from '../i18n/i18n';
 
 export interface TngChipsChange {
   originalEvent: Event | null;
@@ -32,6 +33,7 @@ export interface TngChipsChange {
   selector: 'tng-chips',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [TngTextPipe],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngChips), multi: true }],
   host: {
     class: 'tng-chips',
@@ -48,7 +50,7 @@ export interface TngChipsChange {
         <li class="tng-chips__chip" role="listitem">
           <span class="tng-chips__text">{{ chip }}</span>
           @if (!isDisabled() && !readonly()) {
-            <button type="button" class="tng-chips__remove" tabindex="-1" [attr.aria-label]="removeLabel() + ' ' + chip" (click)="remove(i, $event)">
+            <button type="button" class="tng-chips__remove" tabindex="-1" [attr.aria-label]="(removeLabel() | tngText: 'tng.chips.removeLabel' : 'Remove') + ' ' + chip" (click)="remove(i, $event)">
               <svg viewBox="0 0 16 16" width="10" height="10"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" /></svg>
             </button>
           }
@@ -75,7 +77,7 @@ export interface TngChipsChange {
       </li>
     </ul>
     @if (showClear() && value().length && !isDisabled() && !readonly()) {
-      <button type="button" class="tng-chips__clear" [attr.aria-label]="clearLabel()" (click)="clear($event)">
+      <button type="button" class="tng-chips__clear" [attr.aria-label]="clearLabel() | tngText: 'tng.chips.clearLabel' : 'Clear all'" (click)="clear($event)">
         <svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
       </button>
     }

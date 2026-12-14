@@ -8,10 +8,6 @@
 - Classes: `TngDashboardGrid`
 - Import from: `tesserang`
 
-## Overview
-
-A grid of widgets you drag and resize. Bind `[(layout)]` to a list of `{{ '{ id, x, y, w, h }' }}` cells, give each widget a template with `tngDashboardWidget` and switch `[(editing)]` on to rearrange. Widgets snap to cells, push each other down or float up, and the whole thing works from the keyboard. The layout maths is a set of pure functions you can use without the component.
-
 ## When to use
 
 Use dashboard grid when you need this: a grid of widgets you drag and resize, with layout save and restore.
@@ -61,7 +57,7 @@ export class Example {
 
 ## More examples
 
-### Editable dashboard with add, remove and save
+### dashboard-grid.demos.basic.title
 
 ```html
 <button tng-button (click)="editing.set(!editing())">Edit layout</button>
@@ -98,7 +94,7 @@ export class Dashboard {
 }
 ```
 
-### Locked widget, no compaction and size limits
+### dashboard-grid.demos.locked.title
 
 ```html
 <tng-dashboard-grid [(layout)]="pinned" [editing]="true" [compact]="false" [columns]="8" [rowHeight]="56" [removable]="false">
@@ -116,7 +112,7 @@ pinned = signal<TngDashboardItem[]>([
 ]);
 ```
 
-### Restoring bad saved data
+### dashboard-grid.demos.restore.title
 
 ```html
 <tng-dashboard-grid [layout]="repaired" [rowHeight]="44">
@@ -131,7 +127,7 @@ import { tngGridRestore } from 'tesserang';
 const repaired = tngGridRestore(localStorage.getItem('dashboard'), 12);
 ```
 
-### The pure layout engine
+### dashboard-grid.demos.engine.title
 
 ```html
 <!-- no component needed -->
@@ -197,12 +193,6 @@ A grid of widgets you can drag and resize. Bind `[(layout)]` to a list of `{ id,
 
 ## Accessibility and keyboard
 
-- In edit mode every unlocked widget is a tab stop. Press Space or Enter to pick it up, the arrow keys move it one cell, Shift with the arrows resizes it, Space or Enter drops it and Escape cancels. Leaving the widget cancels too. The model changes only on drop.
-- A live region announces each step (for example "Revenue at column 3, row 1") and says when a key press can go no further. With compaction on, Up and Down jump past a neighbour when a single row would be undone at once. Every sentence is overridable through `texts`.
-- Drag by the grip, resize from any edge or corner. The grip and handles use `touch-action: none` so touch drags never scroll the page, while the widget bodies scroll normally. Handles grow on coarse pointers.
-- Below the `breakpoint` width (container, not window) the grid becomes one column in reading order and edit mode is off, because a drag grid is not usable there. Use `[breakpoint]="0"` to never stack.
-- Locked widgets cannot be dragged or resized and nothing can be dropped onto them. The grid is read-only until `editing` is on. The layout is mirrored in right-to-left pages.
-- Not included: auto-scroll of the page while dragging near an edge, and keyboard reordering while stacked.
 - TngDashboardGrid: Widgets snap to cells, push others down (or compact upwards), and work by keyboard: focus a widget, press Space or Enter, move with the arrow keys, resize with Shift and the arrows, drop with Space or Enter, cancel with Escape.
 
 ## Related

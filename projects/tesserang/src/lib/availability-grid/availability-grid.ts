@@ -17,6 +17,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 import {
   TngAvailRange,
   tngAvailCellsToRanges,
@@ -59,6 +60,10 @@ interface Pending {
 
 let uid = 0;
 
+const DEFAULT_TOGGLE_DAY = (d: string): string => `Toggle ${d}`;
+const DEFAULT_TOTAL = (m: number): string => `${+(m / 60).toFixed(2)} h per week`;
+const DEFAULT_CHANGE = (d: string, s: string, a: boolean): string => `${d} ${s} ${a ? 'available' : 'not available'}`;
+
 /**
  * A weekly availability editor: a grid of weekdays by time where you paint the hours you are available. Drag to paint or erase
  * (the first cell decides which), click to toggle, Shift+click for a range; on touch, press and hold briefly then drag so a
@@ -72,6 +77,7 @@ let uid = 0;
  */
 @Component({
   selector: 'tng-availability-grid',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './availability-grid.scss',
@@ -86,24 +92,24 @@ let uid = 0;
   },
   template: `
     @if (showToolbar() && !readonly()) {
-      <div class="tng-avail__toolbar" role="group" [attr.aria-label]="toolbarLabel()">
-        <label [for]="id + '-from'">{{ copyFromLabel() }}</label>
+      <div class="tng-avail__toolbar" role="group" [attr.aria-label]="toolbarLabel() | tngText: 'tng.availabilityGrid.toolbarLabel' : 'Availability tools'">
+        <label [for]="id + '-from'">{{ copyFromLabel() | tngText: 'tng.availabilityGrid.copyFromLabel' : 'Copy' }}</label>
         <select class="tng-avail__select" [id]="id + '-from'" [disabled]="isDisabled()" (change)="copySource.set(+$any($event.target).value)">
           @for (d of order(); track d) {
             <option [value]="d" [selected]="d === copySource()">{{ longNames()[d] }}</option>
           }
         </select>
-        <label [for]="id + '-to'">{{ copyToLabel() }}</label>
+        <label [for]="id + '-to'">{{ copyToLabel() | tngText: 'tng.availabilityGrid.copyToLabel' : 'to' }}</label>
         <select class="tng-avail__select" [id]="id + '-to'" [disabled]="isDisabled()" (change)="copyTarget.set($any($event.target).value)">
-          <option value="weekdays" [selected]="copyTarget() === 'weekdays'">{{ weekdaysText() }}</option>
-          <option value="weekend" [selected]="copyTarget() === 'weekend'">{{ weekendText() }}</option>
-          <option value="all" [selected]="copyTarget() === 'all'">{{ allOtherText() }}</option>
+          <option value="weekdays" [selected]="copyTarget() === 'weekdays'">{{ weekdaysText() | tngText: 'tng.availabilityGrid.weekdaysText' : 'Weekdays' }}</option>
+          <option value="weekend" [selected]="copyTarget() === 'weekend'">{{ weekendText() | tngText: 'tng.availabilityGrid.weekendText' : 'Weekend' }}</option>
+          <option value="all" [selected]="copyTarget() === 'all'">{{ allOtherText() | tngText: 'tng.availabilityGrid.allOtherText' : 'All other days' }}</option>
           @for (d of order(); track d) {
             <option [value]="'d' + d" [selected]="copyTarget() === 'd' + d">{{ longNames()[d] }}</option>
           }
         </select>
-        <button type="button" class="tng-avail__btn" [disabled]="isDisabled()" (click)="runCopy()">{{ copyLabel() }}</button>
-        <button type="button" class="tng-avail__btn" [disabled]="isDisabled() || !ranges().length" (click)="clearAll()">{{ clearLabel() }}</button>
+        <button type="button" class="tng-avail__btn" [disabled]="isDisabled()" (click)="runCopy()">{{ copyLabel() | tngText: 'tng.availabilityGrid.copyLabel' : 'Copy day' }}</button>
+        <button type="button" class="tng-avail__btn" [disabled]="isDisabled() || !ranges().length" (click)="clearAll()">{{ clearLabel() | tngText: 'tng.availabilityGrid.clearLabel' : 'Clear all' }}</button>
       </div>
     }
 
@@ -112,7 +118,7 @@ let uid = 0;
       role="grid"
       aria-multiselectable="true"
       [attr.aria-readonly]="readonly() ? 'true' : null"
-      [attr.aria-label]="ariaLabel()"
+      [attr.aria-label]="ariaLabel() | tngText: 'tng.availabilityGrid.ariaLabel' : 'Weekly availability'"
       [attr.aria-describedby]="id + '-sum'"
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"
@@ -123,10 +129,10 @@ let uid = 0;
       (focusin)="onFocusIn($event)"
     >
       <div class="tng-avail__head" role="row">
-        <div role="columnheader" class="tng-avail__hcell"><span class="tng-avail__sr">{{ timeHeading() }}</span></div>
+        <div role="columnheader" class="tng-avail__hcell"><span class="tng-avail__sr">{{ timeHeading() | tngText: 'tng.availabilityGrid.timeHeading' : 'Time' }}</span></div>
         @for (d of order(); track d) {
           <div role="columnheader" class="tng-avail__hcell" [attr.aria-label]="longNames()[d]">
-            <button type="button" class="tng-avail__dayhead" tabindex="-1" [disabled]="isDisabled() || readonly()" [attr.aria-label]="toggleDayLabel()(longNames()[d])" (click)="toggleDay(d)">
+            <button type="button" class="tng-avail__dayhead" tabindex="-1" [disabled]="isDisabled() || readonly()" [attr.aria-label]="toggleDayText(longNames()[d])" (click)="toggleDay(d)">
               {{ shortNames()[d] }}
             </button>
           </div>
@@ -155,7 +161,7 @@ let uid = 0;
               [attr.tabindex]="c === roving().c && s === roving().s ? 0 : -1"
               [attr.aria-selected]="cells()[d][s]"
               [attr.aria-disabled]="lockedCells()[d][s] ? 'true' : null"
-              [attr.aria-label]="longNames()[d] + ', ' + timeLabel(s) + ' – ' + timeLabel(s + 1) + (lockedCells()[d][s] ? ', ' + lockedText() : '')"
+              [attr.aria-label]="longNames()[d] + ', ' + timeLabel(s) + ' – ' + timeLabel(s + 1) + (lockedCells()[d][s] ? ', ' + lockedWord() : '')"
             ></div>
           }
         </div>
@@ -165,9 +171,9 @@ let uid = 0;
     <p class="tng-avail__summary" [id]="id + '-sum'" aria-live="polite" aria-atomic="true">
       @if (ranges().length) {
         <strong>{{ summaryText() }}</strong>
-        <span class="tng-avail__total"> · {{ totalText()(totalMinutes()) }}</span>
+        <span class="tng-avail__total"> · {{ totalString(totalMinutes()) }}</span>
       } @else {
-        <span class="tng-avail__total">{{ emptySummary() }}</span>
+        <span class="tng-avail__total">{{ emptySummary() | tngText: 'tng.availabilityGrid.emptySummary' : 'No availability set' }}</span>
       }
     </p>
     <div class="tng-avail__sr" role="status" aria-live="polite">{{ announcement() }}</div>
@@ -178,6 +184,7 @@ export class TngAvailabilityGrid implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly defaultLocale = inject(LOCALE_ID);
+  private readonly i18n = inject(TngI18n);
 
   /** The available hours as ranges per weekday (`day` 0 = Sunday, `from` and `to` as `HH:mm`). Two-way bindable. */
   readonly value = model<TngAvailRange[]>([]);
@@ -228,11 +235,11 @@ export class TngAvailabilityGrid implements ControlValueAccessor {
   /** Accessible name of the empty corner of the grid. */
   readonly timeHeading = input('Time');
   /** Accessible name of a day header button; receives the day name. */
-  readonly toggleDayLabel = input<(day: string) => string>((d) => `Toggle ${d}`);
+  readonly toggleDayLabel = input<(day: string) => string>(DEFAULT_TOGGLE_DAY);
   /** Describes the weekly total in the summary; receives minutes. */
-  readonly totalText = input<(minutes: number) => string>((m) => `${+(m / 60).toFixed(2)} h per week`);
+  readonly totalText = input<(minutes: number) => string>(DEFAULT_TOTAL);
   /** Spoken after a change; receives the day name, the time span and whether it is now available. */
-  readonly changeText = input<(day: string, span: string, available: boolean) => string>((d, s, a) => `${d} ${s} ${a ? 'available' : 'not available'}`);
+  readonly changeText = input<(day: string, span: string, available: boolean) => string>(DEFAULT_CHANGE);
 
   /** Emits the ranges after the user changes them (paint, toggle, copy, clear). */
   readonly changed = output<TngAvailRange[]>();
@@ -241,6 +248,26 @@ export class TngAvailabilityGrid implements ControlValueAccessor {
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   private onChange: (v: TngAvailRange[]) => void = () => {};
   private onTouched: () => void = () => {};
+
+  protected readonly lockedWord = computed(() => tngText(this.i18n, 'tng.availabilityGrid.lockedText', this.lockedText(), 'locked'));
+
+  protected toggleDayText(day: string): string {
+    const fn = this.toggleDayLabel();
+    return fn === DEFAULT_TOGGLE_DAY ? this.i18n.tr('tng.availabilityGrid.toggleDayLabel', 'Toggle {day}', { day }) : fn(day);
+  }
+
+  protected totalString(minutes: number): string {
+    const fn = this.totalText();
+    return fn === DEFAULT_TOTAL ? this.i18n.tr('tng.availabilityGrid.totalText', '{hours} h per week', { hours: +(minutes / 60).toFixed(2) }) : fn(minutes);
+  }
+
+  private changeString(day: string, span: string, available: boolean): string {
+    const fn = this.changeText();
+    if (fn !== DEFAULT_CHANGE) return fn(day, span, available);
+    return available
+      ? this.i18n.tr('tng.availabilityGrid.changeAvailable', '{day} {span} available', { day, span })
+      : this.i18n.tr('tng.availabilityGrid.changeUnavailable', '{day} {span} not available', { day, span });
+  }
 
   protected readonly loc = computed(() => this.locale() || this.defaultLocale || 'en');
   protected readonly order = computed(() => {
@@ -358,7 +385,7 @@ export class TngAvailabilityGrid implements ControlValueAccessor {
     const first = days[0];
     const span = `${this.timeLabel(Math.min(p.s0, p.s1))} – ${this.timeLabel(Math.max(p.s0, p.s1) + 1)}`;
     const dayText = days.length > 1 ? `${this.longNames()[first]} – ${this.longNames()[days[days.length - 1]]}` : this.longNames()[first];
-    this.commit(next, this.changeText()(dayText, span, on));
+    this.commit(next, this.changeString(dayText, span, on));
   }
 
   /** Copies every hour of one weekday (0 = Sunday) onto the given weekdays; locked cells are skipped. */

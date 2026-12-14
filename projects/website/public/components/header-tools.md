@@ -8,10 +8,6 @@
 - Classes: `TngLanguageSwitcher`, `TngColorModeSwitch`, `TngThemeChanger`, `TngTextZoom`, `TngNotificationBell`
 - Import from: `tesserang`
 
-## Overview
-
-Five small controls that belong in an app header but work anywhere: language, colour mode, brand colour, text size and a notification bell. Each one remembers the visitor's choice in local storage and applies it to the whole page, so the demos below change this site as you use them.
-
 ## When to use
 
 Use header tools when you need this: language switcher, colour mode, theme colour, text size and notification bell.
@@ -58,20 +54,20 @@ export class Example {
 
 ## More examples
 
-### Segmented and button variants
+### header-tools.mode.demoTitle
 
 ```html
 <tng-color-mode-switch />
 <tng-color-mode-switch variant="button" />
 ```
 
-### Theme changer
+### header-tools.theme.demoTitle
 
 ```html
 <tng-theme-changer />
 ```
 
-### Your own colours
+### header-tools.theme.customTitle
 
 ```html
 <tng-theme-changer [themes]="[
@@ -80,14 +76,14 @@ export class Example {
 ]" />
 ```
 
-### Text zoom
+### header-tools.zoom.demoTitle
 
 ```html
 <tng-text-zoom />
 <tng-text-zoom [min]="80" [max]="150" [step]="10" />
 ```
 
-### Notification bell
+### header-tools.bell.demoTitle
 
 ```html
 <tng-notification-bell

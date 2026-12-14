@@ -8,10 +8,6 @@
 - Classes: `TngMenubar`, `TngTieredMenu`, `TngContextMenu`, `TngMegaMenu`, `TngPanelMenu`
 - Import from: `tesserang`
 
-## Overview
-
-Five ways to present the same `TngMenuItem` model (label, icon, disabled, separator, command, items). All are keyboard operable: arrows move, Right and Left open and close levels, Escape closes, Home and End jump.
-
 ## When to use
 
 Use menubar and mega menu when you need this: menu bars, tiered and context menus, mega menus and stacked panel menus.
@@ -63,7 +59,7 @@ export class Example {
 
 ## More examples
 
-### Menubar
+### menus.menubar
 
 ```html
 <tng-menubar [items]="items" ariaLabel="Main" (itemSelected)="onPick($event)">
@@ -78,14 +74,14 @@ items: TngMenuItem[] = [
 ];
 ```
 
-### Tiered menu
+### menus.tiered
 
 ```html
 <button tng-button (click)="tm.toggle($event)">Open</button>
 <tng-tiered-menu #tm [popup]="true" [items]="items" />
 ```
 
-### Context menu
+### menus.context
 
 ```html
 <!-- the target is the element the menu sits in -->
@@ -97,7 +93,7 @@ items: TngMenuItem[] = [
 <!-- or: <tng-context-menu target="document" [items]="items" /> -->
 ```
 
-### Mega menu
+### menus.mega
 
 ```html
 <tng-mega-menu [items]="mega" />
@@ -111,13 +107,13 @@ mega: TngMegaMenuItem[] = [
 ];
 ```
 
-### Mega menu, vertical
+### menus.megaVertical
 
 ```html
 <tng-mega-menu orientation="vertical" [items]="mega" />
 ```
 
-### Panel menu
+### menus.panel
 
 ```html
 <tng-panel-menu [items]="items" [(expanded)]="open" ariaLabel="Navigation" />

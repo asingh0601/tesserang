@@ -14,6 +14,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { TngI18n, tngText } from 'tesserang';
 import { TngEmailMergeMenu } from './email-merge-menu';
 import { TngEmailInline, TngEmailMergeTag, TngEmailRichBlock, tngEmailNormalizeRich } from './email-model';
 import { tngEmailSafeUrl } from './email-export';
@@ -233,6 +234,7 @@ export function tngEmailParseRich(root: Node): TngEmailRichBlock[] {
 })
 export class TngEmailRichEditor {
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
   private readonly editor = viewChild.required<ElementRef<HTMLElement>>('editor');
   private readonly linkInput = viewChild<ElementRef<HTMLInputElement>>('linkInput');
   private lastEmitted: TngEmailRichBlock[] | null = null;
@@ -283,7 +285,7 @@ export class TngEmailRichEditor {
   }
 
   protected text(key: string): string {
-    return this.labels()[key] ?? TngEmailRichEditor.FALLBACK[key] ?? key;
+    return tngText(this.i18n, `tng.emailRichEditor.${key}`, this.labels()[key], TngEmailRichEditor.FALLBACK[key] ?? key);
   }
 
   private render(r: TngEmailRichBlock[]): void {

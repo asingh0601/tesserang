@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TngComment, TngCommentReply, TngCommentThread } from './comment-thread';
+import { TngComment, TngCommentDraft, TngCommentReply, TngCommentThread } from './comment-thread';
 
 function seed(): TngComment[] {
   return [
@@ -169,5 +169,76 @@ describe('comment thread', () => {
     await flush(f);
     expect(qa(f, '.tng-comments__comment').length).toBe(0);
     expect(q(f, '.tng-comments__empty')).toBeTruthy();
+  });
+});
+
+@Component({
+  imports: [TngCommentThread],
+  template: `<tng-comment-thread [(comments)]="comments" [submitHandler]="handler()" (commentAdded)="added.push($event)" (submitFailed)="failed = failed + 1" />`,
+})
+class HandlerHost {
+  comments = signal<TngComment[]>([{ id: 1, author: { name: 'Asha' }, text: 'Hi', createdAt: new Date(), badge: 'Internal' }]);
+  added: TngComment[] = [];
+  failed = 0;
+  handler = signal<(d: TngCommentDraft) => Promise<unknown>>(() => Promise.resolve());
+}
+
+describe('comment thread: badge and submitHandler', () => {
+  const make = async () => {
+    TestBed.configureTestingModule({ imports: [HandlerHost] });
+    const f = TestBed.createComponent(HandlerHost);
+    f.detectChanges();
+    await f.whenStable();
+    return f;
+  };
+
+  it('shows the badge of a comment as a tag', async () => {
+    const f = await make();
+    expect(q(f, '.tng-comments__badge').textContent?.trim()).toBe('Internal');
+  });
+
+  it('adds the comment only after the handler resolves, with a busy state', async () => {
+    const f = await make();
+    let done!: (v?: unknown) => void;
+    f.componentInstance.handler.set(() => new Promise((r) => (done = r)));
+    await flush(f);
+    type(q(f, 'textarea'), 'Server note');
+    q(f, 'form').dispatchEvent(new Event('submit'));
+    await flush(f);
+    expect(f.componentInstance.comments().length).toBe(1);
+    expect(q(f, 'textarea').hasAttribute('readonly')).toBe(true);
+    expect(q(f, '.is-primary').getAttribute('aria-busy')).toBe('true');
+    done();
+    await flush(f);
+    expect(f.componentInstance.comments().length).toBe(2);
+    expect(f.componentInstance.added[0].text).toBe('Server note');
+    expect(q(f, '.is-primary').hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('uses the comment the handler returns, adds nothing on false, keeps the text on rejection', async () => {
+    const f = await make();
+    f.componentInstance.handler.set(() => Promise.resolve({ id: 'srv-9', author: { name: 'Asha' }, text: 'Saved', createdAt: new Date() }));
+    await flush(f);
+    type(q(f, 'textarea'), 'x');
+    q(f, 'form').dispatchEvent(new Event('submit'));
+    await flush(f);
+    expect(f.componentInstance.comments().at(-1)!.id).toBe('srv-9');
+
+    f.componentInstance.handler.set(() => Promise.resolve(false));
+    await flush(f);
+    type(q(f, 'textarea'), 'y');
+    q(f, 'form').dispatchEvent(new Event('submit'));
+    await flush(f);
+    expect(f.componentInstance.comments().length).toBe(2);
+
+    f.componentInstance.handler.set(() => Promise.reject(new Error('down')));
+    await flush(f);
+    type(q(f, 'textarea'), 'z');
+    q(f, 'form').dispatchEvent(new Event('submit'));
+    await flush(f);
+    expect(f.componentInstance.comments().length).toBe(2);
+    expect(f.componentInstance.failed).toBe(1);
+    expect((q(f, 'textarea') as HTMLTextAreaElement).value).toBe('z');
+    expect(q(f, '.tng-comments__error')).toBeTruthy();
   });
 });

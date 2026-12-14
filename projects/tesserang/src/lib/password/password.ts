@@ -5,6 +5,7 @@ import {
   computed,
   ElementRef,
   forwardRef,
+  inject,
   input,
   output,
   signal,
@@ -14,6 +15,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngControlSize } from '../input-text/input-text';
 import { tngUid } from '../overlay/overlay';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 const MEDIUM = /^(((?=.*[a-z])(?=.*[A-Z]))|((?=.*[a-z])(?=.*[0-9]))|((?=.*[A-Z])(?=.*[0-9])))(?=.{6,})/;
 const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.{8,})/;
@@ -67,7 +69,7 @@ const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.{8,})/;
         type="button"
         class="tng-password__toggle"
         [disabled]="isDisabled()"
-        [attr.aria-label]="visible() ? hideLabel() : showLabel()"
+        [attr.aria-label]="visible() ? hideText() : showText()"
         [attr.aria-pressed]="visible()"
         (mousedown)="$event.preventDefault()"
         (click)="visible.set(!visible())"
@@ -162,8 +164,17 @@ export class TngPassword implements ControlValueAccessor {
     return test(this.strongRegex()) ? 3 : test(this.mediumRegex()) ? 2 : 1;
   });
   protected readonly levelName = computed(() => ['empty', 'weak', 'medium', 'strong'][this.level()]);
+  private readonly i18n = inject(TngI18n);
+  protected readonly showText = computed(() => tngText(this.i18n, 'tng.password.showLabel', this.showLabel(), 'Show password'));
+  protected readonly hideText = computed(() => tngText(this.i18n, 'tng.password.hideLabel', this.hideLabel(), 'Hide password'));
   protected readonly levelText = computed(
-    () => [this.promptLabel(), this.weakLabel(), this.mediumLabel(), this.strongLabel()][this.level()],
+    () =>
+      [
+        tngText(this.i18n, 'tng.password.promptLabel', this.promptLabel(), 'Enter a password'),
+        tngText(this.i18n, 'tng.password.weakLabel', this.weakLabel(), 'Weak'),
+        tngText(this.i18n, 'tng.password.mediumLabel', this.mediumLabel(), 'Medium'),
+        tngText(this.i18n, 'tng.password.strongLabel', this.strongLabel(), 'Strong'),
+      ][this.level()],
   );
 
   writeValue(v: unknown): void {

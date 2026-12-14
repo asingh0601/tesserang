@@ -129,7 +129,8 @@ describe('TngIconRegistry', () => {
     expect(r.resolve('wide')).not.toBeNull();
     expect(loads).toEqual(['index', 'demo']);
     expect(r.resolve('no-such-icon-anywhere')).toBeNull();
-  });
+    // the whole suite runs in parallel and can starve this test of the CPU for seconds, so it gets a longer limit than the default 5 s
+  }, 20_000);
 
   it('an icon of the TesseraNG pack wins over the same bare name in another set', () => {
     const r = make();

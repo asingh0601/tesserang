@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, numberAttribute, output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, numberAttribute, output, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngIcon } from '../shell/icon';
 
 export interface TngPageEvent {
@@ -24,32 +25,32 @@ export interface TngPageEvent {
   host: { class: 'tng-paginator' },
   template: `
     @if (visible()) {
-      <nav class="tng-paginator__bar" [attr.aria-label]="label()">
+      <nav class="tng-paginator__bar" [attr.aria-label]="tx().label">
         @if (showReport()) {
           <span class="tng-paginator__report">{{ report() }}</span>
         }
         <span class="tng-paginator__spacer"></span>
         @if (rowsPerPageOptions().length) {
-          <select class="tng-paginator__rows" [attr.aria-label]="rowsLabel()" (change)="onRows($event)">
+          <select class="tng-paginator__rows" [attr.aria-label]="tx().rowsLabel" (change)="onRows($event)">
             @for (o of rowsPerPageOptions(); track o) {
               <option [value]="o" [selected]="o === rows()">{{ o }}</option>
             }
           </select>
         }
-        <button type="button" class="tng-paginator__btn" [disabled]="isFirst()" [attr.aria-label]="firstLabel()" (click)="goTo(0)"><tng-icon name="chevrons-left" /></button>
-        <button type="button" class="tng-paginator__btn" [disabled]="isFirst()" [attr.aria-label]="prevLabel()" (click)="goTo(currentPage() - 1)"><tng-icon name="chevron-left" /></button>
+        <button type="button" class="tng-paginator__btn" [disabled]="isFirst()" [attr.aria-label]="tx().firstLabel" (click)="goTo(0)"><tng-icon name="chevrons-left" /></button>
+        <button type="button" class="tng-paginator__btn" [disabled]="isFirst()" [attr.aria-label]="tx().prevLabel" (click)="goTo(currentPage() - 1)"><tng-icon name="chevron-left" /></button>
         @for (p of links(); track p) {
           <button
             type="button"
             class="tng-paginator__btn tng-paginator__page"
             [class.is-current]="p === currentPage()"
             [attr.aria-current]="p === currentPage() ? 'page' : null"
-            [attr.aria-label]="pageLabel() + ' ' + (p + 1)"
+            [attr.aria-label]="tx().pageLabel + ' ' + (p + 1)"
             (click)="goTo(p)"
           >{{ p + 1 }}</button>
         }
-        <button type="button" class="tng-paginator__btn" [disabled]="isLast()" [attr.aria-label]="nextLabel()" (click)="goTo(currentPage() + 1)"><tng-icon name="chevron-right" /></button>
-        <button type="button" class="tng-paginator__btn" [disabled]="isLast()" [attr.aria-label]="lastLabel()" (click)="goTo(pageCount() - 1)"><tng-icon name="chevrons-right" /></button>
+        <button type="button" class="tng-paginator__btn" [disabled]="isLast()" [attr.aria-label]="tx().nextLabel" (click)="goTo(currentPage() + 1)"><tng-icon name="chevron-right" /></button>
+        <button type="button" class="tng-paginator__btn" [disabled]="isLast()" [attr.aria-label]="tx().lastLabel" (click)="goTo(pageCount() - 1)"><tng-icon name="chevrons-right" /></button>
       </nav>
     }
   `,
@@ -151,6 +152,22 @@ export class TngPaginator {
   /** Emits the new page, first index and rows per page when the user changes the page or rows. */
   readonly pageChange = output<TngPageEvent>();
 
+  private readonly i18n = inject(TngI18n);
+  /** The built-in texts, translated unless the app passed its own. */
+  protected readonly tx = computed(() => {
+    const T = (key: string, value: string, fallback: string) => tngText(this.i18n, 'tng.paginator.' + key, value, fallback);
+    return {
+      label: T('label', this.label(), 'Pagination'),
+      rowsLabel: T('rowsLabel', this.rowsLabel(), 'Rows per page'),
+      firstLabel: T('firstLabel', this.firstLabel(), 'First page'),
+      prevLabel: T('prevLabel', this.prevLabel(), 'Previous page'),
+      nextLabel: T('nextLabel', this.nextLabel(), 'Next page'),
+      lastLabel: T('lastLabel', this.lastLabel(), 'Last page'),
+      pageLabel: T('pageLabel', this.pageLabel(), 'Page'),
+      reportTemplate: T('reportTemplate', this.reportTemplate(), 'Showing {first} to {last} of {total}'),
+    };
+  });
+
   /** Total records, with NaN, infinite and negative values treated as zero. */
   private readonly total = computed(() => {
     const t = this.totalRecords();
@@ -176,7 +193,7 @@ export class TngPaginator {
     const total = this.total();
     const first = total === 0 ? 0 : this.currentPage() * this.rows() + 1;
     const last = Math.min((this.currentPage() + 1) * this.rows(), total);
-    return this.reportTemplate()
+    return this.tx().reportTemplate
       .replaceAll('{first}', String(first))
       .replaceAll('{last}', String(last))
       .replaceAll('{total}', String(total))

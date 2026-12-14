@@ -21,6 +21,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngLiveAnnouncer } from '../live-announcer/live-announcer';
 import { tngUid } from '../overlay/overlay';
 import {
@@ -104,7 +105,7 @@ const NO_DRAG = 'button, a[href], input, select, textarea, [contenteditable="tru
     '(focusout)': 'onFocusOut($event)',
   },
   template: `
-    <ul #list class="tng-sortable__list" role="list" [attr.aria-label]="ariaLabel()">
+    <ul #list class="tng-sortable__list" role="list" [attr.aria-label]="ariaLabelText()">
       @for (v of view(); track v.key) {
         <li
           class="tng-sortable__item"
@@ -125,8 +126,8 @@ const NO_DRAG = 'button, a[href], input, select, textarea, [contenteditable="tru
                 [disabled]="disabled()"
                 [attr.aria-disabled]="v.disabled || null"
                 [attr.tabindex]="v.key === roving() ? 0 : -1"
-                [attr.aria-label]="handleLabel() + ': ' + label()(v.item)"
-                [attr.aria-roledescription]="roleDescription()"
+                [attr.aria-label]="handleLabelText() + ': ' + label()(v.item)"
+                [attr.aria-roledescription]="roleDescriptionText()"
                 [attr.aria-describedby]="id + '-help'"
                 [attr.aria-pressed]="v.active && active()?.mode === 'keyboard' ? 'true' : null"
                 (pointerdown)="onPointerDown($event, v)"
@@ -150,7 +151,7 @@ const NO_DRAG = 'button, a[href], input, select, textarea, [contenteditable="tru
               data-tng-focus
               [attr.data-tng-key]="v.key"
               [attr.tabindex]="disabled() ? null : v.key === roving() ? 0 : -1"
-              [attr.aria-roledescription]="disabled() || v.disabled ? null : roleDescription()"
+              [attr.aria-roledescription]="disabled() || v.disabled ? null : roleDescriptionText()"
               [attr.aria-labelledby]="id + '-b-' + v.index"
               [attr.aria-describedby]="disabled() || v.disabled ? null : id + '-help'"
               [attr.aria-disabled]="disabled() || v.disabled || null"
@@ -180,7 +181,7 @@ const NO_DRAG = 'button, a[href], input, select, textarea, [contenteditable="tru
         </div>
       </div>
     }
-    <span class="tng-sortable__sr" [id]="id + '-help'">{{ instructions() }}</span>
+    <span class="tng-sortable__sr" [id]="id + '-help'">{{ instructionsText() }}</span>
 
     <ng-template #body let-v>
       @if (itemTemplate(); as tpl) {
@@ -235,6 +236,18 @@ export class TngSortableList<T = any> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly announcer = inject(TngLiveAnnouncer);
+  private readonly i18n = inject(TngI18n);
+  protected readonly ariaLabelText = computed(() => tngText(this.i18n, 'tng.sortableList.ariaLabel', this.ariaLabel(), 'Sortable list'));
+  protected readonly roleDescriptionText = computed(() => tngText(this.i18n, 'tng.sortableList.roleDescription', this.roleDescription(), 'sortable item'));
+  protected readonly handleLabelText = computed(() => tngText(this.i18n, 'tng.sortableList.handleLabel', this.handleLabel(), 'Drag to reorder'));
+  protected readonly instructionsText = computed(() =>
+    tngText(
+      this.i18n,
+      'tng.sortableList.instructions',
+      this.instructions(),
+      'Press Space or Enter to pick up this item, then use the arrow keys to move it and Space or Enter to drop it. Escape cancels.',
+    ),
+  );
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private pending: Pending | null = null;
   private pointerId = -1;
@@ -535,7 +548,17 @@ export class TngSortableList<T = any> {
   // ---- finishing a move -------------------------------------------------------------------------------------
 
   private msg(): TngSortableMessages {
-    return { ...TNG_SORTABLE_MESSAGES, ...this.messages() };
+    const user = this.messages();
+    const make = (kind: keyof TngSortableMessages, english: string): TngSortableMessages[keyof TngSortableMessages] =>
+      user[kind] ??
+      ((label: string, position: number, total: number) =>
+        this.i18n.tr('tng.sortableList.messages.' + kind, english, { label, position, total }));
+    return {
+      pickedUp: make('pickedUp', 'Picked up {label}, position {position} of {total}. Use the arrow keys to move it, Space to drop, Escape to cancel.'),
+      moved: make('moved', '{label}, position {position} of {total}'),
+      dropped: make('dropped', 'Dropped {label}, position {position} of {total}'),
+      cancelled: make('cancelled', 'Move cancelled. {label} is back at position {position} of {total}'),
+    };
   }
 
   private say(kind: keyof TngSortableMessages, item: T, index: number, total: number, replace = false): void {

@@ -19,6 +19,16 @@ class Host {
   events = signal<TngTrackingEvent[]>(EVENTS);
 }
 
+@Component({
+  imports: [TngOrderTracking],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<tng-order-tracking [status]="status()" [steps]="custom" [showEvents]="false" />`,
+})
+class CustomHost {
+  status = signal('review');
+  custom = ['received', { status: 'review', label: 'In review' }, { status: 'approved', label: 'Approved' }];
+}
+
 function setup() {
   const f = TestBed.createComponent(Host);
   f.detectChanges();
@@ -89,5 +99,19 @@ describe('tng-order-tracking', () => {
     f.componentInstance.events.set([{ time: 'not a date', title: 'x' }]);
     f.detectChanges();
     expect(el.textContent).toContain('No carrier events yet.');
+  });
+
+  it('custom steps replace the shipping path', () => {
+    const f = TestBed.createComponent(CustomHost);
+    f.detectChanges();
+    const items = Array.from((f.nativeElement as HTMLElement).querySelectorAll('.tng-track__step'));
+    expect(items.length).toBe(3);
+    expect(items[0].textContent).toContain('received');
+    expect(items[1].textContent).toContain('In review');
+    expect(items[0].className).toContain('--done');
+    expect(items[1].getAttribute('aria-current')).toBe('step');
+    f.componentInstance.status.set('approved');
+    f.detectChanges();
+    expect(items[2].querySelector('svg')).not.toBeNull();
   });
 });

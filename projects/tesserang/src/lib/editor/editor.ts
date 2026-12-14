@@ -15,6 +15,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 const KEEP = new Set([
   'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'ul', 'ol', 'li', 'a',
@@ -104,8 +105,8 @@ export type TngEditorCommand =
     '[class.tng-fluid]': 'fluid()',
   },
   template: `
-    <div class="tng-editor__toolbar" role="toolbar" aria-label="Formatting" (mousedown)="keepSelection($event)">
-      @for (b of buttons; track b.cmd) {
+    <div class="tng-editor__toolbar" role="toolbar" [attr.aria-label]="tx().formatting" (mousedown)="keepSelection($event)">
+      @for (b of buttons(); track b.cmd) {
         <button
           type="button"
           class="tng-editor__btn"
@@ -127,12 +128,12 @@ export type TngEditorCommand =
           class="tng-editor__link-input"
           type="url"
           placeholder="https://"
-          aria-label="Link address"
+          [attr.aria-label]="tx().linkAddress"
           (keydown.enter)="applyLink(linkField.value); $event.preventDefault()"
           (keydown.escape)="closeLink()"
         />
-        <button type="button" class="tng-editor__link-btn" (click)="applyLink(linkField.value)">Apply</button>
-        <button type="button" class="tng-editor__link-btn" (click)="closeLink()">Cancel</button>
+        <button type="button" class="tng-editor__link-btn" (click)="applyLink(linkField.value)">{{ tx().apply }}</button>
+        <button type="button" class="tng-editor__link-btn" (click)="closeLink()">{{ tx().cancel }}</button>
       </div>
     }
     <div
@@ -140,7 +141,7 @@ export type TngEditorCommand =
       class="tng-editor__surface"
       role="textbox"
       aria-multiline="true"
-      [attr.aria-label]="ariaLabel()"
+      [attr.aria-label]="tx().ariaLabel"
       [attr.aria-disabled]="isDisabled() || null"
       [attr.aria-invalid]="invalid() || null"
       [attr.contenteditable]="isDisabled() || readonly() ? 'false' : 'true'"
@@ -193,17 +194,32 @@ export class TngEditor implements ControlValueAccessor {
   private saved: Range | null = null;
   private rendered = false;
 
-  protected readonly buttons: { cmd: TngEditorCommand; label: string; icon: string; toggle: boolean }[] = [
-    { cmd: 'bold', label: 'Bold', toggle: true, icon: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z' },
-    { cmd: 'italic', label: 'Italic', toggle: true, icon: 'M10 5h8M6 19h8M14 5l-4 14' },
-    { cmd: 'underline', label: 'Underline', toggle: true, icon: 'M7 4v7a5 5 0 0 0 10 0V4M5 20h14' },
-    { cmd: 'h2', label: 'Heading', toggle: true, icon: 'M5 5v14M15 5v14M5 12h10M19 8v8' },
-    { cmd: 'ul', label: 'Bulleted list', toggle: true, icon: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' },
-    { cmd: 'ol', label: 'Numbered list', toggle: true, icon: 'M10 6h10M10 12h10M10 18h10M4 5l1.5-1v4M4 14.5c.5-1 2.5-1 2.5.5S4 17 4 18h3' },
-    { cmd: 'link', label: 'Link', toggle: false, icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
-    { cmd: 'unlink', label: 'Remove link', toggle: false, icon: 'M9 9l6 6M15 9l-6 6' },
-    { cmd: 'clear', label: 'Clear formatting', toggle: false, icon: 'M5 5h14M12 5v14M8 19h8M4 4l16 16' },
-  ];
+  private readonly i18n = inject(TngI18n);
+  protected readonly tx = computed(() => {
+    const T = (key: string, value: string | undefined, fallback: string) => tngText(this.i18n, 'tng.editor.' + key, value, fallback);
+    return {
+      formatting: T('formatting', undefined, 'Formatting'),
+      linkAddress: T('linkAddress', undefined, 'Link address'),
+      apply: T('apply', undefined, 'Apply'),
+      cancel: T('cancel', undefined, 'Cancel'),
+      ariaLabel: T('ariaLabel', this.ariaLabel(), 'Rich text editor'),
+    };
+  });
+
+  protected readonly buttons = computed<{ cmd: TngEditorCommand; label: string; icon: string; toggle: boolean }[]>(() => {
+    const L = (key: string, fallback: string) => tngText(this.i18n, 'tng.editor.' + key, undefined, fallback);
+    return [
+      { cmd: 'bold', label: L('bold', 'Bold'), toggle: true, icon: 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z' },
+      { cmd: 'italic', label: L('italic', 'Italic'), toggle: true, icon: 'M10 5h8M6 19h8M14 5l-4 14' },
+      { cmd: 'underline', label: L('underline', 'Underline'), toggle: true, icon: 'M7 4v7a5 5 0 0 0 10 0V4M5 20h14' },
+      { cmd: 'h2', label: L('heading', 'Heading'), toggle: true, icon: 'M5 5v14M15 5v14M5 12h10M19 8v8' },
+      { cmd: 'ul', label: L('bulletedList', 'Bulleted list'), toggle: true, icon: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' },
+      { cmd: 'ol', label: L('numberedList', 'Numbered list'), toggle: true, icon: 'M10 6h10M10 12h10M10 18h10M4 5l1.5-1v4M4 14.5c.5-1 2.5-1 2.5.5S4 17 4 18h3' },
+      { cmd: 'link', label: L('link', 'Link'), toggle: false, icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
+      { cmd: 'unlink', label: L('removeLink', 'Remove link'), toggle: false, icon: 'M9 9l6 6M15 9l-6 6' },
+      { cmd: 'clear', label: L('clearFormatting', 'Clear formatting'), toggle: false, icon: 'M5 5h14M12 5v14M8 19h8M4 4l16 16' },
+    ];
+  });
 
   writeValue(v: unknown): void {
     this.pending = sanitizeBasicHtml(typeof v === 'string' ? v : '');

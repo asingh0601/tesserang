@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, contentChild, input, model, output, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input, model, output, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngListBox, TngListDrop } from '../order-list/list-box';
 import { tngUid } from '../overlay/overlay';
 
@@ -29,8 +30,8 @@ import { tngUid } from '../overlay/overlay';
         [items]="src()"
         [(selection)]="sourceSelection"
         [field]="field()"
-        [ariaLabel]="sourceHeader() || 'Source'"
-        [emptyMessage]="emptyMessage()"
+        [ariaLabel]="sourceHeader() || sourceName()"
+        [emptyMessage]="emptyText()"
         [itemTpl]="itemTpl()"
         [draggable]="dragdrop()"
         [group]="uid + '-s'"
@@ -39,17 +40,17 @@ import { tngUid } from '../overlay/overlay';
         (activated)="moveOne($event, 'target')"
       />
     </div>
-    <div class="tng-pick__controls" role="group" [attr.aria-label]="controlsLabel()">
-      <button type="button" class="tng-pick__btn" [disabled]="!sourceSelection().length" [attr.aria-label]="labels().toTarget" [title]="labels().toTarget" (click)="moveSelected('target')">
+    <div class="tng-pick__controls" role="group" [attr.aria-label]="controlsText()">
+      <button type="button" class="tng-pick__btn" [disabled]="!sourceSelection().length" [attr.aria-label]="btn().toTarget" [title]="btn().toTarget" (click)="moveSelected('target')">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
       </button>
-      <button type="button" class="tng-pick__btn" [disabled]="!src().length" [attr.aria-label]="labels().allToTarget" [title]="labels().allToTarget" (click)="moveAll('target')">
+      <button type="button" class="tng-pick__btn" [disabled]="!src().length" [attr.aria-label]="btn().allToTarget" [title]="btn().allToTarget" (click)="moveAll('target')">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6" /></svg>
       </button>
-      <button type="button" class="tng-pick__btn" [disabled]="!targetSelection().length" [attr.aria-label]="labels().toSource" [title]="labels().toSource" (click)="moveSelected('source')">
+      <button type="button" class="tng-pick__btn" [disabled]="!targetSelection().length" [attr.aria-label]="btn().toSource" [title]="btn().toSource" (click)="moveSelected('source')">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
       </button>
-      <button type="button" class="tng-pick__btn" [disabled]="!tgt().length" [attr.aria-label]="labels().allToSource" [title]="labels().allToSource" (click)="moveAll('source')">
+      <button type="button" class="tng-pick__btn" [disabled]="!tgt().length" [attr.aria-label]="btn().allToSource" [title]="btn().allToSource" (click)="moveAll('source')">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6" /></svg>
       </button>
     </div>
@@ -63,8 +64,8 @@ import { tngUid } from '../overlay/overlay';
         [items]="tgt()"
         [(selection)]="targetSelection"
         [field]="field()"
-        [ariaLabel]="targetHeader() || 'Target'"
-        [emptyMessage]="emptyMessage()"
+        [ariaLabel]="targetHeader() || targetName()"
+        [emptyMessage]="emptyText()"
         [itemTpl]="itemTpl()"
         [draggable]="dragdrop()"
         [group]="uid + '-t'"
@@ -100,6 +101,7 @@ import { tngUid } from '../overlay/overlay';
 })
 export class TngPickList {
   protected readonly uid = tngUid('tng-pick');
+  private readonly i18n = inject(TngI18n);
 
   /** Two-way list of items in the source list. */
   readonly source = model<unknown[]>([]);
@@ -127,6 +129,20 @@ export class TngPickList {
 
   /** Template for each item in both lists. Context: `$implicit` is the item, `index` its position. */
   readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
+
+  protected readonly sourceName = computed(() => tngText(this.i18n, 'tng.pickList.sourceLabel', undefined, 'Source'));
+  protected readonly targetName = computed(() => tngText(this.i18n, 'tng.pickList.targetLabel', undefined, 'Target'));
+  protected readonly emptyText = computed(() => tngText(this.i18n, 'tng.pickList.emptyMessage', this.emptyMessage(), 'No items'));
+  protected readonly controlsText = computed(() => tngText(this.i18n, 'tng.pickList.controlsLabel', this.controlsLabel(), 'Move items'));
+  protected readonly btn = computed(() => {
+    const l = this.labels();
+    return {
+      toTarget: tngText(this.i18n, 'tng.pickList.labels.toTarget', l?.toTarget, 'Move selected to target'),
+      allToTarget: tngText(this.i18n, 'tng.pickList.labels.allToTarget', l?.allToTarget, 'Move all to target'),
+      toSource: tngText(this.i18n, 'tng.pickList.labels.toSource', l?.toSource, 'Move selected to source'),
+      allToSource: tngText(this.i18n, 'tng.pickList.labels.allToSource', l?.allToSource, 'Move all to source'),
+    };
+  });
 
   /** Source and target as arrays, so a null model value renders as an empty list. */
   protected readonly src = computed(() => this.source() ?? []);

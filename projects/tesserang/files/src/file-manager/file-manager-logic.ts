@@ -14,6 +14,14 @@ export interface TngFileItem {
   mime?: string;
   /** Address of the content, used for the preview and the download. */
   url?: string;
+  /** Short text shown next to the name, such as a category or state. */
+  badge?: string;
+  /** Shows an on/off switch on the file row; the value is its state. Changes are emitted by `itemToggle`. */
+  toggle?: boolean;
+  /** Accessible name of the switch (default: the file name). */
+  toggleLabel?: string;
+  /** Upload state set by the manager while `uploadHandler` runs. */
+  status?: 'uploading' | 'error';
 }
 
 export type TngFileSortKey = 'name' | 'size' | 'modified';

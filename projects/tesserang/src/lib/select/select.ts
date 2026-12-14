@@ -21,6 +21,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngTextPipe } from '../i18n/i18n';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 import {
   optionDisabledOf,
@@ -61,10 +62,33 @@ interface FlatItem {
  */
 @Component({
   selector: 'tng-select',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../common/list.scss',
+  styles: [
+    `
+      .tng-select__spinner {
+        flex: none;
+        width: 0.9rem;
+        height: 0.9rem;
+        border: 2px solid var(--tng-border-strong);
+        border-top-color: var(--tng-primary);
+        border-radius: 50%;
+        animation: tng-select-spin 0.7s linear infinite;
+      }
+      @keyframes tng-select-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tng-select__spinner {
+          animation-duration: 2s;
+        }
+      }
+    `,
+  ],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngSelect), multi: true }],
   host: {
     class: 'tng-select',
@@ -72,12 +96,39 @@ interface FlatItem {
     '[class.tng-select--open]': 'open()',
     '[class.tng-disabled]': 'isDisabled()',
     '[class.tng-invalid]': 'invalid()',
+    '[class.tng-filled]': 'hasValue()',
+    '[class.tng-select--loading]': 'loading()',
     '[class.tng-fluid]': 'fluid()',
     '[class.tng-select--sm]': 'size() === "small"',
     '[class.tng-select--lg]': 'size() === "large"',
     '(click)': 'onHostClick($event)',
   },
   template: `
+    @if (editable()) {
+      <input
+        #trigger
+        type="text"
+        class="tng-select__label"
+        role="combobox"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        [attr.id]="inputId() || null"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="open() ? listId : null"
+        [attr.aria-label]="ariaLabel() || placeholder() || null"
+        [attr.aria-labelledby]="ariaLabelledBy() || null"
+        [attr.aria-busy]="loading() || null"
+        [attr.aria-activedescendant]="activeId()"
+        [attr.placeholder]="placeholder() || null"
+        [disabled]="isDisabled()"
+        [attr.tabindex]="isDisabled() ? -1 : tabindex()"
+        [value]="editText()"
+        (input)="onEditInput($event)"
+        (keydown)="onKeydown($event)"
+        (focus)="onFocusIn($event)"
+        (blur)="onFocusOut($event)"
+      />
+    } @else {
     <span
       #trigger
       class="tng-select__label"
@@ -88,6 +139,8 @@ interface FlatItem {
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="open() ? listId : null"
       [attr.aria-label]="ariaLabel() || placeholder() || null"
+      [attr.aria-labelledby]="ariaLabelledBy() || null"
+      [attr.aria-busy]="loading() || null"
       [attr.aria-disabled]="isDisabled() || null"
       [attr.aria-activedescendant]="activeId()"
       [attr.tabindex]="isDisabled() ? -1 : tabindex()"
@@ -105,10 +158,14 @@ interface FlatItem {
         {{ placeholder() || ' ' }}
       }
     </span>
+    }
     @if (showClear() && hasValue() && !isDisabled()) {
-      <button type="button" class="tng-select__clear" tabindex="-1" aria-label="Clear" (click)="onClear($event)">
+      <button type="button" class="tng-select__clear" tabindex="-1" [attr.aria-label]="undefined | tngText: 'tng.select.clearLabel' : 'Clear'" (click)="onClear($event)">
         <svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
       </button>
+    }
+    @if (loading()) {
+      <span class="tng-select__spinner" role="status" [attr.aria-label]="undefined | tngText: 'tng.select.loadingLabel' : 'Loading'"></span>
     }
     <span class="tng-select__chevron" aria-hidden="true">
       <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
@@ -124,8 +181,8 @@ interface FlatItem {
               class="tng-list-panel__filter"
               autocomplete="off"
               role="searchbox"
-              [attr.placeholder]="filterPlaceholder()"
-              [attr.aria-label]="filterPlaceholder()"
+              [attr.placeholder]="filterPlaceholder() | tngText: 'tng.select.filterPlaceholder' : 'Search'"
+              [attr.aria-label]="filterPlaceholder() | tngText: 'tng.select.filterPlaceholder' : 'Search'"
               [value]="filterText()"
               (input)="onFilterInput($event)"
               (keydown)="onKeydown($event)"
@@ -173,14 +230,18 @@ interface FlatItem {
                   } @else {
                     <span class="tng-list-panel__label">{{ w.it.label }}</span>
                   }
-                  @if (isSelected(w.it)) {
+                  @if (checkmark() && isSelected(w.it)) {
                     <svg class="tng-list-panel__check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
                   }
                 </li>
               }
             } @empty {
               <li class="tng-list-panel__empty" role="option" aria-disabled="true">
-                {{ filterText() ? emptyFilterMessage() : emptyMessage() }}
+                @if (loading()) {
+                  {{ loadingMessage() | tngText: 'tng.select.loadingMessage' : 'Loading...' }}
+                } @else {
+                {{ filterText() ? (emptyFilterMessage() | tngText: 'tng.select.emptyFilterMessage' : 'No results found') : (emptyMessage() | tngText: 'tng.select.emptyMessage' : 'No options available') }}
+                }
               </li>
             }
           </ul>
@@ -242,6 +303,16 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   readonly filterLocal = input(true, { transform: booleanAttribute });
   /** Visual size of the control: small, large, or medium when unset. */
   readonly size = input<'small' | 'large' | null | undefined>();
+  /** Shows a spinner and marks the control busy while options load (default false). */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** Text shown in the empty list while `loading` is on. */
+  readonly loadingMessage = input('Loading...');
+  /** Lets the user type a custom value that is not in the list (default false). */
+  readonly editable = input(false, { transform: booleanAttribute });
+  /** Shows a check mark on the selected option (default true). */
+  readonly checkmark = input(true, { transform: booleanAttribute });
+  /** Id of the element that labels the control, for `aria-labelledby`. */
+  readonly ariaLabelledBy = input<string | null | undefined>();
 
   /** Emits the new value and the originating event when the user selects an option. */
   readonly changed = output<TngSelectChange>();
@@ -285,6 +356,8 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   protected readonly focusedIdx = signal(-1);
   private readonly scrollTop = signal(0);
   private readonly pickedItem = signal<FlatItem | null>(null);
+  /** Text typed into an editable select; null while the field shows the stored value. */
+  private readonly typing = signal<string | null>(null);
 
   private onModelChange: (v: unknown) => void = () => undefined;
   private onModelTouched: () => void = () => undefined;
@@ -366,6 +439,13 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
     const v = this.value();
     return v !== null && v !== undefined && v !== '';
   });
+  protected readonly editText = computed(() => {
+    const t = this.typing();
+    if (t !== null) return t;
+    const s = this.selected();
+    if (s) return s.label;
+    return this.hasValue() ? String(this.value()) : '';
+  });
   protected readonly activeId = computed(() => {
     const i = this.focusedIdx();
     return this.open() && i >= 0 ? (this.flat()[i]?.id ?? null) : null;
@@ -373,6 +453,7 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
 
   writeValue(v: unknown): void {
     this.value.set(v ?? null);
+    this.typing.set(null);
   }
   registerOnChange(fn: (v: unknown) => void): void {
     this.onModelChange = fn;
@@ -401,6 +482,10 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   protected onHostClick(e: MouseEvent): void {
     if (this.isDisabled()) return;
     if ((e.target as HTMLElement).closest('.tng-select__clear')) return;
+    if (this.editable() && (e.target as HTMLElement).tagName === 'INPUT') {
+      this.show();
+      return;
+    }
     if (this.open()) this.hide(true);
     else {
       this.focus();
@@ -434,6 +519,7 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
 
   private afterHide(refocus: boolean): void {
     if (!this.open()) return;
+    this.typing.set(null);
     this.open.set(false);
     this.focusedIdx.set(-1);
     this.filterText.set('');
@@ -455,6 +541,7 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
   }
 
   private pick(it: FlatItem, e?: Event): void {
+    this.typing.set(null);
     if (this.value() !== it.value) {
       this.pickedItem.set(it);
       this.value.set(it.value);
@@ -468,10 +555,29 @@ export class TngSelect implements ControlValueAccessor, OnDestroy {
     e.stopPropagation();
     if (this.isDisabled()) return;
     this.value.set(null);
+    this.typing.set(null);
     this.onModelChange(null);
     this.onModelTouched();
     this.changed.emit({ originalEvent: e, value: null, option: null });
     this.cleared.emit(e);
+  }
+
+  protected onEditInput(e: Event): void {
+    const text = (e.target as HTMLInputElement).value;
+    this.typing.set(text);
+    if (!this.open()) this.show();
+    this.filterText.set(text);
+    this.focusedIdx.set(this.step(-1, 1));
+    this.scrollTop.set(0);
+    const match = this.all().find((i) => i.label.toLowerCase() === text.trim().toLowerCase());
+    const v = match ? match.value : text === '' ? null : text;
+    if (match) this.pickedItem.set(match);
+    this.value.set(v);
+    this.onModelChange(v);
+    this.changed.emit({ originalEvent: e, value: v, option: match?.option });
+    this.filtered.emit(text);
+    this.filterChange.emit(text);
+    this.panel.position();
   }
 
   protected onFilterInput(e: Event): void {

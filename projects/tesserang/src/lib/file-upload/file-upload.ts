@@ -5,15 +5,20 @@ import {
   computed,
   ElementRef,
   forwardRef,
+  inject,
   input,
   numberAttribute,
   OnDestroy,
   output,
   signal,
+  TemplateRef,
+  contentChild,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 export type TngFileRejectReason = 'type' | 'size' | 'count';
 
@@ -28,10 +33,37 @@ interface Entry {
   file: File;
   status: TngFileStatus;
   preview: string | null;
+  extra?: unknown;
 }
 
-/** Receives the files to send and resolves when finished; reject (or throw) to mark them failed. */
-export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
+/** What the per-file `#item` template receives (the file is also its implicit value). */
+export interface TngFileItemContext {
+  /** The file of this row. */
+  $implicit: File;
+  /** The file of this row. */
+  file: File;
+  /** Position in the list. */
+  index: number;
+  /** Upload state of this row. */
+  status: TngFileStatus;
+  /** The extra value attached to this file (for example a folder or category). */
+  extra: unknown;
+  /** Attaches an extra value to this file; it is passed to `uploadHandler` and emitted by `extraChange`. */
+  setExtra: (value: unknown) => void;
+}
+
+/** A selected file with its status and extra value. */
+export interface TngFileEntry {
+  file: File;
+  status: TngFileStatus;
+  extra: unknown;
+}
+
+/**
+ * Receives the files to send and resolves when finished; reject (or throw) to mark them failed.
+ * The second argument holds the extra value of each file (see the `#item` slot).
+ */
+export type TngUploadHandler = (files: File[], extras: ReadonlyMap<File, unknown>) => void | Promise<unknown>;
 
 /**
  * A drag and drop zone with a file picker. It only collects files (the model is a `File[]`); nothing is sent
@@ -44,6 +76,7 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
  */
 @Component({
   selector: 'tng-file-upload',
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './file-upload.scss',
@@ -53,6 +86,9 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
     '[class.tng-disabled]': 'isDisabled()',
     '[class.tng-invalid]': 'invalid()',
     '[class.tng-fluid]': 'fluid()',
+    '[class.tng-busy]': 'busy()',
+    '[attr.aria-busy]': 'busy() || null',
+    '(paste)': 'onPaste($event)',
   },
   template: `
     <div
@@ -60,7 +96,7 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
       [class.tng-file-upload__zone--over]="over()"
       [attr.role]="isDisabled() ? null : 'button'"
       [attr.tabindex]="isDisabled() ? -1 : 0"
-      [attr.aria-label]="ariaLabel() || dropLabel()"
+      [attr.aria-label]="ariaLabel() || tx().dropLabel"
       [attr.aria-disabled]="isDisabled() || null"
       (click)="openPicker()"
       (keydown.enter)="openPicker($event)"
@@ -71,8 +107,8 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
       (blur)="onTouched()"
     >
       <svg class="tng-file-upload__icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
-      <span class="tng-file-upload__prompt">{{ dropLabel() }}</span>
-      <span class="tng-file-upload__button">{{ chooseLabel() }}</span>
+      <span class="tng-file-upload__prompt">{{ tx().dropLabel }}</span>
+      <span class="tng-file-upload__button">{{ tx().chooseLabel }}</span>
       @if (hint()) {
         <span class="tng-file-upload__hint">{{ hint() }}</span>
       }
@@ -99,6 +135,10 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
       </ul>
     }
 
+    @if (busy()) {
+      <div class="tng-file-upload__progress" role="progressbar" [attr.aria-label]="tx().status.uploading"><span class="tng-file-upload__progress-bar"></span></div>
+    }
+
     @if (entries().length) {
       <ul class="tng-file-upload__list">
         @for (en of entries(); track en.file; let i = $index) {
@@ -112,8 +152,13 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
               <span class="tng-file-upload__name">{{ en.file.name }}</span>
               <span class="tng-file-upload__size">{{ size(en.file.size) }}@if (en.status !== 'pending') { · {{ statusLabel(en.status) }} }</span>
             </span>
+            @if (itemRef(); as tpl) {
+              <span class="tng-file-upload__extra">
+                <ng-container *ngTemplateOutlet="tpl; context: itemContext(en, i)" />
+              </span>
+            }
             @if (!isDisabled() && en.status !== 'uploading') {
-              <button type="button" class="tng-file-upload__remove" [attr.aria-label]="removeLabel() + ' ' + en.file.name" (click)="remove(i, $event)">
+              <button type="button" class="tng-file-upload__remove" [attr.aria-label]="tx().removeLabel + ' ' + en.file.name" (click)="remove(i, $event)">
                 <svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
               </button>
             }
@@ -124,10 +169,10 @@ export type TngUploadHandler = (files: File[]) => void | Promise<unknown>;
         <div class="tng-file-upload__actions">
           @if (uploadHandler()) {
             <button type="button" class="tng-file-upload__action tng-file-upload__action--primary" [disabled]="busy() || !pendingCount()" (click)="upload()">
-              {{ uploadLabel() }}
+              {{ tx().uploadLabel }}
             </button>
           }
-          <button type="button" class="tng-file-upload__action" [disabled]="busy()" (click)="clear($event)">{{ clearLabel() }}</button>
+          <button type="button" class="tng-file-upload__action" [disabled]="busy()" (click)="onClear($event)">{{ tx().clearLabel }}</button>
         </div>
       }
     }
@@ -146,6 +191,10 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
   readonly maxFiles = input<number | null, unknown>(null, { transform: (v) => (v === null || v === undefined || v === '' ? null : numberAttribute(v)) });
   /** Called with the pending files when Upload is pressed; the Upload button shows only when set. */
   readonly uploadHandler = input<TngUploadHandler | null>(null);
+  /** Uploads as soon as files are added (needs `uploadHandler`); the list shows a busy bar until the handler finishes. */
+  readonly autoUpload = input(false, { transform: booleanAttribute });
+  /** Adds files pasted from the clipboard while the control has focus. */
+  readonly pasteFiles = input(false, { transform: booleanAttribute });
   /** Shows the list of selected files with their status. */
   readonly showPreview = input(true, { transform: booleanAttribute });
   /** Shows the Clear button that removes all selected files. */
@@ -190,19 +239,50 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
   readonly uploaded = output<File[]>();
   /** Emits the files and the error when the upload handler fails. */
   readonly uploadFailed = output<{ files: File[]; error: unknown }>();
+  /** Emits the file and its new extra value when an `#item` template calls `setExtra`. */
+  readonly extraChange = output<{ file: File; value: unknown }>();
 
   protected readonly entries = signal<Entry[]>([]);
   protected readonly errors = signal<string[]>([]);
   protected readonly over = signal(false);
-  protected readonly busy = signal(false);
+  private readonly busyState = signal(false);
+  protected readonly busy = this.busyState.asReadonly();
+  /** True while the upload handler is running. */
+  readonly uploading = this.busyState.asReadonly();
+  /** Optional per-file template: `<ng-template #item let-file let-setExtra="setExtra">`, drawn in each row. */
+  protected readonly itemRef = contentChild('item', { read: TemplateRef });
+  /** The selected files with their status and extra value. */
+  readonly fileEntries = computed<TngFileEntry[]>(() => this.entries().map((e) => ({ file: e.file, status: e.status, extra: e.extra })));
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   protected readonly pendingCount = computed(() => this.entries().filter((e) => e.status === 'pending' || e.status === 'error').length);
+  private readonly i18n = inject(TngI18n);
+  /** The built-in texts, translated unless the app passed its own. */
+  protected readonly tx = computed(() => {
+    const T = (key: string, value: string, fallback: string) => tngText(this.i18n, 'tng.fileUpload.' + key, value, fallback);
+    const st = this.statusLabels();
+    return {
+      dropLabel: T('dropLabel', this.dropLabel(), 'Drag and drop files here, or'),
+      chooseLabel: T('chooseLabel', this.chooseLabel(), 'Choose files'),
+      uploadLabel: T('uploadLabel', this.uploadLabel(), 'Upload'),
+      clearLabel: T('clearLabel', this.clearLabel(), 'Clear'),
+      removeLabel: T('removeLabel', this.removeLabel(), 'Remove'),
+      typeMessage: T('typeMessage', this.typeMessage(), '{name}: file type not allowed'),
+      sizeMessage: T('sizeMessage', this.sizeMessage(), '{name}: larger than {max}'),
+      countMessage: T('countMessage', this.countMessage(), '{name}: too many files (maximum {max})'),
+      status: {
+        pending: T('statusLabels.pending', st.pending, 'Pending'),
+        uploading: T('statusLabels.uploading', st.uploading, 'Uploading'),
+        done: T('statusLabels.done', st.done, 'Uploaded'),
+        error: T('statusLabels.error', st.error, 'Failed'),
+      } as Record<TngFileStatus, string>,
+    };
+  });
   protected readonly hint = computed(() => {
     const parts: string[] = [];
     if (this.accept()) parts.push(this.accept()!);
-    if (this.maxFileSize()) parts.push(`max ${this.size(this.maxFileSize()!)}`);
-    if (this.maxFiles() && this.multiple()) parts.push(`up to ${this.maxFiles()} files`);
+    if (this.maxFileSize()) parts.push(tngText(this.i18n, 'tng.fileUpload.hintMaxSize', undefined, 'max {size}', { size: this.size(this.maxFileSize()!) }));
+    if (this.maxFiles() && this.multiple()) parts.push(tngText(this.i18n, 'tng.fileUpload.hintMaxFiles', undefined, 'up to {count} files', { count: this.maxFiles()! }));
     return parts.join(' · ');
   });
 
@@ -231,7 +311,7 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
   }
 
   protected statusLabel(s: TngFileStatus): string {
-    return this.statusLabels()[s];
+    return this.tx().status[s];
   }
 
   private matchesAccept(f: File): boolean {
@@ -277,10 +357,36 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
     this.publish(list);
     if (accepted.length) this.selected.emit(accepted);
     if (rejections.length) this.rejected.emit(rejections);
+    if (accepted.length && this.autoUpload() && this.uploadHandler()) void this.upload();
+  }
+
+  protected itemContext(en: Entry, index: number): TngFileItemContext {
+    return { $implicit: en.file, file: en.file, index, status: en.status, extra: en.extra, setExtra: (v) => this.setExtra(en.file, v) };
+  }
+
+  /** Attaches an extra value (such as a folder) to a selected file. */
+  setExtra(file: File, value: unknown): void {
+    if (!this.entries().some((e) => e.file === file)) return;
+    this.entries.update((l) => l.map((e) => (e.file === file ? { ...e, extra: value } : e)));
+    this.extraChange.emit({ file, value });
+  }
+
+  /** The extra value attached to a file, or undefined. */
+  getExtra(file: File): unknown {
+    return this.entries().find((e) => e.file === file)?.extra;
+  }
+
+  protected onPaste(e: ClipboardEvent): void {
+    if (!this.pasteFiles() || this.isDisabled()) return;
+    const files = Array.from(e.clipboardData?.files ?? []);
+    if (!files.length) return;
+    e.preventDefault();
+    this.addFiles(files);
   }
 
   private message(r: TngFileRejection): string {
-    const tpl = r.reason === 'type' ? this.typeMessage() : r.reason === 'size' ? this.sizeMessage() : this.countMessage();
+    const t = this.tx();
+    const tpl = r.reason === 'type' ? t.typeMessage : r.reason === 'size' ? t.sizeMessage : t.countMessage;
     const max = r.reason === 'size' ? this.size(this.maxFileSize() ?? 0) : String(this.maxFiles() ?? '');
     return tpl.replace('{name}', r.file.name).replace('{max}', max);
   }
@@ -328,8 +434,14 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
     this.removed.emit(gone.file);
   }
 
-  protected clear(e: Event): void {
+  protected onClear(e: Event): void {
     e.stopPropagation();
+    this.clear();
+  }
+
+  /** Removes every selected file (not while an upload is running). */
+  clear(): void {
+    if (this.busyState()) return;
     this.onTouched();
     this.entries().forEach((x) => this.revoke(x));
     this.errors.set([]);
@@ -343,20 +455,21 @@ export class TngFileUpload implements ControlValueAccessor, OnDestroy {
   /** Runs the `uploadHandler` on the pending files. */
   async upload(): Promise<void> {
     const handler = this.uploadHandler();
-    if (!handler || this.busy()) return;
+    if (!handler || this.busyState()) return;
     const files = this.entries().filter((e) => e.status === 'pending' || e.status === 'error').map((e) => e.file);
     if (!files.length) return;
-    this.busy.set(true);
+    this.busyState.set(true);
     this.setStatus(files, 'uploading');
     try {
-      await handler(files);
+      const extras = new Map<File, unknown>(this.entries().filter((e) => files.includes(e.file)).map((e) => [e.file, e.extra]));
+      await handler(files, extras);
       this.setStatus(files, 'done');
       this.uploaded.emit(files);
     } catch (error) {
       this.setStatus(files, 'error');
       this.uploadFailed.emit({ files, error });
     } finally {
-      this.busy.set(false);
+      this.busyState.set(false);
     }
   }
 

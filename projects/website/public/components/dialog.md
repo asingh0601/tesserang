@@ -8,10 +8,6 @@
 - Classes: `TngDialog`, `TngConfirm`, `TngDrawer`
 - Import from: `tesserang`
 
-## Overview
-
-Modal surfaces that trap focus, close on Escape, lock page scroll and give focus back to the button that opened them.
-
 ## When to use
 
 Use `tng-dialog` for a modal whose content lives in your template; open it by setting the `visible` model.
@@ -58,7 +54,7 @@ export class Example {
 
 ## More examples
 
-### Dialog
+### dialog.demos.dialog.title
 
 ```html
 <button tng-button (click)="show.set(true)">Open dialog</button>
@@ -71,7 +67,7 @@ export class Example {
 </tng-dialog>
 ```
 
-### Confirm
+### dialog.demos.confirm.title
 
 ```html
 <tng-confirm-dialog />   <!-- once, in the app -->
@@ -90,7 +86,7 @@ remove() {
 // or: if (await this.confirm.ask({ message: 'Sure?' })) { ... }
 ```
 
-### Drawer
+### dialog.demos.drawer.title
 
 ```html
 <tng-drawer [(visible)]="open" position="right" header="Filters">
@@ -107,7 +103,7 @@ Generated from the library source. Inputs are signal inputs; two-way models use 
 
 Import: `import { TngDialog } from 'tesserang';`
 
-A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngHeader>` and `<div tngFooter>`. Traps focus, closes on Escape, locks page scroll and restores focus to the opener on close.
+A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngHeader>` and `<div tngFooter>`. The panel is moved to `document.body` while open; the classes of `<tng-dialog class="x">` are copied to its mask (and kept in sync). Traps focus, closes on Escape, locks page scroll and restores focus to the opener on close.
 
 **Inputs** (signal inputs, bind with `[name]="value"` or `name="text"`)
 
@@ -123,6 +119,13 @@ A dialog window. Bind `[(visible)]`; project the body, and optionally `<div tngH
 | `width` | `string` | `'30rem'` | CSS width, for example `32rem`. |
 | `maxWidth` | `string` | `'calc(100vw - 2rem)'` | Largest CSS width of the dialog. |
 | `closeLabel` | `string` | `'Close'` | Accessible label of the close button. |
+| `showHeader` | `boolean` | `true` | Shows the header bar with title and close button. When false the title is only the accessible name. |
+| `contentStyle` | `Record<string, string> \| string` | `null` | Inline style of the scrolling body, for example `{ 'max-height': '60vh' }`. |
+| `panelClass` | `string` | `''` | Extra CSS class names added to the dialog panel. |
+| `maskClass` | `string` | `''` | Extra classes on the full-screen mask that holds the panel (the host's own classes are copied there too, so `.my-dialog .tng-dialog__body` works). |
+| `resizable` | `boolean` | `false` | Adds a drag handle in the bottom-right corner (also operable with the arrow keys) to resize the dialog. |
+| `resizeLabel` | `string` | `'Resize dialog'` | Accessible label of the resize handle. |
+| `breakpoints` | `Record<string, string>` | `null` | Width changes below a viewport width, for example `{ '960px': '75vw', '640px': '100vw' }`. The smallest key that is at least the viewport width wins; `100vw` (or `100%`) turns the dialog full-screen. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 

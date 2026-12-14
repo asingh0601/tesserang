@@ -8,10 +8,6 @@
 - Classes: `TngStatusBanner`
 - Import from: `tesserang`
 
-## Overview
-
-A site-wide banner for incidents, maintenance and news. Five severities, optional action, dismissal that is remembered per announcement and a live countdown. The demos are drawn **inline** (`inline`) so nothing sticks to this page.
-
 ## When to use
 
 Use status banner when you need this: a site wide banner for incidents, maintenance and news.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Info, success, warning, danger, maintenance
+### status-banner.severities.demo
 
 ```html
 <tng-status-banner severity="info" title="New:">Invoices can now be exported as PDF.</tng-status-banner>
@@ -62,7 +58,7 @@ export class Example {}
 <tng-status-banner severity="maintenance" title="Maintenance:">Read-only between 02:00 and 02:30 UTC.</tng-status-banner>
 ```
 
-### Action slot
+### status-banner.action.demo
 
 ```html
 <tng-status-banner severity="warning" title="Degraded:">
@@ -71,7 +67,7 @@ export class Example {}
 </tng-status-banner>
 ```
 
-### Remembered per id and version
+### status-banner.dismiss.demo
 
 ```html
 <tng-status-banner
@@ -86,7 +82,7 @@ export class Example {}
 </tng-status-banner>
 ```
 
-### Countdown to a date
+### status-banner.countdown.demo
 
 ```html
 <tng-status-banner
@@ -143,16 +139,6 @@ A site-wide banner for status messages such as an outage or planned maintenance.
 | Method | Signature | Description |
 | --- | --- | --- |
 | `dismiss` | `(): void` | Hides the banner and, when `dismissible`, remembers it for this id and version. |
-
-## Accessibility and keyboard
-
-- `role="alert"` for danger and warning, `role="status"` otherwise; icons are decorative.
-- The close button has an accessible name (`dismissLabel`). After dismissing, keyboard focus stays at the banner's place in the page rather than jumping to the start.
-- Colours come from the theme tokens, so contrast follows the light and dark themes; the maintenance banner uses a dashed edge as well as grey.
-- Text wraps on small screens and the action moves under the message.
-- Danger and warning use `role="alert"`, which interrupts a screen reader; info, success and maintenance use `role="status"`, which waits politely. Colour is never the only signal: each severity has its own icon.
-- With `dismissible` the close button remembers the dismissal in `localStorage` for this `id` and `version`. Publish a new announcement under a new `id`, or raise `version` to show the same banner again.
-- The countdown has `role="timer"`, which is not announced on every tick; only the banner itself is.
 
 ## Related
 

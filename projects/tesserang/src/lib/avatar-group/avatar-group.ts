@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, numberAttribute, ViewEncapsulation } from '@angular/core';
 import { TngAvatar } from '../avatar/avatar';
+import { TngTextPipe } from '../i18n/i18n';
 
 export interface TngAvatarGroupItem {
   label: string;
@@ -16,7 +17,7 @@ export interface TngAvatarGroupItem {
  */
 @Component({
   selector: 'tng-avatar-group',
-  imports: [TngAvatar],
+  imports: [TngAvatar, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'tng-avatar-group', role: 'group', '[attr.aria-label]': 'ariaLabel() || summary()' },
@@ -25,7 +26,7 @@ export interface TngAvatarGroupItem {
       <tng-avatar class="tng-avatar-group__item" [label]="a.label" [image]="a.image ?? null" [size]="size()" [title]="a.label" />
     }
     @if (extra() > 0) {
-      <span class="tng-avatar-group__more tng-avatar-group__item" [class]="'tng-avatar-group__more tng-avatar-group__item tng-avatar--' + size()" [attr.aria-label]="extra() + ' more'">+{{ extra() }}</span>
+      <span class="tng-avatar-group__more tng-avatar-group__item" [class]="'tng-avatar-group__more tng-avatar-group__item tng-avatar--' + size()" [attr.aria-label]="undefined | tngText: 'tng.avatarGroup.moreLabel' : '{n} more' : { n: extra() }">+{{ extra() }}</span>
     }
   `,
   styles: `

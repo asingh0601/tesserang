@@ -1,38 +1,23 @@
 # Installation
 
-> Add Tesserang to an Angular 20, 21 or 22 app with one command, or by hand in three steps.
-
 - Docs page: https://tesserang.dev/installation
 - Category: Guides
-
-## Overview
-
-Add Tesserang to an Angular 20, 21 or 22 app with one command, or by hand in three steps.
-
-## With ng add
-
-The schematic installs the package, adds the stylesheet to `angular.json` and registers `provideTesserang()` in your app config. Running it twice changes nothing.
 
 ```bash
 ng add tesserang
 ```
 
-Pass the options on the command line to skip the questions:
-
 ```bash
 ng add tesserang --project my-app --brand teal --mode dark --i18n --font --icons
 ```
 
-| Option | What it does |
+| `--project` |  |
 | --- | --- |
-| `--project` | The application to set up (default: the first application in the workspace). |
-| `--brand` | A hex colour such as `#7c3aed`, or `ocean`, `navy`, `slate`, `teal`, `forest`, `claret`. |
-| `--mode` | Colour mode until the visitor chooses: `system` (default), `light` or `dark`. |
-| `--i18n` | Sets up the built-in translation layer with English. |
-| `--font` | Installs `@fontsource-variable/inter` and uses it as the UI font. |
-| `--icons` | Installs the separate `tesserang-icons` package (the optional TesseraNG icon pack, about 160 icons) and registers it with `provideTesseraIcons()`. |
-
-What it writes into your app config:
+| `--brand` |  |
+| `--mode` |  |
+| `--i18n` |  |
+| `--font` |  |
+| `--icons` |  |
 
 ```ts
 import { ApplicationConfig } from '@angular/core';
@@ -45,25 +30,13 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-
-## By hand
-
 ```bash
 npm install tesserang
 ```
 
-Add the stylesheet (design tokens and the styles directive-based controls need) to `styles` in `angular.json`:
-
 ```json
 "styles": ["node_modules/tesserang/styles/tesserang.css", "src/styles.css"]
 ```
-
-`provideTesserang()` is optional; without it the library works with the stylesheet defaults.
-
-
-## provideTesserang options
-
-The same options the schematic writes. A colour mode or brand colour that a visitor saved (with the colour mode switch or the theme changer) always wins over the configured default.
 
 ```ts
 provideTesserang({
@@ -73,11 +46,6 @@ provideTesserang({
   i18n: { languages: [{ key: 'en', label: 'English' }, { key: 'es', label: 'Español' }] },
 });
 ```
-
-
-## Export the design tokens
-
-The theme designer exports the tokens as W3C Design Tokens JSON, Tokens Studio / Figma Variables JSON, CSS custom properties, SCSS variables or a Tailwind theme extension, for light and dark mode, with a copy and a download button. The same exporter is available in code and from the command line:
 
 ```ts
 import { inject } from '@angular/core';

@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-A text box that suggests addresses from a lookup you provide. The library makes no network call and holds no keys: you pass a `provider` function that receives the text and an `AbortSignal` and returns suggestions. It waits for a pause in typing, cancels superseded requests, ignores answers that arrive late, and hands out the structured address of the suggestion that was picked.
-
 ## When to use
 
 Use address autocomplete when you need this: suggest addresses from any provider you plug in.
@@ -65,7 +61,7 @@ export class Example {
 
 ## More examples
 
-### Reactive form, custom row template and validation
+### address-autocomplete.demos.reactive.title
 
 ```html
 <tng-address-autocomplete [provider]="provider" [formControl]="street" [minChars]="2" (addressSelected)="onPick($event)">
@@ -76,16 +72,16 @@ export class Example {
 </tng-address-autocomplete>
 ```
 
-### Loading, empty and failing providers
+### address-autocomplete.demos.states.title
 
 ```html
 <div class="stack">
-  <label class="field">Slow provider (2 s) <tng-address-autocomplete [provider]="slow" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Slow provider" /></label>
-  <label class="field">Always empty <tng-address-autocomplete [provider]="empty" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Empty provider" /></label>
-  <label class="field">Always fails <tng-address-autocomplete [provider]="failing" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Failing provider" /></label>
-  <label class="field">Disabled <tng-address-autocomplete [provider]="demo" disabled fluid ariaLabel="Disabled" /></label>
-  <label class="field">Small <tng-address-autocomplete [provider]="demo" tngSize="small" fluid ariaLabel="Small" /></label>
-  <label class="field">Large <tng-address-autocomplete [provider]="demo" tngSize="large" fluid ariaLabel="Large" /></label>
+  <label class="field">{{ 'address-autocomplete.demos.states.slow' | t }} <tng-address-autocomplete [provider]="slow" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Slow provider" /></label>
+  <label class="field">{{ 'address-autocomplete.demos.states.empty' | t }} <tng-address-autocomplete [provider]="empty" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Empty provider" /></label>
+  <label class="field">{{ 'address-autocomplete.demos.states.failing' | t }} <tng-address-autocomplete [provider]="failing" [debounce]="100" fluid placeholder="Type three letters" ariaLabel="Failing provider" /></label>
+  <label class="field">{{ 'address-autocomplete.demos.states.disabled' | t }} <tng-address-autocomplete [provider]="demo" disabled fluid ariaLabel="Disabled" /></label>
+  <label class="field">{{ 'address-autocomplete.demos.states.small' | t }} <tng-address-autocomplete [provider]="demo" tngSize="small" fluid ariaLabel="Small" /></label>
+  <label class="field">{{ 'address-autocomplete.demos.states.large' | t }} <tng-address-autocomplete [provider]="demo" tngSize="large" fluid ariaLabel="Large" /></label>
 </div>
 ```
 
@@ -156,11 +152,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-address-autocomplete [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- The input is a combobox over a listbox (`aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-busy` while loading). A polite live region announces searching, the number of suggestions, the empty state and failures.
-- `↓` `↑` move through the list (wrapping), `Enter` picks the highlighted suggestion, `Esc` closes the list, `Tab` leaves without picking. `↓` reopens the last results.
 
 ## Related
 

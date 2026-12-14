@@ -9,12 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Pick a colour from a saturation and brightness area, a hue slider, or by typing hex or RGB values. The model is a hex string (`#rrggbb`), so it works with `ngModel` and reactive forms.
-
-Keyboard: arrows move the thumb in the area (Shift for bigger steps); arrows, Home and End move the hue slider; Escape closes the popup.
-
 ## When to use
 
 Use color picker when you need this: inline or popup picker with hue and saturation area, hex and RGB.
@@ -59,14 +53,14 @@ export class Example {
 
 ## More examples
 
-### Popup
+### color-picker.demos.popup
 
 ```html
 <tng-color-picker [(ngModel)]="color" [swatches]="presets" ariaLabel="Brand colour" />
 <tng-color-picker [(ngModel)]="color" [showValue]="false" />
 ```
 
-### Inline
+### color-picker.demos.inline
 
 ```html
 <tng-color-picker [(ngModel)]="color" [inline]="true" />

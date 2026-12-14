@@ -15,6 +15,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 
 /** How serious the message is; it sets the colour, the icon and the ARIA role. */
 export type TngStatusSeverity = 'info' | 'success' | 'warning' | 'danger' | 'maintenance';
@@ -42,6 +43,7 @@ const ICONS: Record<TngStatusSeverity, string> = {
  */
 @Component({
   selector: 'tng-status-banner',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './status-banner.scss',
@@ -69,7 +71,7 @@ const ICONS: Record<TngStatusSeverity, string> = {
         </div>
         <div class="tng-status__action"><ng-content select="[tngAction]" /></div>
         @if (dismissible()) {
-          <button type="button" class="tng-status__close" [attr.aria-label]="dismissLabel()" (click)="dismiss()">
+          <button type="button" class="tng-status__close" [attr.aria-label]="dismissLabel() | tngText: 'tng.statusBanner.dismissLabel' : 'Dismiss'" (click)="dismiss()">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         }
@@ -81,6 +83,7 @@ export class TngStatusBanner {
   private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly i18n = inject(TngI18n);
 
   /** Colour, icon and role: info, success, warning, danger or maintenance. */
   readonly severity = input<TngStatusSeverity>('info');
@@ -125,7 +128,7 @@ export class TngStatusBanner {
     if (target === null || now === null) return '';
     const left = target - now;
     if (left <= 0) return this.endedText();
-    return this.countdownText().replace('{time}', this.format(left));
+    return tngText(this.i18n, 'tng.statusBanner.countdownText', this.countdownText(), 'Starts in {time}', { time: this.format(left) });
   });
 
   private readonly target = computed(() => {

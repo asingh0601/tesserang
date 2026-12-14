@@ -8,10 +8,6 @@
 - Classes: `TngLightbox`
 - Import from: `tesserang/media`
 
-## Overview
-
-A full-screen viewer for a list of pictures, and optionally videos. Open it at any index, step with buttons, keys or a swipe, zoom with Ctrl and the wheel, a double tap or a pinch, drag to pan, and jump with the thumbnail strip. Add the `tngLightboxTrigger` directive to any thumbnail or link to open it at that picture.
-
 ## When to use
 
 Use lightbox when you need this: open images full screen with zoom, swipe, thumbnails and captions.
@@ -59,7 +55,7 @@ export class Example {
 
 ## More examples
 
-### A thumbnail grid that opens the lightbox
+### lightbox.demos.grid.title
 
 ```html
 <tng-lightbox #lb [items]="photos" />
@@ -87,7 +83,7 @@ export class Gallery {
 }
 ```
 
-### Open from code with two-way open and index, looping, download and open original
+### lightbox.demos.model.title
 
 ```html
 <button tng-button (click)="open.set(true)">Open the viewer</button>
@@ -110,7 +106,7 @@ export class Gallery {
 // Or call the methods on a template reference: lb.show(3), lb.hide(), lb.next(), lb.goTo(0), lb.zoomBy(1.4)
 ```
 
-### Pictures and a video in the same list
+### lightbox.demos.video.title
 
 ```html
 <tng-lightbox [items]="mixed" [(open)]="open" />
@@ -124,7 +120,7 @@ mixed: TngLightboxItem[] = [
 ];
 ```
 
-### A broken picture, a single picture and an empty list
+### lightbox.demos.edge.title
 
 ```html
 <tng-lightbox [items]="withBrokenPicture" [(open)]="open" />   <!-- error state, other pictures still work -->
@@ -137,7 +133,7 @@ mixed: TngLightboxItem[] = [
 <tng-lightbox [items]="photos" [(open)]="open" (itemError)="log($event.index)" />
 ```
 
-### Translated texts, no thumbnails, no zoom
+### lightbox.demos.labels.title
 
 ```html
 <tng-lightbox [items]="photos" [(open)]="open" [showThumbnails]="false" [zoomable]="false"
@@ -203,12 +199,6 @@ A full-screen viewer for a list of pictures (and optionally videos): open it at 
 
 ## Accessibility and keyboard
 
-- The viewer is a modal `role="dialog"` named "Image viewer". Focus moves into it, Tab and Shift+Tab stay inside, and on close focus returns to the element that opened it. Page scroll is locked while it is open.
-- Left and Right arrows step, Home and End jump to the first and last picture, Escape closes, `+` and `-` zoom, `0` resets. With a video playing, the arrow keys stay with the player.
-- A polite live region announces "Image 3 of 8" and the caption on every change. The thumbnail strip is one tab stop; the current thumbnail has `aria-current`.
-- Mouse: Ctrl and the wheel zoom around the pointer, a double click zooms to 2x and back, drag pans a zoomed picture. Touch: swipe left or right to step, double tap to zoom, pinch to zoom and pan with one finger. Tapping the empty area around the picture closes the viewer (switch off with `closeOnBackdrop`).
-- The next and previous pictures are loaded in advance (`preload`). Each picture has its own loading spinner and error message. With `prefers-reduced-motion` the fade, zoom easing and smooth thumbnail scrolling are switched off.
-- The overlay is dark in both modes; in dark mode it follows the `--tng-text` tokens. Every text is replaceable through `labels`.
 - TngLightbox: It locks page scroll, traps focus, returns focus to the trigger on close and announces "Image 2 of 8" to screen readers.
 
 ## Related

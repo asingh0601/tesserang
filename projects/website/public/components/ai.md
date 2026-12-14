@@ -5,10 +5,6 @@
 - Docs page: https://tesserang.dev/ai
 - Category: Guides
 
-## Overview
-
-TesseraNG is built to be found and used correctly by AI coding agents (Claude Code, Cursor, Copilot, ChatGPT and others) in any Angular project, without reading the library source. Everything below is generated from the same code and docs you are reading, so it stays in step with the library.
-
 ## What is available
 
 | Resource | Where | What it is |

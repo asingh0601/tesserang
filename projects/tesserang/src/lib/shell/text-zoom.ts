@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 const STORAGE_KEY = 'tng-zoom';
 
@@ -15,15 +16,15 @@ const STORAGE_KEY = 'tng-zoom';
   selector: 'tng-text-zoom',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'tng-textzoom', role: 'group', '[attr.aria-label]': 'label()' },
+  host: { class: 'tng-textzoom', role: 'group', '[attr.aria-label]': 'labelText()' },
   template: `
-    <button type="button" class="tng-iconbtn tng-textzoom__btn" [disabled]="percent() <= min()" [attr.aria-label]="smallerLabel()" (click)="set(percent() - step())">
+    <button type="button" class="tng-iconbtn tng-textzoom__btn" [disabled]="percent() <= min()" [attr.aria-label]="smallerText()" (click)="set(percent() - step())">
       <span aria-hidden="true">A-</span>
     </button>
-    <button type="button" class="tng-textzoom__value" [attr.aria-label]="resetLabel()" [title]="resetLabel()" (click)="set(100)">
+    <button type="button" class="tng-textzoom__value" [attr.aria-label]="resetText()" [title]="resetText()" (click)="set(100)">
       {{ percent() }}%
     </button>
-    <button type="button" class="tng-iconbtn tng-textzoom__btn" [disabled]="percent() >= max()" [attr.aria-label]="largerLabel()" (click)="set(percent() + step())">
+    <button type="button" class="tng-iconbtn tng-textzoom__btn" [disabled]="percent() >= max()" [attr.aria-label]="largerText()" (click)="set(percent() + step())">
       <span aria-hidden="true">A+</span>
     </button>
   `,
@@ -58,6 +59,7 @@ const STORAGE_KEY = 'tng-zoom';
 })
 export class TngTextZoom {
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
 
   /** Smallest text size in percent (default 90). */
   readonly min = input(90);
@@ -75,6 +77,10 @@ export class TngTextZoom {
   readonly resetLabel = input('Reset text size');
 
   protected readonly percent = signal(100);
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.textZoom.label', this.label(), 'Text size'));
+  protected readonly smallerText = computed(() => tngText(this.i18n, 'tng.textZoom.smallerLabel', this.smallerLabel(), 'Smaller text'));
+  protected readonly largerText = computed(() => tngText(this.i18n, 'tng.textZoom.largerLabel', this.largerLabel(), 'Larger text'));
+  protected readonly resetText = computed(() => tngText(this.i18n, 'tng.textZoom.resetLabel', this.resetLabel(), 'Reset text size'));
 
   constructor() {
     try {

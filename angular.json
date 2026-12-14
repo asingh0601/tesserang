@@ -30,6 +30,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/tesserang/tsconfig.spec.json",
+          "runnerConfig": "vitest.config.mjs",
             "exclude": [
               "**/schematics/**",
               "**/node_modules/**"

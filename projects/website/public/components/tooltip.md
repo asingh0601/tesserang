@@ -8,10 +8,6 @@
 - Classes: `TngTooltip`, `TngPopover`
 - Import from: `tesserang`
 
-## Overview
-
-A tooltip is a short hint shown on hover or keyboard focus. A popover is a panel with any content, anchored to the element you pass in.
-
 ## When to use
 
 Use tooltip and popover when you need this: hints on hover and focus, and anchored floating panels.
@@ -52,14 +48,14 @@ export class Example {}
 
 ## More examples
 
-### Tooltip positions
+### tooltip.positions.title
 
 ```html
 <button tng-button tngTooltip="Shown above" tooltipPosition="top">Top</button>
 <button tng-button tngTooltip="Instant" [tooltipShowDelay]="0">No delay</button>
 ```
 
-### Popover
+### tooltip.popover.title
 
 ```html
 <button tng-button (click)="pop.toggle($event)">Account</button>
@@ -83,11 +79,11 @@ Import: `import { TngTooltip } from 'tesserang';`
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `text` | `string` | `''` | The hint text. An empty text shows nothing. |
-| `position` | `TngTooltipPosition` | `'top'` | Side of the trigger the tooltip is placed on: top (default), bottom, left or right. |
-| `showDelay` | `number` | `250` | Milliseconds before showing. Default 250. |
-| `hideDelay` | `number` | `0` | Milliseconds to wait before hiding. Default 0. |
-| `disabled` | `boolean` | `false` | Disables the tooltip so it never shows. |
+| `tngTooltip` | `string` | `''` | The hint text. An empty text shows nothing. |
+| `tooltipPosition` | `TngTooltipPosition` | `'top'` | Side of the trigger the tooltip is placed on: top (default), bottom, left or right. |
+| `tooltipShowDelay` | `number` | `250` | Milliseconds before showing. Default 250. |
+| `tooltipHideDelay` | `number` | `0` | Milliseconds to wait before hiding. Default 0. |
+| `tooltipDisabled` | `boolean` | `false` | Disables the tooltip so it never shows. |
 
 ### TngPopover (`tng-popover`)
 
@@ -104,6 +100,7 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 | `ariaLabel` | `string` |  | Accessible name of the popover. |
 | `dismissable` | `boolean` | `true` | Close when a press lands outside. Default true. |
 | `offset` | `number` | `8` | Gap between anchor and panel in px. |
+| `panelClass` | `string` | `''` | Extra classes on the overlay pane the panel is drawn in. The classes of `<tng-popover class="x">` are copied there too, so `.x .tng-popover` matches. |
 
 **Outputs**
 
@@ -129,7 +126,7 @@ A floating panel anchored to any element. Call `toggle(event)` (or pass an eleme
 
 ## Gotchas
 
-- `tngTooltip` is a directive: `<button tngTooltip text="Save">`. Show and hide delays are `showDelay` and `hideDelay` (milliseconds).
+- `tngTooltip` is a directive and its text is the attribute itself: `<button tngTooltip="Save" tooltipPosition="bottom">`. The other inputs are `tooltipShowDelay`, `tooltipHideDelay` (milliseconds) and `tooltipDisabled`.
 - `TngTooltip` is a directive: put `[tngTooltip]` on an element, it is not a tag of its own.
 
 ## Related

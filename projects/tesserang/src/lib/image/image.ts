@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, numberAttribute, output, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /**
  * An image with an optional click-to-preview overlay: full-screen view with zoom (buttons, wheel, keys
@@ -17,11 +18,11 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, Element
   host: { class: 'tng-image' },
   template: `
     @if (preview()) {
-      <button type="button" #trigger class="tng-image__trigger" [attr.aria-label]="previewLabel() + (alt() ? ': ' + alt() : '')" (click)="open()">
+      <button type="button" #trigger class="tng-image__trigger" [attr.aria-label]="previewText() + (alt() ? ': ' + alt() : '')" (click)="open()">
         <img class="tng-image__img" [src]="src()" [alt]="alt()" [style.width]="width() || null" [style.height]="height() || null" [attr.loading]="lazy() ? 'lazy' : null" />
         <span class="tng-image__hover" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4M11 8v6M8 11h6" /></svg>
-          <span>{{ previewLabel() }}</span>
+          <span>{{ previewText() }}</span>
         </span>
       </button>
     } @else {
@@ -29,14 +30,14 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, Element
     }
 
     @if (opened()) {
-      <div class="tng-image__mask" role="dialog" aria-modal="true" [attr.aria-label]="alt() || previewLabel()" tabindex="-1" #dlg (keydown)="onKey($event)" (wheel)="onWheel($event)">
+      <div class="tng-image__mask" role="dialog" aria-modal="true" [attr.aria-label]="alt() || previewText()" tabindex="-1" #dlg (keydown)="onKey($event)" (wheel)="onWheel($event)">
         <div class="tng-image__toolbar">
-          <button type="button" class="tng-image__tool" [attr.aria-label]="rotateLeftLabel()" (click)="rotate(-90)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9M3 4v5h5" /></svg></button>
-          <button type="button" class="tng-image__tool" [attr.aria-label]="rotateRightLabel()" (click)="rotate(90)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1112 3M21 4v5h-5" /></svg></button>
-          <button type="button" class="tng-image__tool" [attr.aria-label]="zoomOutLabel()" [disabled]="scale() <= minScale()" (click)="zoom(-0.25)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4M8 11h6" /></svg></button>
-          <button type="button" class="tng-image__tool" [attr.aria-label]="zoomInLabel()" [disabled]="scale() >= maxScale()" (click)="zoom(0.25)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4M11 8v6M8 11h6" /></svg></button>
+          <button type="button" class="tng-image__tool" [attr.aria-label]="rotateLeftText()" (click)="rotate(-90)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9M3 4v5h5" /></svg></button>
+          <button type="button" class="tng-image__tool" [attr.aria-label]="rotateRightText()" (click)="rotate(90)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1112 3M21 4v5h-5" /></svg></button>
+          <button type="button" class="tng-image__tool" [attr.aria-label]="zoomOutText()" [disabled]="scale() <= minScale()" (click)="zoom(-0.25)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4M8 11h6" /></svg></button>
+          <button type="button" class="tng-image__tool" [attr.aria-label]="zoomInText()" [disabled]="scale() >= maxScale()" (click)="zoom(0.25)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4M11 8v6M8 11h6" /></svg></button>
           <span class="tng-image__zoom" aria-live="polite">{{ percent() }}%</span>
-          <button type="button" class="tng-image__tool" [attr.aria-label]="closeLabel()" (click)="close()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          <button type="button" class="tng-image__tool" [attr.aria-label]="closeText()" (click)="close()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div class="tng-image__stage" (click)="onStageClick($event)">
           <img
@@ -81,6 +82,13 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, Element
 })
 export class TngImage {
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
+  protected readonly previewText = computed(() => tngText(this.i18n, 'tng.image.previewLabel', this.previewLabel(), 'Preview'));
+  protected readonly closeText = computed(() => tngText(this.i18n, 'tng.image.closeLabel', this.closeLabel(), 'Close'));
+  protected readonly zoomInText = computed(() => tngText(this.i18n, 'tng.image.zoomInLabel', this.zoomInLabel(), 'Zoom in'));
+  protected readonly zoomOutText = computed(() => tngText(this.i18n, 'tng.image.zoomOutLabel', this.zoomOutLabel(), 'Zoom out'));
+  protected readonly rotateLeftText = computed(() => tngText(this.i18n, 'tng.image.rotateLeftLabel', this.rotateLeftLabel(), 'Rotate left'));
+  protected readonly rotateRightText = computed(() => tngText(this.i18n, 'tng.image.rotateRightLabel', this.rotateRightLabel(), 'Rotate right'));
   private readonly dlg = viewChild<ElementRef<HTMLElement>>('dlg');
   private readonly trigger = viewChild<ElementRef<HTMLElement>>('trigger');
 

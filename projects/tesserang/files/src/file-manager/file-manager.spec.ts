@@ -40,6 +40,84 @@ class Host {
   uploads: TngFileUploadEvent[] = [];
 }
 
+@Component({
+  imports: [TngFileManager],
+  template: `
+    <tng-file-manager
+      [(items)]="items"
+      [flat]="true"
+      [pasteUpload]="true"
+      [confirmDelete]="false"
+      [uploadHandler]="handler"
+      (itemToggle)="toggles.push($event)"
+      (upload)="uploads.push($event)"
+    >
+      <ng-template #itemExtra let-item><i class="slot">{{ item.name }}</i></ng-template>
+    </tng-file-manager>
+  `,
+})
+class FlatHost {
+  items = signal<TngFileItem[]>([
+    { id: 'f', name: 'Folder', type: 'folder', parentId: null },
+    { id: 'a', name: 'a.txt', type: 'file', parentId: 'f', size: 1, badge: 'Invoice', toggle: false },
+    { id: 'b', name: 'b.txt', type: 'file', parentId: null, size: 2 },
+  ]);
+  toggles: { item: TngFileItem; value: boolean }[] = [];
+  uploads: TngFileUploadEvent[] = [];
+  release!: () => void;
+  handler = () => new Promise<void>((r) => (this.release = r));
+}
+
+describe('TngFileManager flat mode', () => {
+  async function setup() {
+    TestBed.configureTestingModule({ imports: [FlatHost] });
+    const f = TestBed.createComponent(FlatHost);
+    f.detectChanges();
+    await f.whenStable();
+    const flush = async () => {
+      f.detectChanges();
+      await f.whenStable();
+    };
+    return { f, host: f.componentInstance, el: f.nativeElement as HTMLElement, flush };
+  }
+
+  it('lists every file without folders, tree or breadcrumb', async () => {
+    const { el } = await setup();
+    const names = Array.from(el.querySelectorAll('.tng-fm__item .tng-fm__label')).map((n) => n.textContent!.trim());
+    expect(names).toEqual(['a.txt', 'b.txt']);
+    expect(el.querySelector('.tng-fm__side')).toBeNull();
+    expect(el.querySelector('.tng-fm__crumbs')).toBeNull();
+  });
+
+  it('shows the badge, the slot and a switch that emits itemToggle', async () => {
+    const { host, el, flush } = await setup();
+    expect(el.querySelector('.tng-fm__chip')!.textContent).toContain('Invoice');
+    expect(el.querySelectorAll('.slot').length).toBe(2);
+    const sw = el.querySelector<HTMLButtonElement>('[role=switch]')!;
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    sw.click();
+    await flush();
+    expect(host.toggles[0].value).toBe(true);
+    expect(host.items().find((i) => i.id === 'a')!.toggle).toBe(true);
+  });
+
+  it('adds pasted files to the top level and marks them uploading until the handler finishes', async () => {
+    const { host, el, flush } = await setup();
+    const e = new Event('paste', { bubbles: true, cancelable: true });
+    Object.assign(e, { clipboardData: { files: [new File(['x'], 'p.png', { type: 'image/png' })] } });
+    el.querySelector('tng-file-manager')!.dispatchEvent(e);
+    await flush();
+    const added = host.items().find((i) => i.name === 'p.png')!;
+    expect(added.parentId).toBeNull();
+    expect(added.status).toBe('uploading');
+    expect(host.uploads.length).toBe(1);
+    host.release();
+    await flush();
+    await flush();
+    expect(host.items().find((i) => i.name === 'p.png')!.status).toBeUndefined();
+  });
+});
+
 describe('TngFileManager', () => {
   async function setup() {
     TestBed.configureTestingModule({ imports: [Host] });

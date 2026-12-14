@@ -8,10 +8,6 @@
 - Classes: `TngSelectionToolbar`
 - Import from: `tesserang`
 
-## Overview
-
-A bulk action bar that slides in when something is selected: "3 selected", your own action buttons, "Select all N" and "Clear". It is not tied to a particular list: bind `count` to however many items you have selected and react to `(selectAll)` and `(clear)`. The demos below share one selection, so ticking a message in any of them updates every bar.
-
 ## When to use
 
 Use selection toolbar when you need this: a bulk action bar that appears when rows are selected.
@@ -61,7 +57,7 @@ export class Example {
 
 ## More examples
 
-### Sticky at the bottom
+### selection-toolbar.demos.bottom.title
 
 ```html
 <div class="inbox">
@@ -91,7 +87,7 @@ selectAll() { this.selected.set(new Set(this.mails().map((m) => m.id))); }
 clear() { this.selected.set(new Set()); }
 ```
 
-### Sticky at the top
+### selection-toolbar.demos.top.title
 
 ```html
 <div class="inbox">
@@ -102,7 +98,7 @@ clear() { this.selected.set(new Set()); }
 </div>
 ```
 
-### Inline, in the page flow
+### selection-toolbar.demos.inline.title
 
 ```html
 <tng-selection-toolbar inline [count]="selected().size" [total]="total" (clear)="clear()">
@@ -110,7 +106,7 @@ clear() { this.selected.set(new Set()); }
 </tng-selection-toolbar>
 ```
 
-### Translated texts
+### selection-toolbar.demos.labels.title
 
 ```html
 <tng-selection-toolbar
@@ -153,12 +149,8 @@ A bulk action bar for lists and grids. It slides in when `count` is above zero (
 
 ## Accessibility and keyboard
 
-- The bar is a labelled region (`ariaLabel`). While nothing is selected it is hidden and `inert`, so it takes no tab stop.
-- A polite live region reads "3 selected" whenever the count changes.
-- Escape clears the selection while focus is inside the bar. Tab moves through your actions, then Select all and Clear.
-- The slide animation is switched off for visitors who prefer reduced motion. All texts are inputs with `{{ '{count}' }}` and `{{ '{total}' }}` placeholders.
-- Place the bar after the list for `position="bottom"` and before it for `position="top"`: it sticks to the edge of the scrolling area it sits in.
 - TngSelectionToolbar: It slides in when `count` is above zero ("3 selected"), shows the actions you project into it, a "Select all N" button (when `total` is larger than `count`) and a "Clear" button, and announces the selection to screen readers.
+- TngSelectionToolbar: Escape clears the selection while focus is inside the bar.
 
 ## Related
 

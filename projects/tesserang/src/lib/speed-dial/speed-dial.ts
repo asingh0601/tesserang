@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { TngMenuItem } from '../menu/menu';
 import { TngIcon } from '../shell/icon';
+import { TngTextPipe } from '../i18n/i18n';
 
 export type TngSpeedDialType = 'linear' | 'circle' | 'semi-circle' | 'quarter-circle';
 export type TngSpeedDialDirection = 'up' | 'down' | 'left' | 'right' | 'up-left' | 'up-right' | 'down-left' | 'down-right';
@@ -43,7 +44,7 @@ const ANGLE: Record<TngSpeedDialDirection, number> = {
  */
 @Component({
   selector: 'tng-speed-dial',
-  imports: [TngIcon],
+  imports: [TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './speed-dial.scss',
@@ -59,7 +60,7 @@ const ANGLE: Record<TngSpeedDialDirection, number> = {
       class="tng-speed-dial__button"
       aria-haspopup="true"
       [attr.aria-expanded]="open()"
-      [attr.aria-label]="label()"
+      [attr.aria-label]="label() | tngText: 'tng.speedDial.label' : 'Actions'"
       [disabled]="disabled()"
       (click)="open.set(!open())"
       (keydown)="onButtonKey($event)"
@@ -72,7 +73,7 @@ const ANGLE: Record<TngSpeedDialDirection, number> = {
         <svg class="tng-speed-dial__plus" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
       }
     </button>
-    <div class="tng-speed-dial__items" role="menu" [attr.aria-label]="label()">
+    <div class="tng-speed-dial__items" role="menu" [attr.aria-label]="label() | tngText: 'tng.speedDial.label' : 'Actions'">
       @for (it of visibleItems(); track $index) {
         <button
           type="button"

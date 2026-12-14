@@ -15,6 +15,7 @@ import { DOCUMENT } from '@angular/common';
 import { TngButton, TngButtonSize, TngButtonVariant } from '../button/button';
 import { TngIcon } from '../shell/icon';
 import { TngMenu, TngMenuItem } from '../menu/menu';
+import { TngI18n, tngText, TngTextPipe } from '../i18n/i18n';
 
 /**
  * A primary action button joined to a trigger that opens a menu of related actions.
@@ -30,7 +31,7 @@ import { TngMenu, TngMenuItem } from '../menu/menu';
  */
 @Component({
   selector: 'tng-split-button',
-  imports: [TngButton, TngIcon, TngMenu],
+  imports: [TngButton, TngIcon, TngMenu, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './split-button.scss',
@@ -67,7 +68,7 @@ import { TngMenu, TngMenuItem } from '../menu/menu';
       [disabled]="disabled() || loading()"
       aria-haspopup="menu"
       [attr.aria-expanded]="open()"
-      [attr.aria-label]="menuLabel()"
+      [attr.aria-label]="menuLabel() | tngText: 'tng.splitButton.menuLabel' : 'More actions'"
       (click)="toggle()"
       (keydown)="onTriggerKey($event)"
     >
@@ -77,7 +78,7 @@ import { TngMenu, TngMenuItem } from '../menu/menu';
       popup
       [items]="items()"
       [placement]="placement()"
-      [ariaLabel]="menuLabel()"
+      [ariaLabel]="menuText()"
       (shown)="onShown()"
       (hidden)="onHidden()"
       (itemSelected)="itemSelected.emit($event)"
@@ -86,6 +87,7 @@ import { TngMenu, TngMenuItem } from '../menu/menu';
 })
 export class TngSplitButton {
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
   private readonly menu = viewChild.required(TngMenu);
   private readonly trigger = viewChild.required('trigger', { read: ElementRef<HTMLButtonElement> });
 
@@ -122,6 +124,7 @@ export class TngSplitButton {
   /** True while the menu is open. */
   readonly open = signal(false);
 
+  protected readonly menuText = computed(() => tngText(this.i18n, 'tng.splitButton.menuLabel', this.menuLabel(), 'More actions'));
   private readonly hasItems = computed(() => this.items().some((i) => !i.separator && i.visible !== false));
 
   protected onMain(e: MouseEvent): void {

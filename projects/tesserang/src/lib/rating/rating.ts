@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   forwardRef,
+  inject,
   input,
   numberAttribute,
   output,
@@ -11,6 +12,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 
 export interface TngRatingChange {
   originalEvent: Event | null;
@@ -32,6 +34,7 @@ const STAR = 'M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9
   selector: 'tng-rating',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [TngTextPipe],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TngRating), multi: true }],
   host: {
     class: 'tng-rating',
@@ -43,17 +46,17 @@ const STAR = 'M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9
     '[attr.aria-valuemin]': '0',
     '[attr.aria-valuemax]': 'stars()',
     '[attr.aria-valuenow]': 'shown()',
-    '[attr.aria-valuetext]': 'shown() + " of " + stars()',
+    '[attr.aria-valuetext]': 'valueText()',
     '[attr.aria-readonly]': 'readonly() || null',
     '[attr.aria-disabled]': 'isDisabled() || null',
-    '[attr.aria-label]': 'ariaLabel() || "Rating"',
+    '[attr.aria-label]': 'nameText()',
     '(keydown)': 'onKey($event)',
     '(blur)': 'onTouched()',
     '(mouseleave)': 'hover.set(null)',
   },
   template: `
     @if (showClear() && !readonly() && !isDisabled() && value() > 0) {
-      <button type="button" class="tng-rating__clear" tabindex="-1" [attr.aria-label]="clearLabel()" (click)="clear($event)">
+      <button type="button" class="tng-rating__clear" tabindex="-1" [attr.aria-label]="clearLabel() | tngText: 'tng.rating.clearLabel' : 'Clear rating'" (click)="clear($event)">
         <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
       </button>
     }
@@ -167,6 +170,9 @@ export class TngRating implements ControlValueAccessor {
   /** Emits the new rating when the user changes it. */
   readonly changed = output<TngRatingChange>();
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly nameText = computed(() => this.ariaLabel() || tngText(this.i18n, 'tng.rating.ariaLabel', undefined, 'Rating'));
+  protected readonly valueText = computed(() => tngText(this.i18n, 'tng.rating.valueText', undefined, '{value} of {max}', { value: this.shown(), max: this.stars() }));
   protected readonly path = STAR;
   protected readonly value = signal(0);
   protected readonly hover = signal<number | null>(null);

@@ -14,6 +14,7 @@ import {
   booleanAttribute,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { tngSyncHostClasses } from '../dialog/modal-utils';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 
 export type TngPopoverPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'right' | 'left' | 'top' | 'bottom';
@@ -68,6 +69,9 @@ export class TngPopover implements OnDestroy {
   readonly dismissable = input(true, { transform: booleanAttribute });
   /** Gap between anchor and panel in px. */
   readonly offset = input(8);
+  /** Extra classes on the overlay pane the panel is drawn in. The classes of `<tng-popover class="x">` are copied there too, so `.x .tng-popover` matches. */
+  readonly panelClass = input<string>('');
+  private stopClassSync: (() => void) | null = null;
 
   /** Emits when the popover opens. */
   readonly shown = output<void>();
@@ -115,6 +119,8 @@ export class TngPopover implements OnDestroy {
     const pane = this.panel.element;
     if (pane) {
       pane.id = this.id;
+      this.stopClassSync = tngSyncHostClasses(this.host.nativeElement, pane);
+      for (const c of this.panelClass().split(/\s+/).filter(Boolean)) pane.classList.add(c);
       // Keyboard users start inside the panel so Tab reaches its content; Escape gives focus back.
       if (this.opener && this.opener !== this.doc.body) pane.querySelector<HTMLElement>('.tng-popover')?.focus({ preventScroll: true });
     }
@@ -135,6 +141,8 @@ export class TngPopover implements OnDestroy {
   private afterClose(): void {
     if (!this.isOpen()) return;
     this.isOpen.set(false);
+    this.stopClassSync?.();
+    this.stopClassSync = null;
     this.panel = null;
     this.target?.removeAttribute('aria-expanded');
     this.target?.removeAttribute('aria-controls');
@@ -158,6 +166,8 @@ export class TngPopover implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopClassSync?.();
+    this.stopClassSync = null;
     this.panel?.close();
     this.panel = null;
   }

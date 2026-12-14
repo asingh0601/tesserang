@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { TngColorPicker } from 'tesserang';
+import { TngColorPicker, TngI18n, tngText } from 'tesserang';
 import { TngInputNumber } from 'tesserang';
 import { TngInputText } from 'tesserang';
 import { tngUid } from 'tesserang';
@@ -198,7 +198,14 @@ export class TngEmailBuilder {
   protected readonly frameHeight = signal(640);
   protected readonly swatches = SWATCHES;
 
-  protected readonly L = computed<Record<string, string>>(() => ({ ...TNG_EMAIL_DEFAULT_LABELS, ...this.labels() }) as Record<string, string>);
+  private readonly i18n = inject(TngI18n);
+  protected readonly L = computed<Record<string, string>>(() => {
+    const user = this.labels() as Record<string, string | undefined>;
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(TNG_EMAIL_DEFAULT_LABELS as Record<string, string>)) out[k] = tngText(this.i18n, 'tng.emailBuilder.labels.' + k, user[k], v);
+    for (const [k, v] of Object.entries(user)) if (!(k in out) && v != null) out[k] = v;
+    return out;
+  });
   /** Settings with every value coerced to a safe one, used to paint the canvas. */
   /** The bound design, made safe to render (a null or malformed value becomes an empty design). */
   private readonly dsg = computed(() => tngEmailNormalize(this.design()));

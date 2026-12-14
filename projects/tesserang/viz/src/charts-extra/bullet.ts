@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, numberAttribute, output, signal, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { tngClampTip, tngFitText, tngObserveSize, tngTextWidth, tngVizFormat } from '../viz/viz-utils';
 import { tngBulletBand, tngBulletText, tngClamp, tngLinear, tngNiceScale, TngBulletFacts, TngBulletRange } from './chart-math';
 
@@ -116,8 +117,8 @@ interface Item {
       </svg>
       @if (showLegend()) {
         <ul class="tng-bullet__legend" aria-hidden="true">
-          <li class="tng-bullet__legend-item"><span class="tng-bullet__sw tng-bullet__sw--actual"></span>{{ actualLabel() }}</li>
-          <li class="tng-bullet__legend-item"><span class="tng-bullet__sw tng-bullet__sw--target"></span>{{ targetLabel() }}</li>
+          <li class="tng-bullet__legend-item"><span class="tng-bullet__sw tng-bullet__sw--actual"></span>{{ tx().actual }}</li>
+          <li class="tng-bullet__legend-item"><span class="tng-bullet__sw tng-bullet__sw--target"></span>{{ tx().target }}</li>
           @for (b of legendBands(); track $index) {
             <li class="tng-bullet__legend-item"><span [class]="'tng-bullet__sw tng-bullet__band--' + b.step"></span>{{ b.label }}</li>
           }
@@ -127,10 +128,10 @@ interface Item {
         <caption>{{ summary() }}</caption>
         <thead>
           <tr>
-            <th scope="col">{{ measureHeader() }}</th>
-            <th scope="col">{{ actualLabel() }}</th>
-            <th scope="col">{{ targetLabel() }}</th>
-            <th scope="col">{{ rangeHeader() }}</th>
+            <th scope="col">{{ tx().measure }}</th>
+            <th scope="col">{{ tx().actual }}</th>
+            <th scope="col">{{ tx().target }}</th>
+            <th scope="col">{{ tx().range }}</th>
           </tr>
         </thead>
         <tbody>
@@ -146,7 +147,7 @@ interface Item {
       </table></div>
       <span class="tng-bullet__live" aria-live="polite">{{ live() }}</span>
     } @else {
-      <p class="tng-bullet__empty">{{ emptyText() }}</p>
+      <p class="tng-bullet__empty">{{ tx().empty }}</p>
     }
     @if (tip(); as p) {
       <div class="tng-bullet__tip" [class.tng-bullet__tip--below]="p.below" [style.left.px]="p.left" [style.top.px]="p.y">
@@ -157,6 +158,7 @@ interface Item {
 })
 export class TngBullet {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
 
   /** The measures: `{ label, actual, target?, ranges?, sublabel? }`; one entry draws a single bullet, several draw one row (or column) each. */
   readonly rows = input<TngBulletRow[]>([]);
@@ -201,6 +203,21 @@ export class TngBullet {
   /** Fires with the index of the row under the pointer or the keyboard focus, or null when it leaves. */
   readonly activeChange = output<number | null>();
 
+  protected readonly tx = computed(() => {
+    const i = this.i18n;
+    const given = this.rangeLabels();
+    const def = ['Poor', 'Satisfactory', 'Good'];
+    const isDefault = given.length === def.length && given.every((g, k) => g === def[k]);
+    const keys = ['poor', 'satisfactory', 'good'];
+    return {
+      actual: tngText(i, 'tng.bullet.actualLabel', this.actualLabel(), 'Actual'),
+      target: tngText(i, 'tng.bullet.targetLabel', this.targetLabel(), 'Target'),
+      measure: tngText(i, 'tng.bullet.measureHeader', this.measureHeader(), 'Measure'),
+      range: tngText(i, 'tng.bullet.rangeHeader', this.rangeHeader(), 'Range'),
+      empty: tngText(i, 'tng.bullet.emptyText', this.emptyText(), 'No data to show.'),
+      rangeNames: isDefault ? def.map((d, k) => tngText(i, 'tng.bullet.rangeLabels.' + keys[k], undefined, d)) : given,
+    };
+  });
   protected readonly width = signal(560);
   protected readonly active = signal<number | null>(null);
   protected readonly live = signal('');
@@ -233,7 +250,7 @@ export class TngBullet {
   });
 
   private bandName(rs: TngBulletRange[], i: number): string {
-    const names = this.rangeLabels();
+    const names = this.tx().rangeNames;
     if (rs[i].label !== undefined) return rs[i].label as string;
     if (!names.length) return '';
     const k = rs.length === names.length ? i : Math.min(names.length - 1, Math.round((i / Math.max(1, rs.length - 1)) * (names.length - 1)));
@@ -380,8 +397,8 @@ export class TngBullet {
       y: below ? (v ? py + 22 : it.y + it.h) : py - 4,
       below,
       title: it.row.label,
-      line1: `${this.actualLabel()}: ${f(it.facts.actual)}`,
-      line2: it.facts.target === null ? '' : `${this.targetLabel()}: ${f(it.facts.target)}${it.facts.percentOfTarget === null ? '' : ` (${Math.round(it.facts.percentOfTarget)}%)`}`,
+      line1: `${this.tx().actual}: ${f(it.facts.actual)}`,
+      line2: it.facts.target === null ? '' : `${this.tx().target}: ${f(it.facts.target)}${it.facts.percentOfTarget === null ? '' : ` (${Math.round(it.facts.percentOfTarget)}%)`}`,
     });
     if (this.active() !== it.index) {
       this.active.set(it.index);

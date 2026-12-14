@@ -1,4 +1,5 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, numberAttribute, output, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, numberAttribute, output, ViewEncapsulation } from '@angular/core';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 
 /**
  * A bulk action bar for lists and grids. It slides in when `count` is above zero ("3 selected"), shows the actions
@@ -18,6 +19,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, 
   selector: 'tng-selection-toolbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [TngTextPipe],
   styleUrl: './selection-toolbar.scss',
   host: {
     class: 'tng-selection-toolbar',
@@ -32,7 +34,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, 
       <div
         class="tng-selection-toolbar__bar"
         role="region"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="ariaLabel() | tngText: 'tng.selectionToolbar.ariaLabel' : 'Bulk actions'"
         [attr.inert]="visible() ? null : ''"
         [attr.aria-hidden]="visible() ? null : 'true'"
       >
@@ -42,7 +44,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, 
           @if (showSelectAll()) {
             <button type="button" class="tng-selection-toolbar__btn" (click)="selectAll.emit()">{{ selectAllText() }}</button>
           }
-          <button type="button" class="tng-selection-toolbar__btn tng-selection-toolbar__btn--clear" (click)="clear.emit()">{{ clearLabel() }}</button>
+          <button type="button" class="tng-selection-toolbar__btn tng-selection-toolbar__btn--clear" (click)="clear.emit()">{{ clearLabel() | tngText: 'tng.selectionToolbar.clearLabel' : 'Clear' }}</button>
         </div>
       </div>
     </div>
@@ -72,13 +74,17 @@ export class TngSelectionToolbar {
   /** Emits when the user presses Clear, or Escape while focus is inside the bar. */
   readonly clear = output<void>();
 
+  private readonly i18n = inject(TngI18n);
+
   protected readonly visible = computed(() => this.count() > 0);
-  protected readonly countText = computed(() => this.selectedLabel().replace('{count}', String(this.count())));
+  protected readonly countText = computed(() => tngText(this.i18n, 'tng.selectionToolbar.selectedLabel', this.selectedLabel(), '{count} selected', { count: this.count() }));
   protected readonly showSelectAll = computed(() => {
     const t = this.total();
     return t != null && t > this.count();
   });
-  protected readonly selectAllText = computed(() => this.selectAllLabel().replace('{total}', String(this.total() ?? '')).replace('{count}', String(this.count())));
+  protected readonly selectAllText = computed(() =>
+    tngText(this.i18n, 'tng.selectionToolbar.selectAllLabel', this.selectAllLabel(), 'Select all {total}', { total: String(this.total() ?? ''), count: this.count() }),
+  );
 
   protected onKeydown(e: KeyboardEvent): void {
     if (e.key !== 'Escape' || !this.visible() || e.defaultPrevented) return;

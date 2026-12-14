@@ -1,6 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -22,6 +23,7 @@ import {
 import { tngEscapeClaimed, tngUid } from '../overlay/overlay';
 import { tngLockScroll, tngModalIsTop, tngModalPop, tngModalPush, tngTrapTab, tngUnlockScroll } from '../dialog/modal-utils';
 import { TngIcon } from '../shell/icon';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 import { LabelPart, tngMatchCommand, tngSplitLabel } from './command-match';
 
 /** One entry of the command palette. */
@@ -40,6 +42,10 @@ export interface TngCommand {
   keywords?: string[];
   /** Shows the command greyed out; it is skipped by the keyboard and cannot run. */
   disabled?: boolean;
+  /** Smaller muted text shown after the label; it is also searched while `filter` is on. */
+  description?: string;
+  /** Small tag shown at the end of the row, before the shortcut. */
+  badge?: string;
   /** Anything the app wants to carry along; handed back untouched in `run`. */
   data?: unknown;
 }
@@ -104,7 +110,7 @@ function shortcutMatches(s: ParsedShortcut, e: KeyboardEvent): boolean {
  */
 @Component({
   selector: 'tng-command-palette',
-  imports: [TngIcon],
+  imports: [TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './command-palette.scss',
@@ -112,7 +118,7 @@ function shortcutMatches(s: ParsedShortcut, e: KeyboardEvent): boolean {
   template: `
     @if (open()) {
       <div #mask class="tng-cmdk__mask" (pointerdown)="onMask($event)" (keydown)="onKeydown($event)">
-        <div #box class="tng-cmdk" role="dialog" aria-modal="true" [attr.aria-label]="label()">
+        <div #box class="tng-cmdk" role="dialog" aria-modal="true" [attr.aria-label]="labelText()">
           <div class="tng-cmdk__search">
             <svg class="tng-cmdk__glass" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <path d="M4 11a7 7 0 1014 0 7 7 0 10-14 0M20 20l-4-4" />
@@ -127,16 +133,16 @@ function shortcutMatches(s: ParsedShortcut, e: KeyboardEvent): boolean {
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
-              [attr.aria-label]="label()"
+              [attr.aria-label]="labelText()"
               [attr.aria-controls]="listId"
               [attr.aria-activedescendant]="activeDomId()"
-              [placeholder]="placeholder()"
+              [placeholder]="placeholderText()"
               [value]="query()"
               (input)="onInput($event)"
             />
             <kbd class="tng-cmdk__esc" aria-hidden="true">Esc</kbd>
           </div>
-          <div #list class="tng-cmdk__list" role="listbox" [id]="listId" [attr.aria-label]="label()" [hidden]="count() === 0">
+          <div #list class="tng-cmdk__list" role="listbox" [id]="listId" [attr.aria-label]="labelText()" [hidden]="count() === 0">
             @for (section of sections(); track section.key) {
               <div class="tng-cmdk__section" role="group" [attr.aria-labelledby]="section.label ? groupId(section) : null">
                 @if (section.label) {
@@ -158,11 +164,17 @@ function shortcutMatches(s: ParsedShortcut, e: KeyboardEvent): boolean {
                     @if (opt.command.icon) {
                       <tng-icon class="tng-cmdk__icon" [name]="opt.command.icon" />
                     }
-                    <span class="tng-cmdk__label">
+                    <span class="tng-cmdk__label" [class.tng-cmdk__label--with-desc]="!!opt.command.description">
                       @for (part of opt.parts; track $index) {
                         @if (part.hit) {<mark>{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}
                       }
                     </span>
+                    @if (opt.command.description) {
+                      <span class="tng-cmdk__desc">{{ opt.command.description }}</span>
+                    }
+                    @if (opt.command.badge) {
+                      <span class="tng-cmdk__badge">{{ opt.command.badge }}</span>
+                    }
                     @if (opt.keys.length) {
                       <span class="tng-cmdk__keys" aria-hidden="true">
                         @for (k of opt.keys; track $index) {
@@ -176,7 +188,7 @@ function shortcutMatches(s: ParsedShortcut, e: KeyboardEvent): boolean {
             }
           </div>
           @if (count() === 0) {
-            <div class="tng-cmdk__empty">{{ emptyText() }}</div>
+            <div class="tng-cmdk__empty">{{ emptyText() | tngText: 'tng.commandPalette.emptyText' : 'No matching commands' }}</div>
           }
           <div class="tng-cmdk__sr" role="status" aria-live="polite">{{ status() }}</div>
         </div>
@@ -186,6 +198,7 @@ function shortcutMatches(s: ParsedShortcut, e: KeyboardEvent): boolean {
 })
 export class TngCommandPalette implements OnDestroy {
   private readonly doc = inject(DOCUMENT);
+  private readonly i18n = inject(TngI18n);
   private readonly injector = inject(Injector);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
@@ -201,6 +214,8 @@ export class TngCommandPalette implements OnDestroy {
   readonly label = input('Command palette');
   /** Text shown when nothing matches. */
   readonly emptyText = input('No matching commands');
+  /** Filter `commands` by the search text here (default true). Turn off when the server already filtered them: listen to `query` and pass the results as `commands`. */
+  readonly filter = input(true, { transform: booleanAttribute });
   /** Heading of the recent commands section. */
   readonly recentLabel = input('Recent');
   /** Announced to screen readers after filtering; `{n}` is replaced by the number of commands. */
@@ -210,6 +225,8 @@ export class TngCommandPalette implements OnDestroy {
   /** Ids of the recently run commands, newest first. Two-way bindable so an app can save and restore them. */
   readonly recent = model<string[]>([]);
 
+  /** Emits the search text each time the user types in the search box, for example to load commands from a server. */
+  readonly query$ = output<string>({ alias: 'query' });
   /** Emits the command the user chose, after the palette has closed. */
   readonly run = output<TngCommand>();
   /** Emits after the palette has opened and the search box has focus. */
@@ -242,7 +259,11 @@ export class TngCommandPalette implements OnDestroy {
     return opts.findIndex((o) => !o.command.disabled);
   });
   protected readonly activeDomId = computed(() => (this.activeIndex() >= 0 ? this.optionId(this.activeIndex()) : null));
-  protected readonly status = computed(() => this.resultsText().replace('{n}', String(this.count())));
+  protected readonly status = computed(() =>
+    tngText(this.i18n, 'tng.commandPalette.resultsText', this.resultsText(), '{n} commands available').replace('{n}', String(this.count())),
+  );
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.commandPalette.label', this.label(), 'Command palette'));
+  protected readonly placeholderText = computed(() => tngText(this.i18n, 'tng.commandPalette.placeholder', this.placeholder(), 'Type a command or search…'));
 
   constructor() {
     effect(() => {
@@ -303,6 +324,18 @@ export class TngCommandPalette implements OnDestroy {
       keys: this.keysOf(command.shortcut),
     });
 
+    if (!this.filter() && q) {
+      const groups = new Map<string, TngCommand[]>();
+      for (const c of all) {
+        const g = c.group ?? '';
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g)!.push(c);
+      }
+      let k = 0;
+      for (const [g, list] of groups) sections.push({ key: `c${k++}`, label: g, options: list.map((c) => make(c, [])) });
+      return sections;
+    }
+
     if (!q) {
       const max = this.maxRecent();
       if (max > 0) {
@@ -311,7 +344,7 @@ export class TngCommandPalette implements OnDestroy {
           .map((id) => byId.get(id))
           .filter((c): c is TngCommand => !!c)
           .slice(0, max);
-        if (recents.length) sections.push({ key: 'recent', label: this.recentLabel(), options: recents.map((c) => make(c, [])) });
+        if (recents.length) sections.push({ key: 'recent', label: tngText(this.i18n, 'tng.commandPalette.recentLabel', this.recentLabel(), 'Recent'), options: recents.map((c) => make(c, [])) });
       }
       const groups = new Map<string, TngCommand[]>();
       for (const c of all) {
@@ -326,7 +359,7 @@ export class TngCommandPalette implements OnDestroy {
 
     const groups = new Map<string, { best: number; items: { c: TngCommand; score: number; indices: number[] }[] }>();
     for (const c of all) {
-      const m = tngMatchCommand(q, c);
+      const m = tngMatchCommand(q, c.description ? { ...c, keywords: [...(c.keywords ?? []), c.description] } : c);
       if (!m) continue;
       const g = c.group ?? '';
       const entry = groups.get(g) ?? { best: -Infinity, items: [] };
@@ -414,8 +447,10 @@ export class TngCommandPalette implements OnDestroy {
   }
 
   protected onInput(e: Event): void {
-    this.query.set((e.target as HTMLInputElement).value);
+    const v = (e.target as HTMLInputElement).value;
+    this.query.set(v);
     this.rawActive.set(-1);
+    this.query$.emit(v);
   }
 
   protected hover(opt: PaletteOption): void {

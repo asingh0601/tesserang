@@ -225,6 +225,15 @@ class Host {
 }
 
 describe('TngResourceTimeline', () => {
+  // The timeline scrolls to the current time when it opens, so the bars of the fixtures (00:00 to 03:00) were out of view whenever the suite ran
+  // later in the day. A fixed clock early on the fixtures' day keeps the result the same at any hour.
+  beforeEach(() => {
+    vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 11, 14, 0, 30).getTime());
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   function setup() {
     const f = TestBed.createComponent(Host);
     f.detectChanges();

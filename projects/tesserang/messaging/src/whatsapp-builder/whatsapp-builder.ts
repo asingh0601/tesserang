@@ -17,7 +17,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { tngUid } from 'tesserang';
+import { TngI18n, tngText, tngUid } from 'tesserang';
 import { TNG_WHATSAPP_DEFAULT_LABELS, TNG_WHATSAPP_EMOJIS, TngWhatsappEmojiGroup, TngWhatsappLabels } from './whatsapp-labels';
 import {
   TngWhatsappButton,
@@ -489,6 +489,7 @@ export class TngWhatsappBuilder {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly i18n = inject(TngI18n);
 
   /** The template being edited (two-way: `[(template)]`); `templateChange` fires on every edit. */
   readonly template = model<TngWhatsappTemplate>(tngWhatsappEmptyTemplate());
@@ -536,14 +537,26 @@ export class TngWhatsappBuilder {
   });
   protected readonly lab = computed<TngWhatsappLabels>(() => {
     const l = this.labels() ?? {};
-    return { ...TNG_WHATSAPP_DEFAULT_LABELS, ...l, messages: { ...TNG_WHATSAPP_DEFAULT_LABELS.messages, ...(l.messages ?? {}) } } as TngWhatsappLabels;
+    const user = l as Record<string, unknown>;
+    const text: Record<string, string> = {};
+    for (const [k, en] of Object.entries(TNG_WHATSAPP_DEFAULT_LABELS)) {
+      if (k === 'messages') continue;
+      text[k] = tngText(this.i18n, 'tng.whatsappBuilder.labels.' + k, user[k] as string | undefined, en as string);
+    }
+    const msgs: Record<string, string> = {};
+    for (const [code, en] of Object.entries(TNG_WHATSAPP_DEFAULT_LABELS.messages)) {
+      msgs[code] = tngText(this.i18n, 'tng.whatsappBuilder.labels.messages.' + code, l.messages?.[code], en);
+    }
+    return { ...TNG_WHATSAPP_DEFAULT_LABELS, ...l, ...text, messages: { ...TNG_WHATSAPP_DEFAULT_LABELS.messages, ...(l.messages ?? {}), ...msgs } } as TngWhatsappLabels;
   });
   protected readonly lim = computed(() => tngWhatsappLimits(this.limits()));
   protected readonly hdr = computed<TngWhatsappHeader>(() => this.tpl().header ?? { type: 'none' });
   protected readonly btns = computed<TngWhatsappButton[]>(() => this.tpl().buttons ?? []);
   protected readonly emojiGroups = computed(() => this.emojis());
   protected readonly languageOptions = computed(() => {
-    const list = this.languages();
+    const raw = this.languages();
+    const list =
+      raw === DEFAULT_LANGUAGES ? raw.map((x) => ({ value: x.value, label: tngText(this.i18n, 'tng.whatsappBuilder.languages.' + x.value, undefined, x.label) })) : raw;
     const cur = this.tpl().language;
     return cur && !list.some((l) => l.value === cur) ? [...list, { value: cur, label: cur }] : list;
   });

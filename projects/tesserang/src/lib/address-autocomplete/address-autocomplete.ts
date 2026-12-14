@@ -21,6 +21,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { scrollIntoContainer } from '../common/list-utils';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngControlSize } from '../input-text/input-text';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 
@@ -194,7 +195,7 @@ export function tngDemoAddressProvider(query: string, signal: AbortSignal, delay
                 }
               </li>
             } @empty {
-              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ failed() ? errorMessage() : emptyMessage() }}</li>
+              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ failed() ? errorText() : emptyText() }}</li>
             }
           </ul>
         </div>
@@ -267,6 +268,11 @@ export class TngAddressAutocomplete implements ControlValueAccessor, OnDestroy {
   protected readonly listId = tngUid('tng-addr-list');
   private readonly uid = tngUid('tng-addr-opt');
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly emptyText = computed(() => tngText(this.i18n, 'tng.addressAutocomplete.emptyMessage', this.emptyMessage(), 'No addresses found'));
+  protected readonly errorText = computed(() => tngText(this.i18n, 'tng.addressAutocomplete.errorMessage', this.errorMessage(), 'Could not load suggestions'));
+  private readonly loadingText = computed(() => tngText(this.i18n, 'tng.addressAutocomplete.loadingMessage', this.loadingMessage(), 'Searching addresses'));
+
   protected readonly rows = computed<Row[]>(() =>
     this.results()
       .filter((s) => !!s && typeof s === 'object' && !!s.address)
@@ -280,11 +286,11 @@ export class TngAddressAutocomplete implements ControlValueAccessor, OnDestroy {
   );
   protected readonly activeId = computed(() => (this.open() && this.activeIdx() >= 0 ? (this.rows()[this.activeIdx()]?.id ?? null) : null));
   protected readonly status = computed(() => {
-    if (this.loading()) return this.loadingMessage();
+    if (this.loading()) return this.loadingText();
     if (!this.open()) return '';
-    if (this.failed()) return this.errorMessage();
+    if (this.failed()) return this.errorText();
     const n = this.rows().length;
-    return n ? this.resultsMessage().replace('{count}', String(n)) : this.emptyMessage();
+    return n ? tngText(this.i18n, 'tng.addressAutocomplete.resultsMessage', this.resultsMessage(), '{count} suggestions available', { count: n }) : this.emptyText();
   });
 
   private timer: ReturnType<typeof setTimeout> | null = null;

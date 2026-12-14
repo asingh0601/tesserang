@@ -8,10 +8,6 @@
 - Classes: `TngKpiGrid`
 - Import from: `tesserang/viz`
 
-## Overview
-
-A responsive grid of KPI cards: title, value, change with good or bad colouring, trend chart, link, loading and error states. Users reorder the cards by dragging them or with the keyboard, and the order is a two-way `[(order)]` model you can save.
-
 ## When to use
 
 Use kPI grid when you need this: a grid of KPI cards you reorder by drag or keyboard.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Cards from an items array, reorder by drag or keyboard
+### kpi-grid.demos.basic.title
 
 ```html
 <tng-kpi-grid [items]="kpis" [(order)]="order" (reordered)="log($event)" />
@@ -81,7 +77,7 @@ export class Dashboard {
 }
 ```
 
-### Compact numbers, a fixed locale and a card template
+### kpi-grid.demos.compact.title
 
 ```html
 <tng-kpi-grid [items]="big" [compact]="true" locale="de-DE" [minCardWidth]="200" [reorderable]="false">
@@ -97,7 +93,7 @@ export class Dashboard {
 big: TngKpiItem[] = [{ title: 'Page views', value: 48_200_000 }];
 ```
 
-### Loading, error and empty states
+### kpi-grid.demos.states.title
 
 ```html
 <tng-kpi-grid [items]="states" (retry)="retry($event)" [columns]="3" />
@@ -113,7 +109,7 @@ states: TngKpiItem[] = [
 retry(item: TngKpiItem) { /* load it again */ }
 ```
 
-### 200 cards
+### kpi-grid.demos.many.title
 
 ```html
 <tng-kpi-grid [items]="many" [minCardWidth]="150" />
@@ -173,12 +169,6 @@ A responsive grid of KPI cards (title, value, change with good/bad colouring, tr
 
 ## Accessibility and keyboard
 
-- One card is a tab stop at a time (roving tabindex). With nothing picked up the arrow keys move focus between cards; Home and End jump to the first and last.
-- Space picks the focused card up. The arrow keys then move it (Left and Right by one, Up and Down by a whole row), Space or Enter drops it, Escape or Tab cancels. The order changes only on drop.
-- A live region announces every step, for example Revenue, position 3 of 8. All sentences are overridable through `messages`, and every other text through `texts`.
-- Each change is written as text as well as colour and an arrow: up 12.4 vs last month, good. Whether a rise is good is set per card with `goodWhen`.
-- With a mouse or pen a card is dragged from anywhere except links and buttons; with touch drag the grip in the corner, so a swipe still scrolls the page. A dragged card leaves a dashed placeholder and the grid shows the new order as you move.
-- The column count follows the width and `minCardWidth` (two columns on a phone); `columns` fixes it. Dark mode follows the theme tokens, and animations stop with reduced motion.
 - TngKpiGrid: A responsive grid of KPI cards (title, value, change with good/bad colouring, trend chart, link, loading and error states) that the user can reorder: drag a card with a mouse or pen, or the grip with a finger, or use the keyboard: Space picks a card up, the arrow keys move it, Space drops it and Escape cancels.
 
 ## Related

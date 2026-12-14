@@ -7,6 +7,8 @@ import {
   Component,
   computed,
   DestroyRef,
+  TemplateRef,
+  contentChild,
   effect,
   ElementRef,
   inject,
@@ -25,6 +27,7 @@ import { TngConfirm } from 'tesserang';
 import { TngContextMenu } from 'tesserang';
 import { TngDialog } from 'tesserang';
 import { TngDrawer } from 'tesserang';
+import { TngI18n, tngText } from 'tesserang';
 import { TngMenu, TngMenuItem } from 'tesserang';
 import { tngUid } from 'tesserang';
 import {
@@ -122,6 +125,9 @@ export interface TngFileManagerLabels {
   announceOpened: string;
   dragCount: string;
   readonly: string;
+  uploading: string;
+  uploadFailed: string;
+  toggle: string;
 }
 
 const DEFAULT_LABELS: TngFileManagerLabels = {
@@ -193,6 +199,9 @@ const DEFAULT_LABELS: TngFileManagerLabels = {
   announceOpened: 'Opened folder "{name}".',
   dragCount: '{count} items',
   readonly: 'Read only',
+  uploading: 'Uploading',
+  uploadFailed: 'Upload failed',
+  toggle: 'Toggle',
 };
 
 /** Drop zone key of the top level. */
@@ -312,7 +321,7 @@ function newId(): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './file-manager.scss',
-  host: { class: 'tng-file-manager', '[class.tng-fm--readonly]': 'readonly()', '[class.tng-fm--narrow]': 'narrow()' },
+  host: { class: 'tng-file-manager', '[class.tng-fm--readonly]': 'readonly()', '[class.tng-fm--narrow]': 'narrow()', '[class.tng-fm--flat]': 'flat()', '(paste)': 'onPaste($event)' },
   template: `
     <div
       class="tng-fm"
@@ -324,15 +333,17 @@ function newId(): string {
       (drop)="onFileDrop($event)"
     >
       <div class="tng-fm__toolbar" role="toolbar" [attr.aria-label]="L().toolbar">
-        @if (showTree()) {
+        @if (hasTree()) {
           <button type="button" class="tng-fm__tool tng-fm__tool--tree" [attr.aria-label]="L().folders" [title]="L().folders" (click)="treeDrawer.set(true)">
             <tng-fm-icon name="tree" /><span class="tng-fm__tool-text">{{ L().folders }}</span>
           </button>
         }
         @if (!readonly()) {
+          @if (!flat()) {
           <button type="button" class="tng-fm__tool" [attr.aria-label]="L().newFolder" [title]="L().newFolder" (click)="newFolder()">
             <tng-fm-icon name="newfolder" /><span class="tng-fm__tool-text">{{ L().newFolder }}</span>
           </button>
+          }
           <button type="button" class="tng-fm__tool" [attr.aria-label]="L().upload" [title]="L().upload" (click)="fileInput.click()">
             <tng-fm-icon name="upload" /><span class="tng-fm__tool-text">{{ L().upload }}</span>
           </button>
@@ -367,6 +378,7 @@ function newId(): string {
         </div>
       </div>
 
+      @if (!flat()) {
       <nav class="tng-fm__crumbs" [attr.aria-label]="L().breadcrumb">
         <button type="button" class="tng-fm__tool tng-fm__tool--icon" [attr.aria-label]="L().goUp" [title]="L().goUp" [disabled]="cwd() === null" (click)="goUp()"><tng-fm-icon name="up" /></button>
         <ol>
@@ -386,9 +398,10 @@ function newId(): string {
         </ol>
       </nav>
       <tng-menu #crumbMenu [popup]="true" [items]="hiddenCrumbItems()" [ariaLabel]="L().moreFolders" />
+      }
 
       <div class="tng-fm__body">
-        @if (showTree()) {
+        @if (hasTree()) {
           <aside class="tng-fm__side">
             <ng-container *ngTemplateOutlet="treeTpl" />
           </aside>
@@ -466,6 +479,22 @@ function newId(): string {
                     }
                   } @else {
                     <span class="tng-fm__label">{{ it.name }}</span>
+                  }
+                  @if (it.badge || it.status || (it.toggle !== undefined && it.type === 'file') || extraRef()) {
+                    <span class="tng-fm__extras" (click)="$event.stopPropagation()" (dblclick)="$event.stopPropagation()" (pointerdown)="$event.stopPropagation()">
+                      @if (it.status) {
+                        <span class="tng-fm__chip" [class.is-error]="it.status === 'error'">{{ it.status === 'error' ? L().uploadFailed : L().uploading }}</span>
+                      }
+                      @if (it.badge) {
+                        <span class="tng-fm__chip">{{ it.badge }}</span>
+                      }
+                      @if (it.toggle !== undefined && it.type === 'file') {
+                        <button type="button" role="switch" class="tng-fm__switch" [attr.aria-checked]="it.toggle" [attr.aria-label]="it.toggleLabel || (L().toggle + ' ' + it.name)" [disabled]="readonly()" (click)="toggleItem(it)"></button>
+                      }
+                      @if (extraRef(); as tpl) {
+                        <ng-container *ngTemplateOutlet="tpl; context: { $implicit: it, item: it }" />
+                      }
+                    </span>
                   }
                 </span>
                 <span class="tng-fm__size">{{ it.type === 'file' ? fmtSize(it.size) : '' }}</span>
@@ -655,6 +684,12 @@ export class TngFileManager {
   readonly maxBreadcrumbs = input(4);
   /** Shows the folder tree (a drawer on narrow screens). */
   readonly showTree = input(true, { transform: booleanAttribute });
+  /** A plain list of all files with no folders, folder tree, breadcrumb or moving; uploads go to the top level. */
+  readonly flat = input(false, { transform: booleanAttribute });
+  /** Adds files pasted from the clipboard to the open folder while the manager has focus. */
+  readonly pasteUpload = input(false, { transform: booleanAttribute });
+  /** Called with each batch of added files (drop, paste, picker); rows show Uploading until it resolves, Upload failed if it rejects. */
+  readonly uploadHandler = input<((event: TngFileUploadEvent) => void | Promise<unknown>) | null>(null);
   /** Locale of dates, such as `en-GB`; default is the browser's. */
   readonly locale = input<string | undefined>(undefined);
 
@@ -670,6 +705,10 @@ export class TngFileManager {
   readonly move = output<TngFileMoveEvent>();
   /** Emits the files the user asked to download. */
   readonly download = output<TngFileItem[]>();
+  /** Emits the file and its new state when the user flips a row's switch (`toggle` on the item). */
+  readonly itemToggle = output<{ item: TngFileItem; value: boolean }>();
+  /** Emits the event and the error when `uploadHandler` fails. */
+  readonly uploadFailed = output<{ event: TngFileUploadEvent; error: unknown }>();
   /** Emits the folder the user created with New folder (it is then renamed inline). */
   readonly createFolder = output<TngFileItem>();
 
@@ -679,9 +718,17 @@ export class TngFileManager {
 
   private readonly fileInputRef = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
   private readonly listRef = viewChild<ElementRef<HTMLElement>>('list');
+  /** Optional template drawn at the end of each row's name: `<ng-template #itemExtra let-item>`. */
+  protected readonly extraRef = contentChild('itemExtra', { read: TemplateRef });
   private readonly ctxRef = viewChild.required<TngContextMenu>('ctx');
 
-  protected readonly L = computed<TngFileManagerLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly L = computed<TngFileManagerLabels>(() => {
+    const own = this.labels();
+    const out = { ...DEFAULT_LABELS };
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngFileManagerLabels)[]) out[k] = tngText(this.i18n, `tng.fileManager.labels.${k}`, own[k], DEFAULT_LABELS[k]);
+    return out;
+  });
 
   // ---- state ----
   protected readonly narrow = signal(false);
@@ -718,15 +765,17 @@ export class TngFileManager {
   private lastCwd: string | null | undefined = undefined;
 
   // ---- derived ----
+  protected readonly hasTree = computed(() => this.showTree() && !this.flat());
   private readonly byId = computed(() => new Map(this.list().map((i) => [i.id, i])));
   /** The open folder (null = top level), corrected when the id does not exist. */
   protected readonly cwd = computed(() => {
+    if (this.flat()) return null;
     const p = this.path();
     const f = p !== null ? this.byId().get(p) : undefined;
     return f && f.type === 'folder' ? f.id : null;
   });
   protected readonly visible = computed(() =>
-    sortItems(filterItems(childrenOf(this.list(), this.cwd()), this.query()), this.sortKey(), this.sortDir()),
+    sortItems(filterItems(this.flat() ? this.list().filter((i) => i.type === 'file') : childrenOf(this.list(), this.cwd()), this.query()), this.sortKey(), this.sortDir()),
   );
   private readonly order = computed(() => this.visible().map((i) => i.id));
   private readonly optionIndex = computed(() => new Map(this.order().map((id, i) => [id, i])));
@@ -810,6 +859,7 @@ export class TngFileManager {
   protected readonly ctxItems = computed<TngMenuItem[]>(() => {
     const L = this.L();
     const ro = this.readonly();
+    const flat = this.flat();
     const sel = this.selectedItems();
     const hasClip = this.clipboard().length > 0;
     if (this.ctxKind() === 'item' && sel.length) {
@@ -820,17 +870,17 @@ export class TngFileManager {
         { label: L.download, icon: 'download', disabled: !this.selectedFiles().length, command: () => this.downloadSelected() },
         { separator: true, visible: !ro },
         { label: L.rename, visible: !ro && single, command: () => this.startRename() },
-        { label: L.cut, visible: !ro, command: () => this.cut() },
-        { label: L.paste, visible: !ro && single && sel[0].type === 'folder', disabled: !hasClip, command: () => this.paste(sel[0].id) },
-        { label: L.moveTo, visible: !ro, command: () => this.openMoveDialog() },
+        { label: L.cut, visible: !ro && !flat, command: () => this.cut() },
+        { label: L.paste, visible: !ro && !flat && single && sel[0].type === 'folder', disabled: !hasClip, command: () => this.paste(sel[0].id) },
+        { label: L.moveTo, visible: !ro && !flat, command: () => this.openMoveDialog() },
         { separator: true, visible: !ro },
         { label: L.delete, icon: 'x', danger: true, visible: !ro, command: () => this.requestDelete() },
       ];
     }
     return [
-      { label: L.newFolder, visible: !ro, command: () => this.newFolder() },
+      { label: L.newFolder, visible: !ro && !flat, command: () => this.newFolder() },
       { label: L.upload, visible: !ro, command: () => this.fileInputRef().nativeElement.click() },
-      { label: L.paste, visible: !ro, disabled: !hasClip, command: () => this.paste(this.cwd()) },
+      { label: L.paste, visible: !ro && !flat, disabled: !hasClip, command: () => this.paste(this.cwd()) },
     ];
   });
 
@@ -1266,7 +1316,7 @@ export class TngFileManager {
   // ---- create, rename ----
   /** Creates a folder in the open folder and starts renaming it. */
   newFolder(): void {
-    if (this.readonly()) return;
+    if (this.readonly() || this.flat()) return;
     const parentId = this.cwd();
     const name = uniqueName(this.list(), parentId, this.L().newFolderName);
     const folder: TngFileItem = { id: newId(), name, type: 'folder', parentId, modified: new Date() };
@@ -1425,16 +1475,16 @@ export class TngFileManager {
 
   // ---- move: cut and paste, dialog, drag ----
   protected cut(): void {
-    if (this.readonly() || !this.selectedIds().length) return;
+    if (this.readonly() || this.flat() || !this.selectedIds().length) return;
     this.clipboard.set([...this.selectedIds()]);
     this.announce(this.fmt(this.L().announceCut, { count: this.selectedIds().length }));
   }
   protected paste(targetId: string | null): void {
-    if (this.readonly() || !this.clipboard().length) return;
+    if (this.readonly() || this.flat() || !this.clipboard().length) return;
     if (this.doMove(this.clipboard(), targetId)) this.clipboard.set([]);
   }
   protected openMoveDialog(): void {
-    if (this.readonly() || !this.selectedIds().length) return;
+    if (this.readonly() || this.flat() || !this.selectedIds().length) return;
     this.moveIds = [...this.selectedIds()];
     this.moveTarget.set(undefined);
     this.moveDialog.set(true);
@@ -1467,7 +1517,7 @@ export class TngFileManager {
 
   protected onItemPointerDown(e: PointerEvent, it: TngFileItem): void {
     this.lastPointer = e.pointerType || 'mouse';
-    if (!this.browser || this.renamingId() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!this.browser || this.flat() || this.renamingId() || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if ((e.target as HTMLElement).closest('input')) return;
     this.stopDrag?.();
     const touch = e.pointerType === 'touch';
@@ -1566,6 +1616,20 @@ export class TngFileManager {
   }
 
   // ---- upload and file drop ----
+  private runHandler(event: TngFileUploadEvent): void {
+    const handler = this.uploadHandler();
+    if (!handler) return;
+    const ids = new Set(event.items.map((i) => i.id));
+    const mark = (status: TngFileItem['status']) => this.items.set(this.list().map((x) => (ids.has(x.id) ? { ...x, status } : x)));
+    mark('uploading');
+    Promise.resolve()
+      .then(() => handler(event))
+      .then(() => mark(undefined))
+      .catch((error) => {
+        mark('error');
+        this.uploadFailed.emit({ event, error });
+      });
+  }
   protected onFileInput(e: Event): void {
     const input = e.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
@@ -1604,12 +1668,26 @@ export class TngFileManager {
   protected onFileDrop(e: DragEvent): void {
     if (!this.hasFiles(e)) return;
     e.preventDefault();
-    const t = this.dropFolder(e);
+    const t = this.flat() ? { folderId: null, specific: false } : this.dropFolder(e);
     this.fileDrop.set(false);
     this.fileDropOver.set(undefined);
     if (this.readonly()) return;
     const files = Array.from(e.dataTransfer?.files ?? []);
     if (files.length) this.addFiles(files, t.folderId);
+  }
+  protected toggleItem(it: TngFileItem): void {
+    if (this.readonly() || it.toggle === undefined) return;
+    const value = !it.toggle;
+    this.items.set(this.list().map((x) => (x.id === it.id ? { ...x, toggle: value } : x)));
+    this.itemToggle.emit({ item: { ...it, toggle: value }, value });
+  }
+  protected onPaste(e: ClipboardEvent): void {
+    if (!this.pasteUpload() || this.readonly()) return;
+    if ((e.target as HTMLElement | null)?.closest?.('input,textarea')) return;
+    const files = Array.from(e.clipboardData?.files ?? []);
+    if (!files.length) return;
+    e.preventDefault();
+    this.addFiles(files, this.cwd());
   }
   /** Adds files to a folder: new items (unique names) in `items`, then the `upload` output. */
   addFiles(files: File[], folderId: string | null): void {
@@ -1634,7 +1712,9 @@ export class TngFileManager {
       created.push(item);
     }
     this.items.set(working);
-    this.upload.emit({ files, folderId, items: created });
+    const event: TngFileUploadEvent = { files, folderId, items: created };
+    this.upload.emit(event);
+    this.runHandler(event);
     if (folderId === this.cwd()) {
       this.selection.set(created.map((c) => c.id));
       this.anchor = created[0].id;

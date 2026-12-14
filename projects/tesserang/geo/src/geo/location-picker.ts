@@ -18,6 +18,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from 'tesserang';
 import {
   featureRings,
   formatDecimal,
@@ -66,7 +67,7 @@ let nextUid = 0;
       class="tng-location-picker__plane"
       role="group"
       [attr.tabindex]="isDisabled() ? -1 : 0"
-      [attr.aria-label]="planeLabel()"
+      [attr.aria-label]="T().planeLabel"
       [attr.aria-describedby]="readoutId"
       [attr.aria-disabled]="isDisabled() || null"
       [attr.aria-readonly]="readonly() || null"
@@ -100,7 +101,7 @@ let nextUid = 0;
     @if (showFields()) {
       <div class="tng-location-picker__fields">
         <label class="tng-location-picker__field">
-          <span class="tng-location-picker__label">{{ latLabel() }}</span>
+          <span class="tng-location-picker__label">{{ T().latLabel }}</span>
           <input
             type="text"
             inputmode="text"
@@ -121,7 +122,7 @@ let nextUid = 0;
           }
         </label>
         <label class="tng-location-picker__field">
-          <span class="tng-location-picker__label">{{ lngLabel() }}</span>
+          <span class="tng-location-picker__label">{{ T().lngLabel }}</span>
           <input
             type="text"
             inputmode="text"
@@ -147,20 +148,20 @@ let nextUid = 0;
     <div class="tng-location-picker__bar">
       <span class="tng-location-picker__readout" [attr.id]="readoutId">{{ readout() }}</span>
       <span class="tng-location-picker__actions">
-        <span class="tng-location-picker__seg" role="group" [attr.aria-label]="formatLabel()">
-          <button type="button" [attr.aria-pressed]="format() === 'decimal'" (click)="format.set('decimal')">{{ decimalLabel() }}</button>
-          <button type="button" [attr.aria-pressed]="format() === 'dms'" (click)="format.set('dms')">{{ dmsLabel() }}</button>
+        <span class="tng-location-picker__seg" role="group" [attr.aria-label]="T().formatLabel">
+          <button type="button" [attr.aria-pressed]="format() === 'decimal'" (click)="format.set('decimal')">{{ T().decimalLabel }}</button>
+          <button type="button" [attr.aria-pressed]="format() === 'dms'" (click)="format.set('dms')">{{ T().dmsLabel }}</button>
         </span>
         @if (showCopy()) {
           <button type="button" class="tng-location-picker__btn" [disabled]="!value()" (click)="copy()">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.500" y="5.500" width="8" height="8" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.500" /><path d="M10.500 3.500v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.500" /></svg>
-            {{ copyLabel() }}
+            {{ T().copyLabel }}
           </button>
         }
         @if (showLocate()) {
           <button type="button" class="tng-location-picker__btn" [disabled]="isDisabled() || readonly() || locating()" (click)="locate()">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.500" /><path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" /></svg>
-            {{ locateLabel() }}
+            {{ T().locateLabel }}
           </button>
         }
       </span>
@@ -243,6 +244,32 @@ export class TngLocationPicker implements ControlValueAccessor {
   /** Emits the copied text after the copy button succeeds. */
   readonly copied = output<string>();
 
+  private readonly i18n = inject(TngI18n);
+  /** Every built-in text, resolved through the translation layer (an input that differs from the English default wins). */
+  protected readonly T = computed(() => {
+    const t = (k: string, v: string, f: string) => tngText(this.i18n, 'tng.locationPicker.' + k, v, f);
+    return {
+      planeLabel: t('planeLabel', this.planeLabel(), 'Location map. Click or drag to place the pin, or use the arrow keys; hold Shift for small steps.'),
+      latLabel: t('latLabel', this.latLabel(), 'Latitude'),
+      lngLabel: t('lngLabel', this.lngLabel(), 'Longitude'),
+      locateLabel: t('locateLabel', this.locateLabel(), 'Use my location'),
+      copyLabel: t('copyLabel', this.copyLabel(), 'Copy coordinates'),
+      copiedLabel: t('copiedLabel', this.copiedLabel(), 'Coordinates copied'),
+      copyFailedLabel: t('copyFailedLabel', this.copyFailedLabel(), 'Could not copy'),
+      formatLabel: t('formatLabel', this.formatLabel(), 'Coordinate format'),
+      decimalLabel: t('decimalLabel', this.decimalLabel(), 'Decimal'),
+      dmsLabel: t('dmsLabel', this.dmsLabel(), 'DMS'),
+      emptyLabel: t('emptyLabel', this.emptyLabel(), 'No location chosen'),
+      readoutPrefix: t('readoutPrefix', this.readoutPrefix(), 'Selected location'),
+      latRangeLabel: t('latRangeLabel', this.latRangeLabel(), 'Latitude must be between -90 and 90'),
+      lngRangeLabel: t('lngRangeLabel', this.lngRangeLabel(), 'Longitude must be between -180 and 180'),
+      formatErrorLabel: t('formatErrorLabel', this.formatErrorLabel(), 'Enter a number such as 40.7128 or 40°42′46″ N'),
+      locatingLabel: t('locatingLabel', this.locatingLabel(), 'Finding your location…'),
+      deniedLabel: t('deniedLabel', this.deniedLabel(), 'Location access was denied. Allow it in the browser settings or enter the coordinates.'),
+      unavailableLabel: t('unavailableLabel', this.unavailableLabel(), 'Your location is not available right now.'),
+      unsupportedLabel: t('unsupportedLabel', this.unsupportedLabel(), 'This browser cannot find your location.'),
+    };
+  });
   private readonly planeEl = viewChild.required<ElementRef<HTMLElement>>('plane');
   private readonly destroyRef = inject(DestroyRef);
   private readonly uid = ++nextUid;
@@ -358,7 +385,7 @@ export class TngLocationPicker implements ControlValueAccessor {
 
   protected readonly readout = computed(() => {
     const v = this.value();
-    return v && isValidLatLng(v) ? `${this.readoutPrefix()}: ${formatLatLng(v, this.format())}` : this.emptyLabel();
+    return v && isValidLatLng(v) ? `${this.T().readoutPrefix}: ${formatLatLng(v, this.format())}` : this.T().emptyLabel;
   });
 
   /* ------------------------------------------------------------ number fields */
@@ -372,8 +399,8 @@ export class TngLocationPicker implements ControlValueAccessor {
 
   private errorText(p: TngCoordinateParse, kind: 'lat' | 'lng'): string {
     if (!p.error || p.error === 'empty') return '';
-    if (p.error === 'range') return kind === 'lat' ? this.latRangeLabel() : this.lngRangeLabel();
-    return this.formatErrorLabel();
+    if (p.error === 'range') return kind === 'lat' ? this.T().latRangeLabel : this.T().lngRangeLabel;
+    return this.T().formatErrorLabel;
   }
 
   protected onField(kind: 'lat' | 'lng', text: string): void {
@@ -494,7 +521,7 @@ export class TngLocationPicker implements ControlValueAccessor {
       return;
     }
     this.locating.set(true);
-    this.setStatus(this.locatingLabel(), false, 0);
+    this.setStatus(this.T().locatingLabel, false, 0);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         this.locating.set(false);
@@ -513,7 +540,8 @@ export class TngLocationPicker implements ControlValueAccessor {
   }
 
   private fail(reason: TngLocateError): void {
-    const text = reason === 'denied' ? this.deniedLabel() : reason === 'unsupported' ? this.unsupportedLabel() : this.unavailableLabel();
+    const t = this.T();
+    const text = reason === 'denied' ? t.deniedLabel : reason === 'unsupported' ? t.unsupportedLabel : t.unavailableLabel;
     this.setStatus(text, true, 8000);
     this.locateError.emit(reason);
   }
@@ -525,10 +553,10 @@ export class TngLocationPicker implements ControlValueAccessor {
     const text = formatLatLng(v, this.format());
     try {
       await navigator.clipboard.writeText(text);
-      this.setStatus(this.copiedLabel(), false, 3000);
+      this.setStatus(this.T().copiedLabel, false, 3000);
       this.copied.emit(text);
     } catch {
-      this.setStatus(this.copyFailedLabel(), true, 4000);
+      this.setStatus(this.T().copyFailedLabel, true, 4000);
     }
   }
 

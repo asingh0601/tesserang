@@ -9,10 +9,6 @@
 - Import from: `tesserang/forms`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-An and/or rule editor that builds a query tree for a grid or an API. The model is plain JSON, and the helpers `tngEvaluateFilter` and `tngFilterToString` test rows against it and describe it in words.
-
 ## When to use
 
 Use filter builder when you need this: an and/or rule editor that builds a query for a grid or an API.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Filter a list live
+### filter-builder.live.title
 
 ```html
 <tng-filter-builder [fields]="fields" [(value)]="query" ariaLabel="Employee filter" />
@@ -78,7 +74,7 @@ matched = computed(() => people.filter((p) => tngEvaluateFilter(p, this.query(),
 summary = computed(() => tngFilterToString(this.query(), { fields: this.fields }));
 ```
 
-### The query is plain JSON
+### filter-builder.json.title
 
 ```html
 <pre>{{ json() }}</pre>
@@ -90,7 +86,7 @@ summary = computed(() => tngFilterToString(this.query(), { fields: this.fields }
 json = computed(() => JSON.stringify(this.query(), null, 2));
 ```
 
-### Custom operators, labels and no nesting
+### filter-builder.ops.title
 
 ```html
 <tng-filter-builder
@@ -107,7 +103,7 @@ json = computed(() => JSON.stringify(this.query(), null, 2));
 simple = signal<TngFilterGroup>({ combinator: 'and', rules: [] });
 ```
 
-### Reactive forms and disabled
+### filter-builder.form.title
 
 ```html
 <button tng-button (click)="toggleLock()">Lock the filter</button>
@@ -183,13 +179,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- The query is an ARIA tree: groups and rules are tree items with level, position and size, and a group's rules are in a group. One item is in the tab order; Tab then walks the controls in the row.
-- `Arrow Down` and `Arrow Up` move between items, `Home` and `End` jump to the first and last.
-- `Arrow Right` goes into a group, `Arrow Left` to the parent group.
-- `Enter` or `F2` moves into the controls of the focused row, `Escape` returns to the row.
-- `Alt` + `Arrow Up` or `Arrow Down` reorders the focused item, `Delete` removes it. The Up, Down and Remove buttons do the same.
-- Adding, removing and moving are announced in a polite live region; all texts are inputs.
-- Below 640px of the component's own width the rules stack, and below 440px each control takes a full row.
 - TngFilterBuilder: Keyboard: the query is an ARIA tree.
 - TngFilterBuilder: Arrow keys move between groups and rules, Right enters a group, Left goes to the parent, Enter edits the focused row, Escape returns to the row, Alt+Up / Alt+Down reorder and Delete removes.
 

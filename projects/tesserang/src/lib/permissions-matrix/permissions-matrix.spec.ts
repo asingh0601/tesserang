@@ -7,9 +7,11 @@ import {
   TngPermValue,
   TngPermissionsMatrix,
   tngPermDiff,
+  tngPermLevelOf,
   tngPermLockOf,
   tngPermNormalize,
   tngPermSet,
+  tngPermSetLevel,
   tngPermStateOf,
   tngPermToggle,
 } from './permissions-matrix';
@@ -228,5 +230,88 @@ describe('TngPermissionsMatrix', () => {
     key(box(f, 0, 1), 'ArrowUp');
     expect(document.activeElement).toBe(box(f, 0, 1));
     f.nativeElement.remove();
+  });
+});
+
+describe('levelled permissions', () => {
+  const docs = { id: 'docs', label: 'Docs', levels: [{ id: 'view', label: 'View' }, { id: 'edit', label: 'Edit' }, { id: 'admin', label: 'Admin' }] };
+
+  it('reads the level; a grant without a stored level is the lowest, none is null', () => {
+    expect(tngPermLevelOf({ a: ['docs'] }, { a: { docs: 'edit' } }, 'a', docs)).toBe('edit');
+    expect(tngPermLevelOf({ a: ['docs'] }, {}, 'a', docs)).toBe('view');
+    expect(tngPermLevelOf({ a: [] }, { a: { docs: 'edit' } }, 'a', docs)).toBeNull();
+  });
+  it('sets and clears a level without changing the input', () => {
+    const v: TngPermValue = {};
+    const r = tngPermSetLevel(v, {}, 'a', docs, 'admin', ['docs']);
+    expect(r.value).toEqual({ a: ['docs'] });
+    expect(r.levelValue).toEqual({ a: { docs: 'admin' } });
+    expect(v).toEqual({});
+    const off = tngPermSetLevel(r.value, r.levelValue, 'a', docs, null, ['docs']);
+    expect(off.value).toEqual({ a: [] });
+    expect(off.levelValue).toEqual({ a: {} });
+  });
+});
+
+@Component({
+  imports: [TngPermissionsMatrix],
+  template: `<tng-permissions-matrix [roles]="roles" [groups]="groups" [(value)]="value" [(levelValue)]="levels" [singleSubject]="single" layout="table" (changed)="events.push($event)" />`,
+})
+class LevelHost {
+  roles: TngPermRole[] = [{ id: 'admin', label: 'Admin' }, { id: 'viewer', label: 'Viewer' }];
+  groups: TngPermMatrixGroup[] = [
+    {
+      id: 'g',
+      label: 'Group',
+      permissions: [
+        { id: 'docs', label: 'Docs', levels: [{ id: 'view', label: 'View' }, { id: 'edit', label: 'Edit' }] },
+        { id: 'plain', label: 'Plain' },
+      ],
+    },
+  ];
+  value = signal<TngPermValue>({});
+  levels = signal<Record<string, Record<string, string>>>({});
+  single = false;
+  events: TngPermChange[] = [];
+}
+
+describe('TngPermissionsMatrix levels and single subject', () => {
+  async function mk(single = false) {
+    const f = TestBed.configureTestingModule({ imports: [LevelHost] }).createComponent(LevelHost);
+    f.componentInstance.single = single;
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    return f;
+  }
+
+  it('shows a level menu for a levelled row and records the chosen level', async () => {
+    const f = await mk();
+    const sel = f.nativeElement.querySelector('select.tng-perm__level') as HTMLSelectElement;
+    expect(sel).toBeTruthy();
+    expect(Array.from(sel.options).map(o => o.textContent!.trim())).toEqual(['None', 'View', 'Edit']);
+    sel.value = 'edit';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    f.detectChanges();
+    expect(f.componentInstance.value()).toEqual({ admin: ['docs'] });
+    expect(f.componentInstance.levels()).toEqual({ admin: { docs: 'edit' } });
+    const ev = f.componentInstance.events[0];
+    expect(ev.levelChange).toEqual({ role: 'admin', permission: 'docs', from: null, to: 'edit' });
+    expect(ev.diff.added).toEqual([{ role: 'admin', permission: 'docs' }]);
+    sel.value = '';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    f.detectChanges();
+    expect(f.componentInstance.value()['admin']).toEqual([]);
+  });
+
+  it('hides the all-roles column in single subject mode', async () => {
+    const f = await mk(true);
+    expect(f.nativeElement.querySelector('.tng-perm__colhead--all')).toBeNull();
+    expect(f.nativeElement.querySelectorAll('thead th').length).toBe(1 + 2);
+  });
+
+  it('keeps the all-roles column by default', async () => {
+    const f = await mk(false);
+    expect(f.nativeElement.querySelector('.tng-perm__colhead--all')).toBeTruthy();
   });
 });

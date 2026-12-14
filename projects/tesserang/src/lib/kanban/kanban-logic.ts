@@ -10,6 +10,12 @@ export interface TngKanbanColumn<T = any> {
   limit?: number;
   /** Accent colour (any CSS colour) drawn on top of the column. */
   color?: string;
+  /** Locks the column: its cards cannot be picked up and nothing can be dropped in (default `false`). */
+  disabled?: boolean;
+  /** Shows a button in the header that hides and shows the cards (default `false`). */
+  collapsible?: boolean;
+  /** Starts the column collapsed; the user's toggling is then kept by the board (default `false`). */
+  collapsed?: boolean;
 }
 
 /** Emitted when a card changed column or position. */

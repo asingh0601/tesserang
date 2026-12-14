@@ -17,6 +17,14 @@ export interface TngPermRole {
   reason?: string;
 }
 
+/** One step of a levelled permission, for example `{ id: 'edit', label: 'Edit' }`. */
+export interface TngPermLevelOption {
+  /** Unique id of the level inside its permission. */
+  id: string;
+  /** Text shown in the level menu. */
+  label: string;
+}
+
 /** A row of the matrix. */
 export interface TngPermission {
   /** Unique id of the permission. */
@@ -31,6 +39,11 @@ export interface TngPermission {
   disabled?: boolean;
   /** Why the row is locked; shown as a tooltip and read out. */
   reason?: string;
+  /**
+   * Makes the row levelled: each role gets a menu with "none" and these levels, lowest first, and a higher level includes the lower
+   * ones. The permission id stays in the value for every level above none; the chosen level is kept in `levelValue`.
+   */
+  levels?: TngPermLevelOption[];
 }
 
 /** A collapsible group of permissions. */
@@ -45,6 +58,21 @@ export interface TngPermMatrixGroup {
 
 /** The model: role id to the ids of the permissions that role has. */
 export type TngPermValue = Record<string, string[]>;
+
+/** The chosen level of levelled permissions: role id, then permission id, then level id. Missing means the lowest level. */
+export type TngPermLevelValue = Record<string, Record<string, string>>;
+
+/** Describes a level change made with a cell's menu. */
+export interface TngPermLevelChange {
+  /** Role id. */
+  role: string;
+  /** Permission id. */
+  permission: string;
+  /** Level id before, or null for none. */
+  from: string | null;
+  /** Level id after, or null for none. */
+  to: string | null;
+}
 
 /** Why a cell cannot be changed: `readonly` shows the value as is, `disabled` also dims it. */
 export interface TngPermLock {
@@ -87,6 +115,10 @@ export interface TngPermChange {
   diff: TngPermDiff;
   /** Which control was used. */
   scope: TngPermScope;
+  /** The new levels of levelled permissions (only when the matrix has any). */
+  levelValue?: TngPermLevelValue;
+  /** Set when the change was a level chosen from a cell's menu. */
+  levelChange?: TngPermLevelChange;
 }
 
 /** Whether a role has a permission. */
@@ -196,4 +228,51 @@ export function tngPermToggle(
   const grant = !editable.every(c => tngPermHas(value, c.role, c.permission));
   const next = tngPermSet(value, editable, grant, order);
   return { value: next, diff: tngPermDiff(value, next) };
+}
+
+/**
+ * The level a role has in a levelled permission: the id of the level, or null for none (also for a permission without levels).
+ * A granted permission without a stored level counts as the lowest level.
+ * @example
+ * ```ts
+ * tngPermLevelOf({ admin: ['docs'] }, { admin: { docs: 'edit' } }, 'admin', docsPermission); // 'edit'
+ * ```
+ */
+export function tngPermLevelOf(value: TngPermValue, levelValue: TngPermLevelValue | null | undefined, role: string, permission: TngPermission): string | null {
+  const levels = permission.levels;
+  if (!levels?.length || !tngPermHas(value, role, permission.id)) return null;
+  const id = levelValue?.[role]?.[permission.id];
+  return levels.some(l => l.id === id) ? id! : levels[0].id;
+}
+
+/** Whether a role has a levelled permission at `level` or higher (a higher level includes the lower ones). */
+export function tngPermAtLeast(value: TngPermValue, levelValue: TngPermLevelValue | null | undefined, role: string, permission: TngPermission, level: string): boolean {
+  const levels = permission.levels ?? [];
+  const have = tngPermLevelOf(value, levelValue, role, permission);
+  const need = levels.findIndex(l => l.id === level);
+  return have != null && need >= 0 && levels.findIndex(l => l.id === have) >= need;
+}
+
+/**
+ * Sets a role's level in a levelled permission (null removes it) and returns new values; the inputs are not changed.
+ * @example
+ * ```ts
+ * tngPermSetLevel(value, levelValue, 'admin', docs, 'edit', order);
+ * ```
+ */
+export function tngPermSetLevel(
+  value: TngPermValue,
+  levelValue: TngPermLevelValue | null | undefined,
+  role: string,
+  permission: TngPermission,
+  level: string | null,
+  order: readonly string[] = [],
+): { value: TngPermValue; levelValue: TngPermLevelValue } {
+  const levels: TngPermLevelValue = {};
+  for (const [r, m] of Object.entries(levelValue ?? {})) levels[r] = { ...m };
+  const known = level != null && !!permission.levels?.some(l => l.id === level);
+  const next = tngPermSet(value, [{ role, permission: permission.id }], known, order);
+  if (known) (levels[role] ??= {})[permission.id] = level!;
+  else if (levels[role]) delete levels[role][permission.id];
+  return { value: next, levelValue: levels };
 }

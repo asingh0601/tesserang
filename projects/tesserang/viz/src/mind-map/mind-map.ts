@@ -16,6 +16,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { TngI18n, tngText } from 'tesserang';
 import {
   TngMindBox,
   tngMindAddChild,
@@ -257,7 +258,13 @@ export class TngMindMap {
   /** Fires when a node becomes the selected one. */
   readonly nodeSelect = output<TngMindNode>();
 
-  protected readonly L = computed<TngMindMapLabels>(() => ({ ...DEFAULT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly L = computed<TngMindMapLabels>(() => {
+    const own = this.labels();
+    const out = { ...DEFAULT_LABELS };
+    for (const k of Object.keys(DEFAULT_LABELS) as (keyof TngMindMapLabels)[]) out[k] = tngText(this.i18n, `tng.mindMap.labels.${k}`, own[k], DEFAULT_LABELS[k]);
+    return out;
+  });
   protected readonly selectedId = signal<string>('');
   protected readonly editingId = signal<string | null>(null);
   protected readonly draft = signal('');

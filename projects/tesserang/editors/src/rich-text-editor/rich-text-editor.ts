@@ -21,7 +21,7 @@ import {
 import { DOCUMENT, isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { tngUid } from 'tesserang';
+import { TngI18n, tngText, tngUid } from 'tesserang';
 import { tngCleanPastedHtml, tngHtmlToText, tngSafeHtmlUrl, tngSanitizeHtml, tngTextToHtml, TngSanitizeOptions } from './rte-sanitize';
 import {
   tngAlignAt,
@@ -690,6 +690,7 @@ const NO_STATE: Active = {
 })
 export class TngRichTextEditor implements ControlValueAccessor {
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly i18n = inject(TngI18n);
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -779,7 +780,14 @@ export class TngRichTextEditor implements ControlValueAccessor {
   protected readonly locked = computed(() => this.isDisabled() || this.readonly() || this.view() === 'source');
   protected readonly overLimit = computed(() => this.maxLength() > 0 && this.charCount() > this.maxLength());
   protected readonly isInvalid = computed(() => this.invalid() || this.overLimit());
-  protected readonly L = computed<TngRteLabels>(() => ({ ...TNG_RTE_DEFAULT_LABELS, ...this.labels() }));
+  protected readonly L = computed<TngRteLabels>(() => {
+    const user = this.labels();
+    const out = { ...TNG_RTE_DEFAULT_LABELS };
+    for (const k of Object.keys(TNG_RTE_DEFAULT_LABELS) as (keyof TngRteLabels)[]) {
+      out[k] = tngText(this.i18n, 'tng.richTextEditor.labels.' + k, user[k], TNG_RTE_DEFAULT_LABELS[k]);
+    }
+    return out;
+  });
   protected readonly sanitizeOptions = computed<TngSanitizeOptions>(() => ({ allowDataImages: this.allowDataImages() }));
 
   protected readonly layout = computed(() => {
@@ -1152,7 +1160,10 @@ export class TngRichTextEditor implements ControlValueAccessor {
   }
 
   protected palette(id: string): readonly TngRteColor[] {
-    return id === 'color' ? this.colors() : this.highlightColors();
+    const list = id === 'color' ? this.colors() : this.highlightColors();
+    if (list !== TNG_RTE_COLORS && list !== TNG_RTE_HIGHLIGHTS) return list;
+    const group = id === 'color' ? 'colorNames' : 'highlightNames';
+    return list.map((c) => ({ ...c, label: tngText(this.i18n, 'tng.richTextEditor.' + group + '.' + c.label.toLowerCase(), undefined, c.label) }));
   }
 
   /** Keeps the editing selection when a toolbar control is pressed with the mouse. */

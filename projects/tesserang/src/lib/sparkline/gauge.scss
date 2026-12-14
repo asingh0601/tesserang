@@ -107,6 +107,10 @@
     color: var(--tng-text-muted);
   }
 
+  &__sub-label {
+    font-size: 0.4em;
+  }
+
   &--meter &__label {
     font-size: inherit;
   }

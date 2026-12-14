@@ -5,6 +5,10 @@ export interface TngTimelineEvent {
   title?: string;
   /** Shown on the opposite side of the line (usually a date). */
   date?: string;
+  /** Machine readable date (`2026-12-14` or a full ISO time); with `date` text it is written as `<time datetime>`. Defaults to `date` when that parses as a date. */
+  dateTime?: string | Date;
+  /** Marks the event as the current one (highlighted marker, `aria-current="step"`). */
+  current?: boolean;
   description?: string;
   /** Marker colour, any CSS colour. */
   color?: string;
@@ -35,19 +39,23 @@ export interface TngTimelineEvent {
   template: `
     <ol class="tng-timeline__list" [attr.aria-label]="ariaLabel() || null">
       @for (e of events(); track $index; let i = $index; let odd = $odd) {
-        <li class="tng-timeline__event" [class.tng-timeline__event--flip]="align() === 'alternate' && odd">
-          <div class="tng-timeline__opposite">
+        <li class="tng-timeline__event" [class.tng-timeline__event--flip]="align() === 'alternate' && odd" [class.tng-timeline__event--current]="!!e.current" [attr.aria-current]="e.current ? 'step' : null">
+          <div class="tng-timeline__opposite" [class.tng-timeline__opposite--none]="!oppositeTpl() && !e.date">
             @if (oppositeTpl(); as t) {
               <ng-container *ngTemplateOutlet="t; context: { $implicit: e, index: i }" />
-            } @else {
-              {{ e.date }}
+            } @else if (e.date) {
+              @if (iso(e); as dt) {
+                <time [attr.datetime]="dt">{{ e.date }}</time>
+              } @else {
+                {{ e.date }}
+              }
             }
           </div>
           <div class="tng-timeline__sep" aria-hidden="true">
             @if (markerTpl(); as t) {
               <ng-container *ngTemplateOutlet="t; context: { $implicit: e, index: i }" />
             } @else {
-              <span class="tng-timeline__marker" [style.background-color]="e.color || null" [style.border-color]="e.color || null">{{ e.marker }}</span>
+              <span class="tng-timeline__marker" [class.tng-timeline__marker--current]="!!e.current" [style.background-color]="e.color || null" [style.border-color]="e.color || null">{{ e.marker }}</span>
             }
             @if (!$last) {
               <span class="tng-timeline__connector"></span>
@@ -81,6 +89,8 @@ export interface TngTimelineEvent {
       min-width: 1.1rem; height: 1.1rem; padding: 0 0.2rem; border: 2px solid var(--tng-primary); border-radius: 999px;
       background: var(--tng-primary); color: var(--tng-on-primary); font-size: 0.65rem; font-weight: 700; line-height: 1;
     }
+    .tng-timeline__marker--current { box-shadow: 0 0 0 4px var(--tng-focus-ring); }
+    .tng-timeline__event--current .tng-timeline__title { color: var(--tng-primary); }
     .tng-timeline__connector { flex: 1; width: 2px; min-height: 1.5rem; background: var(--tng-border-strong); }
     .tng-timeline__title { display: block; font-weight: 700; }
     .tng-timeline__text { margin: 0.25rem 0 0; color: var(--tng-text-muted); }
@@ -93,9 +103,9 @@ export interface TngTimelineEvent {
     .tng-timeline--vertical.tng-timeline--alternate .tng-timeline__event--flip { flex-direction: row-reverse; }
     .tng-timeline--vertical.tng-timeline--alternate .tng-timeline__event--flip .tng-timeline__opposite { text-align: left; }
     .tng-timeline--vertical.tng-timeline--alternate .tng-timeline__event--flip .tng-timeline__content { text-align: right; }
-    .tng-timeline--vertical:not(.tng-timeline--alternate) .tng-timeline__opposite:empty { display: none; }
-    .tng-timeline--vertical:not(.tng-timeline--alternate).tng-timeline--right .tng-timeline__opposite:empty,
-    .tng-timeline--vertical:not(.tng-timeline--alternate).tng-timeline--left .tng-timeline__opposite:empty { display: none; }
+    .tng-timeline--vertical:not(.tng-timeline--alternate) .tng-timeline__opposite--none { display: none; }
+    .tng-timeline--vertical:not(.tng-timeline--alternate).tng-timeline--right .tng-timeline__opposite--none,
+    .tng-timeline--vertical:not(.tng-timeline--alternate).tng-timeline--left .tng-timeline__opposite--none { display: none; }
 
     /* Horizontal: content below ("right"/"bottom") or above ("left"/"top"). */
     .tng-timeline--horizontal .tng-timeline__list { flex-direction: row; }
@@ -103,7 +113,7 @@ export interface TngTimelineEvent {
     .tng-timeline--horizontal .tng-timeline__sep { flex-direction: row; width: 100%; align-items: center; }
     .tng-timeline--horizontal .tng-timeline__connector { flex: 1; width: auto; min-width: 1.5rem; height: 2px; min-height: 0; }
     .tng-timeline--horizontal .tng-timeline__opposite, .tng-timeline--horizontal .tng-timeline__content { padding: 0.75rem 0.5rem 0 0; flex: none; }
-    .tng-timeline--horizontal .tng-timeline__opposite:empty { display: none; }
+    .tng-timeline--horizontal .tng-timeline__opposite--none { display: none; }
     .tng-timeline--horizontal.tng-timeline--left .tng-timeline__event, .tng-timeline--horizontal.tng-timeline--top .tng-timeline__event { flex-direction: column-reverse; }
     .tng-timeline--horizontal.tng-timeline--alternate .tng-timeline__event--flip { flex-direction: column-reverse; }
     .tng-timeline--horizontal.tng-timeline--left .tng-timeline__content, .tng-timeline--horizontal.tng-timeline--top .tng-timeline__content,
@@ -126,6 +136,14 @@ export class TngTimeline {
   readonly layout = input<'vertical' | 'horizontal'>('vertical');
   /** Which side the content sits on. `left`/`top` and `right`/`bottom` are interchangeable per layout. */
   readonly align = input<'left' | 'right' | 'top' | 'bottom' | 'alternate'>('right');
+  /** The `datetime` value of an event's date: `dateTime`, else `date` when it is a parsable date, else nothing. */
+  protected iso(e: TngTimelineEvent): string | null {
+    const raw = e.dateTime ?? e.date;
+    if (raw === undefined || raw === '') return null;
+    if (raw instanceof Date) return Number.isNaN(raw.getTime()) ? null : raw.toISOString();
+    if (e.dateTime === undefined && !/^\d{4}-\d{2}-\d{2}/.test(raw)) return null;
+    return raw;
+  }
   /** Accessible name of the timeline. */
   readonly ariaLabel = input('');
 

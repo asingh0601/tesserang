@@ -8,12 +8,6 @@
 - Classes: `TngCookieConsent`
 - Import from: `tesserang`
 
-## Overview
-
-A consent banner with a preferences dialog. The choice is saved in `localStorage` (and optionally a cookie), a root service tells the rest of the app what was allowed, and a new `version` asks again.
-
-**Fair by design.** Reject non-essential and Accept all are the same size, weight and colour, side by side. The banner never blocks the page, nothing is switched on unless you set `defaultOn`, and closing the preferences dialog without saving counts as no choice. This is a technical aid, not legal advice: the wording and the categories must match what your site really does.
-
 ## When to use
 
 Use cookie consent when you need this: a consent banner with categories and a saved choice.
@@ -68,7 +62,7 @@ export class Example {
 
 ## More examples
 
-### Banner, Customise and Save choices
+### cookie-consent.banner.demo
 
 ```html
 <tng-cookie-consent
@@ -92,7 +86,7 @@ onChoice(r: TngConsentRecord) {
 }
 ```
 
-### TngConsent.has()
+### cookie-consent.gate.demo
 
 ```html
 @if (analytics()) { <!-- inject the analytics script --> }
@@ -110,7 +104,7 @@ constructor() {
 }
 ```
 
-### consentChange and the stored record
+### cookie-consent.saved.demo
 
 ```html
 <!-- consentChange emits and TngConsent.record() holds: -->
@@ -139,7 +133,7 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 | `position` | `TngConsentPosition` | `'bar'` | Where the banner sits: bar (full width at the bottom), card (bottom-left) or center. |
 | `inline` | `boolean` | `false` | Render in the page flow instead of fixed to the viewport, for demos and previews. |
 | `title` | `string` | `'We value your privacy'` | Banner heading. |
-| `description` | `string` | `'We use cookies to run this site and, with your permission, to remember your preferences and understand how it is used. You can change your mind at any time.'` | Banner text. |
+| `description` | `unknown` | `DEFAULT_DESCRIPTION` | Banner text. |
 | `policyUrl` | `string` | `''` | Address of the privacy or cookie policy; the link is hidden when empty. Only http, https, mailto, tel and relative addresses are used. |
 | `policyLabel` | `string` | `'Read our cookie policy'` | Text of the policy link. |
 | `rejectLabel` | `string` | `'Reject non-essential'` | Label of the button that refuses everything except required categories. |
@@ -147,10 +141,10 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 | `customiseLabel` | `string` | `'Customise'` | Label of the button that opens the preferences dialog. |
 | `saveLabel` | `string` | `'Save choices'` | Label of the button that saves the switches in the preferences dialog. |
 | `preferencesTitle` | `string` | `'Cookie preferences'` | Title of the preferences dialog. |
-| `preferencesDescription` | `string` | `'Choose which categories you allow. Strictly necessary storage cannot be switched off because the site does not work without it.'` | Intro text of the preferences dialog. |
+| `preferencesDescription` | `unknown` | `DEFAULT_PREFS_DESCRIPTION` | Intro text of the preferences dialog. |
 | `requiredLabel` | `string` | `'Always active'` | Text beside the switch of a required category. |
 | `closeLabel` | `string` | `'Close'` | Accessible label of the dialog close button. |
-| `savedMessage` | `string` | `'Your cookie choices have been saved.'` | Screen reader message announced after a choice is saved. |
+| `savedMessage` | `unknown` | `DEFAULT_SAVED_MESSAGE` | Screen reader message announced after a choice is saved. |
 
 **Two-way models** (bind with `[(name)]="signalOrProperty"`)
 
@@ -175,11 +169,6 @@ A cookie consent banner with a preferences dialog. It appears until the visitor 
 
 ## Accessibility and keyboard
 
-- The banner is a `region` named by its title. It is **non-modal** and does not take focus, so it never traps a keyboard or screen reader user.
-- The preferences dialog is modal: focus moves inside, `Tab` and `Shift`+`Tab` stay inside, `Escape` closes it without saving and focus returns to the Customise button.
-- Each category is a labelled switch; a required category is announced as disabled and on.
-- After a choice a polite live region says that it was saved, and focus returns to where it was before the banner appeared.
-- On screens up to 640px wide the buttons stack and stretch to the full width. Entrance animation is off under `prefers-reduced-motion`.
 - TngCookieConsent: The banner is non-modal and does not take focus; the preferences dialog is modal, traps focus, closes on Escape and returns focus to the button that opened it.
 
 ---

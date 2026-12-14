@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Edit a cron expression field by field or pick a preset. The builder explains it in plain English, flags mistakes without throwing, and lists the next run times in the time zone you choose. Bind the expression with `[(value)]`, `ngModel` or a form control.
-
 ## When to use
 
 Use cron builder when you need this: build a cron expression with fields and presets, with a plain language description and next run times.
@@ -55,7 +51,7 @@ export class Example {
 
 ## More examples
 
-### Five fields with presets and next runs
+### cron-builder.demos.basic
 
 ```html
 <tng-cron-builder [(value)]="expr" [(timeZone)]="zone" [count]="5" />
@@ -75,13 +71,13 @@ export class Schedule {
 }
 ```
 
-### Six fields with seconds, bound with ngModel
+### cron-builder.demos.seconds
 
 ```html
 <tng-cron-builder [(ngModel)]="withSeconds" [seconds]="true" timeZone="UTC" [count]="4" />
 ```
 
-### Translated texts, no time zone list, no run list
+### cron-builder.demos.spanish
 
 ```html
 <tng-cron-builder
@@ -93,7 +89,7 @@ export class Schedule {
 />
 ```
 
-### The helpers on their own
+### cron-builder.demos.helpers
 
 ```html
 <input [value]="probe()" (input)="probe.set($any($event.target).value)" />
@@ -149,11 +145,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Reactive:** import `ReactiveFormsModule`, then `<tng-cron-builder formControlName="field" />` or `<tng-cron-builder [formControl]="control" />`.
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-cron-builder [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
-
-## Accessibility and keyboard
-
-- Every field is a labelled text input with its range as a described-by hint; an invalid field gets `aria-invalid` and the message appears in a live region with `role="alert"`.
-- The description updates in a polite live region. All inputs are reachable by Tab and the layout folds to two columns at phone width.
 
 ## Related
 

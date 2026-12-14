@@ -76,6 +76,78 @@
     }
   }
 
+  // Severity: sets the colour pair the variants below use.
+  &--sev-success {
+    --_c: color-mix(in srgb, var(--tng-success) 78%, #000);
+    --_on: #fff;
+  }
+  &--sev-secondary {
+    --_c: var(--tng-text-muted);
+    --_on: var(--tng-surface);
+  }
+  &--sev-warn {
+    --_c: var(--tng-warning);
+    --_on: #1c1917;
+  }
+  &--sev-info {
+    --_c: var(--tng-info, #0e7490);
+    --_on: #fff;
+  }
+  &--sev-help {
+    --_c: var(--tng-help, #7c3aed);
+    --_on: #fff;
+  }
+  &--sev-contrast {
+    --_c: var(--tng-text);
+    --_on: var(--tng-surface);
+  }
+  &[class*='--sev-'] {
+    &.tng-button--solid,
+    &.tng-button--danger {
+      background: var(--_c);
+      color: var(--_on);
+      &:hover:not(:disabled):not([aria-busy='true']) {
+        background: var(--_c);
+        filter: brightness(0.9);
+      }
+    }
+    &.tng-button--outline {
+      color: var(--_c);
+      border-color: var(--_c);
+      &:hover:not(:disabled):not([aria-busy='true']) {
+        border-color: var(--_c);
+      }
+    }
+    &.tng-button--text {
+      color: var(--_c);
+    }
+  }
+
+  &--rounded {
+    border-radius: 999px;
+  }
+
+  &--raised {
+    box-shadow: 0 2px 4px rgba(2, 6, 23, 0.25);
+    &:focus-visible {
+      box-shadow:
+        0 2px 4px rgba(2, 6, 23, 0.25),
+        0 0 0 3px var(--tng-focus-ring);
+    }
+  }
+
+  // Icon only: a square the height of the button, no side padding.
+  &--icon {
+    width: var(--tng-control-height);
+    padding: 0;
+    &.tng-button--sm {
+      width: 2rem;
+    }
+    &.tng-button--lg {
+      width: 3rem;
+    }
+  }
+
   &__spinner {
     width: 1em;
     height: 1em;

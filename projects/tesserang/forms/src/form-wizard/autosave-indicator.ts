@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, numberAttribute, output, signal, untracked, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from 'tesserang';
 import { TngSaveStatus, tngWizardFormatTime } from './form-wizard-logic';
 
 /**
@@ -21,27 +22,27 @@ import { TngSaveStatus, tngWizardFormatTime } from './form-wizard-logic';
     <span class="tng-autosave__text" role="status" aria-live="polite" aria-atomic="true">
       @switch (shown()) {
         @case ('saving') {
-          <span class="tng-autosave__spinner" aria-hidden="true"></span>{{ savingText() }}
+          <span class="tng-autosave__spinner" aria-hidden="true"></span>{{ savingLabel() }}
         }
         @case ('saved') {
-          <svg class="tng-autosave__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ savedText() }}
+          <svg class="tng-autosave__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ savedLabel() }}
           @if (time()) {
             <time>{{ time() }}</time>
           }
         }
         @case ('error') {
-          <svg class="tng-autosave__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.8l6.6 11.6H1.4L8 1.8zM8 6.2v3.4M8 11.2v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ errorText() }}
+          <svg class="tng-autosave__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.8l6.6 11.6H1.4L8 1.8zM8 6.2v3.4M8 11.2v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{{ errorLabel() }}
           @if (detail()) {
             <span class="tng-autosave__detail">({{ detail() }})</span>
           }
         }
         @default {
-          {{ idleText() }}
+          {{ idleLabel() }}
         }
       }
     </span>
     @if (shown() === 'error') {
-      <button type="button" class="tng-autosave__retry" (click)="retry.emit()">{{ retryText() }}</button>
+      <button type="button" class="tng-autosave__retry" (click)="retry.emit()">{{ retryLabel() }}</button>
     }
   `,
 })
@@ -72,6 +73,12 @@ export class TngAutosaveIndicator {
   /** Emits when the user presses Retry after a failed save. */
   readonly retry = output<void>();
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly idleLabel = computed(() => tngText(this.i18n, 'tng.autosaveIndicator.idleText', this.idleText(), ''));
+  protected readonly savingLabel = computed(() => tngText(this.i18n, 'tng.autosaveIndicator.savingText', this.savingText(), 'Saving…'));
+  protected readonly savedLabel = computed(() => tngText(this.i18n, 'tng.autosaveIndicator.savedText', this.savedText(), 'Saved at'));
+  protected readonly errorLabel = computed(() => tngText(this.i18n, 'tng.autosaveIndicator.errorText', this.errorText(), 'Could not save'));
+  protected readonly retryLabel = computed(() => tngText(this.i18n, 'tng.autosaveIndicator.retryText', this.retryText(), 'Retry'));
   protected readonly shown = signal<TngSaveStatus>('idle');
   protected readonly time = computed(() => tngWizardFormatTime(this.savedAt(), this.locale()));
 

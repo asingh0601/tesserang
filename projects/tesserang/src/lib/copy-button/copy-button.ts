@@ -12,6 +12,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 export type TngCopyState = 'idle' | 'copied' | 'error';
 export type TngCopyVariant = 'icon' | 'text';
@@ -76,6 +77,8 @@ const ICON_ERROR = 'M6 6l12 12M18 6L6 18';
     class: 'tng-copy',
     '[class.tng-copy--icon]': 'variant() === "icon"',
     '[class.tng-copy--text]': 'variant() === "text"',
+    '[class.tng-copy--sm]': 'size() === "sm"',
+    '[class.tng-copy--lg]': 'size() === "lg"',
     '[class.tng-copy--copied]': 'state() === "copied"',
     '[class.tng-copy--error]': 'state() === "error"',
   },
@@ -105,6 +108,8 @@ const ICON_ERROR = 'M6 6l12 12M18 6L6 18';
       vertical-align: middle;
       font-family: var(--tng-font);
     }
+    .tng-copy--sm { --tng-copy-height: 1.625rem; --tng-copy-padding: 0.5rem; --tng-copy-font-size: 0.75rem; }
+    .tng-copy--lg { --tng-copy-height: 2.5rem; --tng-copy-padding: 0.9rem; --tng-copy-font-size: 0.9375rem; }
     .tng-copy__btn {
       display: inline-flex;
       align-items: center;
@@ -176,6 +181,8 @@ export class TngCopyButton {
   readonly value = input.required<TngCopyValue>();
   /** `icon` is an icon-only button; `text` shows the label (and the icon unless `showIcon` is off). */
   readonly variant = input<TngCopyVariant>('icon');
+  /** Height of the button: `sm`, `md` (default) or `lg`. The `--tng-copy-height` token still overrides it. */
+  readonly size = input<'sm' | 'md' | 'lg'>('md');
   /** Label in the idle state. In the icon variant it is the accessible name and the tooltip. */
   readonly label = input('Copy');
   /** Label after a successful copy. */
@@ -196,12 +203,18 @@ export class TngCopyButton {
   /** Emits the error (or `null` when the browser refused without one) when copying failed. */
   readonly failed = output<unknown>();
 
+  private readonly i18n = inject(TngI18n);
+
   /** Idle, copied or error. */
   readonly state = signal<TngCopyState>('idle');
 
   protected readonly currentLabel = computed(() => {
     const s = this.state();
-    return s === 'copied' ? this.copiedLabel() : s === 'error' ? this.errorLabel() : this.label();
+    return s === 'copied'
+      ? tngText(this.i18n, 'tng.copyButton.copiedLabel', this.copiedLabel(), 'Copied')
+      : s === 'error'
+        ? tngText(this.i18n, 'tng.copyButton.errorLabel', this.errorLabel(), 'Copy failed')
+        : tngText(this.i18n, 'tng.copyButton.label', this.label(), 'Copy');
   });
   protected readonly announcement = computed(() => (this.state() === 'idle' ? '' : this.currentLabel()));
   protected readonly iconPath = computed(() => {

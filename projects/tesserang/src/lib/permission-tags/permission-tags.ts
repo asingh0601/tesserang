@@ -20,6 +20,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { tngAnnounceText } from '../live-announcer/live-announcer';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
 import {
@@ -168,7 +169,7 @@ interface OptGroup {
               [attr.aria-describedby]="rejection() ? errId : null"
               [attr.id]="inputId() || null"
               [attr.aria-label]="ariaLabel() || null"
-              [attr.placeholder]="tags().length ? null : placeholder() || null"
+              [attr.placeholder]="tags().length ? null : ph()"
               [disabled]="isDisabled()"
               [value]="draft()"
               (input)="onInput($event)"
@@ -240,6 +241,7 @@ interface OptGroup {
 })
 export class TngPermissionTags implements ControlValueAccessor, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(TngI18n);
   private readonly injector = inject(Injector);
   private readonly box = viewChild<ElementRef<HTMLInputElement>>('box');
   private readonly panelTpl = viewChild<TemplateRef<unknown>>('panelTpl');
@@ -282,7 +284,18 @@ export class TngPermissionTags implements ControlValueAccessor, OnDestroy {
   protected readonly errId = tngUid('tng-perm-err');
   protected readonly warnId = tngUid('tng-perm-warn');
   private readonly uid = tngUid('tng-perm');
-  protected readonly msgs = computed<TngPermissionMessages>(() => ({ ...DEFAULT_MESSAGES, ...this.messages() }));
+  protected readonly msgs = computed<TngPermissionMessages>(() => {
+    const own = this.messages() ?? {};
+    const out = { ...DEFAULT_MESSAGES };
+    for (const k of Object.keys(DEFAULT_MESSAGES) as (keyof TngPermissionMessages)[]) {
+      out[k] = tngText(this.i18n, 'tng.permissionTags.messages.' + k, own[k], DEFAULT_MESSAGES[k]);
+    }
+    return out;
+  });
+  protected readonly ph = computed(() => {
+    const p = this.placeholder();
+    return p ? tngText(this.i18n, 'tng.permissionTags.placeholder', p, 'Add a permission') : null;
+  });
   protected readonly draft = signal('');
   protected readonly focused = signal(false);
   protected readonly open = signal(false);

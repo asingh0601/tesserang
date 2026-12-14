@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   model,
   numberAttribute,
@@ -12,7 +13,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngPopover } from 'tesserang';
+import { TngI18n, TngPopover, tngText } from 'tesserang';
 
 /** One emoji reaction on a message. */
 export interface TngReaction {
@@ -100,7 +101,7 @@ function removeOnce(list: readonly string[], name: string): string[] {
   styleUrl: './reactions.scss',
   host: { class: 'tng-rx' },
   template: `
-    <div class="tng-rx__bar" role="group" [attr.aria-label]="label()">
+    <div class="tng-rx__bar" role="group" [attr.aria-label]="tx().label">
       @for (r of reactions(); track r.emoji) {
         <button
           type="button"
@@ -123,23 +124,23 @@ function removeOnce(list: readonly string[], name: string): string[] {
           type="button"
           class="tng-rx__add"
           aria-haspopup="dialog"
-          [attr.aria-label]="addLabel()"
-          [attr.title]="addLabel()"
+          [attr.aria-label]="tx().add"
+          [attr.title]="tx().add"
           (click)="openPicker($event)"
         >
           <span aria-hidden="true">☺+</span>
         </button>
       }
       @if (reactions().length) {
-        <button type="button" class="tng-rx__who" aria-haspopup="dialog" (click)="who.toggle($event)">{{ whoLabel() }}</button>
+        <button type="button" class="tng-rx__who" aria-haspopup="dialog" (click)="who.toggle($event)">{{ tx().who }}</button>
       }
       @if (!reactions().length && readonly()) {
-        <span class="tng-rx__none">{{ noReactionsLabel() }}</span>
+        <span class="tng-rx__none">{{ tx().none }}</span>
       }
     </div>
 
-    <tng-popover #picker [ariaLabel]="pickerLabel()" placement="bottom-start" (shown)="focusPicker()">
-      <div #grid class="tng-rx__grid" role="group" [attr.aria-label]="pickerLabel()" (keydown)="onGridKey($event)">
+    <tng-popover #picker [ariaLabel]="tx().picker" placement="bottom-start" (shown)="focusPicker()">
+      <div #grid class="tng-rx__grid" role="group" [attr.aria-label]="tx().picker" (keydown)="onGridKey($event)">
         @for (e of emojis(); track e; let i = $index) {
           <button
             type="button"
@@ -156,7 +157,7 @@ function removeOnce(list: readonly string[], name: string): string[] {
       </div>
     </tng-popover>
 
-    <tng-popover #who [ariaLabel]="whoLabel()" placement="bottom-start" width="16rem">
+    <tng-popover #who [ariaLabel]="tx().who" placement="bottom-start" width="16rem">
       <div class="tng-rx__list">
         @for (r of reactions(); track r.emoji) {
           <section class="tng-rx__sec">
@@ -167,15 +168,15 @@ function removeOnce(list: readonly string[], name: string): string[] {
                   <li>{{ n }}</li>
                 }
                 @if (r.users!.length > maxNames()) {
-                  <li class="tng-rx__more">{{ fill(moreNamesLabel(), r.users!.length - maxNames()) }}</li>
+                  <li class="tng-rx__more">{{ fill(tx().moreNames, r.users!.length - maxNames()) }}</li>
                 }
               </ul>
             } @else {
-              <p class="tng-rx__unknown">{{ fill(peopleLabel(), r.count) }}</p>
+              <p class="tng-rx__unknown">{{ fill(tx().people, r.count) }}</p>
             }
           </section>
         } @empty {
-          <p class="tng-rx__unknown">{{ noReactionsLabel() }}</p>
+          <p class="tng-rx__unknown">{{ tx().none }}</p>
         }
       </div>
     </tng-popover>
@@ -231,6 +232,25 @@ export class TngReactions {
   /** Emits when the handler failed and the change was undone. */
   readonly failed = output<TngReactionChange>();
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly tx = computed(() => {
+    const i = this.i18n;
+    return {
+      label: tngText(i, 'tng.reactions.label', this.label(), 'Reactions'),
+      add: tngText(i, 'tng.reactions.addLabel', this.addLabel(), 'Add reaction'),
+      who: tngText(i, 'tng.reactions.whoLabel', this.whoLabel(), 'Who reacted'),
+      picker: tngText(i, 'tng.reactions.pickerLabel', this.pickerLabel(), 'Choose a reaction'),
+      none: tngText(i, 'tng.reactions.noReactionsLabel', this.noReactionsLabel(), 'No reactions yet'),
+      chip: tngText(i, 'tng.reactions.chipLabel', this.chipLabel(), '{emoji}, {count}'),
+      chipMine: tngText(i, 'tng.reactions.chipMineLabel', this.chipMineLabel(), '{emoji}, {count}, including you'),
+      moreNames: tngText(i, 'tng.reactions.moreNamesLabel', this.moreNamesLabel(), 'and {count} more'),
+      people: tngText(i, 'tng.reactions.peopleLabel', this.peopleLabel(), '{count} people'),
+      added: tngText(i, 'tng.reactions.addedLabel', this.addedLabel(), 'You reacted with {emoji}'),
+      removed: tngText(i, 'tng.reactions.removedLabel', this.removedLabel(), 'You removed your {emoji} reaction'),
+      failed: tngText(i, 'tng.reactions.failedLabel', this.failedLabel(), 'Could not save your {emoji} reaction. It was restored.'),
+      limit: tngText(i, 'tng.reactions.limitLabel', this.limitLabel(), 'This message already has the most different reactions allowed.'),
+    };
+  });
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
   protected readonly live = signal('');
   protected readonly pickIndex = signal(0);
@@ -243,11 +263,11 @@ export class TngReactions {
   }
 
   protected chipName(r: TngReaction): string {
-    return (r.reacted ? this.chipMineLabel() : this.chipLabel()).replace('{emoji}', r.emoji).replace('{count}', String(r.count));
+    return (r.reacted ? this.tx().chipMine : this.tx().chip).replace('{emoji}', r.emoji).replace('{count}', String(r.count));
   }
 
   protected namesText(r: TngReaction): string | null {
-    return r.users?.length ? this.shownNames(r).join(', ') + (r.users.length > this.maxNames() ? ', ' + this.fill(this.moreNamesLabel(), r.users.length - this.maxNames()) : '') : null;
+    return r.users?.length ? this.shownNames(r).join(', ') + (r.users.length > this.maxNames() ? ', ' + this.fill(this.tx().moreNames, r.users.length - this.maxNames()) : '') : null;
   }
 
   protected shownNames(r: TngReaction): string[] {
@@ -266,7 +286,7 @@ export class TngReactions {
     const add = !existing?.reacted;
     const max = this.maxDistinct();
     if (add && !existing && max > 0 && cur.length >= max) {
-      this.live.set(this.limitLabel());
+      this.live.set(this.tx().limit);
       return;
     }
     const name = this.currentUserName();
@@ -279,7 +299,7 @@ export class TngReactions {
       await handler(emoji, add);
     } catch (error) {
       this.restore(emoji, original);
-      this.live.set(this.failedLabel().replace('{emoji}', emoji));
+      this.live.set(this.tx().failed.replace('{emoji}', emoji));
       this.setPending(emoji, false);
       this.failed.emit({ emoji, added: add, error });
       return;
@@ -296,7 +316,7 @@ export class TngReactions {
   }
 
   private done(emoji: string, added: boolean): void {
-    this.live.set((added ? this.addedLabel() : this.removedLabel()).replace('{emoji}', emoji));
+    this.live.set((added ? this.tx().added : this.tx().removed).replace('{emoji}', emoji));
     this.reacted.emit({ emoji, added });
   }
 

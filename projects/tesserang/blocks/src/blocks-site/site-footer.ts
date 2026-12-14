@@ -11,7 +11,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { TngAccordion, TngAccordionKey, TngAccordionPanel } from 'tesserang';
-import { TngIcon } from 'tesserang';
+import { TngIcon, TngTextPipe } from 'tesserang';
 
 /** One link of a footer column. */
 export interface TngFooterLink {
@@ -64,7 +64,7 @@ export function tngFooterCollapsed(viewportWidth: number, breakpoint: number): b
  */
 @Component({
   selector: 'tng-site-footer',
-  imports: [TngAccordion, TngAccordionPanel, TngIcon, NgTemplateOutlet],
+  imports: [TngAccordion, TngAccordionPanel, TngIcon, NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './site-footer.scss',
@@ -85,7 +85,7 @@ export function tngFooterCollapsed(viewportWidth: number, breakpoint: number): b
         <div class="tng-site-footer__brand">
           <ng-content select="[tngBrand]" />
           @if (social().length) {
-            <ul class="tng-site-footer__social" [attr.aria-label]="socialLabel()">
+            <ul class="tng-site-footer__social" [attr.aria-label]="socialLabel() | tngText: 'tng.siteFooter.socialLabel' : 'Social media'">
               @for (s of social(); track $index) {
                 <li>
                   <a class="tng-site-footer__social-link" [href]="s.href" [attr.aria-label]="s.label" [attr.title]="s.label" target="_blank" rel="noopener noreferrer">

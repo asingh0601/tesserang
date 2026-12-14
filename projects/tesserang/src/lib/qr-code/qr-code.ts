@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, numberAttribute, output, untracked, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, output, untracked, ViewEncapsulation } from '@angular/core';
+import { TngI18n, tngText } from '../i18n/i18n';
 import { TngQrError, TngQrErrorCorrection, TngQrMatrix, tngEncodeQr } from './qr-encoder';
 
 /** Summary emitted by `encoded` after a successful render. */
@@ -42,7 +43,7 @@ function esc(s: string): string {
     class: 'tng-qr-code',
     '[class.tng-qr-code--error]': '!!errorMessage()',
     '[attr.role]': 'view() ? "img" : null',
-    '[attr.aria-label]': 'view() ? ariaLabel() : null',
+    '[attr.aria-label]': 'view() ? labelText() : null',
     '[style.width.px]': 'size()',
   },
   template: `
@@ -61,6 +62,8 @@ function esc(s: string): string {
   `,
 })
 export class TngQrCode {
+  private readonly i18n = inject(TngI18n);
+
   /** The text or URL to encode. An empty value renders nothing. */
   readonly value = input('');
   /** Rendered width and height in pixels (shrinks on narrow containers). */
@@ -106,7 +109,11 @@ export class TngQrCode {
   /** The encoded symbol, or null when the value is empty or could not be encoded. */
   readonly matrix = computed(() => this.result().matrix);
   /** The message shown in place of the code when encoding failed, otherwise null. */
-  readonly errorMessage = computed(() => (this.result().error ? this.errorText() : null));
+  readonly errorMessage = computed(() =>
+    this.result().error ? tngText(this.i18n, 'tng.qrCode.errorText', this.errorText(), 'This value is too long for a QR code.') : null,
+  );
+  /** The accessible name of the code. */
+  protected readonly labelText = computed(() => tngText(this.i18n, 'tng.qrCode.ariaLabel', this.ariaLabel(), 'QR code'));
 
   protected readonly view = computed(() => this.makeView());
 
@@ -139,7 +146,7 @@ export class TngQrCode {
       body += `<rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.w}" fill="${bg}"/><image href="${esc(logo)}" x="${l.ix}" y="${l.iy}" width="${l.iw}" height="${l.iw}" preserveAspectRatio="xMidYMid meet"/>`;
     }
     const px = this.size();
-    return `<svg xmlns="${NS}" viewBox="${v.viewBox}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="${esc(this.ariaLabel())}">${body}</svg>`;
+    return `<svg xmlns="${NS}" viewBox="${v.viewBox}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="${esc(this.labelText())}">${body}</svg>`;
   }
 
   /**

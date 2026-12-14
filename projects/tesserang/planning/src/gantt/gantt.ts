@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   model,
   numberAttribute,
@@ -13,7 +14,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { TngIcon } from 'tesserang';
+import { TngI18n, TngIcon, TngTextPipe, tngText } from 'tesserang';
 import {
   TNG_GANTT_LABELS,
   TngGanttChange,
@@ -85,7 +86,7 @@ interface Link {
  */
 @Component({
   selector: 'tng-gantt',
-  imports: [TngIcon],
+  imports: [TngIcon, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './gantt.scss',
@@ -93,7 +94,7 @@ interface Link {
   template: `
     @if (toolbar()) {
       <div class="tng-gantt__toolbar">
-        <div class="tng-gantt__seg" role="group" aria-label="Scale">
+        <div class="tng-gantt__seg" role="group" [attr.aria-label]="undefined | tngText: 'tng.gantt.scale' : 'Scale'">
           @for (s of scales; track s) {
             <button type="button" [class.is-on]="scale() === s" [attr.aria-pressed]="scale() === s" (click)="scale.set(s)">{{ text()[s] }}</button>
           }
@@ -124,7 +125,7 @@ interface Link {
           }
         </div>
 
-        <div class="tng-gantt__list" role="tree" aria-label="Tasks">
+        <div class="tng-gantt__list" role="tree" [attr.aria-label]="undefined | tngText: 'tng.gantt.tasks' : 'Tasks'">
           @for (r of rows(); track r.id) {
             <div
               class="tng-gantt__item"
@@ -253,7 +254,21 @@ export class TngGantt {
   readonly taskChange = output<TngGanttChange>();
 
   protected readonly scales: TngGanttScale[] = ['day', 'week', 'month'];
-  protected readonly text = computed<TngGanttLabels>(() => ({ ...TNG_GANTT_LABELS, ...this.labels() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly text = computed<TngGanttLabels>(() => {
+    const user = this.labels();
+    const t = (k: Exclude<keyof TngGanttLabels, 'days'>): string => tngText(this.i18n, 'tng.gantt.labels.' + k, user[k], TNG_GANTT_LABELS[k]);
+    return {
+      task: t('task'),
+      today: t('today'),
+      day: t('day'),
+      week: t('week'),
+      month: t('month'),
+      expand: t('expand'),
+      collapse: t('collapse'),
+      days: user.days ?? ((n: number) => this.i18n.tr('tng.gantt.labels.days', '{n}d', { n })),
+    };
+  });
   protected readonly collapsed = signal<ReadonlySet<TngGanttId>>(new Set());
   protected readonly drag = signal<Drag | null>(null);
   private readonly draft = signal<{ id: TngGanttId; s: number; e: number } | null>(null);
@@ -446,7 +461,7 @@ export class TngGantt {
     if (!Number.isFinite(r.s) || !Number.isFinite(r.e)) return r.task.name;
     const fmt = this.dateFormat();
     const f = (d: number): string => fmt.format(new Date(d * DAY));
-    const when = r.task.milestone ? f(r.s) : `${f(r.s)} to ${f(r.e)}`;
+    const when = r.task.milestone ? f(r.s) : this.i18n.tr('tng.gantt.dateRange', '{start} to {end}', { start: f(r.s), end: f(r.e) });
     return `${r.task.name}, ${when}${r.task.milestone ? '' : `, ${Math.round(r.progress)}%`}`;
   }
 

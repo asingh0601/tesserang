@@ -5,6 +5,7 @@ import {
   computed,
   contentChildren,
   forwardRef,
+  inject,
   input,
   model,
   output,
@@ -13,6 +14,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { TngI18n, tngText } from '../i18n/i18n';
 
 /**
  * One step. Its content is the step's panel and shows while the step is active.
@@ -38,16 +40,23 @@ export class TngStep {
   readonly label = input('');
   /** A second line under the label. */
   readonly description = input('');
-  /** Disables the control and blocks user interaction. */
+  /** Locks the step: its header cannot be clicked and `next()`/`prev()` skip it. Defaults to `false`. */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** Marks the step as failed. */
+  /** Marks the step as failed (red marker). Defaults to `false`. */
   readonly invalid = input(false, { transform: booleanAttribute });
+  /** Same as `invalid`: marks the step as failed. Defaults to `false`. */
+  readonly error = input(false, { transform: booleanAttribute });
+  /** Forces the done look (check mark) on or off; `null` marks every step before the active one as done. Defaults to `null`. */
+  readonly done = input<boolean | null>(null);
   readonly template = viewChild.required(TemplateRef);
 }
 
 /**
  * A step by step flow. Steps are `<tng-step value label>` children; the active one shows its content.
  * `next()` and `prev()` move through the steps, for example from buttons inside a step.
+ *
+ * Only the active step's content exists in the DOM: the content of inactive steps is destroyed when you leave a step
+ * and created again when you come back, so keep form state in your own model, not in the step's elements.
  *
  * @example
  * ```html
@@ -70,7 +79,7 @@ export class TngStep {
   template: `
     <ol class="tng-stepper__list">
       @for (s of steps(); track s.value(); let i = $index; let last = $last) {
-        <li class="tng-stepper__item" [class.tng-stepper__item--active]="i === activeIndex()" [class.tng-stepper__item--done]="i < activeIndex()" [class.tng-stepper__item--invalid]="s.invalid()">
+        <li class="tng-stepper__item" [class.tng-stepper__item--active]="i === activeIndex()" [class.tng-stepper__item--done]="isDone(s, i)" [class.tng-stepper__item--invalid]="isError(s)" [class.tng-stepper__item--locked]="s.disabled()">
           <button
             type="button"
             class="tng-stepper__head"
@@ -79,16 +88,16 @@ export class TngStep {
             (click)="go(i)"
           >
             <span class="tng-stepper__marker">
-              @if (s.invalid()) {
+              @if (isError(s)) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01" /></svg>
-              } @else if (i < activeIndex()) {
+              } @else if (isDone(s, i)) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4 10-10" /></svg>
               } @else {
                 {{ i + 1 }}
               }
             </span>
             <span class="tng-stepper__text">
-              <span class="tng-stepper__label">{{ s.label() }}</span>
+              <span class="tng-stepper__label">{{ s.label() }}@if (isError(s)) {<span class="tng-stepper__sr"> ({{ errorText() }})</span>} @else if (isDone(s, i)) {<span class="tng-stepper__sr"> ({{ doneText() }})</span>}</span>
               @if (s.description()) {
                 <span class="tng-stepper__desc">{{ s.description() }}</span>
               }
@@ -115,6 +124,10 @@ export class TngStep {
   `,
 })
 export class TngStepper {
+  private readonly i18n = inject(TngI18n);
+  protected readonly doneText = computed(() => tngText(this.i18n, 'tng.stepper.done', undefined, 'completed'));
+  protected readonly errorText = computed(() => tngText(this.i18n, 'tng.stepper.error', undefined, 'has an error'));
+
   /** The active step's `value`. Defaults to the first step. */
   readonly value = model<string | number | undefined>();
   /** Layout of the step headers: horizontal (default) or vertical. */
@@ -142,6 +155,14 @@ export class TngStepper {
   /** Moves to the previous enabled step. */
   prev(): void {
     this.move(-1);
+  }
+
+  protected isDone(s: TngStep, i: number): boolean {
+    return s.done() ?? i < this.activeIndex();
+  }
+
+  protected isError(s: TngStep): boolean {
+    return s.invalid() || s.error();
   }
 
   protected canGo(i: number): boolean {

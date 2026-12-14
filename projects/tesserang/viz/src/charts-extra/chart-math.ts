@@ -1,6 +1,17 @@
 // Pure helpers shared by the waterfall, candlestick, bullet and radar charts: scales, ticks, running totals,
 // candle decimation, radar geometry and summary texts. No DOM, so they run during SSR and are easy to test.
 
+import type { TngI18n } from 'tesserang';
+
+/**
+ * Looks a built-in summary text up in the translation layer (`i18n.tr`) and falls back to the English; `{name}` placeholders are filled.
+ * Without `i18n` the English is used, so the summaries are the same as before for callers that pass nothing.
+ */
+function tx(i18n: TngI18n | undefined, key: string, fallback: string, params?: Record<string, string | number>): string {
+  if (i18n) return i18n.tr(key, fallback, params);
+  return params ? fallback.replace(/\{(\w+)\}/g, (m, name: string) => (Object.hasOwn(params, name) ? String(params[name]) : m)) : fallback;
+}
+
 /** A date as a Date, an ISO string or a timestamp in milliseconds. */
 export type TngTimeInput = string | number | Date;
 
@@ -138,8 +149,8 @@ export function tngWaterfallExtent(rows: readonly TngWaterfallRow[]): [number, n
 }
 
 /** Default text of a waterfall for assistive technology. */
-export function tngWaterfallSummary(rows: readonly TngWaterfallRow[], format: (v: number) => string): string {
-  if (!rows.length) return 'Waterfall chart without data';
+export function tngWaterfallSummary(rows: readonly TngWaterfallRow[], format: (v: number) => string, i18n?: TngI18n): string {
+  if (!rows.length) return tx(i18n, 'tng.chartSummary.waterfallEmpty', 'Waterfall chart without data');
   const last = rows[rows.length - 1];
   let up: TngWaterfallRow | null = null;
   let down: TngWaterfallRow | null = null;
@@ -147,9 +158,9 @@ export function tngWaterfallSummary(rows: readonly TngWaterfallRow[], format: (v
     if (r.kind === 'increase' && r.value > 0 && (!up || r.value > up.value)) up = r;
     if (r.kind === 'decrease' && (!down || r.value < down.value)) down = r;
   }
-  const parts = [`Waterfall chart of ${rows.length} steps, ending at ${format(last.running)}`];
-  if (up) parts.push(`largest increase ${up.label}, ${format(up.value)}`);
-  if (down) parts.push(`largest decrease ${down.label}, ${format(down.value)}`);
+  const parts = [tx(i18n, 'tng.chartSummary.waterfall', 'Waterfall chart of {count} steps, ending at {end}', { count: rows.length, end: format(last.running) })];
+  if (up) parts.push(tx(i18n, 'tng.chartSummary.waterfallIncrease', 'largest increase {label}, {value}', { label: up.label, value: format(up.value) }));
+  if (down) parts.push(tx(i18n, 'tng.chartSummary.waterfallDecrease', 'largest decrease {label}, {value}', { label: down.label, value: format(down.value) }));
   return parts.join('; ');
 }
 
@@ -385,8 +396,8 @@ export function tngChartFormatTime(t: number, locale = 'en-US', withTime = false
 }
 
 /** Default text of a candlestick chart for assistive technology. */
-export function tngCandleSummary(bars: readonly TngCandleBar[], format: (v: number) => string, locale = 'en-US'): string {
-  if (!bars.length) return 'Price chart without data';
+export function tngCandleSummary(bars: readonly TngCandleBar[], format: (v: number) => string, locale = 'en-US', i18n?: TngI18n): string {
+  if (!bars.length) return tx(i18n, 'tng.chartSummary.candleEmpty', 'Price chart without data');
   const first = bars[0];
   const last = bars[bars.length - 1];
   let hi = -Infinity;
@@ -398,9 +409,17 @@ export function tngCandleSummary(bars: readonly TngCandleBar[], format: (v: numb
   const ch = first.open === 0 ? null : ((last.close - first.open) / Math.abs(first.open)) * 100;
   const dir = last.close > first.open ? 'up' : last.close < first.open ? 'down' : 'unchanged';
   const pct = ch === null || dir === 'unchanged' ? '' : ` ${Math.abs(Math.round(ch * 10) / 10)}%`;
+  const dirText = tx(i18n, 'tng.chartSummary.candle.' + dir, dir);
   return (
-    `Price chart of ${bars.length} candles from ${tngChartFormatTime(first.t, locale)} to ${tngChartFormatTime(last.t, locale)}: ` +
-    `opened ${format(first.open)}, closed ${format(last.close)}, ${dir}${pct}; highest ${format(hi)}, lowest ${format(lo)}`
+    tx(i18n, 'tng.chartSummary.candleRange', 'Price chart of {count} candles from {from} to {to}: ', { count: bars.length, from: tngChartFormatTime(first.t, locale), to: tngChartFormatTime(last.t, locale) }) +
+    tx(i18n, 'tng.chartSummary.candleFacts', 'opened {open}, closed {close}, {direction}{percent}; highest {high}, lowest {low}', {
+      open: format(first.open),
+      close: format(last.close),
+      direction: dirText,
+      percent: pct,
+      high: format(hi),
+      low: format(lo),
+    })
   );
 }
 
@@ -448,12 +467,12 @@ export function tngBulletBand(ranges: readonly { to: number }[], v: number): num
 }
 
 /** Default text of one bullet row. */
-export function tngBulletText(f: TngBulletFacts, format: (v: number) => string): string {
-  let s = `${f.label}: ${format(f.actual)}`;
-  if (f.target !== null) s += ` against a target of ${format(f.target)}`;
-  if (f.percentOfTarget !== null) s += `, ${Math.round(f.percentOfTarget)}% of target`;
-  if (f.met !== null) s += f.met ? ', target met' : ', target not met';
-  if (f.band) s += `, in the ${f.band.toLowerCase()} range`;
+export function tngBulletText(f: TngBulletFacts, format: (v: number) => string, i18n?: TngI18n): string {
+  let s = tx(i18n, 'tng.chartSummary.bulletActual', '{label}: {value}', { label: f.label, value: format(f.actual) });
+  if (f.target !== null) s += tx(i18n, 'tng.chartSummary.bulletTarget', ' against a target of {target}', { target: format(f.target) });
+  if (f.percentOfTarget !== null) s += tx(i18n, 'tng.chartSummary.bulletPercent', ', {percent}% of target', { percent: Math.round(f.percentOfTarget) });
+  if (f.met !== null) s += f.met ? tx(i18n, 'tng.chartSummary.bulletMet', ', target met') : tx(i18n, 'tng.chartSummary.bulletNotMet', ', target not met');
+  if (f.band) s += tx(i18n, 'tng.chartSummary.bulletBand', ', in the {band} range', { band: f.band.toLowerCase() });
   return s;
 }
 
@@ -538,8 +557,8 @@ export interface TngRadarSeries {
 }
 
 /** Default text of a radar chart for assistive technology. */
-export function tngRadarSummary(axes: readonly string[], series: readonly TngRadarSeries[], format: (v: number) => string): string {
-  if (!axes.length || !series.length) return 'Radar chart without data';
+export function tngRadarSummary(axes: readonly string[], series: readonly TngRadarSeries[], format: (v: number) => string, i18n?: TngI18n): string {
+  if (!axes.length || !series.length) return tx(i18n, 'tng.chartSummary.radarEmpty', 'Radar chart without data');
   const parts = series.map((s) => {
     let hi = -1;
     let lo = -1;
@@ -548,7 +567,15 @@ export function tngRadarSummary(axes: readonly string[], series: readonly TngRad
       if (hi < 0 || v > s.values[hi]) hi = i;
       if (lo < 0 || v < s.values[lo]) lo = i;
     });
-    return hi < 0 ? `${s.name}: no values` : `${s.name}: highest ${axes[hi]} ${format(s.values[hi])}, lowest ${axes[lo]} ${format(s.values[lo])}`;
+    return hi < 0
+      ? tx(i18n, 'tng.chartSummary.radarNoValues', '{name}: no values', { name: s.name })
+      : tx(i18n, 'tng.chartSummary.radarSeries', '{name}: highest {highAxis} {high}, lowest {lowAxis} {low}', {
+          name: s.name,
+          highAxis: axes[hi],
+          high: format(s.values[hi]),
+          lowAxis: axes[lo],
+          low: format(s.values[lo]),
+        });
   });
-  return `Radar chart of ${series.length} series over ${axes.length} axes. ${parts.join('. ')}`;
+  return tx(i18n, 'tng.chartSummary.radar', 'Radar chart of {series} series over {axes} axes. {parts}', { series: series.length, axes: axes.length, parts: parts.join('. ') });
 }

@@ -12,6 +12,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TngTextPipe } from '../i18n/i18n';
 
 export type TngMessageSeverity = 'info' | 'success' | 'warn' | 'error' | 'secondary';
 
@@ -38,6 +39,7 @@ const ICONS: Record<TngMessageSeverity, string> = {
   selector: 'tng-message',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [TngTextPipe],
   styleUrl: './message.scss',
   host: {
     '[class]': '"tng-message tng-message--" + severity()',
@@ -50,7 +52,7 @@ const ICONS: Record<TngMessageSeverity, string> = {
     }
     <div class="tng-message__text">{{ text() }}<ng-content /></div>
     @if (closable()) {
-      <button type="button" class="tng-message__close" [attr.aria-label]="closeLabel()" (click)="close()">
+      <button type="button" class="tng-message__close" [attr.aria-label]="closeLabel() | tngText: 'tng.message.closeLabel' : 'Close'" (click)="close()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     }

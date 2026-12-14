@@ -25,7 +25,7 @@
   <img alt="OnPush" src="https://img.shields.io/badge/change%20detection-OnPush-0369a1" />
 </p>
 
-> **Version 1.0.0.** The public API follows semantic versioning from this release: breaking changes only in a new major version.
+> **Version 22.** The major version follows Angular's: TesseraNG 22 is built for Angular 22 and also runs on 20 and 21. The public API follows semantic versioning: breaking changes only in a new major version.
 
 ---
 
@@ -335,7 +335,7 @@ Browsers: current evergreen browsers (the styles use `color-mix()` and other mod
 |---|---|
 | https://tesserang.com | Landing page |
 | https://tesserang.dev | Documentation of the newest major version |
-| `https://v1.tesserang.dev` | Documentation frozen at v1 (and `v2`, and so on as they are released) |
+| `https://v22.tesserang.dev` | Documentation frozen at v22 (and `v23`, and so on as they are released) |
 
 The version picker in the site header switches between them.
 
@@ -365,14 +365,14 @@ The API reference on the docs site is generated from the library source (`tools/
 The docs site is a static Angular app, prerendered at build time (every route gets its own HTML file); any static host works. On Cloudflare
 Pages use the build command `npm ci && npm run build:site` and the output directory `dist/website/browser`. No server or Pages Function is needed.
 
-### Versioned docs (for example `v1.tesserang.dev`)
+### Versioned docs (for example `v22.tesserang.dev`)
 
 Cloudflare Pages deploys every push to every branch, so an old version needs nothing more than a branch:
 
-1. When v2 ships, keep the old docs on a branch: `git branch v1 <last-v1-commit>` and `git push origin v1`. Each push to `v1` auto-deploys to
-   `v1.tesserang.pages.dev` (the branch alias).
-2. In Cloudflare, open the Pages project, Custom domains, and add `v1.tesserang.dev`. In the `tesserang.dev` DNS add a proxied CNAME
-   `v1` pointing to `v1.tesserang.pages.dev`.
+1. When v23 ships, keep the old docs on a branch: `git branch v22 <last-v22-commit>` and `git push origin v22`. Each push to `v22` auto-deploys to
+   `v22.tesserang.pages.dev` (the branch alias).
+2. In Cloudflare, open the Pages project, Custom domains, and add `v22.tesserang.dev`. In the `tesserang.dev` DNS add a proxied CNAME
+   `v22` pointing to `v22.tesserang.pages.dev`.
 3. Nothing else is needed for search: `npm run build:site` runs `tools/mark-version-build.mjs`, which on any branch other than `main`
    (Cloudflare sets `CF_PAGES_BRANCH`) writes `Disallow: /` into `robots.txt`, drops the sitemap and adds `X-Robots-Tag: noindex`. The canonical links
    still point at the latest docs on `tesserang.dev`.

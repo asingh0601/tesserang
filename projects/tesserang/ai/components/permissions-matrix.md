@@ -8,10 +8,6 @@
 - Classes: `TngPermissionsMatrix`
 - Import from: `tesserang`
 
-## Overview
-
-Roles are the columns, permissions (in collapsible groups) the rows. Group, row and column toggles show all, some or none; cells can be read-only or unavailable with a reason; `[(value)]` maps each role to its permission ids and `changed` says exactly what changed.
-
 ## When to use
 
 Use permissions matrix when you need this: a grid of roles against permissions with group toggles and keyboard support.
@@ -59,7 +55,7 @@ export class Example {
 
 ## More examples
 
-### Roles and groups with a change log
+### permissions-matrix.demos.basic
 
 ```html
 <tng-permissions-matrix [roles]="roles" [groups]="groups" [(value)]="grants" (changed)="log($event)" />
@@ -77,7 +73,7 @@ log(e: TngPermChange) {
 }
 ```
 
-### Read-only and unavailable cells
+### permissions-matrix.demos.locks
 
 ```html
 <tng-permissions-matrix [roles]="roles" [groups]="groups" [(value)]="grants" [cellRule]="rule" />
@@ -89,13 +85,13 @@ rule = (role: string, perm: string) =>
   role === 'viewer' && perm === 'refund' ? { state: 'disabled', reason: 'Viewers can never change billing' } : null;
 ```
 
-### Stacked per role (the phone layout)
+### permissions-matrix.demos.stacked
 
 ```html
 <tng-permissions-matrix [roles]="roles" [groups]="groups" [(value)]="grants" layout="stacked" />
 ```
 
-### Disabled
+### permissions-matrix.demos.disabled
 
 ```html
 <tng-permissions-matrix [roles]="roles" [groups]="groups" [value]="grants" disabled />
@@ -120,6 +116,7 @@ A matrix for editing which role has which permission: roles are the columns, per
 | `cellRule` | `TngPermCellRule` | `null` | Decides per cell whether it is `readonly` or `disabled` (with an optional reason); return null for an editable cell. |
 | `readonly` | `boolean` | `false` | Makes every cell read-only. |
 | `disabled` | `boolean` | `false` | Disables every cell. |
+| `singleSubject` | `boolean` | `false` | Hides the "all roles" column so the matrix is one column of grants for a single subject (default `false`). |
 | `layout` | `'auto' \| 'table' \| 'stacked'` | `'auto'` | `auto` stacks one block per role when the component is narrower than `stackBelow`; `table` and `stacked` force one layout. |
 | `stackBelow` | `number` | `640` | Width in pixels under which `auto` layout stacks the roles. |
 | `maxHeight` | `string` | `'32rem'` | Largest height of the table before it scrolls (headers and the first column stay in view). Any CSS length. |
@@ -132,6 +129,7 @@ A matrix for editing which role has which permission: roles are the columns, per
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `[(value)]` | `TngPermValue` | `{}` | The grants: an object that maps each role id to the ids of its permissions. Two-way bindable. |
+| `[(levelValue)]` | `TngPermLevelValue` | `{}` | The chosen level of each levelled permission (role id, then permission id, then level id). Two-way bindable; only needed when a permission has `levels`. |
 | `[(collapsed)]` | `string[]` | `[]` | Ids of the groups that are collapsed. Two-way bindable. |
 
 **Outputs**
@@ -142,9 +140,6 @@ A matrix for editing which role has which permission: roles are the columns, per
 
 ## Accessibility and keyboard
 
-- The table is a `grid` with one tab stop. The arrow keys move between cells, Home and End go to the first and last cell of a row, Ctrl+Home and Ctrl+End to the corners, Page Up and Page Down jump five rows, Space toggles the focused checkbox, and Enter or Space on a group name expands or collapses it.
-- Mixed toggles are exposed as `aria-checked="mixed"`. Every checkbox is named after both its permission and its role, and a live region announces each change.
-- Headers and the permission names stay in view while a large matrix scrolls (`maxHeight`). Below `stackBelow` pixels the matrix becomes one block per role, with the same toggles.
 - TngPermissionsMatrix: Keyboard: Tab enters the grid, the arrow keys, Home, End and Page keys move between cells, Space toggles.
 
 ## Gotchas

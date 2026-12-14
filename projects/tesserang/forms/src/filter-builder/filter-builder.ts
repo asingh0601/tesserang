@@ -16,7 +16,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TngButton } from 'tesserang';
+import { TngButton, TngI18n, tngText } from 'tesserang';
 import { TngCheckbox } from 'tesserang';
 import { TngChips } from 'tesserang';
 import { TngDatepicker } from 'tesserang';
@@ -82,7 +82,7 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
     '[class.tng-disabled]': 'isDisabled()',
   },
   template: `
-    <div class="tng-filter__tree" role="tree" [attr.aria-label]="ariaLabel()" [attr.aria-disabled]="isDisabled() || null">
+    <div class="tng-filter__tree" role="tree" [attr.aria-label]="txt().ariaLabel" [attr.aria-disabled]="isDisabled() || null">
       <ng-container [ngTemplateOutlet]="groupTpl" [ngTemplateOutletContext]="{ $implicit: root(), path: [], depth: 1, pos: 1, size: 1 }" />
     </div>
     <span class="tng-filter__live" aria-live="polite" role="status">{{ announcement() }}</span>
@@ -103,24 +103,24 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
         (keydown)="onItemKey($event, path)"
       >
         <div class="tng-filter__head">
-          <div class="tng-filter__combinator" role="group" [attr.aria-label]="combinatorLabel()">
-            <button type="button" class="tng-filter__seg" [class.is-on]="g.combinator === 'and'" [attr.aria-pressed]="g.combinator === 'and'" [disabled]="isDisabled()" (click)="setCombinator(path, 'and')">{{ andLabel() }}</button>
-            <button type="button" class="tng-filter__seg" [class.is-on]="g.combinator === 'or'" [attr.aria-pressed]="g.combinator === 'or'" [disabled]="isDisabled()" (click)="setCombinator(path, 'or')">{{ orLabel() }}</button>
+          <div class="tng-filter__combinator" role="group" [attr.aria-label]="txt().combinatorLabel">
+            <button type="button" class="tng-filter__seg" [class.is-on]="g.combinator === 'and'" [attr.aria-pressed]="g.combinator === 'and'" [disabled]="isDisabled()" (click)="setCombinator(path, 'and')">{{ txt().andLabel }}</button>
+            <button type="button" class="tng-filter__seg" [class.is-on]="g.combinator === 'or'" [attr.aria-pressed]="g.combinator === 'or'" [disabled]="isDisabled()" (click)="setCombinator(path, 'or')">{{ txt().orLabel }}</button>
           </div>
-          <button type="button" class="tng-filter__not" [class.is-on]="!!g.not" [attr.aria-pressed]="!!g.not" [disabled]="isDisabled()" (click)="setNot(path, !g.not)">{{ notLabel() }}</button>
+          <button type="button" class="tng-filter__not" [class.is-on]="!!g.not" [attr.aria-pressed]="!!g.not" [disabled]="isDisabled()" (click)="setNot(path, !g.not)">{{ txt().notLabel }}</button>
           <span class="tng-filter__spacer"></span>
           <button tng-button type="button" variant="outline" size="sm" [disabled]="isDisabled()" (click)="addRule(path)">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
-            {{ addRuleLabel() }}
+            {{ txt().addRuleLabel }}
           </button>
           @if (depth < maxDepth()) {
             <button tng-button type="button" variant="outline" size="sm" [disabled]="isDisabled()" (click)="addGroup(path)">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4.5h4l1.2 1.5h5.8v6.5h-11z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none" /></svg>
-              {{ addGroupLabel() }}
+              {{ txt().addGroupLabel }}
             </button>
           }
           @if (depth > 1) {
-            <ng-container [ngTemplateOutlet]="actionsTpl" [ngTemplateOutletContext]="{ path: path, pos: pos, size: size, what: groupLabel() }" />
+            <ng-container [ngTemplateOutlet]="actionsTpl" [ngTemplateOutletContext]="{ path: path, pos: pos, size: size, what: txt().groupLabel }" />
           }
         </div>
         <div class="tng-filter__children" role="group">
@@ -131,7 +131,7 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
               <ng-container [ngTemplateOutlet]="ruleTpl" [ngTemplateOutletContext]="{ $implicit: child, path: path.concat(i), depth: depth + 1, pos: i + 1, size: g.rules.length }" />
             }
           } @empty {
-            <p class="tng-filter__empty">{{ emptyMessage() }}</p>
+            <p class="tng-filter__empty">{{ txt().emptyMessage }}</p>
           }
         </div>
       </div>
@@ -158,8 +158,8 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
             [options]="fieldChoices()"
             optionLabel="label"
             optionValue="value"
-            [placeholder]="fieldPlaceholder()"
-            [ariaLabel]="fieldLabel()"
+            [placeholder]="txt().fieldPlaceholder"
+            [ariaLabel]="txt().fieldLabel"
             [disabled]="isDisabled()"
             [ngModel]="r.field || null"
             [ngModelOptions]="{ standalone: true }"
@@ -172,7 +172,7 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
             [options]="operatorChoices()[type]"
             optionLabel="label"
             optionValue="value"
-            [ariaLabel]="operatorLabel()"
+            [ariaLabel]="txt().operatorLabel"
             [disabled]="isDisabled() || !r.field"
             [ngModel]="r.operator"
             [ngModelOptions]="{ standalone: true }"
@@ -183,9 +183,9 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
           @if (r.field && arity !== 'none') {
             @if (arity === 'two') {
               <div class="tng-filter__range">
-                <ng-container [ngTemplateOutlet]="valueTpl" [ngTemplateOutletContext]="{ rule: r, path: path, type: type, slot: 0, label: fromLabel() }" />
-                <span class="tng-filter__and" aria-hidden="true">{{ andLabel().toLowerCase() }}</span>
-                <ng-container [ngTemplateOutlet]="valueTpl" [ngTemplateOutletContext]="{ rule: r, path: path, type: type, slot: 1, label: toLabel() }" />
+                <ng-container [ngTemplateOutlet]="valueTpl" [ngTemplateOutletContext]="{ rule: r, path: path, type: type, slot: 0, label: txt().fromLabel }" />
+                <span class="tng-filter__and" aria-hidden="true">{{ txt().andLabel.toLowerCase() }}</span>
+                <ng-container [ngTemplateOutlet]="valueTpl" [ngTemplateOutletContext]="{ rule: r, path: path, type: type, slot: 1, label: txt().toLabel }" />
               </div>
             } @else if (arity === 'list') {
               @if (type === 'select') {
@@ -195,8 +195,8 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
                   optionLabel="label"
                   optionValue="value"
                   [showToggleAll]="false"
-                  [placeholder]="selectPlaceholder()"
-                  [ariaLabel]="valueLabel()"
+                  [placeholder]="txt().selectPlaceholder"
+                  [ariaLabel]="txt().valueLabel"
                   [disabled]="isDisabled()"
                   [ngModel]="r.value"
                   [ngModelOptions]="{ standalone: true }"
@@ -206,8 +206,8 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
                 <tng-chips
                   fluid
                   [addOnBlur]="true"
-                  [placeholder]="listPlaceholder()"
-                  [ariaLabel]="valueLabel()"
+                  [placeholder]="txt().listPlaceholder"
+                  [ariaLabel]="txt().valueLabel"
                   [disabled]="isDisabled()"
                   [ngModel]="strings(r.value)"
                   [ngModelOptions]="{ standalone: true }"
@@ -215,11 +215,11 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
                 />
               }
             } @else {
-              <ng-container [ngTemplateOutlet]="valueTpl" [ngTemplateOutletContext]="{ rule: r, path: path, type: type, slot: -1, label: valueLabel() }" />
+              <ng-container [ngTemplateOutlet]="valueTpl" [ngTemplateOutletContext]="{ rule: r, path: path, type: type, slot: -1, label: txt().valueLabel }" />
             }
           }
         </div>
-        <ng-container [ngTemplateOutlet]="actionsTpl" [ngTemplateOutletContext]="{ path: path, pos: pos, size: size, what: ruleLabel() }" />
+        <ng-container [ngTemplateOutlet]="actionsTpl" [ngTemplateOutletContext]="{ path: path, pos: pos, size: size, what: txt().ruleLabel }" />
       </div>
     </ng-template>
 
@@ -228,7 +228,7 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
         @case ('number') {
           <tng-input-number
             fluid
-            [placeholder]="valuePlaceholder()"
+            [placeholder]="txt().valuePlaceholder"
             [ariaLabel]="label"
             [disabled]="isDisabled()"
             [ngModel]="valueAt(rule, slot)"
@@ -239,7 +239,7 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
         @case ('date') {
           <tng-datepicker
             fluid
-            [placeholder]="valuePlaceholder()"
+            [placeholder]="txt().valuePlaceholder"
             [ariaLabel]="label"
             [disabled]="isDisabled()"
             [ngModel]="dateOf(valueAt(rule, slot))"
@@ -250,7 +250,7 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
         @case ('boolean') {
           <label class="tng-filter__bool">
             <tng-checkbox binary [ariaLabel]="label" [disabled]="isDisabled()" [ngModel]="valueAt(rule, slot) === true" [ngModelOptions]="{ standalone: true }" (ngModelChange)="setValue(path, $event, slot)" />
-            <span>{{ valueAt(rule, slot) === true ? yesLabel() : noLabel() }}</span>
+            <span>{{ valueAt(rule, slot) === true ? txt().yesLabel : txt().noLabel }}</span>
           </label>
         }
         @case ('select') {
@@ -259,7 +259,7 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
             [options]="optionsOf(rule)"
             optionLabel="label"
             optionValue="value"
-            [placeholder]="selectPlaceholder()"
+            [placeholder]="txt().selectPlaceholder"
             [ariaLabel]="label"
             [disabled]="isDisabled()"
             [ngModel]="valueAt(rule, slot)"
@@ -273,7 +273,7 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
             fluid
             type="text"
             autocomplete="off"
-            [placeholder]="valuePlaceholder()"
+            [placeholder]="txt().valuePlaceholder"
             [attr.aria-label]="label"
             [disabled]="isDisabled()"
             [value]="valueAt(rule, slot) ?? ''"
@@ -285,13 +285,13 @@ const TYPES: TngFilterFieldType[] = ['text', 'number', 'boolean', 'date', 'selec
 
     <ng-template #actionsTpl let-path="path" let-pos="pos" let-size="size" let-what="what">
       <div class="tng-filter__actions" role="group">
-        <button type="button" class="tng-filter__icon" [disabled]="isDisabled() || pos <= 1" [attr.aria-label]="moveUpLabel() + ' (' + what + ' ' + pos + ')'" [title]="moveUpLabel()" (click)="move(path, -1)">
+        <button type="button" class="tng-filter__icon" [disabled]="isDisabled() || pos <= 1" [attr.aria-label]="txt().moveUpLabel + ' (' + what + ' ' + pos + ')'" [title]="txt().moveUpLabel" (click)="move(path, -1)">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
         </button>
-        <button type="button" class="tng-filter__icon" [disabled]="isDisabled() || pos >= size" [attr.aria-label]="moveDownLabel() + ' (' + what + ' ' + pos + ')'" [title]="moveDownLabel()" (click)="move(path, 1)">
+        <button type="button" class="tng-filter__icon" [disabled]="isDisabled() || pos >= size" [attr.aria-label]="txt().moveDownLabel + ' (' + what + ' ' + pos + ')'" [title]="txt().moveDownLabel" (click)="move(path, 1)">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
         </button>
-        <button type="button" class="tng-filter__icon tng-filter__icon--danger" [disabled]="isDisabled()" [attr.aria-label]="removeLabel() + ' (' + what + ' ' + pos + ')'" [title]="removeLabel()" (click)="remove(path)">
+        <button type="button" class="tng-filter__icon tng-filter__icon--danger" [disabled]="isDisabled()" [attr.aria-label]="txt().removeLabel + ' (' + what + ' ' + pos + ')'" [title]="txt().removeLabel" (click)="remove(path)">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
         </button>
       </div>
@@ -367,6 +367,42 @@ export class TngFilterBuilder implements ControlValueAccessor {
   readonly removedMessage = input('{item} removed');
   /** Announcement after a move; `{item}`, `{position}` and `{total}` are replaced. */
   readonly movedMessage = input('{item} moved to position {position} of {total}');
+
+  private readonly i18n = inject(TngI18n);
+
+  /** The texts shown, each from its input or the translation layer. */
+  protected readonly txt = computed(() => {
+    const i = this.i18n;
+    return {
+      ariaLabel: tngText(i, 'tng.filterBuilder.ariaLabel', this.ariaLabel(), 'Filter'),
+      andLabel: tngText(i, 'tng.filterBuilder.andLabel', this.andLabel(), 'And'),
+      orLabel: tngText(i, 'tng.filterBuilder.orLabel', this.orLabel(), 'Or'),
+      notLabel: tngText(i, 'tng.filterBuilder.notLabel', this.notLabel(), 'Not'),
+      combinatorLabel: tngText(i, 'tng.filterBuilder.combinatorLabel', this.combinatorLabel(), 'Match rules with'),
+      addRuleLabel: tngText(i, 'tng.filterBuilder.addRuleLabel', this.addRuleLabel(), 'Add rule'),
+      addGroupLabel: tngText(i, 'tng.filterBuilder.addGroupLabel', this.addGroupLabel(), 'Add group'),
+      removeLabel: tngText(i, 'tng.filterBuilder.removeLabel', this.removeLabel(), 'Remove'),
+      moveUpLabel: tngText(i, 'tng.filterBuilder.moveUpLabel', this.moveUpLabel(), 'Move up'),
+      moveDownLabel: tngText(i, 'tng.filterBuilder.moveDownLabel', this.moveDownLabel(), 'Move down'),
+      groupLabel: tngText(i, 'tng.filterBuilder.groupLabel', this.groupLabel(), 'Group'),
+      ruleLabel: tngText(i, 'tng.filterBuilder.ruleLabel', this.ruleLabel(), 'Rule'),
+      fieldLabel: tngText(i, 'tng.filterBuilder.fieldLabel', this.fieldLabel(), 'Field'),
+      operatorLabel: tngText(i, 'tng.filterBuilder.operatorLabel', this.operatorLabel(), 'Operator'),
+      valueLabel: tngText(i, 'tng.filterBuilder.valueLabel', this.valueLabel(), 'Value'),
+      fromLabel: tngText(i, 'tng.filterBuilder.fromLabel', this.fromLabel(), 'From'),
+      toLabel: tngText(i, 'tng.filterBuilder.toLabel', this.toLabel(), 'To'),
+      fieldPlaceholder: tngText(i, 'tng.filterBuilder.fieldPlaceholder', this.fieldPlaceholder(), 'Select a field'),
+      valuePlaceholder: tngText(i, 'tng.filterBuilder.valuePlaceholder', this.valuePlaceholder(), 'Value'),
+      listPlaceholder: tngText(i, 'tng.filterBuilder.listPlaceholder', this.listPlaceholder(), 'Type and press Enter'),
+      selectPlaceholder: tngText(i, 'tng.filterBuilder.selectPlaceholder', this.selectPlaceholder(), 'Select'),
+      yesLabel: tngText(i, 'tng.filterBuilder.yesLabel', this.yesLabel(), 'Yes'),
+      noLabel: tngText(i, 'tng.filterBuilder.noLabel', this.noLabel(), 'No'),
+      emptyMessage: tngText(i, 'tng.filterBuilder.emptyMessage', this.emptyMessage(), 'No rules yet. Add a rule or a group.'),
+      addedMessage: tngText(i, 'tng.filterBuilder.addedMessage', this.addedMessage(), '{item} added'),
+      removedMessage: tngText(i, 'tng.filterBuilder.removedMessage', this.removedMessage(), '{item} removed'),
+      movedMessage: tngText(i, 'tng.filterBuilder.movedMessage', this.movedMessage(), '{item} moved to position {position} of {total}'),
+    };
+  });
 
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
@@ -465,10 +501,10 @@ export class TngFilterBuilder implements ControlValueAccessor {
     return s;
   }
   protected groupName(g: TngFilterGroup): string {
-    return `${this.groupLabel()}: ${g.combinator === 'or' ? this.orLabel() : this.andLabel()}${g.not ? ', ' + this.notLabel() : ''}`;
+    return `${this.txt().groupLabel}: ${g.combinator === 'or' ? this.txt().orLabel : this.txt().andLabel}${g.not ? ', ' + this.txt().notLabel : ''}`;
   }
   protected ruleName(r: TngFilterRule, pos: number): string {
-    return tngFilterToString(r, { fields: this.fields(), operatorLabels: this.operatorLabels() ?? undefined }) || `${this.ruleLabel()} ${pos}`;
+    return tngFilterToString(r, { fields: this.fields(), operatorLabels: this.operatorLabels() ?? undefined }) || `${this.txt().ruleLabel} ${pos}`;
   }
 
   // ---- edits ----
@@ -489,21 +525,21 @@ export class TngFilterBuilder implements ControlValueAccessor {
   protected addRule(path: number[]): void {
     const group = tngFilterNodeAt(this.root(), path) as TngFilterGroup;
     this.commit(tngFilterAddTo(this.root(), path, tngCreateFilterRule(this.fields()[0])));
-    this.announce(this.addedMessage().replace('{item}', this.ruleLabel()));
+    this.announce(this.txt().addedMessage.replace('{item}', this.txt().ruleLabel));
     this.focusPath([...path, group.rules.length], true);
   }
 
   protected addGroup(path: number[]): void {
     const group = tngFilterNodeAt(this.root(), path) as TngFilterGroup;
     this.commit(tngFilterAddTo(this.root(), path, tngCreateFilterGroup()));
-    this.announce(this.addedMessage().replace('{item}', this.groupLabel()));
+    this.announce(this.txt().addedMessage.replace('{item}', this.txt().groupLabel));
     this.focusPath([...path, group.rules.length], true);
   }
 
   protected remove(path: number[]): void {
     const node = tngFilterNodeAt(this.root(), path);
     this.commit(tngFilterRemoveAt(this.root(), path));
-    this.announce(this.removedMessage().replace('{item}', tngIsFilterGroup(node) ? this.groupLabel() : this.ruleLabel()));
+    this.announce(this.txt().removedMessage.replace('{item}', tngIsFilterGroup(node) ? this.txt().groupLabel : this.txt().ruleLabel));
     this.focusPath(path.slice(0, -1), false);
   }
 
@@ -515,8 +551,8 @@ export class TngFilterBuilder implements ControlValueAccessor {
     const node = parent.rules[idx];
     this.commit(tngFilterMoveAt(this.root(), path, delta));
     this.announce(
-      this.movedMessage()
-        .replace('{item}', tngIsFilterGroup(node) ? this.groupLabel() : this.ruleLabel())
+      this.txt().movedMessage
+        .replace('{item}', tngIsFilterGroup(node) ? this.txt().groupLabel : this.txt().ruleLabel)
         .replace('{position}', String(to + 1))
         .replace('{total}', String(parent.rules.length)),
     );

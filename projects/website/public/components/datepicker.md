@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Pick a date or a range from a popup or inline calendar. Month and year names, week start and date format follow the locale through Intl. Works with `ngModel` and reactive forms.
-
 ## When to use
 
 Use it for a date, a date range, a time, or a date with time.
@@ -60,38 +56,38 @@ export class Example {
 
 ## More examples
 
-### Single date
+### datepicker.demos.single
 
 ```html
 <tng-datepicker [(ngModel)]="date" placeholder="mm/dd/yyyy" />
 ```
 
-### Range
+### datepicker.demos.range
 
 ```html
 <tng-datepicker selectionMode="range" [(ngModel)]="range" />
 ```
 
-### Inline, German locale
+### datepicker.demos.inline
 
 ```html
 <tng-datepicker [inline]="true" locale="de-DE" [(ngModel)]="d" />
 ```
 
-### Date and time, 24 hour
+### datepicker.demos.time24
 
 ```html
 <tng-datepicker showTime [(ngModel)]="stamp" />
 ```
 
-### Date and time, 12 hour with seconds, 5 minute steps
+### datepicker.demos.time12
 
 ```html
 <tng-datepicker showTime showSeconds [hourFormat]="12"
   [stepMinute]="5" [(ngModel)]="stamp" />
 ```
 
-### Time only
+### datepicker.demos.timeOnly
 
 ```html
 <tng-datepicker timeOnly [hourFormat]="12" [(ngModel)]="clock" />
@@ -120,6 +116,8 @@ A calendar for picking a date or a date range, as an input with a popup or inlin
 | `weekStart` | `number` | `undefined` | First day of the week, 0 = Sunday. Defaults to the locale's. |
 | `locale` | `string` | `undefined` | Locale used for month and day names and formats. |
 | `format` | `Intl.DateTimeFormatOptions` | `{ year: 'numeric', month: '2-digit', day: '2-digit' }` | How the value is shown in the input. |
+| `dateFormat` | `string` |  | PrimeNG style pattern for the text in the input, for example `yy-mm-dd`, `dd/mm/yy` or `mm/dd/yy`; typed text is read with it too. Tokens: `d` `dd` day, `D` `DD` weekday name, `m` `mm` month number, `M` `MM` month name, `y` two digit year, `yy` four digit year, `o` `oo` day of the year; text in single quotes is kept as is. Unset (default) uses `format` and the locale. |
+| `size` | `TngControlSize` |  | Visual size of the control: small, large, or medium when unset. |
 | `placeholder` | `string` | `''` | Hint text shown while no date is chosen. |
 | `ariaLabel` | `string` |  | Accessible name for assistive technology when there is no visible label. |
 | `inputId` | `string` |  | The id set on the inner input, so an external label can point at it. |
@@ -163,7 +161,7 @@ A calendar for picking a date or a date range, as an input with a popup or inlin
 | --- | --- | --- |
 | `toggleOpen` | `(): void` | ---- popup ---- |
 | `open` | `(): void` |  |
-| `close` | `(focusInput: boolean): void` |  |
+| `close` | `(focusInput = true): void` |  |
 | `clear` | `(): void` |  |
 
 ## Forms integration
@@ -178,8 +176,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 
 ## Accessibility and keyboard
 
-- `showTime` adds hour, minute (and with `showSeconds` second) spinner columns under the calendar; the value is a `Date` with that time. Picking a day keeps the popup open so the time can be set; Done, Escape or a press outside closes it. `timeOnly` shows just the spinner. `hourFormat` is 12 or 24. Time applies to single selection (not ranges), and `min` and `max` limit the day, not the time. For a plain time field see the time picker.
-- Value: a `Date` (single) or `[start, end]` (range, written once both ends are picked). Outputs: `changed`, `opened`, `closed`. Keyboard: arrows, Home, End, PageUp, PageDown (Shift for a year), Enter, Escape. Click the month or the year in the header for a quick pick.
 - TngDatepicker: Keyboard: arrows move by day or week, Home and End by week, PageUp and PageDown by month (Shift: year), Enter or Space picks, Escape closes.
 
 ## Gotchas

@@ -8,10 +8,6 @@
 - Classes: `TngImportWizard`
 - Import from: `tesserang/data`
 
-## Overview
-
-Import a CSV or TSV file in four steps: upload (pick, drop or paste), map columns, preview and fix errors, confirm. The file is parsed in chunks in the browser, so 100,000 rows do not freeze the page, and every cell stays plain text: spreadsheet formulas are never run.
-
 ## When to use
 
 Use import wizard when you need this: import a CSV file in steps: upload, map columns, preview errors, confirm.
@@ -60,7 +56,7 @@ export class Example {
 
 ## More examples
 
-### Customers import with validation
+### import-wizard.demos.basic.title
 
 ```html
 <tng-import-wizard [fields]="fields" (complete)="done($event)" (cancel)="close()" />
@@ -79,7 +75,7 @@ done(result: TngImportResult) {
 }
 ```
 
-### Parsing without the component
+### import-wizard.demos.parse.title
 
 ```html
 <textarea [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
@@ -139,12 +135,6 @@ A step-by-step import of a CSV or TSV file: upload (file picker, drop or pasted 
 | --- | --- | --- |
 | `reset` | `(): void` | Returns the wizard to the first step and forgets the loaded file. |
 | `loadText` | `(text: string, name?: string): Promise<void>` | Loads CSV or TSV text as if the user had pasted it, and parses it. Resolves when the parse has finished. |
-
-## Accessibility and keyboard
-
-- The step list marks the current step with `aria-current="step"`, focus moves to the new step heading, and a polite live region reads out results and counts.
-- The drop zone has a real `Choose file` button, so the whole flow works without a mouse. Each preview cell is a labelled text field with `aria-invalid` and its message linked by `aria-describedby`.
-- Next stays disabled with the reason written next to it. On narrow containers the mapping table stacks and the buttons fill the width. Every text can be replaced through `labels`.
 
 ## Gotchas
 

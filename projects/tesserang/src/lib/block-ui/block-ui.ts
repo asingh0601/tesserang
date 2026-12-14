@@ -1,4 +1,5 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
+import { TngTextPipe } from '../i18n/i18n';
 
 /**
  * Blocks a region while something loads: the content becomes inert (no pointer, no keyboard, hidden from
@@ -16,6 +17,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncaps
  */
 @Component({
   selector: 'tng-block-ui',
+  imports: [TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './block-ui.scss',
@@ -34,7 +36,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input, ViewEncaps
         @if (message()) {
           <span class="tng-block-ui__message">{{ message() }}</span>
         } @else {
-          <span class="tng-block-ui__sr">{{ label() }}</span>
+          <span class="tng-block-ui__sr">{{ label() | tngText: 'tng.blockUi.label' : 'Loading' }}</span>
         }
       </div>
     }

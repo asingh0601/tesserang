@@ -21,6 +21,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { TngI18n, TngTextPipe, tngText } from 'tesserang';
 
 export interface TngOrgNode<T = unknown> {
   label: string;
@@ -92,7 +93,7 @@ let nextUid = 0;
  */
 @Component({
   selector: 'tng-organization-chart',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -103,15 +104,15 @@ let nextUid = 0;
   },
   template: `
     @if (showToolbar() || searchable()) {
-      <div class="tng-org__bar" role="toolbar" [attr.aria-label]="toolbarLabel()">
+      <div class="tng-org__bar" role="toolbar" [attr.aria-label]="toolbarLabel() | tngText: 'tng.organizationChart.toolbarLabel' : 'Chart tools'">
         @if (searchable()) {
           <input
             #search
             type="search"
             class="tng-org__search"
             autocomplete="off"
-            [placeholder]="searchPlaceholder()"
-            [attr.aria-label]="searchLabel()"
+            [placeholder]="searchPlaceholder() | tngText: 'tng.organizationChart.searchPlaceholder' : 'Search people'"
+            [attr.aria-label]="searchLabel() | tngText: 'tng.organizationChart.searchLabel' : 'Search the chart'"
             [value]="term()"
             (input)="onSearch($any($event.target).value)"
             (keydown)="onSearchKey($event)"
@@ -122,14 +123,14 @@ let nextUid = 0;
         }
         @if (showToolbar()) {
           @if (collapsible()) {
-            <button type="button" class="tng-org__btn" (click)="expandAll()">{{ expandAllLabel() }}</button>
-            <button type="button" class="tng-org__btn" (click)="collapseAll()">{{ collapseAllLabel() }}</button>
+            <button type="button" class="tng-org__btn" (click)="expandAll()">{{ expandAllLabel() | tngText: 'tng.organizationChart.expandAllLabel' : 'Expand all' }}</button>
+            <button type="button" class="tng-org__btn" (click)="collapseAll()">{{ collapseAllLabel() | tngText: 'tng.organizationChart.collapseAllLabel' : 'Collapse all' }}</button>
           }
           @if (zoomable()) {
-            <button type="button" class="tng-org__btn tng-org__btn--icon" [attr.aria-label]="zoomOutLabel()" [title]="zoomOutLabel()" (click)="zoomOut()">&minus;</button>
-            <button type="button" class="tng-org__btn tng-org__zoomval" [attr.aria-label]="zoomResetLabel()" [title]="zoomResetLabel()" (click)="resetZoom()">{{ zoomPercent() }}%</button>
-            <button type="button" class="tng-org__btn tng-org__btn--icon" [attr.aria-label]="zoomInLabel()" [title]="zoomInLabel()" (click)="zoomIn()">+</button>
-            <button type="button" class="tng-org__btn" (click)="fit()">{{ fitLabel() }}</button>
+            <button type="button" class="tng-org__btn tng-org__btn--icon" [attr.aria-label]="zoomOutLabel() | tngText: 'tng.organizationChart.zoomOutLabel' : 'Zoom out'" [title]="zoomOutLabel() | tngText: 'tng.organizationChart.zoomOutLabel' : 'Zoom out'" (click)="zoomOut()">&minus;</button>
+            <button type="button" class="tng-org__btn tng-org__zoomval" [attr.aria-label]="zoomResetLabel() | tngText: 'tng.organizationChart.zoomResetLabel' : 'Reset zoom to 100%'" [title]="zoomResetLabel() | tngText: 'tng.organizationChart.zoomResetLabel' : 'Reset zoom to 100%'" (click)="resetZoom()">{{ zoomPercent() }}%</button>
+            <button type="button" class="tng-org__btn tng-org__btn--icon" [attr.aria-label]="zoomInLabel() | tngText: 'tng.organizationChart.zoomInLabel' : 'Zoom in'" [title]="zoomInLabel() | tngText: 'tng.organizationChart.zoomInLabel' : 'Zoom in'" (click)="zoomIn()">+</button>
+            <button type="button" class="tng-org__btn" (click)="fit()">{{ fitLabel() | tngText: 'tng.organizationChart.fitLabel' : 'Fit width' }}</button>
           }
         }
       </div>
@@ -192,7 +193,7 @@ let nextUid = 0;
             </span>
           }
           @if (collapsible() && hasChildren(node)) {
-            <button type="button" class="tng-org__toggle" tabindex="-1" [attr.aria-label]="(isOpen(node) ? collapseLabel() : expandLabel()) + ' ' + node.label" (click)="toggle(node); $event.stopPropagation()">
+            <button type="button" class="tng-org__toggle" tabindex="-1" [attr.aria-label]="(isOpen(node) ? collapseText() : expandText()) + ' ' + node.label" (click)="toggle(node); $event.stopPropagation()">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 @if (isOpen(node)) { <path d="M6 15l6-6 6 6" /> } @else { <path d="M6 9l6 6 6-6" /> }
               </svg>
@@ -393,6 +394,10 @@ export class TngOrganizationChart {
   /** Template for each node box. Context: `$implicit` is the node. */
   readonly nodeTpl = contentChild<TemplateRef<unknown>>('node');
 
+  private readonly i18n = inject(TngI18n);
+  protected readonly expandText = computed(() => tngText(this.i18n, 'tng.organizationChart.expandLabel', this.expandLabel(), 'Expand'));
+  protected readonly collapseText = computed(() => tngText(this.i18n, 'tng.organizationChart.collapseLabel', this.collapseLabel(), 'Collapse'));
+
   private readonly infos = computed(() => buildInfos(this.value()));
 
   /** Keys of the collapsed nodes. */
@@ -456,7 +461,9 @@ export class TngOrganizationChart {
   protected readonly currentMatch = computed(() => this.matches()[this.matchIndex()] ?? null);
   protected readonly matchText = computed(() => {
     const n = this.matches().length;
-    return n ? this.matchesLabel().replace('{count}', String(n)) : this.noMatchesLabel();
+    return n
+      ? tngText(this.i18n, 'tng.organizationChart.matchesLabel', this.matchesLabel(), '{count} matches', { count: n })
+      : tngText(this.i18n, 'tng.organizationChart.noMatchesLabel', this.noMatchesLabel(), 'No matches');
   });
   protected readonly announcement = computed(() => (this.term().trim() ? this.matchText() : ''));
 
@@ -599,7 +606,7 @@ export class TngOrganizationChart {
   }
 
   protected hiddenText(n: TngOrgNode): string {
-    return this.hiddenLabel().replace('{count}', String(this.hiddenCount(n)));
+    return tngText(this.i18n, 'tng.organizationChart.hiddenLabel', this.hiddenLabel(), '{count} hidden', { count: this.hiddenCount(n) });
   }
 
   /** Expands or collapses one node (`open` omitted toggles it) and emits `nodeExpand` or `nodeCollapse`. */

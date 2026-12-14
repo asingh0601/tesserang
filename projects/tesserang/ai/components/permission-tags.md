@@ -9,10 +9,6 @@
 - Import from: `tesserang`
 - Form control: yes (ngModel, reactive forms, Signal Forms)
 
-## Overview
-
-Edit the permissions of a role as tags. Suggestions come in groups and can be searched; a permission can bring others with it (granting `admin` shows what it implies as greyed tags), and removing a parent warns about what depends on it. Wildcards such as `orders.*` work, and the value is a plain `string[]`.
-
 ## When to use
 
 Use permission tags when you need this: edit a set of permissions as tags with grouped suggestions and implied permissions.
@@ -56,7 +52,7 @@ export class Example {
 
 ## More examples
 
-### Strict mode with groups and implied permissions
+### permission-tags.basic.title
 
 ```html
 <tng-permission-tags
@@ -86,7 +82,7 @@ role = signal(['orders.refund']);
 effective = computed(() => tngPermExpand(this.role(), this.implied).effective);
 ```
 
-### Free text mode, a limit and a reactive form control
+### permission-tags.free.title
 
 ```html
 <tng-permission-tags [formControl]="scopes" [groups]="groups" mode="free" [max]="6" placeholder="Type a scope and press Enter" />
@@ -96,7 +92,7 @@ effective = computed(() => tngPermExpand(this.role(), this.implied).effective);
 scopes = new FormControl<string[]>(['read:profile']);
 ```
 
-### Read only and disabled
+### permission-tags.readonly.title
 
 ```html
 <tng-permission-tags [value]="['orders.read', 'users.*']" [readonly]="true" />
@@ -161,12 +157,6 @@ These controls implement `ControlValueAccessor`, so they work with every Angular
 - **Signal Forms:** import `FormField` from `@angular/forms/signals`, then `<tng-permission-tags [formField]="f.field" />` where `f = form(model)`.
 - `disabled` state follows the form control (`control.disable()`, `disabled(...)` rules in Signal Forms).
 - The `invalid` input only draws the error styling; forms do not set it for you, bind it to the control state (for example `[invalid]="control.invalid && control.touched"`).
-
-## Accessibility and keyboard
-
-- The text box is a combobox with a grouped listbox. Arrow Down opens it and moves through the options, Enter adds the highlighted option or the typed text, comma also adds, Escape closes the list and Backspace in an empty box removes the last tag (with the same warning).
-- Every tag has its own remove button named "Remove orders.read". Implied tags are marked in text for screen readers ("implied by admin"), refusals appear under the box and are announced, and adds and removals are announced in a polite live region.
-- The suggestion list opens in an overlay so a dialog or a scrolling parent does not clip it. Colours follow the theme tokens, including dark mode.
 
 ## Related
 

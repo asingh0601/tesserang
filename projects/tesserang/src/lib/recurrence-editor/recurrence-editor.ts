@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   forwardRef,
+  inject,
   input,
   model,
   numberAttribute,
@@ -11,6 +12,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TngI18n, tngText } from '../i18n/i18n';
 import {
   tngRruleDefault,
   tngRruleDescribe,
@@ -240,7 +242,21 @@ export class TngRecurrenceEditor implements ControlValueAccessor {
   /** Overrides the wording of the summary sentence (for translation). */
   readonly summaryTexts = input<Partial<TngRruleTexts>>({});
 
-  protected readonly t = computed<TngRecurrenceEditorTexts>(() => ({ ...TNG_RECURRENCE_EDITOR_TEXTS, ...this.texts() }));
+  private readonly i18n = inject(TngI18n);
+  protected readonly t = computed<TngRecurrenceEditorTexts>(() => {
+    const user = this.texts() as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const [k, en] of Object.entries(TNG_RECURRENCE_EDITOR_TEXTS)) {
+      if (k === 'dayShort') continue;
+      out[k] = tngText(this.i18n, 'tng.recurrenceEditor.texts.' + k, user[k] as string | undefined, en as string);
+    }
+    const userDays = (user['dayShort'] ?? {}) as Partial<Record<TngRruleDay, string>>;
+    const dayShort = {} as Record<TngRruleDay, string>;
+    for (const d of TNG_RRULE_DAYS) {
+      dayShort[d] = tngText(this.i18n, 'tng.recurrenceEditor.texts.dayShort.' + d, userDays[d], TNG_RECURRENCE_EDITOR_TEXTS.dayShort[d]);
+    }
+    return { ...TNG_RECURRENCE_EDITOR_TEXTS, ...this.texts(), ...out, dayShort } as TngRecurrenceEditorTexts;
+  });
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
   private onChange: (v: string) => void = () => {};
@@ -282,12 +298,13 @@ export class TngRecurrenceEditor implements ControlValueAccessor {
   });
   protected readonly monthNames = computed(() => {
     const loc = this.locale();
-    if (!loc) return MONTHS_EN;
+    const translated = MONTHS_EN.map((m, i) => tngText(this.i18n, 'tng.recurrenceEditor.month.' + (i + 1), undefined, m));
+    if (!loc) return translated;
     try {
       const f = new Intl.DateTimeFormat(loc, { month: 'long', timeZone: 'UTC' });
       return MONTHS_EN.map((_, i) => f.format(new Date(Date.UTC(2026, i, 1))));
     } catch {
-      return MONTHS_EN;
+      return translated;
     }
   });
   protected readonly nthOptions = computed(() => {
@@ -318,7 +335,8 @@ export class TngRecurrenceEditor implements ControlValueAccessor {
   }
 
   private fullDay(d: TngRruleDay): string {
-    return { MO: 'Monday', TU: 'Tuesday', WE: 'Wednesday', TH: 'Thursday', FR: 'Friday', SA: 'Saturday', SU: 'Sunday' }[d];
+    const en = { MO: 'Monday', TU: 'Tuesday', WE: 'Wednesday', TH: 'Thursday', FR: 'Friday', SA: 'Saturday', SU: 'Sunday' }[d];
+    return tngText(this.i18n, 'tng.recurrenceEditor.dayName.' + d, undefined, en);
   }
 
   protected formatDate(iso: string, long = false): string {

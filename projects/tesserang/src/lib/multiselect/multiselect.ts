@@ -22,6 +22,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TngOverlayPanel, tngUid } from '../overlay/overlay';
+import { TngI18n, TngTextPipe, tngText } from '../i18n/i18n';
 import { optionDisabledOf, optionLabelOf, optionValueOf, resolveField, scrollIntoContainer, valuesEqual } from '../common/list-utils';
 import { cssLengthToPx, virtualRange, virtualScrollTarget } from '../common/virtual-list';
 
@@ -49,7 +50,7 @@ interface Item {
  */
 @Component({
   selector: 'tng-multi-select',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TngTextPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: '../common/list.scss',
@@ -88,7 +89,7 @@ interface Item {
           <span class="tng-multiselect__chip">
             {{ s.label }}
             @if (!isDisabled()) {
-              <button type="button" class="tng-multiselect__chip-x" tabindex="-1" [attr.aria-label]="'Remove ' + s.label" (click)="remove($event, s)">
+              <button type="button" class="tng-multiselect__chip-x" tabindex="-1" [attr.aria-label]="undefined | tngText: 'tng.multiSelect.removeLabel' : 'Remove {label}' : { label: s.label }" (click)="remove($event, s)">
                 <svg viewBox="0 0 16 16" width="10" height="10"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" /></svg>
               </button>
             }
@@ -100,7 +101,7 @@ interface Item {
       }
     </div>
     @if (showClear() && selectedItems().length && !isDisabled()) {
-      <button type="button" class="tng-select__clear" tabindex="-1" aria-label="Clear all" (click)="clearAll($event)">
+      <button type="button" class="tng-select__clear" tabindex="-1" [attr.aria-label]="undefined | tngText: 'tng.multiSelect.clearAll' : 'Clear all'" (click)="clearAll($event)">
         <svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
       </button>
     }
@@ -113,7 +114,7 @@ interface Item {
         @if (filter() || showToggleAll()) {
           <div class="tng-list-panel__header tng-multiselect__head">
             @if (showToggleAll() && !filterText()) {
-              <button type="button" class="tng-list-panel__box" [class.tng-list-panel__box--on]="allSelected()" [attr.aria-label]="allSelected() ? 'Deselect all' : 'Select all'" (click)="toggleAll()">
+              <button type="button" class="tng-list-panel__box" [class.tng-list-panel__box--on]="allSelected()" [attr.aria-label]="allSelected() ? (undefined | tngText: 'tng.multiSelect.deselectAll' : 'Deselect all') : (undefined | tngText: 'tng.multiSelect.selectAll' : 'Select all')" (click)="toggleAll()">
                 @if (allSelected()) {
                   <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 }
@@ -126,8 +127,8 @@ interface Item {
                 class="tng-list-panel__filter"
                 autocomplete="off"
                 role="searchbox"
-                [attr.placeholder]="filterPlaceholder()"
-                [attr.aria-label]="filterPlaceholder()"
+                [attr.placeholder]="filterPlaceholderText()"
+                [attr.aria-label]="filterPlaceholderText()"
                 [value]="filterText()"
                 (input)="onFilterInput($event)"
                 (keydown)="onKeydown($event)"
@@ -180,7 +181,7 @@ interface Item {
                 }
               </li>
             } @empty {
-              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ filterText() ? emptyFilterMessage() : emptyMessage() }}</li>
+              <li class="tng-list-panel__empty" role="option" aria-disabled="true">{{ filterText() ? (emptyFilterMessage() | tngText: 'tng.multiSelect.emptyFilterMessage' : 'No results found') : (emptyMessage() | tngText: 'tng.multiSelect.emptyMessage' : 'No options available') }}</li>
             }
           </ul>
         </div>
@@ -354,6 +355,8 @@ export class TngMultiSelect implements ControlValueAccessor, OnDestroy {
   });
   protected readonly shownChips = computed(() => (this.maxChips() > 0 ? this.selectedItems().slice(0, this.maxChips()) : this.selectedItems()));
   protected readonly hiddenCount = computed(() => this.selectedItems().length - this.shownChips().length);
+  private readonly i18n = inject(TngI18n);
+  protected readonly filterPlaceholderText = computed(() => tngText(this.i18n, 'tng.multiSelect.filterPlaceholder', this.filterPlaceholder(), 'Search'));
   protected readonly summary = computed(() => this.selectedItems().map((s) => s.label).join(', '));
   protected readonly allSelected = computed(() => {
     let any = false;

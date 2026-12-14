@@ -8,10 +8,6 @@
 - Classes: `TngDonutChart`
 - Import from: `tesserang/viz`
 
-## Overview
-
-A donut chart with a legend that switches slices on and off, a total in the centre and drill-down: click a slice with `children` to see its parts, then use the breadcrumb or Back to return. Small slices are grouped into "Other", and a negative value is rejected with a clear message.
-
 ## When to use
 
 Use drillable donut chart when you need this: a donut chart with a legend that drills into a slice.
@@ -57,7 +53,7 @@ export class Example {
 
 ## More examples
 
-### Patterns, a custom centre and a value formatter
+### donut-chart.demos.pattern.title
 
 ```html
 <tng-donut-chart [data]="browsers" [patterns]="true" [thickness]="0.3" [valueFormat]="money">
@@ -71,7 +67,7 @@ export class Example {
 money = (v: number) => '$' + v.toLocaleString('en-US');
 ```
 
-### Minimum slice angle: tiny slices become Other
+### donut-chart.demos.minAngle.title
 
 ```html
 <tng-donut-chart [data]="tail" [minAngle]="8" [compact]="true" />
@@ -82,7 +78,7 @@ money = (v: number) => '$' + v.toLocaleString('en-US');
 // Rename the group with [texts]="{ other: 'Autres' }".
 ```
 
-### Empty, all zero and invalid data
+### donut-chart.demos.edge.title
 
 ```html
 <tng-donut-chart [data]="[]" />
@@ -95,7 +91,7 @@ zeros = [{ label: 'A', value: 0 }, { label: 'B', value: 0 }];
 negative = [{ label: 'Refunds', value: -120 }, { label: 'Sales', value: 480 }];
 ```
 
-### 200 slices
+### donut-chart.demos.many.title
 
 ```html
 <tng-donut-chart [data]="many" [minAngle]="0" [patterns]="true" />
@@ -148,14 +144,6 @@ A donut chart with a legend that drills into a slice.
 | Slot | Type | Description |
 | --- | --- | --- |
 | `#center` | `ng-template` | Template for the centre; context: `$implicit` (total), `text`, `label`, `depth`. |
-
-## Accessibility and keyboard
-
-- Tab enters the chart (one stop, roving tabindex). Left, Up, Right and Down move between slices, Home and End jump to the ends, Enter or Space opens a slice that has parts, Backspace goes up one level. Focus returns to the slice you came from.
-- Every slice has a text name with its value and share, and the same figures are in a hidden data table. Opening a level, hiding or showing a slice is announced in a live region.
-- Colour is never the only cue: the legend markers have a different shape for each of the eight palette slots, and `patterns` overlays the slices with matching patterns. Hovering or focusing a slice or its legend row pops the slice out and dims the others.
-- Switching a slice off keeps its legend row (struck through, marked hidden) and the centre shows the total of what is left. Level changes animate unless the visitor prefers reduced motion. Every text can be replaced through `texts`.
-- NaN and infinite values count as zero. Negative values stop the chart and raise `invalid`, since they cannot be drawn as a share.
 
 ## Related
 

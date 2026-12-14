@@ -13,7 +13,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { TngAvatar } from 'tesserang';
+import { TngAvatar, TngI18n, tngText } from 'tesserang';
 import { tngSafeHref as tngSafeUrl } from 'tesserang';
 import { TngPopover, TngPopoverPlacement } from 'tesserang';
 import { TngIcon } from 'tesserang';
@@ -59,6 +59,11 @@ type Block =
   | { kind: 'separator' }
   | { kind: 'group'; heading: string | null; items: TngProfileMenuItem[] };
 
+const DEFAULT_ITEMS: TngProfileMenuItem[] = [
+  { id: 'profile', label: 'Profile', icon: 'user' },
+  { id: 'settings', label: 'Settings', icon: 'sliders' },
+];
+
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
 /**
@@ -97,7 +102,7 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
       }
     </button>
 
-    <tng-popover #pop [placement]="placement()" [ariaLabel]="menuLabel()" (shown)="onShown()" (hidden)="onHidden()">
+    <tng-popover #pop [placement]="placement()" [ariaLabel]="txt().menuLabel" (shown)="onShown()" (hidden)="onHidden()">
       <div class="tng-profile__panel" (keydown)="onPanelKey($event)">
         <div class="tng-profile__header">
           <tng-avatar [label]="u().name" [image]="u().avatar ?? null" size="lg" />
@@ -109,7 +114,7 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
           </div>
         </div>
 
-        <div class="tng-profile__list" role="menu" [attr.aria-label]="menuLabel()">
+        <div class="tng-profile__list" role="menu" [attr.aria-label]="txt().menuLabel">
           @for (b of blocks(); track $index) {
             @if (b.kind === 'separator') {
               <div class="tng-profile__sep" role="separator"></div>
@@ -155,12 +160,12 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
         </div>
 
         @if (showSignOut()) {
-          <div class="tng-profile__foot" role="menu" [attr.aria-label]="signOutLabel()">
+          <div class="tng-profile__foot" role="menu" [attr.aria-label]="txt().signOutLabel">
             <button type="button" class="tng-profile__item tng-profile__item--danger" role="menuitem" tabindex="-1" (click)="doSignOut()">
               <span class="tng-profile__icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" /></svg>
               </span>
-              <span class="tng-profile__label">{{ signOutLabel() }}</span>
+              <span class="tng-profile__label">{{ txt().signOutLabel }}</span>
             </button>
           </div>
         }
@@ -191,10 +196,7 @@ export class TngProfileMenu {
   /** The signed in person. */
   readonly user = input<TngProfileUser>({ name: '' });
   /** Menu entries: items, `{ separator: true }` lines and `{ section: 'Title' }` group headings. Sign out is separate. */
-  readonly items = input<TngProfileMenuEntry[]>([
-    { id: 'profile', label: 'Profile', icon: 'user' },
-    { id: 'settings', label: 'Settings', icon: 'sliders' },
-  ]);
+  readonly items = input<TngProfileMenuEntry[]>(DEFAULT_ITEMS);
   /** Unread notifications; a badge shows on the avatar when above zero. */
   readonly notifications = input(0);
   /** Shows the sign out item at the end of the menu. */
@@ -213,17 +215,36 @@ export class TngProfileMenu {
   /** Emits when the user chooses sign out. The app ends the session. */
   readonly signOut = output<void>();
 
+  private readonly i18n = inject(TngI18n);
+
+  /** The texts shown, each from its input or the translation layer. */
+  protected readonly txt = computed(() => {
+    const i = this.i18n;
+    return {
+      signOutLabel: tngText(i, 'tng.profileMenu.signOutLabel', this.signOutLabel(), 'Sign out'),
+      menuLabel: tngText(i, 'tng.profileMenu.menuLabel', this.menuLabel(), 'Account menu'),
+      notificationsLabel: tngText(i, 'tng.profileMenu.notificationsLabel', this.notificationsLabel(), '{n} unread notifications'),
+    };
+  });
   protected readonly u = computed<TngProfileUser>(() => this.user() ?? { name: '' });
   protected readonly badgeText = computed(() => (this.notifications() > 99 ? '99+' : String(this.notifications())));
   protected readonly triggerName = computed(() => {
-    const parts = [this.u().name, this.menuLabel()].filter(Boolean);
-    if (this.notifications() > 0) parts.push(this.notificationsLabel().replace('{n}', String(this.notifications())));
+    const parts = [this.u().name, this.txt().menuLabel].filter(Boolean);
+    if (this.notifications() > 0) parts.push(this.txt().notificationsLabel.replace('{n}', String(this.notifications())));
     return parts.join(', ');
   });
   protected readonly blocks = computed<Block[]>(() => {
     const out: Block[] = [];
     let cur: Extract<Block, { kind: 'group' }> | null = null;
-    for (const e of this.items() ?? []) {
+    const given = this.items();
+    const list =
+      given === DEFAULT_ITEMS
+        ? [
+            { ...DEFAULT_ITEMS[0], label: this.i18n.tr('tng.profileMenu.items.profile', 'Profile') },
+            { ...DEFAULT_ITEMS[1], label: this.i18n.tr('tng.profileMenu.items.settings', 'Settings') },
+          ]
+        : given;
+    for (const e of list ?? []) {
       if (!e || typeof e !== 'object') continue;
       if ('separator' in e) {
         cur = null;

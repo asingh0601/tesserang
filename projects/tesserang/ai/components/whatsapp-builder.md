@@ -8,10 +8,6 @@
 - Classes: `TngWhatsappBuilder`
 - Import from: `tesserang/messaging`
 
-## Overview
-
-Design a WhatsApp message template with variables, formatting and buttons, and see it in a phone-style preview as you type.
-
 ## When to use
 
 Use whatsApp template builder when you need this: design a WhatsApp message template with variables and buttons, with a live preview.
@@ -52,7 +48,7 @@ export class Example {}
 
 ## More examples
 
-### Marketing template with an image header and two buttons
+### whatsapp-builder.demos.marketing.title
 
 ```html
 <tng-whatsapp-builder [(template)]="template" businessName="Tea Studio" (validityChange)="valid.set($event)" />
@@ -79,7 +75,7 @@ export class TemplateEditor {
 }
 ```
 
-### Authentication template with a copy-code button
+### whatsapp-builder.demos.auth
 
 ```html
 <tng-whatsapp-builder [(template)]="template" businessName="Northwind Bank" />
@@ -95,7 +91,7 @@ template = signal<TngWhatsappTemplate>({
 });
 ```
 
-### Utility template with a URL variable button and named variables
+### whatsapp-builder.demos.utility
 
 ```html
 <tng-whatsapp-builder [(template)]="template" [(variableStyle)]="style" chatTheme="dark" />
@@ -113,7 +109,7 @@ template = signal<TngWhatsappTemplate>({
 });
 ```
 
-### Read-only preview
+### whatsapp-builder.demos.readonly
 
 ```html
 <tng-whatsapp-builder [template]="template()" [readonly]="true" />
@@ -124,7 +120,7 @@ template = signal<TngWhatsappTemplate>({
 template = input.required<TngWhatsappTemplate>();
 ```
 
-### Export panel
+### whatsapp-builder.demos.export.title
 
 ```html
 <pre>{{ json() }}</pre>
@@ -188,15 +184,6 @@ A composer for WhatsApp Business message templates with a live phone-style previ
 
 ## Accessibility and keyboard
 
-- **Add variable** inserts the next number (`{{ '{' + '{1}' + '}' }}`, `{{ '{' + '{2}' + '}' }}`) at the caret; in named mode it inserts `{{ '{' + '{variable_1}' + '}' }}`, which you rename in the text.
-- Numbered rules: sequential from 1, not at the very start or end of the body, not directly next to each other, and every variable needs an example. Named variables use lowercase letters, digits and underscores, and are paired with the examples in order of first appearance.
-- The preview shows the examples in place of the variables, or the variables as written (Show variables / Show examples).
-- A URL button may end with ``; it then needs an example address.
-- Every field has a visible label; counters are linked with `aria-describedby`; invalid fields carry `aria-invalid`.
-- The formatting toolbar is a `toolbar` of labelled buttons. The emoji picker opens on the button, moves focus into the grid, supports the arrow keys, `Home` and `End`, and `Esc` closes it and returns focus to its button.
-- The preview is decorative artwork around readable text: the phone frame is hidden from assistive technology, the message text is not. The preview toggles are buttons with `aria-pressed`.
-- Below 760px of component width the preview stacks under the form. Every text is an input with an English default (`labels`).
-- Findings have a severity (error, warning, note) and are listed under the form. Each finding is a button that moves focus to the field it is about. A live region announces the summary, and `valid` (also the `validityChange` output) is true when no finding is an error. Messages are translatable through `labels.messages`, keyed by issue code.
 - TngWhatsappBuilder: Keyboard in the body: Ctrl or Cmd+B bold, +I italic, +Shift+X strikethrough, +Shift+M monospace.
 
 ## Related

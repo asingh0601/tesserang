@@ -8,10 +8,6 @@
 - Classes: `TngPanel`, `TngSplitter`, `TngScrollPanel`, `TngToolbar`
 - Import from: `tesserang`
 
-## Overview
-
-Containers for laying out a screen: a titled section, resizable panes, styled scrollbars and an action bar.
-
 ## When to use
 
 Use panel, splitter, toolbar when you need this: titled collapsible panels, resizable panes, styled scrolling and toolbars.
@@ -62,7 +58,7 @@ export class Example {
 
 ## More examples
 
-### Horizontal and nested vertical
+### panel.splitter.demo
 
 ```html
 <tng-splitter style="height: 14rem" (resized)="save($event)">
@@ -76,7 +72,7 @@ export class Example {
 </tng-splitter>
 ```
 
-### Scroll panel
+### panel.scroll.heading
 
 ```html
 <tng-scroll-panel style="height: 11rem" ariaLabel="Long text">
@@ -84,7 +80,7 @@ export class Example {
 </tng-scroll-panel>
 ```
 
-### Toolbar
+### panel.toolbar.heading
 
 ```html
 <tng-toolbar ariaLabel="Document actions">
