@@ -50,6 +50,6 @@
   },
   "pack": {
     "heading": "The TesseraNG pack",
-    "body": "{{count}} line icons on a 24 by 24 grid with 2 px round strokes, all drawn for this library and released with it under the MIT licence. The pack is a separate, optional package: the library itself ships only the few icons its own components use."
+    "body": "{{count}} core line icons on a 24 by 24 grid with 2 px round strokes, plus a larger line set, a solid style and brand marks, all drawn for this library and released with it under the MIT licence. The pack is a separate, optional package: the library itself ships only the few icons its own components use. See <a href=\"/icons-pack\">Own icon pack</a> for every group, the alias names and a gallery."
   }
 }
