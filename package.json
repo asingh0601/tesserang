@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "postinstall": "node tools/gen-icon-packs.mjs && node tools/build-icon-css.mjs projects/website/public/icons/tng-icons.css",
     "gen": "node tools/gen-icon-packs.mjs && node tools/build-icon-css.mjs projects/website/public/icons/tng-icons.css && node tools/gen-selectors.mjs && node tools/gen-seo.mjs && node tools/gen-playground-scope.mjs && node tools/gen-api.mjs && node tools/gen-search-index.mjs && node tools/gen-llm.mjs",
     "build:site": "ng build website && node tools/mark-version-build.mjs",
     "build:lib": "node tools/sync-readme.mjs && ng build tesserang && ng build tesserang-icons && node tools/build-icon-css.mjs && node tools/gen-icon-packs.mjs dist/tesserang-icons/sets && node tools/build-styles.mjs && node tools/build-schematics.mjs && node tools/build-i18n-keys.mjs && node tools/export-tokens.mjs && node tools/build-ai.mjs",
